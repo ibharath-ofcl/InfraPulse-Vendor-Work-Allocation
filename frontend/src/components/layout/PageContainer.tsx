@@ -10,7 +10,7 @@ export const PageContainer: React.FC<PageContainerProps> = ({
   className = '' 
 }) => {
   return (
-    <div className={`w-full max-w-[1380px] mx-auto ${className}`}>
+    <div className={`w-full ${className}`}>
       {children}
     </div>
   );

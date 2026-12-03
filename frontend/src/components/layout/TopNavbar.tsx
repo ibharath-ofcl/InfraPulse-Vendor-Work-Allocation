@@ -122,7 +122,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
 
   return (
     <header className="sticky top-0 z-40 h-[72px] w-full bg-white border-b border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.05)]">
-      <div className="h-full max-w-[1680px] mx-auto px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3">
+      <div className="h-full w-full px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3">
         {/* Left: Mobile Drawer Button & Crisp Institutional Brand Identity */}
         <div className="flex items-center gap-2.5 shrink-0">
           <button
@@ -144,8 +144,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
         </div>
 
         {/* Center: Signature Royal-Blue Gradient Hero Banner Pill */}
-        <div className="hidden md:flex flex-1 justify-center px-2 max-w-[490px]">
-          <div className="w-full px-5 lg:px-7 py-2 rounded-xl bg-gradient-to-r from-[#1E5AE8] via-[#2563EB] to-[#3B82F6] shadow-[0_4px_14px_rgba(37,99,235,0.26)] border border-blue-400/30 flex flex-col items-center justify-center text-center">
+        <div className="hidden md:flex flex-1 justify-center px-2 xl:px-4 max-w-2xl">
+          <div className="w-full px-5 lg:px-8 py-2 rounded-xl bg-gradient-to-r from-[#1E5AE8] via-[#2563EB] to-[#3B82F6] shadow-[0_4px_14px_rgba(37,99,235,0.26)] border border-blue-400/30 flex flex-col items-center justify-center text-center">
             <span className="text-white font-bold text-sm lg:text-[15.5px] tracking-tight leading-tight truncate max-w-full">
               InfraPulse Management System
             </span>

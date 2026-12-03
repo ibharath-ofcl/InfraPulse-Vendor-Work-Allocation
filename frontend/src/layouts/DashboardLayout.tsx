@@ -16,8 +16,8 @@ export const DashboardLayout: React.FC = () => {
         onOpenMobile={() => setMobileOpen(true)}
       />
 
-      {/* Main Content Shell: Floating Left Navigation Card + Fluid Right Workspace */}
-      <div className="flex-1 flex items-start gap-5 w-full max-w-[1680px] mx-auto px-3 sm:px-5 lg:px-6 pt-4 pb-20 lg:pb-8">
+      {/* Main Content Shell: Edge-to-Edge Floating Left Navigation Card + Full-Width Fluid Workspace */}
+      <div className="flex-1 flex items-start gap-5 w-full px-3 sm:px-5 lg:px-6 pt-4 pb-20 lg:pb-8">
         <AppSidebar
           collapsed={collapsed}
           onToggleCollapse={() => setCollapsed(!collapsed)}

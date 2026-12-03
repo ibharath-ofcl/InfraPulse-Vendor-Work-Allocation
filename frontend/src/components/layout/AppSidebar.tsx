@@ -270,8 +270,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 className={({ isActive }) => `
                   group flex items-center gap-2.5 px-2.5 py-2 rounded-xl border transition-all duration-150
                   ${isActive
-                    ? 'bg-blue-50/80 border-blue-400/80 text-[#1D4ED8] font-bold shadow-[0_1px_6px_rgba(37,99,235,0.12)]'
-                    : 'bg-white border-slate-200/85 hover:border-blue-300/80 hover:bg-slate-50/80 text-slate-700 font-medium'
+                    ? 'bg-blue-50/80 dark:bg-blue-500/15 border-blue-400/80 dark:border-blue-400/50 text-[#1D4ED8] dark:text-blue-300 font-bold shadow-[0_1px_6px_rgba(37,99,235,0.12)]'
+                    : 'bg-white dark:bg-slate-900/70 border-slate-200/85 dark:border-slate-800 hover:border-blue-300/80 dark:hover:border-blue-500/50 hover:bg-blue-50/60 dark:hover:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white font-medium'
                   }
                   ${isMini ? 'justify-center px-1.5' : ''}
                 `}
@@ -345,7 +345,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => toggleGroup(cat.id)}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 text-left transition-colors hover:bg-slate-50"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 text-left transition-colors hover:bg-blue-50/50 dark:hover:bg-slate-800/80"
                 >
                   <span className={`w-7 h-7 rounded-lg ${cat.tileBg} text-white flex items-center justify-center shrink-0 shadow-xs`}>
                     <CatIcon className="w-3.5 h-3.5" />
@@ -376,8 +376,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                           className={({ isActive }) => `
                             flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-all
                             ${isActive
-                              ? 'bg-white text-[#1D4ED8] font-bold border border-blue-300/80 shadow-2xs'
-                              : 'text-slate-600 hover:text-slate-900 hover:bg-white/80 font-medium border border-transparent'
+                              ? 'bg-white dark:bg-blue-500/20 text-[#1D4ED8] dark:text-blue-300 font-bold border border-blue-300/80 dark:border-blue-400/50 shadow-2xs'
+                              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/90 font-medium border border-transparent'
                             }
                           `}
                         >

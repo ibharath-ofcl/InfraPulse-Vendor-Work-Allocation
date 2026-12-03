@@ -8,6 +8,7 @@ import {
 } from 'recharts';
 import { AssignmentDistributionItem } from '../../types/dashboard';
 import { Layers } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 
 interface AssignmentStatusChartProps {
   data: AssignmentDistributionItem[];
@@ -33,6 +34,8 @@ export const AssignmentStatusChart: React.FC<AssignmentStatusChartProps> = ({
   onSelectStatus,
   selectedStatus,
 }) => {
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
   const chartData = data
     .filter((d) => d.count > 0)
     .map((d) => ({
@@ -94,7 +97,11 @@ export const AssignmentStatusChart: React.FC<AssignmentStatusChartProps> = ({
                   <Cell
                     key={`cell-${index}`}
                     fill={entry.color}
-                    stroke={selectedStatus === entry.status ? '#0F172A' : '#ffffff'}
+                    stroke={
+                      selectedStatus === entry.status
+                        ? isDark ? '#F8FAFC' : '#0F172A'
+                        : isDark ? '#111827' : '#ffffff'
+                    }
                     strokeWidth={selectedStatus === entry.status ? 3 : 1.5}
                     opacity={selectedStatus && selectedStatus !== entry.status ? 0.4 : 1}
                   />

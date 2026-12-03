@@ -1,20 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { 
-  Bell, 
-  Search, 
-  Menu, 
-  ChevronDown, 
-  User, 
-  ShieldCheck, 
-  LogOut, 
-  Check, 
+import {
+  Bell,
+  Search,
+  Menu,
+  ChevronDown,
+  User,
+  ShieldCheck,
+  LogOut,
+  Check,
   Layers,
   Clock
 } from 'lucide-react';
 import { mockProjects } from '../../data/mockProjects';
 import { useAuth } from '../../auth/useAuth';
 import { BrandLogo } from '../common/BrandLogo';
+import { ThemeSwitcher } from '../common/ThemeSwitcher';
+import { useTheme } from '../../context/ThemeContext';
 
 interface TopNavbarProps {
   onOpenMobile: () => void;
@@ -37,6 +39,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { resolvedTheme } = useTheme();
 
   const [selectedProjectId, setSelectedProjectId] = useState<string>('ALL');
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
@@ -139,7 +142,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
             onClick={() => navigate('/overview')}
             className="flex items-center text-left focus:outline-none group"
           >
-            <BrandLogo size="md" showText={true} showTagline={true} theme="light" />
+            <BrandLogo size="md" showText={true} showTagline={true} theme={resolvedTheme} />
           </button>
         </div>
 
@@ -220,6 +223,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                 </div>
               )}
             </div>
+
+            {/* Theme Switcher (Light / Dark / System) */}
+            <ThemeSwitcher variant="pill" />
 
             {/* Operational Alerts Dropdown */}
             <div className="relative" ref={notifRef}>

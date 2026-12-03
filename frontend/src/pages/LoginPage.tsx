@@ -15,9 +15,12 @@ import {
   Cpu
 } from 'lucide-react';
 import { BrandLogo } from '../components/common/BrandLogo';
+import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
+import { useTheme } from '../context/ThemeContext';
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
+  const { resolvedTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -143,10 +146,13 @@ export const LoginPage: React.FC = () => {
 
       {/* Right Column: Authentication Card */}
       <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-6 sm:p-12 relative">
+        <div className="absolute top-5 right-6 z-20">
+          <ThemeSwitcher variant="pill" />
+        </div>
         <div className="w-full max-w-md space-y-6">
           {/* Mobile Header Branding */}
           <div className="lg:hidden flex items-center justify-center mb-4">
-            <BrandLogo size="md" showText={true} showTagline={true} theme="light" />
+            <BrandLogo size="md" showText={true} showTagline={true} theme={resolvedTheme} />
           </div>
 
           <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.06)]">

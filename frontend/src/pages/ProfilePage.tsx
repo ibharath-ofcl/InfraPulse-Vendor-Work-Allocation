@@ -6,6 +6,8 @@ import { StatusBadge } from '../components/common/StatusBadge';
 import { useAuth } from '../auth/useAuth';
 import { UserRole, UserStatus } from '../types';
 import { recordAuditEvent, getAllMergedAuditEvents } from '../data/mockAuditEvents';
+import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
+import { useTheme } from '../context/ThemeContext';
 import { 
   User, 
   Mail, 
@@ -31,7 +33,8 @@ import {
   Save,
   MapPin,
   Shield,
-  Layers
+  Layers,
+  Palette
 } from 'lucide-react';
 
 interface PersonaOption {
@@ -138,6 +141,7 @@ const PERMISSION_DESCRIPTIONS: Record<string, { label: string; desc: string; cat
 
 export const ProfilePage: React.FC = () => {
   const { user, permissions, logout, updateUser, switchRole } = useAuth();
+  const { preference, resolvedTheme } = useTheme();
   const navigate = useNavigate();
 
   // Component state
@@ -735,8 +739,32 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Column: Operational Mandate, Permissions & Audit Activity (7 Columns) */}
+        {/* Right Column: Appearance, Operational Mandate, Permissions & Audit Activity (7 Columns) */}
         <div className="lg:col-span-7 space-y-6">
+          {/* Interactive Interface Theme & Appearance Preferences Card */}
+          <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/90">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-lg bg-[#2563EB]/10 border border-[#2563EB]/30 flex items-center justify-center text-[#2563EB]">
+                  <Palette className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">Appearance &amp; Display Theme</h3>
+                  <p className="text-xs text-[#718096]">
+                    Switch between Light, Dark, or OS System preference (saved automatically for your session)
+                  </p>
+                </div>
+              </div>
+              <span className="px-2.5 py-1 rounded-full text-[10.5px] font-mono font-bold bg-blue-50 text-[#1D4ED8] border border-blue-200">
+                {preference === 'system'
+                  ? `AUTO • ${resolvedTheme.toUpperCase()}`
+                  : `PINNED • ${resolvedTheme.toUpperCase()}`}
+              </span>
+            </div>
+
+            <ThemeSwitcher variant="cards" />
+          </div>
+
           {/* Operational Mandate Card */}
           <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-3 pb-3 border-b border-slate-200/90">

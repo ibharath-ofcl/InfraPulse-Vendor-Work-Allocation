@@ -30,6 +30,7 @@ import {
 import { useAuth } from '../../auth/useAuth';
 import { Permission } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
+import { useTheme } from '../../context/ThemeContext';
 
 interface AppSidebarProps {
   collapsed: boolean;
@@ -179,6 +180,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   onCloseMobile,
 }) => {
   const { user, hasPermission } = useAuth();
+  const { resolvedTheme } = useTheme();
   const location = useLocation();
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
 
@@ -221,7 +223,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           }`}
         >
           {isMobileDrawer ? (
-            <BrandLogo size="sm" showText={true} showTagline={false} theme="light" />
+            <BrandLogo size="sm" showText={true} showTagline={false} theme={resolvedTheme} />
           ) : (
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center shadow-[0_2px_8px_rgba(37,99,235,0.28)] shrink-0">

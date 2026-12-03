@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -56,16 +57,16 @@ export default {
           700: '#1D4ED8',
         },
         surface: {
-          canvas: '#F4F6FA', // Clean Light Portal Canvas
-          main: '#F4F6FA',   // Clean Light Portal Canvas
-          card: '#FFFFFF',   // Crisp White Card
-          border: '#E2E8F0', // Hairline Slate Border
-          hover: '#F1F5F9',
+          canvas: 'rgb(var(--surface-canvas-rgb) / <alpha-value>)',
+          main: 'rgb(var(--surface-canvas-rgb) / <alpha-value>)',
+          card: 'rgb(var(--surface-card-rgb) / <alpha-value>)',
+          border: 'rgb(var(--surface-border-rgb) / <alpha-value>)',
+          hover: 'rgb(var(--surface-hover-rgb) / <alpha-value>)',
         },
         ink: {
-          primary: '#0F172A',   // Crisp Slate 900
-          secondary: '#475569', // Slate 600
-          muted: '#64748B',     // Slate 500
+          primary: 'rgb(var(--ink-primary-rgb) / <alpha-value>)',
+          secondary: 'rgb(var(--ink-secondary-rgb) / <alpha-value>)',
+          muted: 'rgb(var(--ink-muted-rgb) / <alpha-value>)',
         },
         status: {
           success: '#219653',

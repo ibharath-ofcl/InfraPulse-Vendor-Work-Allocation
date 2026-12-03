@@ -122,20 +122,20 @@ const createPopupElement = (zone: MapZoneData, color: string): HTMLElement => {
   div.style.maxWidth = '290px';
 
   div.innerHTML = `
-    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #E2E8F0;">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid rgb(var(--surface-border-rgb));">
       <div>
         <span style="
           display: inline-block;
           font-family: ui-monospace, monospace;
           font-weight: 700;
           font-size: 11px;
-          color: #0F766E;
-          background: #F0FDFA;
+          color: #2563EB;
+          background: rgba(37, 99, 235, 0.12);
           padding: 2px 6px;
           border-radius: 4px;
-          border: 1px solid #CCFBF1;
+          border: 1px solid rgba(59, 130, 246, 0.30);
         ">${escapeHtml(zone.code)}</span>
-        <h4 style="margin: 4px 0 0; font-size: 13px; font-weight: 700; color: #0F172A; line-height: 1.3;">
+        <h4 style="margin: 4px 0 0; font-size: 13px; font-weight: 700; color: rgb(var(--ink-primary-rgb)); line-height: 1.3;">
           ${escapeHtml(zone.name)}
         </h4>
       </div>
@@ -144,49 +144,49 @@ const createPopupElement = (zone: MapZoneData, color: string): HTMLElement => {
         font-weight: 700;
         padding: 2px 7px;
         border-radius: 9999px;
-        background: ${color}15;
+        background: ${color}1A;
         color: ${color};
-        border: 1px solid ${color}40;
+        border: 1px solid ${color}45;
         white-space: nowrap;
       ">${escapeHtml(zone.status)}</span>
     </div>
 
-    <div style="font-size: 11px; color: #475569; margin-bottom: 8px; line-height: 1.5;">
+    <div style="font-size: 11px; color: rgb(var(--ink-secondary-rgb)); margin-bottom: 8px; line-height: 1.5;">
       <div style="display: flex; align-items: center; gap: 4px;">
-        <span style="color: #64748B;">📍 Locality:</span>
-        <strong style="color: #1E293B;">${escapeHtml(zone.locality || zone.region || 'General Sector')}</strong>
+        <span style="color: rgb(var(--ink-muted-rgb));">📍 Locality:</span>
+        <strong style="color: rgb(var(--ink-primary-rgb));">${escapeHtml(zone.locality || zone.region || 'General Sector')}</strong>
       </div>
       <div style="display: flex; align-items: center; gap: 4px;">
-        <span style="color: #64748B;">📮 Postal PIN:</span>
-        <strong style="color: #1E293B; font-family: ui-monospace, monospace;">${escapeHtml(zone.pinCode)}</strong>
-        ${zone.district ? `<span style="color: #94A3B8;">(${escapeHtml(zone.district)})</span>` : ''}
+        <span style="color: rgb(var(--ink-muted-rgb));">📮 Postal PIN:</span>
+        <strong style="color: rgb(var(--ink-primary-rgb)); font-family: ui-monospace, monospace;">${escapeHtml(zone.pinCode)}</strong>
+        ${zone.district ? `<span style="color: rgb(var(--ink-muted-rgb));">(${escapeHtml(zone.district)})</span>` : ''}
       </div>
     </div>
 
-    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 6px 8px; font-size: 11px; margin-bottom: 8px;">
-      <div style="color: #64748B; font-size: 10px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Associated Project</div>
-      <div style="color: #0284C7; font-weight: 600; word-break: break-word;">
+    <div style="background: rgb(var(--surface-hover-rgb)); border: 1px solid rgb(var(--surface-border-rgb)); border-radius: 6px; padding: 6px 8px; font-size: 11px; margin-bottom: 8px;">
+      <div style="color: rgb(var(--ink-muted-rgb)); font-size: 10px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Associated Project</div>
+      <div style="color: #3B82F6; font-weight: 600; word-break: break-word;">
         ${escapeHtml(zone.projectName || 'Infrastructure Works')}
       </div>
       <div style="margin-top: 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px;">
-        <span style="color: #64748B; white-space: nowrap;">Assigned Vendor:</span>
-        <strong style="color: #1E293B; text-align: right; word-break: break-word;">
+        <span style="color: rgb(var(--ink-muted-rgb)); white-space: nowrap;">Assigned Vendor:</span>
+        <strong style="color: rgb(var(--ink-primary-rgb)); text-align: right; word-break: break-word;">
           ${escapeHtml(zone.assignedVendorName || 'Pending Allocation')}
         </strong>
       </div>
       ${
         zone.currentWorkType
           ? `<div style="margin-top: 4px; display: flex; justify-content: space-between; align-items: center; font-size: 10px;">
-              <span style="color: #64748B;">Work Type:</span>
-              <span style="color: #334155; font-weight: 600;">${escapeHtml(zone.currentWorkType)}</span>
+              <span style="color: rgb(var(--ink-muted-rgb));">Work Type:</span>
+              <span style="color: rgb(var(--ink-secondary-rgb)); font-weight: 600;">${escapeHtml(zone.currentWorkType)}</span>
             </div>`
           : ''
       }
     </div>
 
-    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding-top: 4px; border-top: 1px solid #E2E8F0;">
-      <span style="color: #64748B;">Assigned Tasks:</span>
-      <span style="font-weight: 700; color: #0F766E;">
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding-top: 4px; border-top: 1px solid rgb(var(--surface-border-rgb));">
+      <span style="color: rgb(var(--ink-muted-rgb));">Assigned Tasks:</span>
+      <span style="font-weight: 700; color: #3B82F6;">
         ${
           typeof zone.activeWork === 'number'
             ? `${zone.activeWork} active`
@@ -199,15 +199,15 @@ const createPopupElement = (zone: MapZoneData, color: string): HTMLElement => {
 
     ${
       zone.blockingReason
-        ? `<div style="margin-top: 6px; font-size: 10px; color: #DC2626; background: #FEF2F2; padding: 4px 6px; border-radius: 4px; border: 1px solid #FEE2E2;">
+        ? `<div style="margin-top: 6px; font-size: 10px; color: #EF4444; background: rgba(239, 68, 68, 0.12); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(239, 68, 68, 0.30);">
             ⚠️ ${escapeHtml(zone.blockingReason)}
           </div>`
         : ''
     }
 
-    <div style="margin-top: 6px; padding-top: 4px; border-top: 1px dashed #CBD5E1; font-size: 10px; color: #94A3B8; font-family: ui-monospace, monospace; display: flex; justify-content: space-between;">
+    <div style="margin-top: 6px; padding-top: 4px; border-top: 1px dashed rgb(var(--surface-border-rgb)); font-size: 10px; color: rgb(var(--ink-muted-rgb)); font-family: ui-monospace, monospace; display: flex; justify-content: space-between;">
       <span>GPS: ${zone.lat.toFixed(4)}°, ${zone.lng.toFixed(4)}°</span>
-      <span style="color: ${zone.isApproximate ? '#D97706' : '#0D9488'}; font-weight: 600;">
+      <span style="color: ${zone.isApproximate ? '#F59E0B' : '#10B981'}; font-weight: 600;">
         ${zone.isApproximate ? 'Approximate Centroid' : 'GPS Verified (WGS 84)'}
       </span>
     </div>

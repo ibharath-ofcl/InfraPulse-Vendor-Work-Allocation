@@ -343,11 +343,11 @@ export const OverviewPage: React.FC = () => {
       {/* Global Dashboard Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#DCE3E8]">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-xl md:text-2xl font-black tracking-tight text-[#10243A]">
               Infrastructure Operations Overview
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#13A89E]/10 text-[#0E827B] border border-[#13A89E]/30">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#13A89E]/10 text-[#0E827B] border border-[#13A89E]/30 whitespace-nowrap shrink-0">
               <span className="w-2 h-2 rounded-full bg-[#13A89E] animate-pulse" />
               Live Operations Command
             </span>

@@ -94,17 +94,23 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             >
               InfraPulse
             </span>
-            <span className="font-extrabold text-[10px] tracking-wider px-1.5 py-0.5 rounded-md font-mono bg-gradient-to-r from-teal-500/20 to-emerald-500/20 text-teal-300 border border-teal-500/30 shadow-[0_0_8px_rgba(20,184,166,0.25)]">
+            <span
+              className={`font-extrabold text-[10px] tracking-wider px-1.5 py-0.5 rounded-md font-mono border ${
+                isDark
+                  ? 'bg-gradient-to-r from-teal-500/20 to-emerald-500/20 text-teal-300 border-teal-500/30 shadow-[0_0_8px_rgba(20,184,166,0.25)]'
+                  : 'bg-blue-50 text-[#2563EB] border-blue-200/90 shadow-2xs'
+              }`}
+            >
               AI
             </span>
           </div>
           {showTagline && (
             <span
-              className={`text-[10px] font-medium tracking-wide uppercase mt-0.5 ${
-                isDark ? 'text-slate-400' : 'text-[#718096]'
+              className={`text-[9.5px] font-semibold tracking-wider uppercase mt-0.5 ${
+                isDark ? 'text-slate-400' : 'text-slate-500'
               }`}
             >
-              Intelligent Infrastructure Operations
+              Infrastructure Operations
             </span>
           )}
         </div>

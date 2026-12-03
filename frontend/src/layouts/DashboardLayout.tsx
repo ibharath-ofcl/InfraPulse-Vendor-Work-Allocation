@@ -9,25 +9,23 @@ export const DashboardLayout: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F3F5F6] text-[#202B36] flex flex-col antialiased selection:bg-[#13A89E] selection:text-white blueprint-grid">
-      {/* Sidebar (Desktop Persistent & Mobile Drawer) */}
-      <AppSidebar
+    <div className="min-h-screen bg-[#F4F6FA] text-[#202B36] flex flex-col antialiased selection:bg-[#2563EB] selection:text-white">
+      {/* Full-Width White Top Header Bar with Center Blue Hero Pill & Right Red Log Out */}
+      <TopNavbar
         collapsed={collapsed}
-        onToggleCollapse={() => setCollapsed(!collapsed)}
-        mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
+        onOpenMobile={() => setMobileOpen(true)}
       />
 
-      {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <TopNavbar
+      {/* Main Content Shell: Floating Left Navigation Card + Fluid Right Workspace */}
+      <div className="flex-1 flex items-start gap-5 w-full max-w-[1680px] mx-auto px-3 sm:px-5 lg:px-6 pt-4 pb-20 lg:pb-8">
+        <AppSidebar
           collapsed={collapsed}
-          onOpenMobile={() => setMobileOpen(true)}
+          onToggleCollapse={() => setCollapsed(!collapsed)}
+          mobileOpen={mobileOpen}
+          onCloseMobile={() => setMobileOpen(false)}
         />
 
-        <main className={`flex-1 transition-all duration-300 pb-20 lg:pb-8 ${
-          collapsed ? 'lg:pl-20' : 'lg:pl-64'
-        }`}>
+        <main className="flex-1 min-w-0">
           <Outlet />
         </main>
       </div>
@@ -37,4 +35,3 @@ export const DashboardLayout: React.FC = () => {
     </div>
   );
 };
-

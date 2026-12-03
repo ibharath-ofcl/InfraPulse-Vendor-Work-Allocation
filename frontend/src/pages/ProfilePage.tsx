@@ -428,17 +428,17 @@ export const ProfilePage: React.FC = () => {
         title="Operator Profile & Identity"
         subtitle="View your authenticated infrastructure credentials, assigned platform role, and active operational permissions."
         badge={
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#13A89E]/10 text-[#0E827B] border border-[#13A89E]/30">
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#13A89E]/10 text-[#0E827B] border border-[#13A89E]/30 whitespace-nowrap shrink-0">
             <ShieldCheck className="w-3.5 h-3.5 text-[#13A89E]" />
             <span>Cryptographically Verified Session</span>
           </div>
         }
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
               onClick={() => setIsEditModalOpen(true)}
-              className="px-3.5 py-2 text-xs font-semibold bg-[#13A89E] hover:bg-[#0E827B] text-white rounded-lg transition-colors flex items-center gap-2 shadow-sm"
+              className="px-3.5 py-2 text-xs font-semibold bg-[#13A89E] hover:bg-[#0E827B] text-white rounded-lg transition-colors flex items-center gap-2 shadow-sm whitespace-nowrap shrink-0"
               title="Edit Operator Profile Credentials"
             >
               <Pencil className="w-3.5 h-3.5" />
@@ -448,7 +448,7 @@ export const ProfilePage: React.FC = () => {
             <button
               type="button"
               onClick={handleResetDefaults}
-              className="px-3 py-2 text-xs font-semibold bg-white hover:bg-slate-50 text-[#10243A] border border-[#DCE3E8] rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
+              className="px-3 py-2 text-xs font-semibold bg-white hover:bg-slate-50 text-[#10243A] border border-[#DCE3E8] rounded-lg transition-colors flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0"
               title="Reset to default Field QA credentials"
             >
               <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
@@ -458,7 +458,7 @@ export const ProfilePage: React.FC = () => {
             <button
               type="button"
               onClick={logout}
-              className="px-3.5 py-2 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg transition-colors flex items-center gap-2 shadow-sm"
+              className="px-3.5 py-2 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg transition-colors flex items-center gap-2 shadow-sm whitespace-nowrap shrink-0"
             >
               <LogOut className="w-4 h-4 text-rose-600" />
               <span>Sign Out Session</span>

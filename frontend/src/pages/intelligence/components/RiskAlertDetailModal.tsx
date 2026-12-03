@@ -85,7 +85,7 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
                   {alert.alertStatus}
                 </span>
               </div>
-              <h3 className="text-base font-bold text-[#10243A] mt-1">{alert.title}</h3>
+              <h3 className="text-base font-bold text-slate-900 mt-1">{alert.title}</h3>
             </div>
           </div>
           <button

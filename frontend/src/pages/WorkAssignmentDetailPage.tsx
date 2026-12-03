@@ -474,7 +474,7 @@ export const WorkAssignmentDetailPage: React.FC = () => {
                       setReleaseDecision(assignment.releaseStatus === 'REJECTED' ? 'RELEASED' : (assignment.releaseStatus || 'RELEASED'));
                       setIsReleaseModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-navy-900 hover:bg-navy-800 text-white rounded-lg font-semibold text-xs transition-colors shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-semibold text-xs transition-colors shadow-sm"
                   >
                     <UserCheck className="w-3.5 h-3.5 text-teal-400" />
                     <span>Record Prerequisite Release Decision</span>

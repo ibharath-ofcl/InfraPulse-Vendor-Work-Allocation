@@ -1066,7 +1066,7 @@ export const WorkAllocationPage: React.FC = () => {
                   (validationResult !== null && !validationResult.eligible) ||
                   validating
                 }
-                className="px-5 py-2.5 bg-navy-900 text-white rounded-lg font-semibold text-xs hover:bg-navy-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 shadow-sm"
+                className="px-5 py-2.5 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-semibold text-xs hover:bg-[#1D4ED8] disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 shadow-sm"
               >
                 {validationResult && !validationResult.eligible ? (
                   <>
@@ -1162,22 +1162,22 @@ export const WorkAllocationPage: React.FC = () => {
             </p>
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="w-5 h-5 rounded-full bg-navy-900 text-white font-bold text-[10px] flex items-center justify-center">1</span>
+                <span className="w-5 h-5 rounded-full bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-bold text-[10px] flex items-center justify-center">1</span>
                 <span className="font-semibold text-ink-primary">Trenching</span>
                 <span className="text-ink-muted ml-auto text-[11px]">Excavation phase</span>
               </div>
               <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="w-5 h-5 rounded-full bg-navy-900 text-white font-bold text-[10px] flex items-center justify-center">2</span>
+                <span className="w-5 h-5 rounded-full bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-bold text-[10px] flex items-center justify-center">2</span>
                 <span className="font-semibold text-ink-primary">Cable / Conduit Laying</span>
                 <span className="text-ink-muted ml-auto text-[11px]">Prerequisite: Approved trench</span>
               </div>
               <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="w-5 h-5 rounded-full bg-navy-900 text-white font-bold text-[10px] flex items-center justify-center">3</span>
+                <span className="w-5 h-5 rounded-full bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-bold text-[10px] flex items-center justify-center">3</span>
                 <span className="font-semibold text-ink-primary">Backfilling</span>
                 <span className="text-ink-muted ml-auto text-[11px]">Prerequisite: Cable installed</span>
               </div>
               <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="w-5 h-5 rounded-full bg-navy-900 text-white font-bold text-[10px] flex items-center justify-center">4</span>
+                <span className="w-5 h-5 rounded-full bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-bold text-[10px] flex items-center justify-center">4</span>
                 <span className="font-semibold text-ink-primary">Road Resurfacing</span>
                 <span className="text-rose-600 font-bold ml-auto text-[11px]">Requires approved backfill</span>
               </div>
@@ -1447,7 +1447,7 @@ export const WorkAllocationPage: React.FC = () => {
               <button
                 onClick={handleConfirmCreate}
                 disabled={submitting}
-                className="px-4 py-2 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800 flex items-center gap-1.5"
+                className="px-4 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold hover:bg-[#1D4ED8] flex items-center gap-1.5"
               >
                 {submitting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 <span>Confirm & Create</span>

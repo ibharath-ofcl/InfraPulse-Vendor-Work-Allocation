@@ -393,36 +393,36 @@ export const WorkerTrustDashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="space-y-6 w-full">
       
       {/* Top Banner & Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl shadow-xl p-6 sm:p-8 text-white relative overflow-hidden border border-indigo-900/40">
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-radial-gradient opacity-10 pointer-events-none" />
+      <div className="bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#3B82F6] rounded-2xl shadow-[0_6px_20px_rgba(37,99,235,0.22)] p-6 sm:p-7 text-white relative overflow-hidden border border-blue-400/30">
+        <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-radial-gradient opacity-15 pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-white/15 border border-white/25 text-white shadow-xs">
                 <Shield className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-indigo-300 font-semibold">
-                  InfraPulse Site Security & Safety Gate
+                <span className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-blue-100 font-bold">
+                  InfraPulse Site Security &amp; Safety Gate
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                  WorkerTrust™ Workforce Management
+                  WorkerTrust&trade; Workforce Management
                 </h1>
               </div>
             </div>
-            <p className="mt-2 text-sm text-indigo-100/80 max-w-2xl leading-relaxed">
+            <p className="mt-2 text-sm text-blue-100/90 max-w-3xl leading-relaxed">
               Centralized identity verification, skills certification compliance, QR access badges, and real-time gate entry control for municipal infrastructure worksites.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               onClick={() => refreshData()}
               disabled={loading}
-              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white flex items-center gap-2 transition-all disabled:opacity-50"
+              className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold text-white flex items-center gap-2 transition-all disabled:opacity-50 whitespace-nowrap"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh Feed
@@ -430,7 +430,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
             {(isAdmin || isPM || isVendor) && (
               <button
                 onClick={() => setActiveTab('register')}
-                className="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 flex items-center gap-2 transition-all"
+                className="px-4 py-2 rounded-xl bg-white hover:bg-blue-50 text-xs font-bold text-[#1D4ED8] shadow-sm flex items-center gap-2 transition-all whitespace-nowrap"
               >
                 <UserPlus className="w-4 h-4" />
                 Register Worker

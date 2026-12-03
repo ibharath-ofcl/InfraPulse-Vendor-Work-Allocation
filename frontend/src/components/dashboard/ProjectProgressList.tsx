@@ -102,8 +102,8 @@ export const ProjectProgressList: React.FC<ProjectProgressListProps> = ({ projec
                   </span>
                   <span className="font-bold">{p.completedAssignments}</span>
                 </div>
-                <div className="bg-teal-50/60 py-1 px-1.5 rounded border border-teal-100 text-teal-800">
-                  <span className="text-teal-600 block text-[9px] uppercase font-sans">Active</span>
+                <div className="bg-blue-50/70 py-1 px-1.5 rounded border border-blue-100 text-blue-800">
+                  <span className="text-blue-600 block text-[9px] uppercase font-sans">Active</span>
                   <span className="font-bold">{p.inProgressAssignments}</span>
                 </div>
                 <div className={`py-1 px-1.5 rounded border ${

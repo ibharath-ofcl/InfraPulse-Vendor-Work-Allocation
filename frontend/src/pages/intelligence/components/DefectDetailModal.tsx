@@ -107,7 +107,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-bold text-[#10243A] font-mono">{defect.defectCode}</h3>
+                <h3 className="text-lg font-bold text-slate-900 font-mono">{defect.defectCode}</h3>
                 <span className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold ${severityBadge(defect.severity)}`}>
                   {defect.severity}
                 </span>
@@ -143,15 +143,15 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-3 border-t border-surface-border text-xs">
               <div>
                 <span className="text-ink-secondary block text-[11px] font-medium">Project:</span>
-                <span className="text-[#10243A] font-semibold truncate block">{defect.projectName || defect.projectId}</span>
+                <span className="text-slate-900 font-semibold truncate block">{defect.projectName || defect.projectId}</span>
               </div>
               <div>
                 <span className="text-ink-secondary block text-[11px] font-medium">Work Zone:</span>
-                <span className="text-[#10243A] font-semibold">{defect.workZoneName || 'Corridor General'}</span>
+                <span className="text-slate-900 font-semibold">{defect.workZoneName || 'Corridor General'}</span>
               </div>
               <div>
                 <span className="text-ink-secondary block text-[11px] font-medium">Vendor / Contractor:</span>
-                <span className="text-[#10243A] font-semibold">{defect.vendorName || 'Assigned Vendor'}</span>
+                <span className="text-slate-900 font-semibold">{defect.vendorName || 'Assigned Vendor'}</span>
               </div>
               <div>
                 <span className="text-ink-secondary block text-[11px] font-medium">Vision Confidence:</span>

@@ -27,19 +27,19 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           <button
             key={opt.value}
             onClick={() => onSelect(opt.value)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap flex items-center gap-1.5 border ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 border ${
               isSelected
-                ? 'bg-navy-900 text-white border-navy-900 shadow-sm'
-                : 'bg-white text-ink-secondary border-surface-border hover:bg-surface-hover hover:text-ink-primary'
+                ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-[0_2px_8px_rgba(37,99,235,0.22)]'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-blue-50/50 hover:border-blue-200 hover:text-slate-900'
             }`}
           >
             <span>{opt.label}</span>
             {opt.count !== undefined && (
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
                   isSelected
-                    ? 'bg-navy-800 text-white'
-                    : 'bg-slate-100 text-ink-secondary'
+                    ? 'bg-blue-700 text-white'
+                    : 'bg-slate-100 text-slate-600'
                 }`}
               >
                 {opt.count}

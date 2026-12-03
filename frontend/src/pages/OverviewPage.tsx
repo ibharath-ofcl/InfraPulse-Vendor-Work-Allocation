@@ -341,14 +341,14 @@ export const OverviewPage: React.FC = () => {
   return (
     <PageContainer>
       {/* Global Dashboard Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#DCE3E8]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200/90">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-xl md:text-2xl font-black tracking-tight text-[#10243A]">
+            <h1 className="text-xl md:text-2xl font-black tracking-tight text-slate-900">
               Infrastructure Operations Overview
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#13A89E]/10 text-[#0E827B] border border-[#13A89E]/30 whitespace-nowrap shrink-0">
-              <span className="w-2 h-2 rounded-full bg-[#13A89E] animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap shrink-0">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               Live Operations Command
             </span>
           </div>
@@ -386,10 +386,10 @@ export const OverviewPage: React.FC = () => {
 
           {/* User Profile Chip */}
           {user && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#DCE3E8] rounded-lg text-xs font-medium text-[#10243A] shadow-sm">
-              <Shield className="w-3.5 h-3.5 text-[#13A89E]" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 shadow-xs">
+              <Shield className="w-3.5 h-3.5 text-[#2563EB]" />
               <span className="font-semibold">{user.fullName}</span>
-              <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[#10243A] text-white">
+              <span className="text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded-md bg-blue-50 text-[#1D4ED8] border border-blue-200">
                 {user.role}
               </span>
             </div>
@@ -399,10 +399,10 @@ export const OverviewPage: React.FC = () => {
           <button
             type="button"
             onClick={handleRefresh}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-surface-border rounded-lg text-xs font-semibold text-ink-primary hover:bg-slate-50 transition-all shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:text-[#2563EB] hover:border-blue-200 hover:bg-blue-50/40 transition-all shadow-xs"
             title="Refresh operational data"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-teal-600 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] ${isRefreshing ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
         </div>
@@ -419,14 +419,14 @@ export const OverviewPage: React.FC = () => {
 
       {/* Role-Specific Alert Banner for Vendor */}
       {isVendorRole && (
-        <div className="mb-6 p-4 rounded-xl bg-gradient-to-r from-blue-900 to-navy-900 text-white shadow-card border border-blue-800 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-800/80 border border-blue-700 flex items-center justify-center">
-              <HardHat className="w-5 h-5 text-teal-300" />
+        <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-[#EFF6FF] via-white to-[#F0F9FF] text-slate-900 shadow-[0_2px_10px_rgba(37,99,235,0.06)] border border-blue-200/90 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-[0_2px_8px_rgba(37,99,235,0.28)] shrink-0">
+              <HardHat className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm">Contractor Work Allocation Hub</h3>
-              <p className="text-xs text-blue-200 mt-0.5">
+              <h3 className="font-bold text-sm text-slate-900">Contractor Work Allocation Hub</h3>
+              <p className="text-xs text-slate-600 mt-0.5">
                 Displaying only authorized work packages assigned directly to your organization.
               </p>
             </div>
@@ -434,7 +434,7 @@ export const OverviewPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/work-allocation')}
-            className="px-3.5 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-navy-900 font-bold text-xs flex items-center gap-1.5 transition-colors"
+            className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-[0_2px_8px_rgba(37,99,235,0.25)] whitespace-nowrap shrink-0"
           >
             <span>My Work Orders</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -444,14 +444,14 @@ export const OverviewPage: React.FC = () => {
 
       {/* Role-Specific Alert Banner for Field Engineer */}
       {isFieldEngineer && (
-        <div className="mb-6 p-4 rounded-xl bg-gradient-to-r from-teal-900 to-navy-900 text-white shadow-card border border-teal-800 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-teal-800/80 border border-teal-700 flex items-center justify-center">
-              <FileCheck className="w-5 h-5 text-teal-300" />
+        <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-[#EFF6FF] via-white to-[#F0FDFA] text-slate-900 shadow-[0_2px_10px_rgba(37,99,235,0.06)] border border-blue-200/90 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-[0_2px_8px_rgba(37,99,235,0.28)] shrink-0">
+              <FileCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm">Field Engineering & Prerequisite Clearance Hub</h3>
-              <p className="text-xs text-teal-200 mt-0.5">
+              <h3 className="font-bold text-sm text-slate-900">Field Engineering &amp; Prerequisite Clearance Hub</h3>
+              <p className="text-xs text-slate-600 mt-0.5">
                 Review submitted work assignments and authorize release clearance for downstream activities.
               </p>
             </div>
@@ -459,7 +459,7 @@ export const OverviewPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/work-allocation?status=SUBMITTED_FOR_REVIEW')}
-            className="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-navy-900 font-bold text-xs flex items-center gap-1.5 transition-colors"
+            className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-[0_2px_8px_rgba(37,99,235,0.25)] whitespace-nowrap shrink-0"
           >
             <span>Review Queue</span>
             <ArrowRight className="w-3.5 h-3.5" />

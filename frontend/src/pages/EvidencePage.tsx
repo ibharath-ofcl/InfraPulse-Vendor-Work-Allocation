@@ -387,7 +387,7 @@ export const EvidencePage: React.FC = () => {
                 setGpsStatus('VERIFIED');
               }
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-[#10243A] hover:bg-[#1B3550] text-white rounded-lg text-xs font-semibold shadow-sm transition-all"
+            className="flex items-center gap-2 px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold shadow-sm transition-all"
           >
             <Camera className="w-4 h-4 text-teal-400" />
             <span>Mobile Field Capture</span>
@@ -401,7 +401,7 @@ export const EvidencePage: React.FC = () => {
           <div>
             <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">Total Media Records</span>
             <div className="flex items-baseline gap-2 mt-1.5">
-              <span className="text-2xl font-bold text-[#10243A]">{evidenceList.length}</span>
+              <span className="text-2xl font-bold text-slate-900">{evidenceList.length}</span>
               <span className="text-[10px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">High Res</span>
             </div>
             <span className="text-xs text-ink-secondary mt-1 block truncate">Civil road & duct photography</span>
@@ -489,7 +489,7 @@ export const EvidencePage: React.FC = () => {
                   onClick={() => setStatusFilter(opt.value)}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap flex items-center gap-1.5 border ${
                     isSelected
-                      ? 'bg-[#10243A] text-white border-[#10243A] shadow-xs'
+                      ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
                       : 'bg-white text-ink-secondary border-surface-border hover:bg-slate-50 hover:text-ink-primary'
                   }`}
                 >
@@ -563,7 +563,7 @@ export const EvidencePage: React.FC = () => {
           </p>
           <button
             onClick={handleResetFilters}
-            className="px-4 py-2 bg-[#10243A] text-white rounded-lg text-xs font-semibold hover:bg-[#1B3550] shadow-sm flex items-center gap-1.5"
+            className="px-4 py-2 bg-[#2563EB] text-white rounded-lg text-xs font-semibold hover:bg-[#1B3550] shadow-sm flex items-center gap-1.5"
           >
             <FilterX className="w-3.5 h-3.5" />
             <span>Reset All Filters</span>
@@ -661,7 +661,7 @@ export const EvidencePage: React.FC = () => {
                 </div>
 
                 {/* Zone Name */}
-                <h4 className="font-bold text-sm text-[#10243A] line-clamp-1" title={item.workZoneName}>
+                <h4 className="font-bold text-sm text-slate-900 line-clamp-1" title={item.workZoneName}>
                   {item.workZoneName}
                 </h4>
                 
@@ -730,7 +730,7 @@ export const EvidencePage: React.FC = () => {
               </span>
               <button
                 onClick={() => setActivePreview(null)}
-                className="px-4 py-2 bg-[#10243A] text-white rounded-lg text-xs font-semibold hover:bg-[#1B3550] transition-colors"
+                className="px-4 py-2 bg-[#2563EB] text-white rounded-lg text-xs font-semibold hover:bg-[#1B3550] transition-colors"
               >
                 Close Audit
               </button>
@@ -966,7 +966,7 @@ export const EvidencePage: React.FC = () => {
                 type="button"
                 onClick={handleSubmitEvidence}
                 disabled={isSubmitting || !capturedImage || isScanning}
-                className="px-4 py-2 bg-[#10243A] text-white rounded-lg text-xs font-semibold hover:bg-[#1B3550] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 shadow-xs transition-colors"
+                className="px-4 py-2 bg-[#2563EB] text-white rounded-lg text-xs font-semibold hover:bg-[#1B3550] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 shadow-xs transition-colors"
               >
                 {isSubmitting ? (
                   <span>Uploading & Verifying...</span>

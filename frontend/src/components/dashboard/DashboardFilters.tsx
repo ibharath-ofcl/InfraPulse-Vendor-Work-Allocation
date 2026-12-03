@@ -72,7 +72,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-xl border border-surface-border shadow-card mb-6">
+    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.03)] mb-6">
       {/* Primary Bar */}
       <form onSubmit={handleApply} className="p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-1 min-w-[260px]">
@@ -84,7 +84,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
               placeholder="Search by assignment code, contractor name, work zone..."
               value={localFilters.search || ''}
               onChange={(e) => handleChange('search', e.target.value)}
-              className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-teal-500 font-medium text-ink-primary"
+              className="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 font-medium text-slate-900"
             />
           </div>
 
@@ -114,16 +114,16 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
               isOpen || activeCount > 0
-                ? 'bg-slate-100 text-navy-800 border-navy-800'
-                : 'bg-white text-ink-secondary border-slate-200 hover:bg-slate-50'
+                ? 'bg-blue-50 text-[#1D4ED8] border-blue-300'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
             }`}
           >
             <Filter className="w-3.5 h-3.5" />
             <span>Filters</span>
             {activeCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-teal-600 text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="w-4 h-4 rounded-full bg-[#2563EB] text-white text-[10px] font-bold flex items-center justify-center">
                 {activeCount}
               </span>
             )}
@@ -132,7 +132,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
 
           <button
             type="submit"
-            className="px-3.5 py-2 bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold rounded-lg shadow-sm transition-all"
+            className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold rounded-xl shadow-[0_2px_8px_rgba(37,99,235,0.24)] transition-all"
           >
             Apply
           </button>

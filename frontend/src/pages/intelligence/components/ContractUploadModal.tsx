@@ -227,7 +227,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-[#10243A]">Register Contract & BOQ Schedule</h3>
+              <h3 className="text-base sm:text-lg font-bold text-slate-900">Register Contract & BOQ Schedule</h3>
               <p className="text-xs text-ink-secondary mt-0.5">Project: <strong>{projectName}</strong></p>
             </div>
           </div>

@@ -63,7 +63,7 @@ export const UnauthorizedPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <button
             onClick={handleReturn}
-            className="w-full sm:w-auto px-5 py-2.5 bg-navy-900 hover:bg-navy-800 text-white rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-5 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Return to Assigned Workspace</span>

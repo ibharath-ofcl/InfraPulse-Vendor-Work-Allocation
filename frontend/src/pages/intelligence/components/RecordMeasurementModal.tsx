@@ -65,7 +65,7 @@ export const RecordMeasurementModal: React.FC<RecordMeasurementModalProps> = ({
               <Ruler className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-[#10243A]">Record Calibrated Physical Measurement</h3>
+              <h3 className="text-lg font-bold text-slate-900">Record Calibrated Physical Measurement</h3>
               <p className="text-xs text-ink-secondary mt-0.5">{evidenceLink.requirementCode}: {evidenceLink.requirementTitle}</p>
             </div>
           </div>
@@ -92,7 +92,7 @@ export const RecordMeasurementModal: React.FC<RecordMeasurementModalProps> = ({
             </div>
             <div className="flex justify-between text-ink-secondary">
               <span className="font-medium">Work Assignment:</span>
-              <span className="font-mono text-[#10243A] font-semibold">{evidenceLink.assignmentCode || 'General Project Scope'}</span>
+              <span className="font-mono text-slate-900 font-semibold">{evidenceLink.assignmentCode || 'General Project Scope'}</span>
             </div>
             <div className="flex justify-between text-ink-secondary">
               <span className="font-medium">Current Status:</span>

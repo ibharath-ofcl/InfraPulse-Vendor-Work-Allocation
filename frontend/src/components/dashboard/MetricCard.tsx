@@ -21,50 +21,50 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   subtitle,
   icon: Icon,
   trend,
-  accentColor = 'navy',
+  accentColor = 'blue',
   alertBadge,
   onClick,
 }) => {
-  const colorMap = {
-    teal: 'bg-[#13A89E]/10 text-[#0E827B] border-[#13A89E]/30',
-    emerald: 'bg-[#219653]/10 text-[#219653] border-[#219653]/30',
-    amber: 'bg-[#F5A623]/15 text-[#E0921B] border-[#F5A623]/30',
-    rose: 'bg-[#D64545]/10 text-[#D64545] border-[#D64545]/30',
-    blue: 'bg-[#24445F]/10 text-[#24445F] border-[#24445F]/30',
-    purple: 'bg-[#7C3AED]/10 text-[#7C3AED] border-[#7C3AED]/30',
-    navy: 'bg-[#10243A]/10 text-[#10243A] border-[#10243A]/20',
+  const tileColorMap = {
+    teal: 'bg-[#0EA5E9] text-white shadow-[0_2px_8px_rgba(14,165,233,0.28)]',
+    emerald: 'bg-[#10B981] text-white shadow-[0_2px_8px_rgba(16,185,129,0.28)]',
+    amber: 'bg-[#F59E0B] text-white shadow-[0_2px_8px_rgba(245,158,11,0.28)]',
+    rose: 'bg-[#EF4444] text-white shadow-[0_2px_8px_rgba(239,68,68,0.28)]',
+    blue: 'bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.28)]',
+    purple: 'bg-[#7C3AED] text-white shadow-[0_2px_8px_rgba(124,58,237,0.28)]',
+    navy: 'bg-[#4F46E5] text-white shadow-[0_2px_8px_rgba(79,70,229,0.28)]',
   }[accentColor];
 
   return (
     <div 
       onClick={onClick}
-      className={`bg-white rounded-xl p-4 sm:p-5 border border-[#DCE3E8] shadow-sm hover:shadow-md transition-all flex flex-col justify-between h-full group ${
-        onClick ? 'cursor-pointer hover:border-[#13A89E] hover:-translate-y-0.5 active:translate-y-0' : ''
+      className={`bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_6px_18px_rgba(37,99,235,0.08)] transition-all flex flex-col justify-between h-full group ${
+        onClick ? 'cursor-pointer hover:border-blue-300/90 hover:-translate-y-0.5 active:translate-y-0' : ''
       }`}
     >
       <div>
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[11px] font-bold text-[#718096] uppercase tracking-wider truncate flex-1" title={title}>
+          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate flex-1" title={title}>
             {title}
           </p>
-          <div className={`p-2 rounded-lg border shrink-0 transition-transform group-hover:scale-105 ${colorMap}`}>
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${tileColorMap}`}>
             <Icon className="w-4 h-4" />
           </div>
         </div>
 
         <div className="flex items-baseline gap-2 mt-3">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#10243A]">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
             {value}
           </h2>
           {alertBadge && (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200">
               {alertBadge}
             </span>
           )}
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-[#718096] mt-4 pt-3 border-t border-[#DCE3E8]/80">
+      <div className="flex items-center justify-between text-xs text-slate-500 mt-4 pt-3 border-t border-slate-100">
         <span className="truncate text-[11px] font-medium">{subtitle}</span>
         {trend && (
           <span className={`inline-flex items-center text-[11px] font-bold shrink-0 ml-2 ${trend.isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>

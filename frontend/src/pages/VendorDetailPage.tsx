@@ -177,7 +177,7 @@ export const VendorDetailPage: React.FC = () => {
           <p className="text-xs text-red-700 mb-4">{error || 'Vendor record not accessible under current session privileges.'}</p>
           <button
             onClick={() => navigate('/vendors')}
-            className="px-4 py-2 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800"
+            className="px-4 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold hover:bg-[#1D4ED8]"
           >
             Return to Vendors
           </button>
@@ -464,7 +464,7 @@ export const VendorDetailPage: React.FC = () => {
             <button
               type="submit"
               disabled={statusSubmitting}
-              className="px-4 py-1.5 bg-navy-900 text-white rounded-lg font-semibold hover:bg-navy-800 disabled:opacity-50"
+              className="px-4 py-1.5 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-semibold hover:bg-[#1D4ED8] disabled:opacity-50"
             >
               {statusSubmitting ? 'Updating...' : `Confirm ${targetStatus}`}
             </button>
@@ -633,7 +633,7 @@ export const VendorDetailPage: React.FC = () => {
             <button
               type="submit"
               disabled={editSubmitting}
-              className="px-4 py-1.5 bg-navy-900 text-white rounded-lg font-semibold hover:bg-navy-800 disabled:opacity-50"
+              className="px-4 py-1.5 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-semibold hover:bg-[#1D4ED8] disabled:opacity-50"
             >
               {editSubmitting ? 'Saving...' : 'Save Profile Changes'}
             </button>

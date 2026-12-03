@@ -41,8 +41,8 @@ export const MobileBottomNav: React.FC = () => {
               className={({ isActive }) => `
                 flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition-all duration-150 touch-target
                 ${isActive 
-                  ? 'text-[#10243A] font-bold scale-105' 
-                  : 'text-[#718096] hover:text-[#202B36] font-medium'
+                  ? 'text-[#2563EB] font-bold scale-105' 
+                  : 'text-slate-500 hover:text-slate-800 font-medium'
                 }
               `}
             >
@@ -50,13 +50,13 @@ export const MobileBottomNav: React.FC = () => {
                 <>
                   <div className={`p-1.5 rounded-lg transition-colors ${
                     isActive 
-                      ? 'bg-[#10243A] text-[#F5A623] shadow-sm' 
-                      : 'text-[#718096]'
+                      ? 'bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.3)]' 
+                      : 'text-slate-500'
                   }`}>
                     <Icon className="w-5 h-5" />
                   </div>
                   <span className={`text-[10px] tracking-tight mt-0.5 ${
-                    isActive ? 'font-bold text-[#10243A]' : 'font-medium text-[#718096]'
+                    isActive ? 'font-bold text-[#2563EB]' : 'font-medium text-slate-500'
                   }`}>
                     {item.label}
                   </span>

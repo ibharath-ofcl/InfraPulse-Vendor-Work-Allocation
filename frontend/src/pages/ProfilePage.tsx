@@ -428,8 +428,8 @@ export const ProfilePage: React.FC = () => {
         title="Operator Profile & Identity"
         subtitle="View your authenticated infrastructure credentials, assigned platform role, and active operational permissions."
         badge={
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#13A89E]/10 text-[#0E827B] border border-[#13A89E]/30 whitespace-nowrap shrink-0">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#13A89E]" />
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#2563EB]/10 text-[#0E827B] border border-[#13A89E]/30 whitespace-nowrap shrink-0">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB]" />
             <span>Cryptographically Verified Session</span>
           </div>
         }
@@ -438,7 +438,7 @@ export const ProfilePage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsEditModalOpen(true)}
-              className="px-3.5 py-2 text-xs font-semibold bg-[#13A89E] hover:bg-[#0E827B] text-white rounded-lg transition-colors flex items-center gap-2 shadow-sm whitespace-nowrap shrink-0"
+              className="px-3.5 py-2 text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg transition-colors flex items-center gap-2 shadow-sm whitespace-nowrap shrink-0"
               title="Edit Operator Profile Credentials"
             >
               <Pencil className="w-3.5 h-3.5" />
@@ -448,7 +448,7 @@ export const ProfilePage: React.FC = () => {
             <button
               type="button"
               onClick={handleResetDefaults}
-              className="px-3 py-2 text-xs font-semibold bg-white hover:bg-slate-50 text-[#10243A] border border-[#DCE3E8] rounded-lg transition-colors flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-900 border border-slate-200/90 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0"
               title="Reset to default Field QA credentials"
             >
               <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
@@ -468,14 +468,14 @@ export const ProfilePage: React.FC = () => {
       />
 
       {/* Real-time Platform Replication Live Beacon Banner */}
-      <div className="rounded-xl border border-teal-200 bg-gradient-to-r from-teal-50 via-slate-50 to-emerald-50/50 p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div className="rounded-xl border border-blue-200/90 bg-gradient-to-r from-blue-50/80 via-slate-50 to-indigo-50/50 p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div className="flex items-start md:items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#13A89E]/15 border border-[#13A89E]/30 flex items-center justify-center text-[#13A89E] shrink-0 mt-0.5 md:mt-0">
+          <div className="w-8 h-8 rounded-lg bg-[#2563EB]/15 border border-[#13A89E]/30 flex items-center justify-center text-[#2563EB] shrink-0 mt-0.5 md:mt-0">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[#10243A]">Real-Time Platform Replication Active</span>
+              <span className="text-xs font-bold text-slate-900">Real-Time Platform Replication Active</span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                 LIVE SYNC
@@ -489,18 +489,18 @@ export const ProfilePage: React.FC = () => {
 
         {/* Sync Target Status Indicators */}
         <div className="flex items-center gap-2 flex-wrap shrink-0">
-          <div className="px-2.5 py-1 rounded-md bg-white border border-[#DCE3E8] text-[11px] font-medium text-[#10243A] flex items-center gap-1.5 shadow-2xs">
+          <div className="px-2.5 py-1 rounded-md bg-white border border-slate-200/90 text-[11px] font-medium text-slate-900 flex items-center gap-1.5 shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-teal-500" />
             <span className="text-[10px] uppercase font-semibold text-slate-500">Navbar:</span>
             <span className="font-bold">{user?.fullName?.split(' ')[0] || 'Admin'}</span>
           </div>
-          <div className="px-2.5 py-1 rounded-md bg-white border border-[#DCE3E8] text-[11px] font-medium text-[#10243A] flex items-center gap-1.5 shadow-2xs">
+          <div className="px-2.5 py-1 rounded-md bg-white border border-slate-200/90 text-[11px] font-medium text-slate-900 flex items-center gap-1.5 shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
             <span className="text-[10px] uppercase font-semibold text-slate-500">Sidebar:</span>
             <span className="font-bold">{user?.role || 'FIELD_ENGINEER'}</span>
           </div>
-          <div className="px-2.5 py-1 rounded-md bg-white border border-[#DCE3E8] text-[11px] font-medium text-[#10243A] flex items-center gap-1.5 shadow-2xs">
-            <Shield className="w-3 h-3 text-[#13A89E]" />
+          <div className="px-2.5 py-1 rounded-md bg-white border border-slate-200/90 text-[11px] font-medium text-slate-900 flex items-center gap-1.5 shadow-2xs">
+            <Shield className="w-3 h-3 text-[#2563EB]" />
             <span className="text-[10px] uppercase font-semibold text-slate-500">Audit:</span>
             <span className="font-bold text-teal-700">SHA-256</span>
           </div>
@@ -538,21 +538,21 @@ export const ProfilePage: React.FC = () => {
         {/* Left Column: Operator Identity & Persona Controls (5 Columns) */}
         <div className="lg:col-span-5 space-y-6">
           {/* Operator Identity Card */}
-          <div className="bg-white rounded-xl border border-[#DCE3E8] p-6 shadow-sm space-y-6 relative overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm space-y-6 relative overflow-hidden">
             {/* Identity Header */}
-            <div className="flex items-start justify-between gap-4 pb-6 border-b border-[#DCE3E8]">
+            <div className="flex items-start justify-between gap-4 pb-6 border-b border-slate-200/90">
               <div className="flex items-start gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#13A89E] to-emerald-500 text-white border border-teal-300/40 flex items-center justify-center text-2xl font-black shadow-md shrink-0">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#2563EB] to-[#3B82F6] text-white border border-teal-300/40 flex items-center justify-center text-2xl font-black shadow-md shrink-0">
                   {user?.fullName?.charAt(0) || 'K'}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-lg font-bold text-[#10243A] truncate">{user?.fullName || 'Platform User'}</h2>
+                    <h2 className="text-lg font-bold text-slate-900 truncate">{user?.fullName || 'Platform User'}</h2>
                     <StatusBadge status={user?.status || 'ACTIVE'} />
                   </div>
                   <p className="text-xs text-[#718096] truncate mt-0.5">{user?.email || 'N/A'}</p>
-                  <div className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#13A89E]/15 text-[#0E827B] border border-[#13A89E]/30">
-                    <RoleIcon className="w-3.5 h-3.5 text-[#13A89E]" />
+                  <div className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#2563EB]/15 text-[#0E827B] border border-[#13A89E]/30">
+                    <RoleIcon className="w-3.5 h-3.5 text-[#2563EB]" />
                     <span>{user?.role || 'OPERATOR'}</span>
                   </div>
                 </div>
@@ -561,7 +561,7 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(true)}
-                className="p-1.5 rounded-lg border border-[#DCE3E8] hover:bg-slate-50 text-slate-600 hover:text-[#10243A] transition-colors"
+                className="p-1.5 rounded-lg border border-slate-200/90 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors"
                 title="Edit Identity Details"
               >
                 <Pencil className="w-4 h-4" />
@@ -569,28 +569,28 @@ export const ProfilePage: React.FC = () => {
             </div>
 
             {/* Department & Session Sync */}
-            <div className="p-3.5 rounded-lg bg-slate-50 border border-[#DCE3E8] text-xs space-y-2">
+            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/90 text-xs space-y-2">
               <div className="flex items-center justify-between text-[#718096]">
                 <span className="font-semibold uppercase tracking-wider text-[10px]">Department</span>
-                <span className="text-[#10243A] font-medium text-right max-w-[240px] truncate">
+                <span className="text-slate-900 font-medium text-right max-w-[240px] truncate">
                   {user?.department || 'Infrastructure Operations & Governance'}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[#718096] pt-2 border-t border-[#DCE3E8]/60">
+              <div className="flex items-center justify-between text-[#718096] pt-2 border-t border-slate-200/90/60">
                 <span className="font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-[#13A89E]" />
+                  <MapPin className="w-3 h-3 text-[#2563EB]" />
                   <span>Duty Station</span>
                 </span>
-                <span className="text-[#10243A] font-medium text-right max-w-[240px] truncate">
+                <span className="text-slate-900 font-medium text-right max-w-[240px] truncate">
                   {user?.dutyStation || 'Bengaluru Urban Corridor (HQ)'}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[#718096] pt-2 border-t border-[#DCE3E8]/60">
+              <div className="flex items-center justify-between text-[#718096] pt-2 border-t border-slate-200/90/60">
                 <span className="font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-[#13A89E]" />
+                  <Clock className="w-3 h-3 text-[#2563EB]" />
                   <span>Last Active Session</span>
                 </span>
-                <span className="text-[#10243A] font-medium">
+                <span className="text-slate-900 font-medium">
                   {user?.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : '20/11/2026, 9:36:38 AM'}
                 </span>
               </div>
@@ -598,31 +598,31 @@ export const ProfilePage: React.FC = () => {
 
             {/* Account Details Matrix */}
             <div className="space-y-3 text-xs">
-              <div className="p-3.5 rounded-lg bg-white border border-[#DCE3E8] space-y-1">
+              <div className="p-3.5 rounded-lg bg-white border border-slate-200/90 space-y-1">
                 <div className="flex items-center gap-2 text-[#718096]">
                   <Mail className="w-4 h-4 text-[#24445F]" />
                   <span className="font-semibold text-[11px] uppercase tracking-wider">Registered Email Address</span>
                 </div>
-                <p className="font-medium text-[#10243A] pl-6 break-all">{user?.email || 'field@infrapulse.gov.in'}</p>
+                <p className="font-medium text-slate-900 pl-6 break-all">{user?.email || 'field@infrapulse.gov.in'}</p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-white border border-[#DCE3E8] space-y-1">
+              <div className="p-3.5 rounded-lg bg-white border border-slate-200/90 space-y-1">
                 <div className="flex items-center gap-2 text-[#718096]">
                   <Phone className="w-4 h-4 text-[#24445F]" />
                   <span className="font-semibold text-[11px] uppercase tracking-wider">Emergency Contact Phone</span>
                 </div>
-                <p className="font-medium text-[#10243A] pl-6">{user?.phoneNumber || '+91 80 2297 5000'}</p>
+                <p className="font-medium text-slate-900 pl-6">{user?.phoneNumber || '+91 80 2297 5000'}</p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-white border border-[#DCE3E8] space-y-1">
+              <div className="p-3.5 rounded-lg bg-white border border-slate-200/90 space-y-1">
                 <div className="flex items-center gap-2 text-[#718096]">
                   <Key className="w-4 h-4 text-[#24445F]" />
                   <span className="font-semibold text-[11px] uppercase tracking-wider">Authentication Protocol</span>
                 </div>
-                <p className="font-medium text-[#10243A] pl-6">Stateless JWT + Rotating HttpOnly Cookies</p>
+                <p className="font-medium text-slate-900 pl-6">Stateless JWT + Rotating HttpOnly Cookies</p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-white border border-[#DCE3E8] space-y-1">
+              <div className="p-3.5 rounded-lg bg-white border border-slate-200/90 space-y-1">
                 <div className="flex items-center justify-between text-[#718096]">
                   <div className="flex items-center gap-2">
                     <User className="w-4 h-4 text-[#24445F]" />
@@ -631,7 +631,7 @@ export const ProfilePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleCopyId}
-                    className="flex items-center gap-1 text-[10px] text-[#13A89E] hover:text-[#0E827B] font-semibold"
+                    className="flex items-center gap-1 text-[10px] text-[#2563EB] hover:text-[#1D4ED8] font-semibold"
                     title="Copy Account ID"
                   >
                     {copiedId ? (
@@ -647,17 +647,17 @@ export const ProfilePage: React.FC = () => {
                     )}
                   </button>
                 </div>
-                <p className="font-mono text-[11px] text-[#10243A] pl-6 truncate select-all">{user?.id || 'usr-field_engineer'}</p>
+                <p className="font-mono text-[11px] text-slate-900 pl-6 truncate select-all">{user?.id || 'usr-field_engineer'}</p>
               </div>
             </div>
           </div>
 
           {/* Interactive Persona & Role Switcher */}
-          <div className="bg-white rounded-xl border border-[#DCE3E8] p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#DCE3E8]">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/90">
               <div>
-                <h3 className="text-sm font-bold text-[#10243A] flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#13A89E]" />
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-[#2563EB]" />
                   <span>Switch Operator Persona</span>
                 </h3>
                 <p className="text-[11px] text-[#718096] mt-0.5">
@@ -679,23 +679,23 @@ export const ProfilePage: React.FC = () => {
                       isSwitchingPersona ? 'opacity-70 pointer-events-none' : ''
                     } ${
                       isSelected
-                        ? 'bg-teal-50/70 border-[#13A89E] shadow-xs ring-1 ring-[#13A89E]/20'
-                        : 'bg-white hover:bg-slate-50 border-[#DCE3E8]'
+                        ? 'bg-blue-50/70 border-[#2563EB] shadow-xs ring-1 ring-blue-500/20'
+                        : 'bg-white hover:bg-slate-50 border-slate-200/90'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
                         isSelected 
-                          ? 'bg-[#10243A] text-teal-400 border-[#10243A]' 
+                          ? 'bg-[#10243A] text-teal-400 border-[#2563EB]' 
                           : 'bg-slate-100 text-slate-700 border-slate-200'
                       }`}>
                         <PIcon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <p className="text-xs font-bold text-[#10243A] truncate">{persona.name}</p>
+                          <p className="text-xs font-bold text-slate-900 truncate">{persona.name}</p>
                           {isSelected && (
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#13A89E] text-white">
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#2563EB] text-white">
                               CURRENT
                             </span>
                           )}
@@ -709,7 +709,7 @@ export const ProfilePage: React.FC = () => {
                         {persona.permCount} Perms
                       </span>
                       {isSelected ? (
-                        <CheckCircle2 className="w-4 h-4 text-[#13A89E]" />
+                        <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
                       ) : (
                         <span className="text-xs text-slate-400 group-hover:text-slate-600">
                           &rarr;
@@ -738,13 +738,13 @@ export const ProfilePage: React.FC = () => {
         {/* Right Column: Operational Mandate, Permissions & Audit Activity (7 Columns) */}
         <div className="lg:col-span-7 space-y-6">
           {/* Operational Mandate Card */}
-          <div className="bg-white rounded-xl border border-[#DCE3E8] p-6 shadow-sm space-y-4">
-            <div className="flex items-center gap-3 pb-3 border-b border-[#DCE3E8]">
-              <div className="w-9 h-9 rounded-lg bg-[#13A89E]/10 border border-[#13A89E]/30 flex items-center justify-center text-[#13A89E]">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm space-y-4">
+            <div className="flex items-center gap-3 pb-3 border-b border-slate-200/90">
+              <div className="w-9 h-9 rounded-lg bg-[#2563EB]/10 border border-[#13A89E]/30 flex items-center justify-center text-[#2563EB]">
                 <RoleIcon className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#10243A]">{roleConfig.title}</h3>
+                <h3 className="text-sm font-bold text-slate-900">{roleConfig.title}</h3>
                 <p className="text-xs text-[#718096]">Municipal Infrastructure Operational Mandate</p>
               </div>
             </div>
@@ -764,10 +764,10 @@ export const ProfilePage: React.FC = () => {
                     key={sc.path}
                     type="button"
                     onClick={() => navigate(sc.path)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-[#10243A] text-[#10243A] hover:text-white border border-[#DCE3E8] text-xs font-semibold transition-all group"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-[#2563EB] text-slate-900 hover:text-white border border-slate-200/90 text-xs font-semibold transition-all group"
                   >
                     <span>{sc.label}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#13A89E] group-hover:translate-x-0.5 transition-transform" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#2563EB] group-hover:translate-x-0.5 transition-transform" />
                   </button>
                 ))}
               </div>
@@ -775,15 +775,15 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           {/* Active Assigned Permissions Card with Search & Filtering */}
-          <div className="bg-white rounded-xl border border-[#DCE3E8] p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#DCE3E8]">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/90">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#13A89E]" />
-                <h3 className="text-sm font-bold text-[#10243A] uppercase tracking-wider">
+                <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
                   Active Assigned Permissions
                 </h3>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#13A89E]/15 text-[#0E827B] border border-[#13A89E]/30">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#2563EB]/15 text-[#0E827B] border border-[#13A89E]/30">
                 {permissions.length} Granted
               </span>
             </div>
@@ -797,7 +797,7 @@ export const ProfilePage: React.FC = () => {
                   value={permSearch}
                   onChange={(e) => setPermSearch(e.target.value)}
                   placeholder="Filter permissions (e.g., VIEW, APPROVE, WORK)..."
-                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#DCE3E8] outline-none focus:border-[#13A89E] text-[#10243A]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200/90 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 text-slate-900"
                 />
                 {permSearch && (
                   <button 
@@ -819,8 +819,8 @@ export const ProfilePage: React.FC = () => {
                     onClick={() => setPermCategoryFilter(cat)}
                     className={`px-2.5 py-1 text-[10px] font-semibold rounded-md border transition-colors shrink-0 ${
                       permCategoryFilter === cat
-                        ? 'bg-[#10243A] text-white border-[#10243A]'
-                        : 'bg-slate-50 text-slate-600 border-[#DCE3E8] hover:bg-slate-100'
+                        ? 'bg-[#2563EB] text-white border-[#2563EB]'
+                        : 'bg-slate-50 text-slate-600 border-slate-200/90 hover:bg-slate-100'
                     }`}
                   >
                     {cat}
@@ -837,11 +837,11 @@ export const ProfilePage: React.FC = () => {
                   return (
                     <div 
                       key={perm} 
-                      className="p-3 rounded-lg border border-[#DCE3E8] bg-slate-50/60 hover:bg-slate-50 flex items-start gap-2.5 text-xs transition-colors"
+                      className="p-3 rounded-lg border border-slate-200/90 bg-slate-50/60 hover:bg-slate-50 flex items-start gap-2.5 text-xs transition-colors"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[#13A89E] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
                       <div className="min-w-0 flex-1">
-                        <p className="font-mono text-[11px] font-bold text-[#10243A] truncate" title={perm}>
+                        <p className="font-mono text-[11px] font-bold text-slate-900 truncate" title={perm}>
                           {perm}
                         </p>
                         <p className="text-[10px] text-slate-600 font-medium mt-0.5">
@@ -855,7 +855,7 @@ export const ProfilePage: React.FC = () => {
                   );
                 })
               ) : (
-                <div className="col-span-2 text-center py-6 text-slate-500 text-xs bg-slate-50 rounded-lg border border-dashed border-[#DCE3E8]">
+                <div className="col-span-2 text-center py-6 text-slate-500 text-xs bg-slate-50 rounded-lg border border-dashed border-slate-200/90">
                   No permissions matching &ldquo;{permSearch}&rdquo; in category {permCategoryFilter}
                 </div>
               )}
@@ -863,18 +863,18 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           {/* Recent Operator Audit Activities */}
-          <div className="bg-white rounded-xl border border-[#DCE3E8] p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#DCE3E8]">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/90">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#13A89E]" />
-                <h3 className="text-sm font-bold text-[#10243A] uppercase tracking-wider">
+                <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
                   Recent Cryptographic Audit Trail
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => navigate('/audit-trail')}
-                className="text-xs font-semibold text-[#13A89E] hover:text-[#0E827B] flex items-center gap-1"
+                className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-1"
               >
                 <span>View Full Ledger</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -884,13 +884,13 @@ export const ProfilePage: React.FC = () => {
             <div className="space-y-2">
               {recentOperatorAuditEvents.length > 0 ? (
                 recentOperatorAuditEvents.map((evt) => (
-                  <div key={evt.id} className="p-3 rounded-lg bg-slate-50/70 border border-[#DCE3E8] text-xs flex items-start justify-between gap-3">
+                  <div key={evt.id} className="p-3 rounded-lg bg-slate-50/70 border border-slate-200/90 text-xs flex items-start justify-between gap-3">
                     <div className="space-y-0.5 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] font-bold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
+                        <span className="font-mono text-[10px] font-bold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded border border-blue-200/90">
                           {evt.eventCode}
                         </span>
-                        <span className="font-semibold text-[#10243A] truncate">{evt.eventType}</span>
+                        <span className="font-semibold text-slate-900 truncate">{evt.eventType}</span>
                       </div>
                       <p className="text-[11px] text-slate-600 line-clamp-1">{evt.description}</p>
                       <p className="text-[10px] text-slate-400 font-mono truncate">
@@ -915,15 +915,15 @@ export const ProfilePage: React.FC = () => {
       {/* Edit Profile Modal Dialog */}
       {isEditModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-2xl border border-[#DCE3E8] shadow-2xl max-w-lg w-full overflow-hidden">
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl max-w-lg w-full overflow-hidden">
             {/* Modal Header */}
-            <div className="px-6 py-4 bg-slate-50 border-b border-[#DCE3E8] flex items-center justify-between">
+            <div className="px-6 py-4 bg-slate-50 border-b border-slate-200/90 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#13A89E]/15 border border-[#13A89E]/30 flex items-center justify-center text-[#13A89E]">
+                <div className="w-8 h-8 rounded-lg bg-[#2563EB]/15 border border-[#13A89E]/30 flex items-center justify-center text-[#2563EB]">
                   <Pencil className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#10243A]">Edit Operator Credentials</h3>
+                  <h3 className="text-sm font-bold text-slate-900">Edit Operator Credentials</h3>
                   <p className="text-[11px] text-[#718096]">Modify identity details; changes replicate across platform</p>
                 </div>
               </div>
@@ -939,7 +939,7 @@ export const ProfilePage: React.FC = () => {
             {/* Modal Form */}
             <form onSubmit={handleSaveProfile} className="p-6 space-y-4 text-xs">
               <div>
-                <label className="block font-semibold text-[#10243A] mb-1">
+                <label className="block font-semibold text-slate-900 mb-1">
                   Full Operator Name *
                 </label>
                 <input
@@ -947,14 +947,14 @@ export const ProfilePage: React.FC = () => {
                   required
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DCE3E8] outline-none focus:border-[#13A89E] text-[#10243A]"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200/90 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 text-slate-900"
                   placeholder="e.g. Kavita Reddy (Field QA)"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold text-[#10243A] mb-1">
+                  <label className="block font-semibold text-slate-900 mb-1">
                     Registered Email *
                   </label>
                   <input
@@ -962,60 +962,60 @@ export const ProfilePage: React.FC = () => {
                     required
                     value={formEmail}
                     onChange={(e) => setFormEmail(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DCE3E8] outline-none focus:border-[#13A89E] text-[#10243A]"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200/90 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 text-slate-900"
                     placeholder="e.g. field@infrapulse.gov.in"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#10243A] mb-1">
+                  <label className="block font-semibold text-slate-900 mb-1">
                     Emergency Phone
                   </label>
                   <input
                     type="text"
                     value={formPhone}
                     onChange={(e) => setFormPhone(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DCE3E8] outline-none focus:border-[#13A89E] text-[#10243A]"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200/90 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 text-slate-900"
                     placeholder="e.g. +91 80 2297 5000"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-[#10243A] mb-1">
+                <label className="block font-semibold text-slate-900 mb-1">
                   Operational Department
                 </label>
                 <input
                   type="text"
                   value={formDepartment}
                   onChange={(e) => setFormDepartment(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DCE3E8] outline-none focus:border-[#13A89E] text-[#10243A]"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200/90 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 text-slate-900"
                   placeholder="e.g. Infrastructure Operations & Governance"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold text-[#10243A] mb-1">
+                  <label className="block font-semibold text-slate-900 mb-1">
                     Assigned Duty Station
                   </label>
                   <input
                     type="text"
                     value={formDutyStation}
                     onChange={(e) => setFormDutyStation(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DCE3E8] outline-none focus:border-[#13A89E] text-[#10243A]"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200/90 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 text-slate-900"
                     placeholder="e.g. Bengaluru Urban Corridor (HQ)"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#10243A] mb-1">
+                  <label className="block font-semibold text-slate-900 mb-1">
                     Operational Status
                   </label>
                   <select
                     value={formStatus}
                     onChange={(e) => setFormStatus(e.target.value as UserStatus)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DCE3E8] outline-none focus:border-[#13A89E] text-[#10243A] bg-white"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200/90 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 text-slate-900 bg-white"
                   >
                     <option value="ACTIVE">ACTIVE (Operational)</option>
                     <option value="INACTIVE">INACTIVE (Standby)</option>
@@ -1024,7 +1024,7 @@ export const ProfilePage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-3 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 text-[11px] flex items-start gap-2">
+              <div className="p-3 rounded-lg bg-teal-50 border border-blue-200/90 text-teal-900 text-[11px] flex items-start gap-2">
                 <ShieldCheck className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
                 <p>
                   Saving writes to your local storage session and computes a new SHA-256 hash block for the Centralized Compliance Audit Ledger. Top Navbar &amp; Sidebar will reflect changes immediately.
@@ -1036,14 +1036,14 @@ export const ProfilePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-[#DCE3E8] text-slate-700 hover:bg-slate-50 font-semibold"
+                  className="px-4 py-2 rounded-lg border border-slate-200/90 text-slate-700 hover:bg-slate-50 font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-lg bg-[#13A89E] hover:bg-[#0E827B] text-white font-semibold flex items-center gap-2 shadow-sm disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold flex items-center gap-2 shadow-sm disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{isSubmitting ? 'Saving...' : 'Save & Replicate Identity'}</span>

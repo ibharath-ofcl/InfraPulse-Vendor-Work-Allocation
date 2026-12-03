@@ -18,7 +18,7 @@ export const NotFoundPage: React.FC = () => {
         </p>
         <NavLink
           to="/overview"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800 transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold hover:bg-[#1D4ED8] transition-colors shadow-sm"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Return to Command Center</span>

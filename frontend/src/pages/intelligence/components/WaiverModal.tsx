@@ -55,7 +55,7 @@ export const WaiverModal: React.FC<WaiverModalProps> = ({
               <ShieldAlert className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-[#10243A]">Authorize Contract Specification Waiver</h3>
+              <h3 className="text-lg font-bold text-slate-900">Authorize Contract Specification Waiver</h3>
               <p className="text-xs text-ink-secondary mt-0.5">{evidenceLink.requirementCode}: {evidenceLink.requirementTitle}</p>
             </div>
           </div>

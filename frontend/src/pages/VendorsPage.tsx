@@ -195,7 +195,7 @@ export const VendorsPage: React.FC = () => {
           canCreate ? (
             <button
               onClick={handleOpenRegisterModal}
-              className="flex items-center gap-2 px-3.5 py-2 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800 transition-all shadow-sm"
+              className="flex items-center gap-2 px-3.5 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold hover:bg-[#1D4ED8] transition-all shadow-sm"
             >
               <Plus className="w-4 h-4 text-teal-400" />
               <span>Register Vendor</span>
@@ -545,7 +545,7 @@ export const VendorsPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-1.5 bg-navy-900 text-white rounded-lg font-semibold hover:bg-navy-800 disabled:opacity-50"
+              className="px-4 py-1.5 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-semibold hover:bg-[#1D4ED8] disabled:opacity-50"
             >
               {submitting ? 'Registering...' : 'Register Contractor'}
             </button>

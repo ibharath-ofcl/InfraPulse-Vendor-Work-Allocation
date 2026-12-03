@@ -275,17 +275,17 @@ export const IntelligenceSuitePage: React.FC = () => {
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white border border-surface-border p-5 sm:p-6 rounded-2xl shadow-card">
         <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-teal-50 border border-teal-200/80 rounded-xl text-teal-600 shadow-xs shrink-0">
+            <div className="p-2.5 bg-[#2563EB] rounded-xl text-white shadow-[0_2px_8px_rgba(37,99,235,0.28)] shrink-0">
               <Sparkles className="w-6 h-6" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-[#10243A] tracking-tight">InfraPulse Intelligence Suite</h1>
-                <span className="px-2.5 py-0.5 text-[10px] uppercase font-bold tracking-wide bg-teal-50 text-teal-700 border border-teal-200 rounded-full shadow-xs whitespace-nowrap shrink-0">
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">InfraPulse Intelligence Suite</h1>
+                <span className="px-2.5 py-0.5 text-[10px] uppercase font-bold tracking-wide bg-blue-50 text-[#1D4ED8] border border-blue-200 rounded-full shadow-2xs whitespace-nowrap shrink-0">
                   Triple-Engine AI
                 </span>
               </div>
-              <p className="text-xs text-ink-secondary mt-0.5 font-medium">
+              <p className="text-xs text-slate-600 mt-0.5 font-medium">
                 Connected Contract Extraction + Computer Vision Defect Recurrence + Predictive Risk Engine
               </p>
             </div>
@@ -294,8 +294,8 @@ export const IntelligenceSuitePage: React.FC = () => {
 
         <div className="flex flex-wrap xl:flex-nowrap items-center gap-2.5 shrink-0">
           {/* Project Selector */}
-          <div className="flex items-center gap-2 bg-slate-50 border border-surface-border rounded-xl px-3 py-2 min-w-[220px] max-w-[300px] shadow-xs">
-            <Building2 className="w-4 h-4 text-teal-600 shrink-0" />
+          <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-w-[220px] max-w-[300px] shadow-2xs">
+            <Building2 className="w-4 h-4 text-[#2563EB] shrink-0" />
             <select
               value={selectedProjectId}
               onChange={(e) => {
@@ -303,10 +303,10 @@ export const IntelligenceSuitePage: React.FC = () => {
                 setSelectedProjectId(e.target.value);
                 setSelectedProjectName(p?.projectName || p?.name || 'Project');
               }}
-              className="bg-transparent text-xs font-semibold text-ink-primary focus:outline-hidden w-full cursor-pointer truncate"
+              className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-hidden w-full cursor-pointer truncate"
             >
               {projects.map((p) => (
-                <option key={p.id} value={p.id} className="bg-white text-ink-primary">
+                <option key={p.id} value={p.id} className="bg-white text-slate-800">
                   {p.projectName || p.name}
                 </option>
               ))}
@@ -316,17 +316,17 @@ export const IntelligenceSuitePage: React.FC = () => {
           <button
             onClick={handleEvaluateRisk}
             disabled={loading}
-            className="px-3.5 py-2 bg-white hover:bg-slate-50 text-ink-primary rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-surface-border shadow-xs cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+            className="px-3.5 py-2 bg-white hover:bg-blue-50/50 text-slate-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200 hover:border-blue-300 shadow-2xs cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-teal-600 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] ${loading ? 'animate-spin' : ''}`} />
             <span>Evaluate Project Risk</span>
           </button>
 
           <button
             onClick={() => setIsContractModalOpen(true)}
-            className="px-4 py-2 bg-[#10243A] hover:bg-[#1B3550] text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer whitespace-nowrap shrink-0"
+            className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-[0_2px_8px_rgba(37,99,235,0.28)] cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Upload className="w-3.5 h-3.5 text-teal-300" />
+            <Upload className="w-3.5 h-3.5 text-blue-100" />
             <span>Upload Contract / BOQ</span>
           </button>
         </div>
@@ -346,17 +346,17 @@ export const IntelligenceSuitePage: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-[#10243A] text-white shadow-sm'
-                  : 'text-ink-secondary hover:text-ink-primary hover:bg-slate-100/80'
+                  ? 'bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.25)]'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-teal-300' : 'text-slate-400'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-blue-100' : 'text-slate-400'}`} />
               <span>{tab.label}</span>
               {tab.count !== undefined && tab.count > 0 && (
                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                  isActive ? 'bg-teal-400 text-navy-950' : 'bg-slate-100 text-slate-700'
+                  isActive ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700'
                 }`}>
                   {tab.count}
                 </span>
@@ -380,7 +380,7 @@ export const IntelligenceSuitePage: React.FC = () => {
               </div>
               <div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-black text-[#10243A] tracking-tight">
+                  <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                     {requirements.length > 0 
                       ? `${(Math.round((requirements.filter(r => r.approvalStatus === 'APPROVED').length / requirements.length) * 100 * 10) / 10).toFixed(1)}%` 
                       : (complianceSummary ? `${complianceSummary.overallCompliancePercentage.toFixed(1)}%` : '85.0%')}
@@ -413,7 +413,7 @@ export const IntelligenceSuitePage: React.FC = () => {
               </div>
               <div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-black text-[#10243A] tracking-tight">{defects.length}</span>
+                  <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{defects.length}</span>
                   <span className="text-[11px] text-amber-700 font-bold px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200">
                     {defects.filter((d) => d.status !== 'RESOLVED').length} Unresolved
                   </span>
@@ -433,7 +433,7 @@ export const IntelligenceSuitePage: React.FC = () => {
               </div>
               <div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-black text-[#10243A] tracking-tight">
+                  <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                     {defects.length > 0
                       ? `${((defects.filter((d) => d.recurring).length * 100) / defects.length).toFixed(1)}%`
                       : '0.0%'}
@@ -455,7 +455,7 @@ export const IntelligenceSuitePage: React.FC = () => {
               </div>
               <div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-black text-[#10243A] tracking-tight">
+                  <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                     {riskAssessment ? riskAssessment.overallScore : 35.0} / 100
                   </span>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold ${riskBadge(riskAssessment?.overallRiskLevel || 'LOW')}`}>
@@ -472,7 +472,7 @@ export const IntelligenceSuitePage: React.FC = () => {
           {/* Connected Flow Banner */}
           <div className="p-5 sm:p-6 bg-gradient-to-r from-blue-50/80 via-slate-50 to-teal-50/50 border border-blue-200/80 rounded-2xl shadow-card flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="space-y-1.5 max-w-3xl">
-              <h3 className="text-sm sm:text-base font-bold text-[#10243A] flex items-center gap-2.5">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2.5">
                 <div className="p-1.5 rounded-lg bg-blue-100 text-blue-700 border border-blue-200">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
@@ -497,7 +497,7 @@ export const IntelligenceSuitePage: React.FC = () => {
             <div className="bg-white border border-surface-border rounded-2xl p-5 sm:p-6 flex flex-col justify-between min-h-[260px] shadow-card">
               <div>
                 <div className="flex items-center justify-between pb-3.5 border-b border-surface-border mb-4">
-                  <h3 className="text-sm font-bold text-[#10243A] flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-500" />
                     Recent Infrastructure Defects
                   </h3>
@@ -556,7 +556,7 @@ export const IntelligenceSuitePage: React.FC = () => {
             <div className="bg-white border border-surface-border rounded-2xl p-5 sm:p-6 flex flex-col justify-between min-h-[260px] shadow-card">
               <div>
                 <div className="flex items-center justify-between pb-3.5 border-b border-surface-border mb-4">
-                  <h3 className="text-sm font-bold text-[#10243A] flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                     <TrendingUp className="w-4 h-4 text-rose-500" />
                     Predictive Risk Alerts
                   </h3>
@@ -618,7 +618,7 @@ export const IntelligenceSuitePage: React.FC = () => {
           <div className="bg-white border border-surface-border rounded-xl p-5 space-y-4 shadow-card">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-[#10243A]">Registered Contracts & BOQ Schedules</h3>
+                <h3 className="text-sm font-bold text-slate-900">Registered Contracts & BOQ Schedules</h3>
                 <p className="text-xs text-ink-secondary">Contracts parsed by Document Extractor Engine</p>
               </div>
               <button
@@ -675,7 +675,7 @@ export const IntelligenceSuitePage: React.FC = () => {
           <div className="bg-white border border-surface-border rounded-xl p-5 space-y-4 shadow-card">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-[#10243A]">Extracted Quality Requirements & Specifications</h3>
+                <h3 className="text-sm font-bold text-slate-900">Extracted Quality Requirements & Specifications</h3>
                 <p className="text-xs text-ink-secondary">Structured parameters extracted from contracts requiring verification</p>
               </div>
               <span className="text-xs text-ink-secondary font-semibold">
@@ -772,7 +772,7 @@ export const IntelligenceSuitePage: React.FC = () => {
             <div className="bg-white border border-surface-border rounded-xl p-5 space-y-4 shadow-card">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-[#10243A]">
+                  <h3 className="text-sm font-bold text-slate-900">
                     Evidence & Measurement Records for {selectedRequirement.requirementCode}
                   </h3>
                   <p className="text-xs text-ink-secondary">{selectedRequirement.title}</p>
@@ -863,7 +863,7 @@ export const IntelligenceSuitePage: React.FC = () => {
             <div className="bg-white border border-surface-border rounded-xl p-5 space-y-3 shadow-card">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-[#10243A] flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                     <Users className="w-4 h-4 text-teal-600" />
                     Vendor Quality Scorecard: {vendorScorecard.vendorName}
                   </h3>
@@ -882,7 +882,7 @@ export const IntelligenceSuitePage: React.FC = () => {
                 </div>
                 <div className="p-3.5 bg-slate-50 rounded-xl border border-surface-border">
                   <span className="text-ink-secondary text-[11px] block font-semibold">Total Defects Flagged</span>
-                  <span className="text-lg font-black text-[#10243A]">{vendorScorecard.totalDefectsReported}</span>
+                  <span className="text-lg font-black text-slate-900">{vendorScorecard.totalDefectsReported}</span>
                 </div>
                 <div className="p-3.5 bg-slate-50 rounded-xl border border-surface-border">
                   <span className="text-ink-secondary text-[11px] block font-semibold">Average Resolution Time</span>
@@ -896,7 +896,7 @@ export const IntelligenceSuitePage: React.FC = () => {
           <div className="bg-white border border-surface-border rounded-xl p-5 space-y-4 shadow-card">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-[#10243A]">Infrastructure Defect Inventory</h3>
+                <h3 className="text-sm font-bold text-slate-900">Infrastructure Defect Inventory</h3>
                 <p className="text-xs text-ink-secondary">Classified using computer vision and historical recurrence engine</p>
               </div>
               <span className="text-xs text-ink-secondary font-semibold">
@@ -984,7 +984,7 @@ export const IntelligenceSuitePage: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-bold text-[#10243A]">
+                    <h3 className="text-sm font-bold text-slate-900">
                       Comprehensive Project Risk Assessment: {riskAssessment.assessmentCode}
                     </h3>
                     <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${riskBadge(riskAssessment.overallRiskLevel)}`}>
@@ -1042,7 +1042,7 @@ export const IntelligenceSuitePage: React.FC = () => {
           <div className="bg-white border border-surface-border rounded-xl p-5 space-y-4 shadow-card">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-[#10243A]">Actionable Predictive Risk Alerts</h3>
+                <h3 className="text-sm font-bold text-slate-900">Actionable Predictive Risk Alerts</h3>
                 <p className="text-xs text-ink-secondary font-medium">Structured explainability with root cause, operational impact, and prescriptive actions</p>
               </div>
               <span className="text-xs text-ink-secondary font-semibold">
@@ -1066,7 +1066,7 @@ export const IntelligenceSuitePage: React.FC = () => {
                         {a.riskLevel}
                       </span>
                       <span className="text-xs text-ink-secondary font-semibold">{a.riskCategory.replace(/_/g, ' ')}</span>
-                      <span className="font-bold text-[#10243A] text-sm">{a.title}</span>
+                      <span className="font-bold text-slate-900 text-sm">{a.title}</span>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">

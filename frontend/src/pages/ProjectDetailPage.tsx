@@ -284,7 +284,7 @@ export const ProjectDetailPage: React.FC = () => {
           <p className="text-xs text-red-700 mb-4">{error || 'Project record does not exist or access is restricted by policy.'}</p>
           <button
             onClick={() => navigate('/projects')}
-            className="px-4 py-2 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800"
+            className="px-4 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold hover:bg-[#1D4ED8]"
           >
             Return to Projects
           </button>
@@ -349,7 +349,7 @@ export const ProjectDetailPage: React.FC = () => {
             {canManage && (
               <button
                 onClick={handleOpenAssociateModal}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800 transition-all shadow-sm"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold hover:bg-[#1D4ED8] transition-all shadow-sm"
               >
                 <Plus className="w-3.5 h-3.5 text-teal-400" />
                 <span>Associate Vendor</span>
@@ -698,7 +698,7 @@ export const ProjectDetailPage: React.FC = () => {
             <button
               type="submit"
               disabled={statusSubmitting}
-              className="px-4 py-1.5 bg-navy-900 text-white rounded-lg font-semibold hover:bg-navy-800 disabled:opacity-50"
+              className="px-4 py-1.5 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-semibold hover:bg-[#1D4ED8] disabled:opacity-50"
             >
               {statusSubmitting ? 'Updating...' : 'Commit Status Change'}
             </button>
@@ -743,7 +743,7 @@ export const ProjectDetailPage: React.FC = () => {
             <button
               type="submit"
               disabled={assignSubmitting || availableManagers.length === 0}
-              className="px-4 py-1.5 bg-navy-900 text-white rounded-lg font-semibold hover:bg-navy-800 disabled:opacity-50"
+              className="px-4 py-1.5 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-semibold hover:bg-[#1D4ED8] disabled:opacity-50"
             >
               {assignSubmitting ? 'Assigning...' : 'Assign Manager'}
             </button>
@@ -798,7 +798,7 @@ export const ProjectDetailPage: React.FC = () => {
             <button
               type="submit"
               disabled={associateSubmitting || activeVendors.length === 0}
-              className="px-4 py-1.5 bg-navy-900 text-white rounded-lg font-semibold hover:bg-navy-800 disabled:opacity-50"
+              className="px-4 py-1.5 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-semibold hover:bg-[#1D4ED8] disabled:opacity-50"
             >
               {associateSubmitting ? 'Associating...' : 'Confirm Association'}
             </button>
@@ -967,7 +967,7 @@ export const ProjectDetailPage: React.FC = () => {
             <button
               type="submit"
               disabled={editSubmitting}
-              className="px-4 py-1.5 bg-navy-900 text-white rounded-lg font-semibold hover:bg-navy-800 disabled:opacity-50"
+              className="px-4 py-1.5 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-semibold hover:bg-[#1D4ED8] disabled:opacity-50"
             >
               {editSubmitting ? 'Saving...' : 'Save Updates'}
             </button>

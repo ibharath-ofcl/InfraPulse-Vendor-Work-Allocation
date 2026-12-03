@@ -292,7 +292,7 @@ export const UserManagementPage: React.FC = () => {
                 setActionError(null);
                 setAddModalOpen(true);
               }}
-              className="px-4 py-2 text-xs font-semibold bg-navy-900 hover:bg-navy-800 text-white rounded-lg transition-all shadow-sm flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg transition-all shadow-sm flex items-center gap-1.5"
             >
               <UserPlus className="w-4 h-4 text-teal-400" />
               <span>Provision User</span>
@@ -667,7 +667,7 @@ export const UserManagementPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 text-xs bg-navy-900 hover:bg-navy-800 text-white rounded-lg font-medium shadow-sm disabled:opacity-50 transition-colors"
+              className="px-4 py-2 text-xs bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-medium shadow-sm disabled:opacity-50 transition-colors"
             >
               {submitting ? 'Creating User...' : 'Provision User'}
             </button>
@@ -720,7 +720,7 @@ export const UserManagementPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 text-xs bg-navy-900 hover:bg-navy-800 text-white rounded-lg font-medium disabled:opacity-50 transition-colors"
+              className="px-4 py-2 text-xs bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-medium disabled:opacity-50 transition-colors"
             >
               {submitting ? 'Updating...' : 'Save Role Assignment'}
             </button>
@@ -767,7 +767,7 @@ export const UserManagementPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 text-xs bg-navy-900 hover:bg-navy-800 text-white rounded-lg font-medium disabled:opacity-50 transition-colors"
+              className="px-4 py-2 text-xs bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-medium disabled:opacity-50 transition-colors"
             >
               {submitting ? 'Updating...' : 'Save Status'}
             </button>

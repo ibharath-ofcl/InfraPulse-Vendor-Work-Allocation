@@ -47,17 +47,25 @@ export default {
           600: '#0E827B',
           700: '#0f766e',
         },
+        brand: {
+          50: '#EFF6FF',
+          100: '#DBEAFE',
+          200: '#BFDBFE',
+          500: '#3B82F6',
+          600: '#2563EB',
+          700: '#1D4ED8',
+        },
         surface: {
-          canvas: '#F3F5F6', // Soft Concrete
-          main: '#F3F5F6',   // Soft Concrete
-          card: '#FFFFFF',   // Surface White
-          border: '#DCE3E8', // Enterprise Border
-          hover: '#EAEFF2',
+          canvas: '#F4F6FA', // Clean Light Portal Canvas
+          main: '#F4F6FA',   // Clean Light Portal Canvas
+          card: '#FFFFFF',   // Crisp White Card
+          border: '#E2E8F0', // Hairline Slate Border
+          hover: '#F1F5F9',
         },
         ink: {
-          primary: '#202B36',   // Charcoal
-          secondary: '#718096', // Muted Text
-          muted: '#8C9BAE',
+          primary: '#0F172A',   // Crisp Slate 900
+          secondary: '#475569', // Slate 600
+          muted: '#64748B',     // Slate 500
         },
         status: {
           success: '#219653',

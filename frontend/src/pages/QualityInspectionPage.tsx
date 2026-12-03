@@ -341,7 +341,7 @@ export const QualityInspectionPage: React.FC = () => {
                   onClick={() => setStatusFilter('ALL')}
                   className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                     statusFilter === 'ALL'
-                      ? 'bg-navy-900 text-white font-semibold'
+                      ? 'bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-semibold'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >

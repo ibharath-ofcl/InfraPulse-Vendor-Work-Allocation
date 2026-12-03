@@ -177,13 +177,13 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
   return (
     <PageContainer className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#DCE3E8] pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/90 pb-5">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-orange-50 border border-orange-200 rounded-xl text-orange-700 shadow-2xs">
             <Wrench className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-[#10243A] tracking-tight">
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
               Vendor Remediation & Rework Portal
             </h1>
             <p className="text-sm text-slate-600 mt-0.5">
@@ -195,9 +195,9 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
         <button
           onClick={() => fetchMyActions()}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-[#10243A] border border-[#DCE3E8] hover:border-slate-400 rounded-xl text-xs font-semibold transition shadow-xs cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-900 border border-slate-200/90 hover:border-slate-400 rounded-xl text-xs font-semibold transition shadow-xs cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#13A89E]' : 'text-slate-500'}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#2563EB]' : 'text-slate-500'}`} />
           <span>Refresh Notices</span>
         </button>
       </div>
@@ -218,9 +218,9 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
       {/* Rework Notices List */}
       <div className="space-y-4">
         {loading ? (
-          <div className="p-12 text-center text-slate-500 flex flex-col items-center justify-center gap-3 bg-white border border-[#DCE3E8] rounded-xl shadow-xs">
-            <RefreshCw className="w-8 h-8 text-[#13A89E] animate-spin" />
-            <span className="text-sm font-semibold text-[#10243A]">Fetching your rework notices...</span>
+          <div className="p-12 text-center text-slate-500 flex flex-col items-center justify-center gap-3 bg-white border border-slate-200/90 rounded-xl shadow-xs">
+            <RefreshCw className="w-8 h-8 text-[#2563EB] animate-spin" />
+            <span className="text-sm font-semibold text-slate-900">Fetching your rework notices...</span>
           </div>
         ) : error ? (
           <div className="p-8 text-center text-rose-800 bg-rose-50 border border-rose-200 rounded-xl flex flex-col items-center gap-2 shadow-xs">
@@ -228,9 +228,9 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
             <span className="text-sm font-bold">{error}</span>
           </div>
         ) : actions.length === 0 ? (
-          <div className="p-12 bg-white border border-[#DCE3E8] rounded-xl text-center text-slate-500 flex flex-col items-center gap-3 shadow-xs">
+          <div className="p-12 bg-white border border-slate-200/90 rounded-xl text-center text-slate-500 flex flex-col items-center gap-3 shadow-xs">
             <CheckCircle2 className="w-10 h-10 text-emerald-600" />
-            <div className="text-base font-bold text-[#10243A]">No Outstanding Corrective Actions</div>
+            <div className="text-base font-bold text-slate-900">No Outstanding Corrective Actions</div>
             <p className="text-xs text-slate-600 max-w-md">
               Congratulations! All your submitted work assignments are compliant with no open defect notices.
             </p>
@@ -253,7 +253,7 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
                     <span className="font-mono text-xs font-bold text-orange-800 px-2 py-0.5 bg-orange-50 rounded border border-orange-200">
                       {ca.actionCode}
                     </span>
-                    <span className="font-bold text-[#10243A] text-base">{ca.actionType.replace(/_/g, ' ')}</span>
+                    <span className="font-bold text-slate-900 text-base">{ca.actionType.replace(/_/g, ' ')}</span>
                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
                       ca.status === 'VERIFIED_CLOSED'
                         ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
@@ -272,8 +272,8 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
                     Defect Identified by Inspector: {ca.problemDescription}
                   </div>
 
-                  <div className="text-xs text-[#10243A] bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 leading-relaxed font-medium">
-                    Required Rework: <strong className="text-[#10243A] font-bold">{ca.requiredAction}</strong>
+                  <div className="text-xs text-slate-900 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 leading-relaxed font-medium">
+                    Required Rework: <strong className="text-slate-900 font-bold">{ca.requiredAction}</strong>
                   </div>
 
                   {ca.vendorReworkNotes && (
@@ -344,9 +344,9 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
       {/* Submit Rework Proof Modal */}
       {submittingAction && (
         <div className="fixed inset-0 z-50 bg-[#10243A]/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-[#DCE3E8] rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#DCE3E8] pb-3">
-              <h3 className="text-base font-bold text-[#10243A] flex items-center gap-2">
+          <div className="bg-white border border-slate-200/90 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200/90 pb-3">
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <Camera className="w-5 h-5 text-orange-700" />
                 Submit Remediation Proof
               </h3>
@@ -368,7 +368,7 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
                   placeholder="Enter Evidence ID from Evidence Center"
                   value={evidenceIdInput}
                   onChange={(e) => setEvidenceIdInput(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs text-[#10243A] font-mono focus:bg-white focus:border-[#13A89E] focus:outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs text-slate-900 font-mono focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 focus:outline-hidden"
                 />
                 <span className="text-[10px] text-slate-500 mt-1 block">
                   Upload photographic proof to Evidence Center first, then enter its Evidence ID here.
@@ -384,11 +384,11 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
                   placeholder="Describe the corrective steps performed onsite (e.g., excavated to 1.25m depth, installed warning tape 30cm above conduit)..."
                   value={vendorNotes}
                   onChange={(e) => setVendorNotes(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs text-[#10243A] placeholder:text-slate-400 focus:bg-white focus:border-[#13A89E] focus:outline-hidden"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 focus:outline-hidden"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#DCE3E8]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/90">
                 <button
                   type="button"
                   onClick={() => setSubmittingAction(null)}

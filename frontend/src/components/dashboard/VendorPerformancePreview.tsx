@@ -60,7 +60,7 @@ export const VendorPerformancePreview: React.FC = () => {
                 </p>
                 <div className="flex items-center justify-end gap-1 text-xs font-bold text-ink-primary">
                   {vendor.qualityScore >= 80 ? (
-                    <Award className="w-3 h-3 text-teal-600" />
+                    <Award className="w-3 h-3 text-blue-600" />
                   ) : (
                     <AlertCircle className="w-3 h-3 text-amber-600" />
                   )}

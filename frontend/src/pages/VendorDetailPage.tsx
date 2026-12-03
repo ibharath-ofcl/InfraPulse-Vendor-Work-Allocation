@@ -161,7 +161,7 @@ export const VendorDetailPage: React.FC = () => {
     return (
       <PageContainer>
         <div className="flex flex-col items-center justify-center py-20 text-ink-muted">
-          <RefreshCw className="w-8 h-8 animate-spin text-teal-600 mb-3" />
+          <RefreshCw className="w-8 h-8 animate-spin text-blue-600 mb-3" />
           <p className="text-sm font-medium">Loading vendor dossier...</p>
         </div>
       </PageContainer>
@@ -192,7 +192,7 @@ export const VendorDetailPage: React.FC = () => {
       <div className="mb-4">
         <Link 
           to="/vendors" 
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-teal-600 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-blue-600 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Certified Contractors</span>
@@ -204,7 +204,7 @@ export const VendorDetailPage: React.FC = () => {
         subtitle={`Empanelled Infrastructure Contractor • Registered ${new Date(vendor.createdAt).toLocaleDateString()}`}
         badge={
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 text-xs font-mono font-bold bg-teal-50 text-teal-800 rounded-md border border-teal-200">
+            <span className="px-2.5 py-1 text-xs font-mono font-bold bg-blue-50 text-blue-800 rounded-md border border-blue-200">
               {vendor.vendorCode}
             </span>
             <StatusBadge status={vendor.status} size="sm" />
@@ -262,7 +262,7 @@ export const VendorDetailPage: React.FC = () => {
           {/* Company Dossier Card */}
           <div className="bg-white rounded-xl p-5 border border-surface-border shadow-card">
             <h3 className="text-sm font-bold text-ink-primary mb-4 flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-teal-600" />
+              <Building2 className="w-4 h-4 text-blue-600" />
               <span>Corporate & Registration Details</span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -282,7 +282,7 @@ export const VendorDetailPage: React.FC = () => {
               </div>
               <div className="p-3 bg-slate-50 rounded-lg">
                 <span className="text-ink-muted block text-[11px]">Business PIN Code</span>
-                <span className="font-mono font-bold text-teal-700 mt-0.5 block">{vendor.pincode}</span>
+                <span className="font-mono font-bold text-blue-700 mt-0.5 block">{vendor.pincode}</span>
               </div>
               <div className="p-3 bg-slate-50 rounded-lg">
                 <span className="text-ink-muted block text-[11px]">GST Identification</span>
@@ -313,7 +313,7 @@ export const VendorDetailPage: React.FC = () => {
                 {vendor.serviceCategories.map((cat) => (
                   <span 
                     key={cat}
-                    className="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200"
+                    className="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200"
                   >
                     {cat.replace(/_/g, ' ')}
                   </span>
@@ -325,7 +325,7 @@ export const VendorDetailPage: React.FC = () => {
           {/* Associated Projects Card */}
           <div className="bg-white rounded-xl p-5 border border-surface-border shadow-card">
             <h3 className="text-sm font-bold text-ink-primary mb-3 flex items-center gap-2">
-              <FolderKanban className="w-4 h-4 text-teal-600" />
+              <FolderKanban className="w-4 h-4 text-blue-600" />
               <span>Active Project Associations ({vendor.associatedProjects.length})</span>
             </h3>
 
@@ -343,11 +343,11 @@ export const VendorDetailPage: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <Link 
                           to={`/projects/${proj.projectId}`}
-                          className="font-bold text-sm text-ink-primary hover:text-teal-600 transition-colors"
+                          className="font-bold text-sm text-ink-primary hover:text-blue-600 transition-colors"
                         >
                           {proj.projectName}
                         </Link>
-                        <span className="font-mono text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
+                        <span className="font-mono text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
                           {proj.projectCode}
                         </span>
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -368,7 +368,7 @@ export const VendorDetailPage: React.FC = () => {
 
                     <Link
                       to={`/projects/${proj.projectId}`}
-                      className="px-2.5 py-1 text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 transition-colors"
+                      className="px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
                     >
                       View Corridor
                     </Link>
@@ -384,7 +384,7 @@ export const VendorDetailPage: React.FC = () => {
           {/* Performance Summary Placeholder */}
           <div className="bg-white rounded-xl p-5 border border-surface-border shadow-card">
             <h3 className="text-sm font-bold text-ink-primary mb-2 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-teal-600" />
+              <ShieldCheck className="w-4 h-4 text-blue-600" />
               <span>Performance Analytics</span>
             </h3>
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs space-y-2">
@@ -397,7 +397,7 @@ export const VendorDetailPage: React.FC = () => {
                 <span className="font-bold text-ink-primary">{vendor.activeProjectsCount}</span>
               </div>
               <p className="text-[11px] text-ink-muted leading-relaxed pt-2 border-t border-slate-200">
-                Detailed on-time completion scores, photographic inspection reviews, and quality ratings will calculate dynamically upon execution of physical work assignments in <strong className="text-teal-700">Stage 5 & Stage 6</strong>.
+                Detailed on-time completion scores, photographic inspection reviews, and quality ratings will calculate dynamically upon execution of physical work assignments in <strong className="text-blue-700">Stage 5 & Stage 6</strong>.
               </p>
             </div>
           </div>
@@ -405,7 +405,7 @@ export const VendorDetailPage: React.FC = () => {
           {/* Audit History Trail */}
           <div className="bg-white rounded-xl p-5 border border-surface-border shadow-card">
             <h3 className="text-sm font-bold text-ink-primary mb-3 flex items-center gap-2">
-              <History className="w-4 h-4 text-teal-600" />
+              <History className="w-4 h-4 text-blue-600" />
               <span>Audit Trail ({vendor.auditTrail.length})</span>
             </h3>
 
@@ -416,7 +416,7 @@ export const VendorDetailPage: React.FC = () => {
                 {vendor.auditTrail.map((event) => (
                   <div key={event.id} className="text-xs p-2.5 bg-slate-50 rounded-lg border border-slate-200">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-mono font-bold text-teal-800">{event.eventType}</span>
+                      <span className="font-mono font-bold text-blue-800">{event.eventType}</span>
                       <span className="text-ink-muted">{new Date(event.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
                     <p className="text-ink-primary font-medium mt-1 text-[11px]">{event.summary}</p>
@@ -613,7 +613,7 @@ export const VendorDetailPage: React.FC = () => {
                       type="checkbox"
                       checked={editForm.serviceCategories.includes(cat)}
                       onChange={() => toggleCategory(cat)}
-                      className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                     />
                     <span>{cat.replace(/_/g, ' ')}</span>
                   </label>

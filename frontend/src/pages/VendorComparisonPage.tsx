@@ -112,7 +112,7 @@ export const VendorComparisonPage: React.FC = () => {
       <div className="mb-4">
         <Link
           to="/analytics/vendors"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-teal-600 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-blue-600 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Contractor Directory</span>
@@ -123,8 +123,8 @@ export const VendorComparisonPage: React.FC = () => {
         title="Multi-Contractor Benchmark &amp; Comparison Matrix"
         subtitle="Side-by-side empirical performance evaluation across 10 KPIs and active scoring frameworks."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-teal-50 text-teal-700 rounded-full border border-teal-200 flex items-center gap-1.5">
-            <TrendingUp className="w-3.5 h-3.5 text-teal-600" />
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
+            <TrendingUp className="w-3.5 h-3.5 text-blue-600" />
             {vendors.length} Contractors Compared
           </span>
         }
@@ -161,7 +161,7 @@ export const VendorComparisonPage: React.FC = () => {
           <button
             onClick={handleAddVendor}
             disabled={!addVendorId}
-            className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg disabled:opacity-50 flex items-center gap-1"
+            className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50 flex items-center gap-1"
           >
             <Plus className="w-3.5 h-3.5" />
             Add
@@ -199,7 +199,7 @@ export const VendorComparisonPage: React.FC = () => {
       {chartData.length > 0 && (
         <div className="bg-white rounded-xl p-5 border border-surface-border shadow-card mb-6">
           <h3 className="font-bold text-sm text-slate-800 mb-4 flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-teal-600" />
+            <TrendingUp className="w-4 h-4 text-blue-600" />
             <span>Score &amp; Rate Benchmark Overview (%)</span>
           </h3>
           <div className="h-72 w-full">
@@ -248,17 +248,17 @@ export const VendorComparisonPage: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {/* Overall Score */}
-              <tr className="bg-teal-50/20 font-bold">
-                <td className="py-3 px-4 text-teal-900">Overall Weighted Score</td>
+              <tr className="bg-blue-50/20 font-bold">
+                <td className="py-3 px-4 text-blue-900">Overall Weighted Score</td>
                 {vendors.map((v) => {
                   const isWinner = (v.overallScore ?? 0) === bestScore && bestScore > 0;
                   return (
                     <td key={v.vendorId} className="py-3 px-4 text-right">
-                      <span className={`text-sm ${isWinner ? 'text-teal-700 font-black' : 'text-slate-800'}`}>
+                      <span className={`text-sm ${isWinner ? 'text-blue-700 font-black' : 'text-slate-800'}`}>
                         {v.overallScore?.toFixed(1) ?? '0.0'}
                       </span>
                       {isWinner && (
-                        <span className="ml-1 text-[10px] text-teal-600 uppercase font-bold">&bull; Best</span>
+                        <span className="ml-1 text-[10px] text-blue-600 uppercase font-bold">&bull; Best</span>
                       )}
                     </td>
                   );
@@ -318,7 +318,7 @@ export const VendorComparisonPage: React.FC = () => {
                 {vendors.map((v) => {
                   const isWinner = (v.qualityPassRate ?? 0) === bestQuality && bestQuality > 0;
                   return (
-                    <td key={v.vendorId} className={`py-3 px-4 text-right font-medium ${isWinner ? 'text-teal-700 font-bold' : ''}`}>
+                    <td key={v.vendorId} className={`py-3 px-4 text-right font-medium ${isWinner ? 'text-blue-700 font-bold' : ''}`}>
                       {v.qualityPassRate?.toFixed(1) ?? '0.0'}%
                     </td>
                   );

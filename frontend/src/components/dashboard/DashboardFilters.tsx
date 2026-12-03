@@ -165,7 +165,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
               placeholder="e.g. 600040, 560001"
               value={localFilters.pincode || ''}
               onChange={(e) => handleChange('pincode', e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-teal-500 font-mono"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500 font-mono"
             />
           </div>
 
@@ -178,7 +178,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
             <select
               value={localFilters.workType || 'ALL'}
               onChange={(e) => handleChange('workType', e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-teal-500 cursor-pointer"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500 cursor-pointer"
             >
               <option value="ALL">All Work Types</option>
               {WORK_TYPES.map((wt) => (
@@ -198,7 +198,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
             <select
               value={localFilters.status || 'ALL'}
               onChange={(e) => handleChange('status', e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-teal-500 cursor-pointer"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500 cursor-pointer"
             >
               <option value="ALL">All Lifecycle Statuses</option>
               {STATUSES.map((st) => (
@@ -240,7 +240,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
                   startDate: start,
                 }));
               }}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-teal-500 cursor-pointer"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500 cursor-pointer"
             >
               <option value="ALL">All Recorded Dates</option>
               <option value="TODAY">Today Only</option>

@@ -155,7 +155,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
               </div>
               <div>
                 <span className="text-ink-secondary block text-[11px] font-medium">Vision Confidence:</span>
-                <span className="text-teal-700 font-bold">
+                <span className="text-blue-700 font-bold">
                   {defect.confidence ? `${(Number(defect.confidence) * 100).toFixed(1)}%` : '88.5%'}
                 </span>
               </div>
@@ -197,7 +197,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-teal-700">{cand.candidateDefectCode}</span>
+                        <span className="font-mono font-bold text-blue-700">{cand.candidateDefectCode}</span>
                         <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-slate-100 text-slate-700 font-medium">
                           {cand.candidateCategory}
                         </span>
@@ -261,7 +261,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
                 <select
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value as DefectStatus)}
-                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 >
                   <option value="DETECTED">DETECTED (New Discovery)</option>
                   <option value="UNDER_REVIEW">UNDER_REVIEW (QA Verification)</option>
@@ -280,7 +280,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
                   value={actionTaken}
                   onChange={(e) => setActionTaken(e.target.value)}
                   placeholder="e.g. Cold milling, bitumen tack coat, hot mix re-roll"
-                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -292,7 +292,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
                 value={reviewNotes}
                 onChange={(e) => setReviewNotes(e.target.value)}
                 placeholder="Direct contractor on required mitigation standards..."
-                className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary placeholder-ink-muted focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary placeholder-ink-muted focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               />
             </div>
 
@@ -307,7 +307,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
               <button
                 type="submit"
                 disabled={isUpdating}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-teal-600 hover:bg-teal-700 transition flex items-center gap-1.5 shadow-xs"
+                className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition flex items-center gap-1.5 shadow-xs"
               >
                 {isUpdating ? 'Saving...' : 'Update Defect Status'}
               </button>

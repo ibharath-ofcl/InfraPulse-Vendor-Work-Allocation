@@ -428,7 +428,7 @@ export const ProfilePage: React.FC = () => {
         title="Operator Profile & Identity"
         subtitle="View your authenticated infrastructure credentials, assigned platform role, and active operational permissions."
         badge={
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#2563EB]/10 text-[#0E827B] border border-[#13A89E]/30 whitespace-nowrap shrink-0">
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#2563EB]/10 text-[#1D4ED8] border border-[#2563EB]/30 whitespace-nowrap shrink-0">
             <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB]" />
             <span>Cryptographically Verified Session</span>
           </div>
@@ -470,7 +470,7 @@ export const ProfilePage: React.FC = () => {
       {/* Real-time Platform Replication Live Beacon Banner */}
       <div className="rounded-xl border border-blue-200/90 bg-gradient-to-r from-blue-50/80 via-slate-50 to-indigo-50/50 p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div className="flex items-start md:items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#2563EB]/15 border border-[#13A89E]/30 flex items-center justify-center text-[#2563EB] shrink-0 mt-0.5 md:mt-0">
+          <div className="w-8 h-8 rounded-lg bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[#2563EB] shrink-0 mt-0.5 md:mt-0">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
@@ -490,7 +490,7 @@ export const ProfilePage: React.FC = () => {
         {/* Sync Target Status Indicators */}
         <div className="flex items-center gap-2 flex-wrap shrink-0">
           <div className="px-2.5 py-1 rounded-md bg-white border border-slate-200/90 text-[11px] font-medium text-slate-900 flex items-center gap-1.5 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-teal-500" />
+            <span className="w-2 h-2 rounded-full bg-blue-500" />
             <span className="text-[10px] uppercase font-semibold text-slate-500">Navbar:</span>
             <span className="font-bold">{user?.fullName?.split(' ')[0] || 'Admin'}</span>
           </div>
@@ -502,7 +502,7 @@ export const ProfilePage: React.FC = () => {
           <div className="px-2.5 py-1 rounded-md bg-white border border-slate-200/90 text-[11px] font-medium text-slate-900 flex items-center gap-1.5 shadow-2xs">
             <Shield className="w-3 h-3 text-[#2563EB]" />
             <span className="text-[10px] uppercase font-semibold text-slate-500">Audit:</span>
-            <span className="font-bold text-teal-700">SHA-256</span>
+            <span className="font-bold text-blue-700">SHA-256</span>
           </div>
         </div>
       </div>
@@ -513,11 +513,11 @@ export const ProfilePage: React.FC = () => {
           className={`p-4 rounded-xl border flex items-start justify-between gap-3 shadow-md animate-fadeIn transition-all ${
             notification.type === 'success' 
               ? 'bg-emerald-50/95 border-emerald-300 text-emerald-950' 
-              : 'bg-teal-50/95 border-teal-300 text-teal-950'
+              : 'bg-blue-50/95 border-blue-300 text-blue-950'
           }`}
         >
           <div className="flex items-start gap-3">
-            <CheckCircle2 className={`w-5 h-5 mt-0.5 shrink-0 ${notification.type === 'success' ? 'text-emerald-600' : 'text-teal-600'}`} />
+            <CheckCircle2 className={`w-5 h-5 mt-0.5 shrink-0 ${notification.type === 'success' ? 'text-emerald-600' : 'text-blue-600'}`} />
             <div>
               <p className="text-xs font-bold">{notification.title}</p>
               <p className="text-[11px] opacity-90 mt-0.5 leading-relaxed">{notification.description}</p>
@@ -542,7 +542,7 @@ export const ProfilePage: React.FC = () => {
             {/* Identity Header */}
             <div className="flex items-start justify-between gap-4 pb-6 border-b border-slate-200/90">
               <div className="flex items-start gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#2563EB] to-[#3B82F6] text-white border border-teal-300/40 flex items-center justify-center text-2xl font-black shadow-md shrink-0">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#2563EB] to-[#3B82F6] text-white border border-blue-300/40 flex items-center justify-center text-2xl font-black shadow-md shrink-0">
                   {user?.fullName?.charAt(0) || 'K'}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -551,7 +551,7 @@ export const ProfilePage: React.FC = () => {
                     <StatusBadge status={user?.status || 'ACTIVE'} />
                   </div>
                   <p className="text-xs text-[#718096] truncate mt-0.5">{user?.email || 'N/A'}</p>
-                  <div className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#2563EB]/15 text-[#0E827B] border border-[#13A89E]/30">
+                  <div className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#2563EB]/15 text-[#1D4ED8] border border-[#2563EB]/30">
                     <RoleIcon className="w-3.5 h-3.5 text-[#2563EB]" />
                     <span>{user?.role || 'OPERATOR'}</span>
                   </div>
@@ -686,7 +686,7 @@ export const ProfilePage: React.FC = () => {
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
                         isSelected 
-                          ? 'bg-[#10243A] text-teal-400 border-[#2563EB]' 
+                          ? 'bg-[#10243A] text-blue-400 border-[#2563EB]' 
                           : 'bg-slate-100 text-slate-700 border-slate-200'
                       }`}>
                         <PIcon className="w-4 h-4" />
@@ -740,7 +740,7 @@ export const ProfilePage: React.FC = () => {
           {/* Operational Mandate Card */}
           <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-3 pb-3 border-b border-slate-200/90">
-              <div className="w-9 h-9 rounded-lg bg-[#2563EB]/10 border border-[#13A89E]/30 flex items-center justify-center text-[#2563EB]">
+              <div className="w-9 h-9 rounded-lg bg-[#2563EB]/10 border border-[#2563EB]/30 flex items-center justify-center text-[#2563EB]">
                 <RoleIcon className="w-5 h-5" />
               </div>
               <div>
@@ -783,7 +783,7 @@ export const ProfilePage: React.FC = () => {
                   Active Assigned Permissions
                 </h3>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#2563EB]/15 text-[#0E827B] border border-[#13A89E]/30">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#2563EB]/15 text-[#1D4ED8] border border-[#2563EB]/30">
                 {permissions.length} Granted
               </span>
             </div>
@@ -887,7 +887,7 @@ export const ProfilePage: React.FC = () => {
                   <div key={evt.id} className="p-3 rounded-lg bg-slate-50/70 border border-slate-200/90 text-xs flex items-start justify-between gap-3">
                     <div className="space-y-0.5 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] font-bold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded border border-blue-200/90">
+                        <span className="font-mono text-[10px] font-bold text-blue-800 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/90">
                           {evt.eventCode}
                         </span>
                         <span className="font-semibold text-slate-900 truncate">{evt.eventType}</span>
@@ -919,7 +919,7 @@ export const ProfilePage: React.FC = () => {
             {/* Modal Header */}
             <div className="px-6 py-4 bg-slate-50 border-b border-slate-200/90 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#2563EB]/15 border border-[#13A89E]/30 flex items-center justify-center text-[#2563EB]">
+                <div className="w-8 h-8 rounded-lg bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[#2563EB]">
                   <Pencil className="w-4 h-4" />
                 </div>
                 <div>
@@ -1024,8 +1024,8 @@ export const ProfilePage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-3 rounded-lg bg-teal-50 border border-blue-200/90 text-teal-900 text-[11px] flex items-start gap-2">
-                <ShieldCheck className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+              <div className="p-3 rounded-lg bg-blue-50 border border-blue-200/90 text-blue-900 text-[11px] flex items-start gap-2">
+                <ShieldCheck className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
                 <p>
                   Saving writes to your local storage session and computes a new SHA-256 hash block for the Centralized Compliance Audit Ledger. Top Navbar &amp; Sidebar will reflect changes immediately.
                 </p>

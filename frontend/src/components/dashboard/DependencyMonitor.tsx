@@ -220,7 +220,7 @@ export const DependencyMonitor: React.FC<DependencyMonitorProps> = ({
 
                       <td className="py-2.5 px-3 text-ink-secondary">
                         <div className="flex items-center gap-1">
-                          <UserCheck className="w-3 h-3 text-teal-600" />
+                          <UserCheck className="w-3 h-3 text-blue-600" />
                           <span>{item.assignedVendorName}</span>
                         </div>
                       </td>

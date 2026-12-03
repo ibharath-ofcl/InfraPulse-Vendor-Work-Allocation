@@ -221,9 +221,9 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/70 backdrop-blur-xs p-4 overflow-y-auto">
       <div className="bg-white border border-surface-border rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl my-auto animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-surface-border bg-gradient-to-r from-slate-50 via-white to-teal-50/40 sticky top-0 z-10">
+        <div className="flex items-center justify-between p-5 border-b border-surface-border bg-gradient-to-r from-slate-50 via-white to-blue-50/40 sticky top-0 z-10">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-teal-50 rounded-xl text-teal-600 border border-teal-200 shadow-xs">
+            <div className="p-2.5 bg-blue-50 rounded-xl text-blue-600 border border-blue-200 shadow-xs">
               <FileText className="w-5 h-5" />
             </div>
             <div>
@@ -250,7 +250,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
           {/* Quick Demo Presets */}
           <div>
             <label className="block text-xs font-bold text-ink-primary mb-1.5 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
               <span>Instant Document Presets (1-Click Test)</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -261,7 +261,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                   onClick={() => handleSelectPreset(p)}
                   className={`text-left p-2 rounded-lg border text-xs transition-all cursor-pointer ${
                     title === p.title
-                      ? 'bg-teal-50 border-teal-500 text-teal-900 font-bold shadow-xs'
+                      ? 'bg-blue-50 border-blue-500 text-blue-900 font-bold shadow-xs'
                       : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-700 font-medium'
                   }`}
                 >
@@ -277,7 +277,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
             <label className="block text-xs font-semibold text-ink-primary mb-1">
               Upload Signed Contract / Technical BOQ Document (.pdf, .txt, .docx, .json)
             </label>
-            <div className="border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-xl p-4 text-center transition bg-slate-50 hover:bg-slate-100/60">
+            <div className="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-4 text-center transition bg-slate-50 hover:bg-slate-100/60">
               <input
                 type="file"
                 id="contract-doc-file"
@@ -286,7 +286,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                 onChange={(e) => handleFileChange(e.target.files?.[0] || null)}
               />
               <label htmlFor="contract-doc-file" className="cursor-pointer flex flex-col items-center gap-2">
-                <div className="p-2 bg-teal-50 rounded-full text-teal-600 border border-teal-100">
+                <div className="p-2 bg-blue-50 rounded-full text-blue-600 border border-blue-100">
                   <Upload className="w-5 h-5" />
                 </div>
                 <span className="text-xs text-ink-primary font-bold">
@@ -305,15 +305,15 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
           {isPreprocessing ? (
             <div className="p-3.5 bg-navy-950 text-white rounded-xl space-y-2 border border-slate-800">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="flex items-center gap-2 text-teal-400 font-bold">
-                  <Cpu className="w-4 h-4 animate-spin text-teal-400" />
+                <span className="flex items-center gap-2 text-blue-400 font-bold">
+                  <Cpu className="w-4 h-4 animate-spin text-blue-400" />
                   <span>AI Preprocessor Running...</span>
                 </span>
                 <span className="text-slate-400">Pipeline Stage {preprocessingStep} of 3</span>
               </div>
               <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
                 <div 
-                  className="bg-teal-400 h-full transition-all duration-300"
+                  className="bg-blue-400 h-full transition-all duration-300"
                   style={{ width: `${(preprocessingStep / 3) * 100}%` }}
                 />
               </div>
@@ -325,16 +325,16 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
             </div>
           ) : (
             /* Preprocessing Summary Banner */
-            <div className="p-3 bg-teal-50/70 border border-teal-200/80 rounded-xl flex items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2 text-teal-900 font-medium">
-                <CheckCircle className="w-4 h-4 text-teal-600 shrink-0" />
+            <div className="p-3 bg-blue-50/70 border border-blue-200/80 rounded-xl flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 text-blue-900 font-medium">
+                <CheckCircle className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>
                   <strong>Document Preprocessed:</strong> Extracted <strong>{extractedRequirements.length} Quality Requirements</strong>
                 </span>
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {detectedStandards.map((std, i) => (
-                  <span key={i} className="text-[10px] font-mono px-2 py-0.5 bg-white text-teal-800 border border-teal-200 rounded font-semibold">
+                  <span key={i} className="text-[10px] font-mono px-2 py-0.5 bg-white text-blue-800 border border-blue-200 rounded font-semibold">
                     {std}
                   </span>
                 ))}
@@ -354,7 +354,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Smart City Fiber Backbone & Underground Ducting BOQ Schedule"
-                className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary placeholder-ink-muted focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 font-medium"
+                className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary placeholder-ink-muted focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-medium"
               />
             </div>
 
@@ -368,7 +368,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                     setContractType(ct);
                     handlePreprocessDocument(file ? file.name : 'spec.txt', description);
                   }}
-                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 font-medium"
+                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-medium"
                 >
                   <option value="OPTICAL_FIBER">Optical Fiber / Telecom</option>
                   <option value="CIVIL_INFRASTRUCTURE">Civil Infrastructure</option>
@@ -385,7 +385,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                   min="0"
                   value={totalValue}
                   onChange={(e) => setTotalValue(Number(e.target.value))}
-                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 font-mono font-bold"
+                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono font-bold"
                 />
               </div>
             </div>
@@ -397,7 +397,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -406,7 +406,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -423,7 +423,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                   handlePreprocessDocument(file ? file.name : 'spec.txt', e.target.value);
                 }}
                 placeholder="Paste contract clauses or technical BOQ text to trigger automated requirement extraction..."
-                className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-xs text-ink-primary font-mono placeholder-ink-muted focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-xs text-ink-primary font-mono placeholder-ink-muted focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               />
             </div>
           </div>
@@ -432,7 +432,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
           <div>
             <div className="flex items-center justify-between mb-2">
               <h4 className="text-xs font-bold text-ink-primary flex items-center gap-1.5">
-                <FileCheck className="w-3.5 h-3.5 text-teal-600" />
+                <FileCheck className="w-3.5 h-3.5 text-blue-600" />
                 <span>Extracted Requirements Preview ({extractedRequirements.length})</span>
               </h4>
               <span className="text-[10px] text-slate-500 font-mono">Will be registered in Module A</span>
@@ -443,7 +443,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                 <div key={i} className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-xs flex items-start justify-between gap-2 shadow-2xs">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono font-bold text-teal-700 bg-teal-50 px-1.5 py-0.2 rounded border border-teal-200">{req.requirementCode}</span>
+                      <span className="text-[10px] font-mono font-bold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">{req.requirementCode}</span>
                       <span className="font-bold text-ink-primary text-xs">{req.title}</span>
                       <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700">{req.category}</span>
                     </div>
@@ -477,7 +477,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 rounded-lg text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 transition flex items-center gap-1.5 shadow-md hover:shadow-lg cursor-pointer"
+                className="px-5 py-2 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition flex items-center gap-1.5 shadow-md hover:shadow-lg cursor-pointer"
               >
                 {isSubmitting ? (
                   <>

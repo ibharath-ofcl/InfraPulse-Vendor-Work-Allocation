@@ -113,7 +113,7 @@ export const VendorActivityPage: React.FC = () => {
       <div className="mb-4">
         <Link
           to={`/vendors/${vendorId}`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-teal-600 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-blue-600 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Vendor Detail</span>
@@ -124,8 +124,8 @@ export const VendorActivityPage: React.FC = () => {
         title="Contractor Operational Audit Trail"
         subtitle={`Cryptographic activity log and historical ledger for Vendor #${vendorId}`}
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-teal-50 text-teal-700 rounded-full border border-teal-200 flex items-center gap-1.5">
-            <HardHat className="w-3.5 h-3.5 text-teal-600" />
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
+            <HardHat className="w-3.5 h-3.5 text-blue-600" />
             {totalElements} Events Recorded
           </span>
         }
@@ -160,7 +160,7 @@ export const VendorActivityPage: React.FC = () => {
               placeholder="Search contractor actions, descriptions..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
 
@@ -168,7 +168,7 @@ export const VendorActivityPage: React.FC = () => {
             <select
               value={selectedOutcome}
               onChange={(e) => setSelectedOutcome(e.target.value as AuditOutcome | 'ALL')}
-              className="text-xs px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="text-xs px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="ALL">All Outcomes</option>
               <option value="SUCCESS">Success</option>
@@ -179,7 +179,7 @@ export const VendorActivityPage: React.FC = () => {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value as AuditCategory | 'ALL')}
-              className="text-xs px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="text-xs px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="ALL">All Categories</option>
               <option value="WORK_ALLOCATION">Work Allocation</option>
@@ -196,7 +196,7 @@ export const VendorActivityPage: React.FC = () => {
       <div className="space-y-4">
         {loading && (
           <div className="text-center py-12 text-slate-500 text-xs">
-            <RefreshCw className="w-6 h-6 animate-spin mx-auto text-teal-600 mb-2" />
+            <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
             Loading contractor audit trail...
           </div>
         )}
@@ -225,7 +225,7 @@ export const VendorActivityPage: React.FC = () => {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-100">
+                      <span className="font-mono text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
                         {eventItem.eventCode || eventItem.action}
                       </span>
                       {getOutcomeBadge(eventItem.outcome)}
@@ -279,16 +279,16 @@ export const VendorActivityPage: React.FC = () => {
                   )}
                   {status === 'verifying' && (
                     <span className="text-xs text-slate-400 flex items-center gap-1 px-2 py-1">
-                      <RefreshCw className="w-3 h-3 animate-spin text-teal-600" />
+                      <RefreshCw className="w-3 h-3 animate-spin text-blue-600" />
                       Verifying...
                     </span>
                   )}
 
                   <button
                     onClick={() => setSelectedEvent(eventItem)}
-                    className="px-2.5 py-1 text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 flex items-center gap-1"
+                    className="px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 flex items-center gap-1"
                   >
-                    <Code2 className="w-3 h-3 text-teal-600" />
+                    <Code2 className="w-3 h-3 text-blue-600" />
                     Payload
                   </button>
                 </div>
@@ -330,7 +330,7 @@ export const VendorActivityPage: React.FC = () => {
           <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-slate-200 bg-slate-50/50">
               <div className="flex items-center gap-2">
-                <Code2 className="w-4 h-4 text-teal-600" />
+                <Code2 className="w-4 h-4 text-blue-600" />
                 <h3 className="font-bold text-sm text-slate-800">
                   Canonical Audit Payload &amp; Cryptographic Proof
                 </h3>
@@ -363,7 +363,7 @@ export const VendorActivityPage: React.FC = () => {
                 </div>
                 <div className="col-span-2">
                   <span className="text-slate-400 block">Event Hash (SHA-256):</span>
-                  <span className="text-teal-700 break-all">{selectedEvent.eventHash || 'N/A'}</span>
+                  <span className="text-blue-700 break-all">{selectedEvent.eventHash || 'N/A'}</span>
                 </div>
                 <div className="col-span-2">
                   <span className="text-slate-400 block">Previous Hash:</span>
@@ -373,7 +373,7 @@ export const VendorActivityPage: React.FC = () => {
 
               <div>
                 <span className="font-semibold text-slate-700 block mb-1">Normalized Event Payload:</span>
-                <pre className="p-3 bg-slate-900 text-teal-400 rounded-lg overflow-x-auto text-[11px] font-mono whitespace-pre-wrap">
+                <pre className="p-3 bg-slate-900 text-blue-400 rounded-lg overflow-x-auto text-[11px] font-mono whitespace-pre-wrap">
                   {selectedEvent.eventPayload
                     ? JSON.stringify(JSON.parse(selectedEvent.eventPayload), null, 2)
                     : JSON.stringify(selectedEvent, null, 2)}

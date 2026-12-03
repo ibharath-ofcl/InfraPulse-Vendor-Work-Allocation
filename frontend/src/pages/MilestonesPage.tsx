@@ -85,7 +85,7 @@ export const MilestonesPage: React.FC = () => {
 
       {/* Demonstration Disclaimer */}
       <div className="mb-6 p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-3 text-xs text-ink-secondary">
-        <Info className="w-4 h-4 text-teal-600 shrink-0" />
+        <Info className="w-4 h-4 text-blue-600 shrink-0" />
         <div>
           <span className="font-bold text-ink-primary">Stage 2 Financial Gateway Simulation:</span> Payment triggers simulate municipal escrow authorization. Production disbursement APIs and treasury accounting integration are planned for Stage 12.
         </div>
@@ -181,7 +181,7 @@ export const MilestonesPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100 text-ink-primary">
               {filtered.map((m) => (
                 <tr key={m.id} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-3 px-4 font-mono font-bold text-teal-700">
+                  <td className="py-3 px-4 font-mono font-bold text-blue-700">
                     {m.id}
                   </td>
                   <td className="py-3 px-4">

@@ -167,7 +167,7 @@ export const WorkDependenciesPage: React.FC = () => {
               }}
               className="px-4 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold hover:bg-[#1D4ED8] transition-all flex items-center gap-2 shadow-sm"
             >
-              <Plus className="w-4 h-4 text-teal-400" />
+              <Plus className="w-4 h-4 text-blue-400" />
               <span>New Dependency Rule</span>
             </button>
           )
@@ -208,7 +208,7 @@ export const WorkDependenciesPage: React.FC = () => {
         <div className="p-4 bg-white border border-surface-border rounded-xl shadow-sm">
           <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Total Defined Rules</span>
           <p className="text-2xl font-bold text-ink-primary mt-1">{rules.length}</p>
-          <span className="text-[11px] text-teal-600 font-medium">Configured in PostgreSQL</span>
+          <span className="text-[11px] text-blue-600 font-medium">Configured in PostgreSQL</span>
         </div>
         <div className="p-4 bg-white border border-surface-border rounded-xl shadow-sm">
           <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Active Rules Enforced</span>
@@ -272,7 +272,7 @@ export const WorkDependenciesPage: React.FC = () => {
       <div className="bg-white border border-surface-border rounded-xl shadow-sm overflow-hidden">
         <div className="p-4 border-b border-surface-border flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-teal-600" />
+            <Sliders className="w-4 h-4 text-blue-600" />
             <h2 className="font-bold text-sm text-ink-primary">Configured Dependency Rules</h2>
           </div>
           <span className="text-xs text-ink-muted">
@@ -299,7 +299,7 @@ export const WorkDependenciesPage: React.FC = () => {
               {loading && rules.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-ink-muted">
-                    <RefreshCw className="w-5 h-5 text-teal-600 animate-spin mx-auto mb-2" />
+                    <RefreshCw className="w-5 h-5 text-blue-600 animate-spin mx-auto mb-2" />
                     <span>Loading active dependency rules...</span>
                   </td>
                 </tr>
@@ -324,7 +324,7 @@ export const WorkDependenciesPage: React.FC = () => {
                       <span className="text-[10px] text-ink-muted font-mono">{rule.predecessorWorkType}</span>
                     </td>
                     <td className="py-3 px-4 text-center text-ink-muted">
-                      <ArrowRight className="w-4 h-4 mx-auto text-teal-600" />
+                      <ArrowRight className="w-4 h-4 mx-auto text-blue-600" />
                     </td>
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-1.5">
@@ -341,8 +341,8 @@ export const WorkDependenciesPage: React.FC = () => {
                     </td>
                     <td className="py-3 px-4">
                       {rule.requiresReleaseApproval ? (
-                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200 flex items-center gap-1 w-fit">
-                          <CheckCircle2 className="w-3 h-3 text-teal-600" />
+                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-800 border border-blue-200 flex items-center gap-1 w-fit">
+                          <CheckCircle2 className="w-3 h-3 text-blue-600" />
                           <span>MANDATORY</span>
                         </span>
                       ) : (
@@ -493,7 +493,7 @@ export const WorkDependenciesPage: React.FC = () => {
                 id="requiresReleaseApproval"
                 checked={createReleaseRequired}
                 onChange={(e) => setCreateReleaseRequired(e.target.checked)}
-                className="w-4 h-4 text-teal-600 rounded border-slate-300"
+                className="w-4 h-4 text-blue-600 rounded border-slate-300"
               />
               <label htmlFor="requiresReleaseApproval" className="font-semibold text-ink-primary cursor-pointer">
                 Requires Authorized Clearance (RELEASED status)

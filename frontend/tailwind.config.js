@@ -12,8 +12,8 @@ export default {
           steel: '#24445F',          // Steel Blue
           amber: '#F5A623',          // Construction Amber
           'amber-hover': '#E0921B',
-          teal: '#13A89E',           // Infrastructure Teal
-          'teal-dark': '#0E827B',
+          teal: '#2563EB',           // Primary Royal Blue Accent
+          'teal-dark': '#1D4ED8',
           concrete: '#F3F5F6',       // Soft Concrete Background
           white: '#FFFFFF',          // Surface White
           charcoal: '#202B36',       // Text Charcoal
@@ -40,12 +40,12 @@ export default {
           600: '#E0921B',
         },
         teal: {
-          50: '#f0fdfa',
-          100: '#ccfbf1',
-          200: '#99f6e4',
-          500: '#13A89E', // Infrastructure Teal
-          600: '#0E827B',
-          700: '#0f766e',
+          50: '#EFF6FF',
+          100: '#DBEAFE',
+          200: '#BFDBFE',
+          500: '#3B82F6',
+          600: '#2563EB',
+          700: '#1D4ED8',
         },
         brand: {
           50: '#EFF6FF',

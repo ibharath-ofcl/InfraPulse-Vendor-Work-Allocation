@@ -43,12 +43,12 @@ export const EvidenceIntegrityIndicator: React.FC<EvidenceIntegrityIndicatorProp
         onClick={handleVerify}
         disabled={loading}
         title={`SHA-256: ${checksum}\nClick to verify cryptographic integrity`}
-        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono bg-teal-950/60 text-teal-300 border border-teal-500/30 hover:bg-teal-900/50 transition-colors"
+        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono bg-blue-950/60 text-blue-300 border border-blue-500/30 hover:bg-blue-900/50 transition-colors"
       >
         {loading ? (
-          <Loader2 className="w-3 h-3 animate-spin text-teal-400" />
+          <Loader2 className="w-3 h-3 animate-spin text-blue-400" />
         ) : (
-          <ShieldCheck className="w-3 h-3 text-teal-400" />
+          <ShieldCheck className="w-3 h-3 text-blue-400" />
         )}
         <span>{truncatedHash}</span>
       </button>
@@ -65,17 +65,17 @@ export const EvidenceIntegrityIndicator: React.FC<EvidenceIntegrityIndicatorProp
             ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/40 hover:bg-emerald-900/50'
             : result?.integrityValid === false
             ? 'bg-red-950/40 text-red-300 border-red-500/40 hover:bg-red-900/50'
-            : 'bg-navy-900/80 text-teal-300 border-teal-500/30 hover:bg-navy-800'
+            : 'bg-navy-900/80 text-blue-300 border-blue-500/30 hover:bg-navy-800'
         }`}
       >
         {loading ? (
-          <Loader2 className="w-3.5 h-3.5 animate-spin text-teal-400" />
+          <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-400" />
         ) : result?.integrityValid ? (
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
         ) : result?.integrityValid === false ? (
           <ShieldAlert className="w-3.5 h-3.5 text-red-400" />
         ) : (
-          <ShieldCheck className="w-3.5 h-3.5 text-teal-400" />
+          <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
         )}
         <span>
           {result?.integrityValid ? 'Cryptographically Verified' : 'Verify SHA-256 Integrity'}
@@ -88,8 +88,8 @@ export const EvidenceIntegrityIndicator: React.FC<EvidenceIntegrityIndicatorProp
           className="absolute z-30 mt-2 right-0 w-80 p-3.5 rounded-xl bg-navy-900/95 border border-navy-700 shadow-2xl backdrop-blur-md text-xs text-slate-200"
         >
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-navy-800 font-semibold">
-            <span className="text-teal-300 flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-teal-400" /> SHA-256 Checksum Audit
+            <span className="text-blue-300 flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-blue-400" /> SHA-256 Checksum Audit
             </span>
             <button
               onClick={() => setShowDetails(false)}
@@ -103,7 +103,7 @@ export const EvidenceIntegrityIndicator: React.FC<EvidenceIntegrityIndicatorProp
             <div className="space-y-2 font-mono text-[11px]">
               <div>
                 <span className="text-slate-400 block text-[10px] font-sans">Stored Fingerprint:</span>
-                <span className="text-teal-200 break-all">{result.storedChecksum}</span>
+                <span className="text-blue-200 break-all">{result.storedChecksum}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[10px] font-sans">Calculated File Hash:</span>

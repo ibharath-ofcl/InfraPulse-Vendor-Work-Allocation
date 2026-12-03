@@ -381,7 +381,7 @@ export const WorkZonesPage: React.FC = () => {
         title="Geographical Work Zones"
         subtitle="PIN-code mapped spatial sectors coordinating infrastructure work packages, real GIS boundaries, and contractor allocation."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-teal-50 text-teal-700 rounded-full border border-teal-200">
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200">
             {isFiltered
               ? `Showing ${filteredZones.length} of ${allZones.length} Registered Zones`
               : `${allZones.length} Registered Zones`}
@@ -411,7 +411,7 @@ export const WorkZonesPage: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by zone, locality, district, project, or vendor..."
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -424,7 +424,7 @@ export const WorkZonesPage: React.FC = () => {
               value={pinFilter}
               onChange={(e) => setPinFilter(e.target.value.replace(/\D/g, ''))}
               placeholder="PIN (e.g. 560001)"
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono"
+              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
             />
           </div>
 
@@ -441,7 +441,7 @@ export const WorkZonesPage: React.FC = () => {
                 }
                 setSearchParams(searchParams);
               }}
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
+              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
             >
               <option value="ALL">All Projects ({allProjects.length})</option>
               {allProjects.map((p) => (
@@ -457,7 +457,7 @@ export const WorkZonesPage: React.FC = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as ZoneStatus | 'ALL')}
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
+              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
             >
               <option value="ALL">All Statuses</option>
               <option value="AVAILABLE">AVAILABLE</option>
@@ -495,7 +495,7 @@ export const WorkZonesPage: React.FC = () => {
       {/* Loading & Error States */}
       {loading && allZones.length === 0 && (
         <div className="flex flex-col items-center justify-center py-20 text-slate-500">
-          <div className="w-8 h-8 border-3 border-teal-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+          <div className="w-8 h-8 border-3 border-blue-500 border-t-transparent rounded-full animate-spin mb-3"></div>
           <p className="text-xs font-medium">Loading geographical work zones and map tiles...</p>
         </div>
       )}
@@ -518,7 +518,7 @@ export const WorkZonesPage: React.FC = () => {
             <div className="flex items-center justify-between mb-3 pb-2 border-b border-surface-border">
               <div>
                 <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                  <Compass className="w-4 h-4 text-teal-600" />
+                  <Compass className="w-4 h-4 text-blue-600" />
                   Interactive GIS Work Zones Map
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -528,7 +528,7 @@ export const WorkZonesPage: React.FC = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                   {mapZones.length} Markers Placed
                 </span>
               </div>
@@ -550,8 +550,8 @@ export const WorkZonesPage: React.FC = () => {
                   <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span> Blocked
                 </span>
               </div>
-              <div className="flex items-center gap-1 text-[10px] text-teal-700 font-mono font-bold bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span>
+              <div className="flex items-center gap-1 text-[10px] text-blue-700 font-mono font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
                 OpenStreetMap
               </div>
             </div>
@@ -571,7 +571,7 @@ export const WorkZonesPage: React.FC = () => {
             <div className="bg-white rounded-xl p-5 border border-surface-border shadow-card">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded border border-teal-200">
+                  <span className="font-mono text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded border border-blue-200">
                     {selectedZone.zoneCode}
                   </span>
                   <div>
@@ -599,7 +599,7 @@ export const WorkZonesPage: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-slate-400 text-[11px] block">Assigned Contractor</span>
-                  <span className="font-semibold text-teal-700 break-words block">
+                  <span className="font-semibold text-blue-700 break-words block">
                     {selectedZoneVendors}
                   </span>
                 </div>
@@ -608,7 +608,7 @@ export const WorkZonesPage: React.FC = () => {
                   <span className="font-medium text-slate-800 break-words block">
                     {selectedZoneWorkType}
                   </span>
-                  <span className="text-[11px] font-semibold text-teal-700">
+                  <span className="text-[11px] font-semibold text-blue-700">
                     {selectedZone.activeAssignmentsCount || 0} active task{(selectedZone.activeAssignmentsCount || 0) === 1 ? '' : 's'}
                   </span>
                 </div>
@@ -623,12 +623,12 @@ export const WorkZonesPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1 rounded border border-slate-200 shrink-0">
-                  <MapPin className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                   {selectedZone.centerLatitude && selectedZone.centerLongitude ? (
                     <span>
                       {Number(selectedZone.centerLatitude).toFixed(4)}° N,{' '}
                       {Number(selectedZone.centerLongitude).toFixed(4)}° E{' '}
-                      <span className="text-teal-700 font-semibold">(Verified WGS 84)</span>
+                      <span className="text-blue-700 font-semibold">(Verified WGS 84)</span>
                     </span>
                   ) : (
                     <span className="text-amber-600">Pending GPS coordinates</span>
@@ -651,7 +651,7 @@ export const WorkZonesPage: React.FC = () => {
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
             <div className="flex items-center justify-between pb-3 border-b border-surface-border">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-teal-600" />
+                <Layers className="w-3.5 h-3.5 text-blue-600" />
                 Zone Inventory ({filteredZones.length})
               </span>
               <span className="text-[11px] text-slate-400">Click to locate on map</span>
@@ -703,13 +703,13 @@ export const WorkZonesPage: React.FC = () => {
                     onClick={() => setSelectedZone(zone)}
                     className={`p-3.5 rounded-lg border transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-teal-50/50 border-teal-500 shadow-sm ring-1 ring-teal-500/30'
+                        ? 'bg-blue-50/50 border-blue-500 shadow-sm ring-1 ring-blue-500/30'
                         : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/60'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2 mb-1.5">
                       <div>
-                        <span className="text-[10px] font-mono font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
+                        <span className="text-[10px] font-mono font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
                           {zone.zoneCode}
                         </span>
                         <h4 className="text-xs font-bold text-slate-900 mt-1">{zone.zoneName}</h4>
@@ -723,7 +723,7 @@ export const WorkZonesPage: React.FC = () => {
                           PIN: <strong className="text-slate-800 font-mono">{zone.pincode}</strong>{' '}
                           • {zone.locality}
                         </span>
-                        <span className="text-teal-700 font-semibold bg-teal-50/80 px-2 py-0.5 rounded text-[10px] border border-teal-100 shrink-0">
+                        <span className="text-blue-700 font-semibold bg-blue-50/80 px-2 py-0.5 rounded text-[10px] border border-blue-100 shrink-0">
                           {zone.activeAssignmentsCount || 0} tasks
                         </span>
                       </div>
@@ -736,7 +736,7 @@ export const WorkZonesPage: React.FC = () => {
                           </span>
                         </div>
                         {hasGps ? (
-                          <span className="text-[10px] text-teal-600 font-medium flex items-center gap-0.5 shrink-0 bg-teal-50/50 px-1.5 py-0.5 rounded border border-teal-100">
+                          <span className="text-[10px] text-blue-600 font-medium flex items-center gap-0.5 shrink-0 bg-blue-50/50 px-1.5 py-0.5 rounded border border-blue-100">
                             <MapPin className="w-2.5 h-2.5" />
                             GPS
                           </span>
@@ -784,7 +784,7 @@ export const WorkZonesPage: React.FC = () => {
                 value={createForm.projectId}
                 onChange={(e) => setCreateForm({ ...createForm, projectId: e.target.value })}
                 required
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
               >
                 <option value="">Select Project</option>
                 {allProjects.map((p) => (
@@ -805,7 +805,7 @@ export const WorkZonesPage: React.FC = () => {
                 onChange={(e) => setCreateForm({ ...createForm, zoneName: e.target.value })}
                 placeholder="e.g. Indiranagar Sector 4"
                 required
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
@@ -822,7 +822,7 @@ export const WorkZonesPage: React.FC = () => {
                 }
                 placeholder="560038"
                 required
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
               />
             </div>
           </div>
@@ -836,7 +836,7 @@ export const WorkZonesPage: React.FC = () => {
                 onChange={(e) => setCreateForm({ ...createForm, locality: e.target.value })}
                 placeholder="Indiranagar"
                 required
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
@@ -848,7 +848,7 @@ export const WorkZonesPage: React.FC = () => {
                 onChange={(e) => setCreateForm({ ...createForm, district: e.target.value })}
                 placeholder="Bengaluru Urban"
                 required
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
@@ -860,7 +860,7 @@ export const WorkZonesPage: React.FC = () => {
                 onChange={(e) => setCreateForm({ ...createForm, state: e.target.value })}
                 placeholder="Karnataka"
                 required
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>
@@ -881,7 +881,7 @@ export const WorkZonesPage: React.FC = () => {
                   })
                 }
                 placeholder="12.9716"
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
@@ -900,7 +900,7 @@ export const WorkZonesPage: React.FC = () => {
                   })
                 }
                 placeholder="77.6412"
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>
@@ -914,7 +914,7 @@ export const WorkZonesPage: React.FC = () => {
               value={createForm.description}
               onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
               placeholder="Infrastructure zone details, street boundaries..."
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 

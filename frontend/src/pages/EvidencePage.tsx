@@ -372,8 +372,8 @@ export const EvidencePage: React.FC = () => {
         title="Photographic Evidence Vault"
         subtitle="Geotagged civil infrastructure field photography with real-time GPS geofencing, perceptual duplicate detection, and computer vision quality inspection."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-teal-50 text-teal-700 rounded-full border border-teal-200 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
             {isFiltered ? `Showing ${filteredEvidence.length} of ${evidenceList.length} Photos` : `${evidenceList.length} Verified Media Files`}
           </span>
         }
@@ -389,7 +389,7 @@ export const EvidencePage: React.FC = () => {
             }}
             className="flex items-center gap-2 px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold shadow-sm transition-all"
           >
-            <Camera className="w-4 h-4 text-teal-400" />
+            <Camera className="w-4 h-4 text-blue-400" />
             <span>Mobile Field Capture</span>
           </button>
         }
@@ -402,11 +402,11 @@ export const EvidencePage: React.FC = () => {
             <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">Total Media Records</span>
             <div className="flex items-baseline gap-2 mt-1.5">
               <span className="text-2xl font-bold text-slate-900">{evidenceList.length}</span>
-              <span className="text-[10px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">High Res</span>
+              <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">High Res</span>
             </div>
             <span className="text-xs text-ink-secondary mt-1 block truncate">Civil road & duct photography</span>
           </div>
-          <div className="p-2.5 bg-teal-50 rounded-xl text-teal-600 border border-teal-100 shrink-0">
+          <div className="p-2.5 bg-blue-50 rounded-xl text-blue-600 border border-blue-100 shrink-0">
             <Camera className="w-5 h-5" />
           </div>
         </div>
@@ -497,7 +497,7 @@ export const EvidencePage: React.FC = () => {
                   <span
                     className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
                       isSelected
-                        ? 'bg-teal-500 text-navy-950 font-bold'
+                        ? 'bg-blue-500 text-navy-950 font-bold'
                         : 'bg-slate-100 text-ink-secondary'
                     }`}
                   >
@@ -515,7 +515,7 @@ export const EvidencePage: React.FC = () => {
               <select
                 value={stageFilter}
                 onChange={(e) => setStageFilter(e.target.value)}
-                className="h-9 text-xs bg-white border border-surface-border rounded-lg pl-3 pr-7 font-medium text-ink-primary focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 shadow-xs cursor-pointer"
+                className="h-9 text-xs bg-white border border-surface-border rounded-lg pl-3 pr-7 font-medium text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-xs cursor-pointer"
               >
                 <option value="ALL">All Stages ({evidenceList.length})</option>
                 <option value="BEFORE_WORK">Before Work</option>
@@ -604,7 +604,7 @@ export const EvidencePage: React.FC = () => {
                   {renderGeofenceBadge(item.geofenceStatus, item.gpsAccuracyMeters)}
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <span className="bg-slate-950/85 backdrop-blur-xs px-2 py-0.5 rounded text-[10px] font-mono text-teal-300 border border-white/10 shadow-xs">
+                  <span className="bg-slate-950/85 backdrop-blur-xs px-2 py-0.5 rounded text-[10px] font-mono text-blue-300 border border-white/10 shadow-xs">
                     {item.fileSize}
                   </span>
                   <span className="bg-slate-950/90 text-[10px] font-bold text-slate-200 px-2 py-0.5 rounded shadow-xs border border-white/10">
@@ -626,8 +626,8 @@ export const EvidencePage: React.FC = () => {
 
               {/* Engineering Solocator HUD Watermark Bar (Bottom) */}
               <div className="absolute bottom-2 inset-x-2.5 bg-slate-950/85 backdrop-blur-xs px-2.5 py-1.5 rounded-lg border border-white/10 text-white flex items-center justify-between text-[10px] font-mono shadow-sm">
-                <span className="flex items-center gap-1.5 text-teal-300 font-semibold truncate">
-                  <MapPin className="w-3 h-3 shrink-0 text-teal-400" />
+                <span className="flex items-center gap-1.5 text-blue-300 font-semibold truncate">
+                  <MapPin className="w-3 h-3 shrink-0 text-blue-400" />
                   {item.coordinates.lat !== 0 ? `${item.coordinates.lat.toFixed(4)}° N, ${item.coordinates.lng.toFixed(4)}° E` : 'NO GPS TAG'}
                 </span>
                 <span className="text-slate-300 shrink-0 font-medium text-[9px] bg-white/10 px-1.5 py-0.5 rounded">
@@ -638,7 +638,7 @@ export const EvidencePage: React.FC = () => {
               {/* Hover Inspect CTA Overlay */}
               <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
                 <span className="px-3.5 py-2 rounded-lg bg-white/95 text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-lg">
-                  <Eye className="w-4 h-4 text-teal-600" />
+                  <Eye className="w-4 h-4 text-blue-600" />
                   <span>Inspect Media & AI Audit</span>
                 </span>
               </div>
@@ -650,7 +650,7 @@ export const EvidencePage: React.FC = () => {
                 {/* ID & Date Header */}
                 <div className="flex items-center justify-between text-xs mb-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200 text-xs">
+                    <span className="font-mono font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 text-xs">
                       {item.id}
                     </span>
                     <span className="font-mono text-[11px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 font-semibold">
@@ -684,8 +684,8 @@ export const EvidencePage: React.FC = () => {
                       <span className="truncate">Out of geofence bounds / AI authenticity rejection</span>
                     </div>
                   ) : (
-                    <div className="h-7 px-2.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-medium flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                    <div className="h-7 px-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-medium flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                       <span className="truncate">Calibrated measurement & optical check compliant</span>
                     </div>
                   )}
@@ -695,7 +695,7 @@ export const EvidencePage: React.FC = () => {
               {/* Bottom Card Footer */}
               <div className="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs">
                 <span className="flex items-center gap-1 font-semibold text-slate-600">
-                  <MapPin className="w-3.5 h-3.5 text-teal-600" />
+                  <MapPin className="w-3.5 h-3.5 text-blue-600" />
                   <span>PIN {item.pinCode}</span>
                 </span>
                 <button
@@ -703,7 +703,7 @@ export const EvidencePage: React.FC = () => {
                     setActivePreview(item);
                     setActiveAuditTab('TELEMETRY');
                   }}
-                  className="text-teal-600 font-bold hover:text-teal-700 flex items-center gap-1 transition-colors"
+                  className="text-blue-600 font-bold hover:text-blue-700 flex items-center gap-1 transition-colors"
                 >
                   <span>Verification Audit</span>
                   <span>→</span>
@@ -744,7 +744,7 @@ export const EvidencePage: React.FC = () => {
                 onClick={() => setShowWatermarkHud(!showWatermarkHud)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1.5 ${
                   showWatermarkHud
-                    ? 'bg-teal-50 text-teal-700 border-teal-200 shadow-xs'
+                    ? 'bg-blue-50 text-blue-700 border-blue-200 shadow-xs'
                     : 'bg-slate-100 text-slate-600 border-slate-200'
                 }`}
               >
@@ -774,7 +774,7 @@ export const EvidencePage: React.FC = () => {
               {/* Realistic Municipal Engineering Solocator Watermark HUD */}
               {showWatermarkHud && (
                 <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/95 via-slate-950/80 to-transparent p-3 text-white font-mono text-[10px] space-y-1">
-                  <div className="flex items-center justify-between border-b border-white/20 pb-1 text-teal-300 font-bold">
+                  <div className="flex items-center justify-between border-b border-white/20 pb-1 text-blue-300 font-bold">
                     <span>INFRAPULSE AI • FIELD ENGINEERING VERIFICATION HUD</span>
                     <span>{activePreview.id}</span>
                   </div>
@@ -819,7 +819,7 @@ export const EvidencePage: React.FC = () => {
                 onClick={() => setActiveAuditTab('TELEMETRY')}
                 className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
                   activeAuditTab === 'TELEMETRY'
-                    ? 'border-teal-600 text-teal-700'
+                    ? 'border-blue-600 text-blue-700'
                     : 'border-transparent text-slate-500 hover:text-slate-800'
                 }`}
               >
@@ -830,7 +830,7 @@ export const EvidencePage: React.FC = () => {
                 onClick={() => setActiveAuditTab('COMPUTER_VISION')}
                 className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
                   activeAuditTab === 'COMPUTER_VISION'
-                    ? 'border-teal-600 text-teal-700'
+                    ? 'border-blue-600 text-blue-700'
                     : 'border-transparent text-slate-500 hover:text-slate-800'
                 }`}
               >
@@ -841,7 +841,7 @@ export const EvidencePage: React.FC = () => {
                 onClick={() => setActiveAuditTab('PHYSICAL_QC')}
                 className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
                   activeAuditTab === 'PHYSICAL_QC'
-                    ? 'border-teal-600 text-teal-700'
+                    ? 'border-blue-600 text-blue-700'
                     : 'border-transparent text-slate-500 hover:text-slate-800'
                 }`}
               >
@@ -882,7 +882,7 @@ export const EvidencePage: React.FC = () => {
                 </div>
                 <div>
                   <p className="text-slate-400 font-semibold text-[11px]">Geofence Proximity</p>
-                  <p className="font-semibold text-teal-700 mt-0.5">
+                  <p className="font-semibold text-blue-700 mt-0.5">
                     {activePreview.geofenceStatus === 'OUT_OF_BOUNDS' ? '184m outside authorized perimeter' : 'Within authorized project boundary corridor'}
                   </p>
                 </div>
@@ -894,10 +894,10 @@ export const EvidencePage: React.FC = () => {
               <div className="p-4 bg-slate-50 rounded-xl border border-surface-border text-xs space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-surface-border">
                   <span className="font-bold text-slate-900 flex items-center gap-1.5">
-                    <Layers className="w-4 h-4 text-teal-600" />
+                    <Layers className="w-4 h-4 text-blue-600" />
                     Monocular Depth & Disparity Analysis
                   </span>
-                  <span className="font-mono text-[10px] bg-teal-50 text-teal-700 border border-teal-200 px-2 py-0.5 rounded font-bold">
+                  <span className="font-mono text-[10px] bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded font-bold">
                     Depth AI Model v2.4
                   </span>
                 </div>
@@ -916,7 +916,7 @@ export const EvidencePage: React.FC = () => {
               <div className="p-4 bg-slate-50 rounded-xl border border-surface-border text-xs space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-surface-border">
                   <span className="font-bold text-slate-900 flex items-center gap-1.5">
-                    <FileCheck2 className="w-4 h-4 text-teal-600" />
+                    <FileCheck2 className="w-4 h-4 text-blue-600" />
                     Physical Calibration & Lab Core Test Audit
                   </span>
                   <span className="font-mono text-[10px] bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded font-bold">
@@ -972,7 +972,7 @@ export const EvidencePage: React.FC = () => {
                   <span>Uploading & Verifying...</span>
                 ) : (
                   <>
-                    <UploadCloud className="w-4 h-4 text-teal-400" />
+                    <UploadCloud className="w-4 h-4 text-blue-400" />
                     <span>Upload & Verify Evidence</span>
                   </>
                 )}
@@ -985,7 +985,7 @@ export const EvidencePage: React.FC = () => {
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-slate-800 flex items-center gap-1.5 text-xs">
-                  <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+                  <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                   <span>Instant Test Presets (Real vs Fake / Duplicate Verification):</span>
                 </span>
                 <span className="text-[10px] text-slate-400">One-click simulation</span>
@@ -996,7 +996,7 @@ export const EvidencePage: React.FC = () => {
                     key={preset.label}
                     type="button"
                     onClick={() => handleSelectPreset(preset)}
-                    className="p-2 text-left bg-white border border-slate-200 hover:border-teal-400 rounded-lg text-[11px] transition-all hover:bg-teal-50/40"
+                    className="p-2 text-left bg-white border border-slate-200 hover:border-blue-400 rounded-lg text-[11px] transition-all hover:bg-blue-50/40"
                   >
                     <span className="font-bold block text-slate-800">{preset.label}</span>
                     <span className="text-[10px] text-slate-500 line-clamp-1">{preset.desc}</span>
@@ -1012,7 +1012,7 @@ export const EvidencePage: React.FC = () => {
                 <select
                   value={selectedAssignment}
                   onChange={(e) => setSelectedAssignment(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-teal-500 cursor-pointer"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 cursor-pointer"
                 >
                   <option>WA-BLR-001 (MG Road - Brigade Junction Corridor)</option>
                   <option>WA-BLR-002 (Koramangala 80 Feet Road Ward 151)</option>
@@ -1026,7 +1026,7 @@ export const EvidencePage: React.FC = () => {
                 <select
                   value={selectedStage}
                   onChange={(e) => setSelectedStage(e.target.value as EvidenceStageCategory)}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-teal-500 cursor-pointer"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 cursor-pointer"
                 >
                   <option value="BEFORE_WORK">BEFORE_WORK (Site Benchmark)</option>
                   <option value="WORK_IN_PROGRESS">WORK_IN_PROGRESS (Active Excavation)</option>
@@ -1039,20 +1039,20 @@ export const EvidencePage: React.FC = () => {
             {/* Photo Capture & Upload Box */}
             <div>
               <label className="block font-semibold text-slate-800 mb-1">Upload Photo / Field Capture</label>
-              <div className="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-teal-500 transition-colors bg-slate-50/50">
+              <div className="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-blue-500 transition-colors bg-slate-50/50">
                 {capturedImage ? (
                   <div className="space-y-2">
                     <img src={capturedImage} alt="Preview" className="max-h-48 mx-auto rounded-lg shadow-sm border border-slate-200" />
                     <p className="font-mono text-slate-500 text-[11px]">{capturedFileName || 'Captured photograph'}</p>
                     <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer hover:bg-slate-100">
-                      <Camera className="w-3.5 h-3.5 text-teal-600" />
+                      <Camera className="w-3.5 h-3.5 text-blue-600" />
                       <span>Choose Different Photo</span>
                       <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileCapture} />
                     </label>
                   </div>
                 ) : (
                   <label className="flex flex-col items-center justify-center cursor-pointer py-4">
-                    <div className="w-12 h-12 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-2 shadow-xs">
+                    <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-2 shadow-xs">
                       <Camera className="w-6 h-6" />
                     </div>
                     <span className="font-bold text-slate-800 text-sm">Take Photo / Upload Image</span>
@@ -1066,8 +1066,8 @@ export const EvidencePage: React.FC = () => {
             {/* AI Real / Fake Authenticity Scanner Banner */}
             {isScanning && (
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-2 text-slate-700 animate-pulse">
-                <div className="flex items-center gap-2 font-bold text-teal-700">
-                  <RefreshCw className="w-4 h-4 animate-spin text-teal-600" />
+                <div className="flex items-center gap-2 font-bold text-blue-700">
+                  <RefreshCw className="w-4 h-4 animate-spin text-blue-600" />
                   <span>InfraPulse AI Real-Time Authenticity Scanner in Progress...</span>
                 </div>
                 <div className="space-y-1 text-[11px] text-slate-500 pl-6">
@@ -1145,7 +1145,7 @@ export const EvidencePage: React.FC = () => {
             <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-teal-600" />
+                  <MapPin className="w-4 h-4 text-blue-600" />
                   <span className="font-semibold text-slate-800">GPS Geofence Verification</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -1173,7 +1173,7 @@ export const EvidencePage: React.FC = () => {
                     type="button"
                     onClick={handleAcquireGps}
                     disabled={gpsLoading}
-                    className="px-2.5 py-1 bg-teal-50 text-teal-700 border border-teal-200 rounded-lg text-xs font-semibold hover:bg-teal-100 disabled:opacity-50"
+                    className="px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-xs font-semibold hover:bg-blue-100 disabled:opacity-50"
                   >
                     {gpsLoading ? 'Acquiring...' : 'Acquire GPS'}
                   </button>
@@ -1221,7 +1221,7 @@ export const EvidencePage: React.FC = () => {
                 onChange={(e) => setDescription(e.target.value)}
                 rows={2}
                 placeholder="Enter details on excavation condition, depth markers, barricades..."
-                className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-teal-500 outline-none"
+                className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-blue-500 outline-none"
               />
             </div>
           </div>

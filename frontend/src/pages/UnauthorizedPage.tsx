@@ -56,7 +56,7 @@ export const UnauthorizedPage: React.FC = () => {
           </div>
           <div className="flex justify-between text-ink-secondary">
             <span>Assigned Role:</span>
-            <span className="font-semibold text-teal-700">{user?.role || 'NONE'}</span>
+            <span className="font-semibold text-blue-700">{user?.role || 'NONE'}</span>
           </div>
         </div>
 

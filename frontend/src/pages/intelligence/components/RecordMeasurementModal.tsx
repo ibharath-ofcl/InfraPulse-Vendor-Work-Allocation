@@ -88,7 +88,7 @@ export const RecordMeasurementModal: React.FC<RecordMeasurementModalProps> = ({
           <div className="p-3.5 bg-slate-50 border border-surface-border rounded-xl space-y-2 text-xs">
             <div className="flex justify-between text-ink-secondary">
               <span className="font-medium">Attached Evidence:</span>
-              <span className="font-mono text-teal-700 font-bold">{evidenceLink.evidenceCode || 'N/A'}</span>
+              <span className="font-mono text-blue-700 font-bold">{evidenceLink.evidenceCode || 'N/A'}</span>
             </div>
             <div className="flex justify-between text-ink-secondary">
               <span className="font-medium">Work Assignment:</span>
@@ -111,7 +111,7 @@ export const RecordMeasurementModal: React.FC<RecordMeasurementModalProps> = ({
                 value={measuredValue}
                 onChange={(e) => setMeasuredValue(e.target.value)}
                 placeholder="e.g. 41.5"
-                className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               />
             </div>
 
@@ -125,7 +125,7 @@ export const RecordMeasurementModal: React.FC<RecordMeasurementModalProps> = ({
                 value={measurementUnit}
                 onChange={(e) => setMeasurementUnit(e.target.value)}
                 placeholder="e.g. mm, %, cm, MPa"
-                className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               />
             </div>
           </div>
@@ -140,7 +140,7 @@ export const RecordMeasurementModal: React.FC<RecordMeasurementModalProps> = ({
               value={physicalMeasurementTool}
               onChange={(e) => setPhysicalMeasurementTool(e.target.value)}
               placeholder="e.g. Mitutoyo Vernier Caliper S/N 8934, Nuclear Gauge Troxler 3440"
-              className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+              className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
@@ -153,7 +153,7 @@ export const RecordMeasurementModal: React.FC<RecordMeasurementModalProps> = ({
               value={measurementNotes}
               onChange={(e) => setMeasurementNotes(e.target.value)}
               placeholder="Record sample extraction station (e.g. Ch 1+240 LHS), ambient temperature, compaction pass count, and test certificate reference..."
-              className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary placeholder-ink-muted focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+              className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary placeholder-ink-muted focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
@@ -169,7 +169,7 @@ export const RecordMeasurementModal: React.FC<RecordMeasurementModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-teal-600 hover:bg-teal-700 transition flex items-center gap-1.5 shadow-xs"
+              className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition flex items-center gap-1.5 shadow-xs"
             >
               {isSubmitting ? (
                 <>

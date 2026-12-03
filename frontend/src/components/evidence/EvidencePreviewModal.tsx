@@ -123,7 +123,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-navy-800 bg-navy-950/50">
           <div className="flex items-center gap-3">
-            <span className="font-mono text-sm font-bold text-teal-400 bg-teal-950/60 px-2.5 py-1 rounded border border-teal-500/30">
+            <span className="font-mono text-sm font-bold text-blue-400 bg-blue-950/60 px-2.5 py-1 rounded border border-blue-500/30">
               {currentEvidence.evidenceCode}
             </span>
             <div>
@@ -231,7 +231,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
             <div className="space-y-5">
               {/* File Technical Spec */}
               <div>
-                <h4 className="text-xs font-bold text-teal-300 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-blue-300 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
                   <Camera className="w-3.5 h-3.5" /> Technical Properties
                 </h4>
                 <div className="grid grid-cols-2 gap-2 text-xs">
@@ -262,7 +262,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
 
               {/* Timestamp & Location */}
               <div>
-                <h4 className="text-xs font-bold text-teal-300 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-blue-300 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5" /> Temporal & Spatial Data
                 </h4>
                 <div className="space-y-2 text-xs">
@@ -293,7 +293,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
 
               {/* SHA-256 Cryptographic Checksum */}
               <div>
-                <h4 className="text-xs font-bold text-teal-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-blue-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                   <Shield className="w-3.5 h-3.5" /> Data Integrity Audit
                 </h4>
                 <EvidenceIntegrityIndicator
@@ -303,13 +303,13 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
               </div>
 
               {/* Stage 09 AI Vision Findings */}
-              <div className="p-3.5 rounded-xl bg-navy-950/70 border border-teal-500/30 text-xs space-y-2.5">
+              <div className="p-3.5 rounded-xl bg-navy-950/70 border border-blue-500/30 text-xs space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-teal-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <Cpu className="w-3.5 h-3.5 text-teal-400" /> AI Computer Vision
+                  <h4 className="text-xs font-bold text-blue-300 uppercase tracking-wider flex items-center gap-1.5">
+                    <Cpu className="w-3.5 h-3.5 text-blue-400" /> AI Computer Vision
                   </h4>
                   {aiAnalysis && (
-                    <span className="font-mono text-[10px] text-teal-400 font-semibold bg-teal-950/80 px-2 py-0.5 rounded border border-teal-500/30">
+                    <span className="font-mono text-[10px] text-blue-400 font-semibold bg-blue-950/80 px-2 py-0.5 rounded border border-blue-500/30">
                       {aiAnalysis.modelId} v{aiAnalysis.modelVersion}
                     </span>
                   )}
@@ -346,7 +346,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
                               className="flex items-center justify-between p-1.5 rounded bg-navy-900 border border-navy-800 text-[11px]"
                             >
                               <span className="font-medium text-slate-200">{det.classLabel}</span>
-                              <span className="font-mono text-teal-300">
+                              <span className="font-mono text-blue-300">
                                 {(det.confidence * 100).toFixed(0)}% conf
                               </span>
                             </div>
@@ -374,7 +374,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
                       type="button"
                       onClick={handleRunAiAnalysis}
                       disabled={analyzingAi}
-                      className="w-full py-1.5 px-2 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-navy-950 transition-colors flex items-center justify-center gap-1.5"
+                      className="w-full py-1.5 px-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-navy-950 transition-colors flex items-center justify-center gap-1.5"
                     >
                       {analyzingAi ? (
                         <>
@@ -424,7 +424,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
                 {!reviewing ? (
                   <button
                     onClick={() => setReviewing(true)}
-                    className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-navy-950 transition-colors flex items-center justify-center gap-2"
+                    className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-navy-950 transition-colors flex items-center justify-center gap-2"
                   >
                     <FileCheck2 className="w-4 h-4" /> Certify or Review Evidence
                   </button>
@@ -460,7 +460,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
                       onChange={(e) => setReviewNotes(e.target.value)}
                       placeholder="Enter certification findings or rejection rationale..."
                       rows={2}
-                      className="w-full px-3 py-2 rounded-lg bg-navy-950 border border-navy-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
+                      className="w-full px-3 py-2 rounded-lg bg-navy-950 border border-navy-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
                     />
 
                     {reviewError && (
@@ -480,7 +480,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
                       <button
                         type="submit"
                         disabled={reviewSubmitting}
-                        className="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-navy-950 flex items-center justify-center gap-1.5"
+                        className="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-navy-950 flex items-center justify-center gap-1.5"
                       >
                         {reviewSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Save Decision'}
                       </button>

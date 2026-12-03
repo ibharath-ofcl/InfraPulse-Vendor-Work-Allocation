@@ -62,7 +62,7 @@ export const AssignmentStatusChart: React.FC<AssignmentStatusChartProps> = ({
       <div className="flex items-center justify-between pb-3 mb-2 border-b border-surface-border">
         <div>
           <h3 className="font-bold text-sm text-ink-primary flex items-center gap-2">
-            <Layers className="w-4 h-4 text-teal-600" />
+            <Layers className="w-4 h-4 text-blue-600" />
             Assignment Lifecycle Status Distribution
           </h3>
           <p className="text-xs text-ink-secondary">
@@ -113,7 +113,7 @@ export const AssignmentStatusChart: React.FC<AssignmentStatusChartProps> = ({
                           />
                           {item.name}
                         </div>
-                        <div className="font-mono text-teal-300 font-bold">
+                        <div className="font-mono text-blue-300 font-bold">
                           {item.value} assignments ({item.percentage}%)
                         </div>
                       </div>

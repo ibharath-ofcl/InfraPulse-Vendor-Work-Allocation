@@ -139,7 +139,7 @@ export const VendorWorkPage: React.FC = () => {
         title="Vendor Work Orders"
         subtitle="Manage and execute assigned infrastructure work packages across authorized geographical zones."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-teal-50 text-teal-700 rounded-full border border-teal-200 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
             <HardHat className="w-3.5 h-3.5" />
             Vendor Portal
           </span>
@@ -230,7 +230,7 @@ export const VendorWorkPage: React.FC = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by code, project, work zone, or PIN..."
-            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
+            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
           />
         </div>
 
@@ -247,7 +247,7 @@ export const VendorWorkPage: React.FC = () => {
       {/* Loading & Error States */}
       {loading && (
         <div className="flex flex-col items-center justify-center py-16 text-slate-500">
-          <div className="w-8 h-8 border-3 border-teal-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+          <div className="w-8 h-8 border-3 border-blue-500 border-t-transparent rounded-full animate-spin mb-3"></div>
           <p className="text-xs font-medium">Fetching authorized work orders...</p>
         </div>
       )}
@@ -298,7 +298,7 @@ export const VendorWorkPage: React.FC = () => {
                   <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getPriorityStyle(assignment.priority)}`}>
                     {assignment.priority}
                   </span>
-                  <span className="text-[10px] font-medium text-teal-800 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
+                  <span className="text-[10px] font-medium text-blue-800 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
                     {assignment.workTypeDisplayName}
                   </span>
                 </div>
@@ -422,7 +422,7 @@ export const VendorWorkPage: React.FC = () => {
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="e.g., Resource constraints in specified work zone during the scheduled dates..."
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 

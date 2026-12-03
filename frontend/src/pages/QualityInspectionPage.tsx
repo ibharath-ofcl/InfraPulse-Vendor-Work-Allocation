@@ -223,17 +223,17 @@ export const QualityInspectionPage: React.FC = () => {
       />
 
       {/* Authoritative Live AI Operations Telemetry Bar */}
-      <div className="mb-6 p-3.5 bg-gradient-to-r from-navy-950 via-slate-900 to-navy-900 border border-teal-500/30 rounded-xl text-xs text-slate-200 shadow-md">
+      <div className="mb-6 p-3.5 bg-gradient-to-r from-navy-950 via-slate-900 to-navy-900 border border-blue-500/30 rounded-xl text-xs text-slate-200 shadow-md">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="relative flex items-center justify-center">
-              <span className="w-2.5 h-2.5 rounded-full bg-teal-400 animate-ping absolute" />
-              <span className="w-2.5 h-2.5 rounded-full bg-teal-500 relative" />
+              <span className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-ping absolute" />
+              <span className="w-2.5 h-2.5 rounded-full bg-blue-500 relative" />
             </div>
             <div>
-              <div className="flex items-center gap-2 font-mono font-bold text-teal-300">
+              <div className="flex items-center gap-2 font-mono font-bold text-blue-300">
                 <span>AI Vision Engine v2.4 Active</span>
-                <span className="text-[10px] bg-teal-950/80 text-teal-300 px-1.5 py-0.2 rounded border border-teal-700/50">LIVE INFERENCE</span>
+                <span className="text-[10px] bg-blue-950/80 text-blue-300 px-1.5 py-0.2 rounded border border-blue-700/50">LIVE INFERENCE</span>
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5">
                 Multi-Model Ensemble: <strong>YOLOv8-Civil</strong> (Structural Detection) + <strong>Depth-Anything-V2</strong> (Monocular Disparity) + <strong>ResNet-50</strong>
@@ -243,7 +243,7 @@ export const QualityInspectionPage: React.FC = () => {
 
           <div className="flex items-center gap-4 text-[11px] font-mono text-slate-300">
             <div className="hidden sm:flex items-center gap-1.5 bg-slate-800/80 px-2.5 py-1 rounded border border-slate-700">
-              <Activity className="w-3.5 h-3.5 text-teal-400" />
+              <Activity className="w-3.5 h-3.5 text-blue-400" />
               <span>Latency: <strong>138ms</strong></span>
             </div>
             <div className="flex items-center gap-1.5 bg-slate-800/80 px-2.5 py-1 rounded border border-slate-700">
@@ -256,7 +256,7 @@ export const QualityInspectionPage: React.FC = () => {
                 setInspections(refreshed);
               }}
               title="Resync with latest Mobile Field Capture uploads"
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-teal-600/30 hover:bg-teal-600/50 text-teal-300 border border-teal-500/40 transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-600/30 hover:bg-blue-600/50 text-blue-300 border border-blue-500/40 transition-colors"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Sync Vault ({inspections.length})</span>
@@ -323,7 +323,7 @@ export const QualityInspectionPage: React.FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter by ID, zone, PIN, vendor, work..."
-                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-teal-500 outline-none transition-colors"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500 outline-none transition-colors"
                 />
                 {searchQuery && (
                   <button 
@@ -399,13 +399,13 @@ export const QualityInspectionPage: React.FC = () => {
                       onClick={() => setSelectedId(ins.id)}
                       className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-slate-50 border-teal-500 shadow-md ring-1 ring-teal-500/20'
+                          ? 'bg-slate-50 border-blue-500 shadow-md ring-1 ring-blue-500/20'
                           : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[10px] font-mono font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
+                          <span className="text-[10px] font-mono font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
                             {ins.id}
                           </span>
                           <span className="text-[10px] text-slate-400 font-mono">
@@ -455,7 +455,7 @@ export const QualityInspectionPage: React.FC = () => {
               <div className="flex flex-wrap items-start justify-between pb-4 border-b border-surface-border mb-4 gap-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                    <span className="text-xs font-mono font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                       {selectedInspection.id}
                     </span>
                     <span className="text-xs font-semibold px-2 py-0.5 bg-slate-100 text-slate-700 rounded border border-slate-200">
@@ -494,11 +494,11 @@ export const QualityInspectionPage: React.FC = () => {
                     onClick={() => setViewMode('ANNOTATED')}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md transition-colors ${
                       viewMode === 'ANNOTATED'
-                        ? 'bg-white text-teal-700 shadow-sm font-semibold'
+                        ? 'bg-white text-blue-700 shadow-sm font-semibold'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                     <span>AI Detections (YOLOv8)</span>
                   </button>
 
@@ -506,7 +506,7 @@ export const QualityInspectionPage: React.FC = () => {
                     onClick={() => setViewMode('HEATMAP')}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md transition-colors ${
                       viewMode === 'HEATMAP'
-                        ? 'bg-white text-teal-700 shadow-sm font-semibold'
+                        ? 'bg-white text-blue-700 shadow-sm font-semibold'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -518,7 +518,7 @@ export const QualityInspectionPage: React.FC = () => {
                     onClick={() => setViewMode('OPTICAL')}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md transition-colors ${
                       viewMode === 'OPTICAL'
-                        ? 'bg-white text-teal-700 shadow-sm font-semibold'
+                        ? 'bg-white text-blue-700 shadow-sm font-semibold'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -550,7 +550,7 @@ export const QualityInspectionPage: React.FC = () => {
                 {viewMode === 'HEATMAP' && (
                   <div className="absolute inset-0 bg-gradient-to-t from-red-600/30 via-yellow-500/25 to-blue-600/35 mix-blend-color-burn pointer-events-none backdrop-blur-[0.5px]">
                     <div className="absolute top-12 right-3 bg-navy-950/85 backdrop-blur-md p-2 rounded-lg border border-slate-700 text-[10px] text-white space-y-1">
-                      <div className="font-bold text-teal-300">Depth Heatmap Scale</div>
+                      <div className="font-bold text-blue-300">Depth Heatmap Scale</div>
                       <div className="flex items-center gap-1.5">
                         <span className="w-3 h-3 rounded bg-blue-500" />
                         <span>0.0m (Curbside Plane)</span>
@@ -596,7 +596,7 @@ export const QualityInspectionPage: React.FC = () => {
 
                         {/* Interactive Tooltip on Hover */}
                         <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-0 mb-1 z-20 w-48 p-2 rounded bg-navy-950/95 text-slate-200 text-[10px] border border-slate-700 shadow-xl pointer-events-none">
-                          <p className="font-semibold text-teal-300">{box.label}</p>
+                          <p className="font-semibold text-blue-300">{box.label}</p>
                           <p className="text-slate-400 mt-0.5">{box.note}</p>
                         </div>
                       </div>
@@ -605,8 +605,8 @@ export const QualityInspectionPage: React.FC = () => {
                 )}
 
                 {/* Camera / Telemetry Overlay Badges */}
-                <div className="absolute top-3 left-3 bg-navy-950/85 backdrop-blur-md px-2.5 py-1 rounded-md text-[11px] font-mono text-teal-300 border border-navy-800 shadow-sm flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />
+                <div className="absolute top-3 left-3 bg-navy-950/85 backdrop-blur-md px-2.5 py-1 rounded-md text-[11px] font-mono text-blue-300 border border-navy-800 shadow-sm flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
                   <span>EXIF GPS: 12.9756° N, 77.6066° E (Verified in Zone Perimeter)</span>
                 </div>
 
@@ -619,11 +619,11 @@ export const QualityInspectionPage: React.FC = () => {
               <div className="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
                   <div className="flex items-center gap-2 font-bold text-xs text-ink-primary">
-                    <Sparkles className="w-4 h-4 text-teal-600" />
+                    <Sparkles className="w-4 h-4 text-blue-600" />
                     <span>Computer Vision Inferences</span>
                     <span className="text-[10px] font-normal text-ink-muted">(YOLOv8-Civil Object Segmenter)</span>
                   </div>
-                  <span className="text-[10px] text-teal-700 bg-teal-50 px-2 py-0.5 rounded font-mono font-semibold border border-teal-200">
+                  <span className="text-[10px] text-blue-700 bg-blue-50 px-2 py-0.5 rounded font-mono font-semibold border border-blue-200">
                     Model: ResNet-50 / YOLO-v8
                   </span>
                 </div>
@@ -714,7 +714,7 @@ export const QualityInspectionPage: React.FC = () => {
                   value={inspectorNotes}
                   onChange={(e) => setInspectorNotes(e.target.value)}
                   placeholder="Enter formal civil audit notes for milestone release..."
-                  className="w-full text-xs p-2.5 border border-surface-border rounded-lg bg-slate-50 focus:bg-white focus:border-teal-500 outline-none mb-3 transition-colors"
+                  className="w-full text-xs p-2.5 border border-surface-border rounded-lg bg-slate-50 focus:bg-white focus:border-blue-500 outline-none mb-3 transition-colors"
                 />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">

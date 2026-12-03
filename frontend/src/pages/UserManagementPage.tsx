@@ -226,7 +226,7 @@ export const UserManagementPage: React.FC = () => {
   const getRoleBadgeStyle = (role: UserRole) => {
     switch (role) {
       case 'PLATFORM_ADMIN':
-        return 'bg-slate-900 text-teal-300 border-slate-700 shadow-sm';
+        return 'bg-slate-900 text-blue-300 border-slate-700 shadow-sm';
       case 'PROJECT_MANAGER':
         return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'VENDOR':
@@ -272,8 +272,8 @@ export const UserManagementPage: React.FC = () => {
         title="Platform User Management"
         subtitle="Manage municipal infrastructure operators, assign authorized platform roles, and audit account statuses."
         badge={
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 shadow-xs">
-            <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200 shadow-xs">
+            <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
             <span>Admin Authorization Enforced</span>
           </div>
         }
@@ -284,7 +284,7 @@ export const UserManagementPage: React.FC = () => {
               className="px-3.5 py-2 text-xs font-medium bg-white hover:bg-slate-50 border border-surface-border text-ink-primary rounded-lg transition-all shadow-xs flex items-center gap-1.5"
               title="Reload user list from database"
             >
-              <RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-teal-600' : 'text-slate-500'}`} />
+              <RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600' : 'text-slate-500'}`} />
               <span>Refresh</span>
             </button>
             <button
@@ -294,7 +294,7 @@ export const UserManagementPage: React.FC = () => {
               }}
               className="px-4 py-2 text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg transition-all shadow-sm flex items-center gap-1.5"
             >
-              <UserPlus className="w-4 h-4 text-teal-400" />
+              <UserPlus className="w-4 h-4 text-blue-400" />
               <span>Provision User</span>
             </button>
           </div>
@@ -306,7 +306,7 @@ export const UserManagementPage: React.FC = () => {
         <div className="bg-white p-4 rounded-xl border border-surface-border shadow-card hover:shadow-card-hover transition-all">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-ink-secondary">Total Operators</span>
-            <div className="p-2 bg-teal-50 text-teal-700 rounded-lg border border-teal-100">
+            <div className="p-2 bg-blue-50 text-blue-700 rounded-lg border border-blue-100">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -415,11 +415,11 @@ export const UserManagementPage: React.FC = () => {
         {/* Table Top Header Bar */}
         <div className="px-5 py-3.5 bg-slate-50/75 border-b border-surface-border flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-teal-600" />
+            <Users className="w-4 h-4 text-blue-600" />
             <h2 className="text-xs font-bold text-ink-primary tracking-wide uppercase">
               Platform Operator Directory
             </h2>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-100 text-teal-800">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-800">
               {filteredUsers.length} {filteredUsers.length === 1 ? 'Operator' : 'Operators'}
             </span>
           </div>
@@ -430,7 +430,7 @@ export const UserManagementPage: React.FC = () => {
 
         {loading ? (
           <div className="p-16 text-center text-xs text-ink-secondary flex flex-col items-center justify-center gap-3">
-            <div className="w-6 h-6 border-2 border-teal-600 border-t-transparent rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
             <span className="font-medium">Loading user directory...</span>
           </div>
         ) : filteredUsers.length === 0 ? (
@@ -472,7 +472,7 @@ export const UserManagementPage: React.FC = () => {
                       {/* Operator / User with Avatar */}
                       <td className="py-3.5 px-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-navy-900 text-teal-300 font-bold text-xs flex items-center justify-center shrink-0 border border-navy-700 shadow-2xs">
+                          <div className="w-8 h-8 rounded-full bg-navy-900 text-blue-300 font-bold text-xs flex items-center justify-center shrink-0 border border-navy-700 shadow-2xs">
                             {initials}
                           </div>
                           <div className="min-w-0">
@@ -571,8 +571,8 @@ export const UserManagementPage: React.FC = () => {
           <div>
             Showing <span className="font-semibold text-ink-primary">{filteredUsers.length}</span> of <span className="font-semibold text-ink-primary">{users.length}</span> registered platform operators
           </div>
-          <div className="flex items-center gap-1.5 text-teal-700 font-medium">
-            <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
+          <div className="flex items-center gap-1.5 text-blue-700 font-medium">
+            <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
             <span>Tokens cryptographically signed via HS512 JWT</span>
           </div>
         </div>
@@ -601,7 +601,7 @@ export const UserManagementPage: React.FC = () => {
               onChange={(e) => setNewFullName(e.target.value)}
               placeholder="e.g. Ramesh Chandra"
               required
-              className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+              className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
 
@@ -613,7 +613,7 @@ export const UserManagementPage: React.FC = () => {
               onChange={(e) => setNewEmail(e.target.value)}
               placeholder="ramesh.c@infrapulse.gov.in"
               required
-              className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+              className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
 
@@ -626,7 +626,7 @@ export const UserManagementPage: React.FC = () => {
               placeholder="Minimum 8 characters"
               required
               minLength={8}
-              className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+              className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
 
@@ -637,7 +637,7 @@ export const UserManagementPage: React.FC = () => {
               value={newPhone}
               onChange={(e) => setNewPhone(e.target.value)}
               placeholder="+91 98450 99887"
-              className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+              className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
 
@@ -646,7 +646,7 @@ export const UserManagementPage: React.FC = () => {
             <select
               value={newRole}
               onChange={(e) => setNewRole(e.target.value as UserRole)}
-              className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 bg-white"
+              className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
             >
               <option value="PROJECT_MANAGER">PROJECT_MANAGER (Projects, Zones &amp; Work Allocation)</option>
               <option value="VENDOR">VENDOR (Work Execution &amp; Evidence Submissions)</option>

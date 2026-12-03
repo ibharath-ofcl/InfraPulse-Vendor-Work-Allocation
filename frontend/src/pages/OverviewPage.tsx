@@ -589,7 +589,7 @@ export const OverviewPage: React.FC = () => {
                 <div className="flex items-center justify-between pb-3 mb-3 border-b border-surface-border">
                   <div>
                     <h3 className="font-bold text-sm text-ink-primary flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-teal-600" />
+                      <MapPin className="w-4 h-4 text-blue-600" />
                       Spatial Operational Work-Zone Grid
                     </h3>
                     <p className="text-xs text-ink-secondary">
@@ -626,7 +626,7 @@ export const OverviewPage: React.FC = () => {
                         selectedZone.operationalStatus === 'BLOCKED'
                           ? 'bg-rose-50 text-rose-700 border border-rose-200'
                           : selectedZone.operationalStatus === 'ACTIVE'
-                          ? 'bg-teal-50 text-teal-700 border border-teal-200'
+                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
                           : 'bg-slate-100 text-slate-700'
                       }`}>
                         {selectedZone.operationalStatus}

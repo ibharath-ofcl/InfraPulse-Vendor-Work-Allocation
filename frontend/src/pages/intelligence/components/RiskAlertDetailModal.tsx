@@ -116,12 +116,12 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
             </div>
 
             {/* 2. Supporting Evidence Data */}
-            <div className="p-3.5 bg-teal-50/50 border border-teal-200/80 rounded-xl">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-teal-700 uppercase tracking-wider mb-1">
+            <div className="p-3.5 bg-blue-50/50 border border-blue-200/80 rounded-xl">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-blue-700 uppercase tracking-wider mb-1">
                 <Database className="w-3.5 h-3.5" />
                 2. Supporting Evidence & Verification Metrics
               </div>
-              <p className="text-xs text-teal-900 font-mono leading-relaxed font-medium">{alert.supportingEvidenceData}</p>
+              <p className="text-xs text-blue-900 font-mono leading-relaxed font-medium">{alert.supportingEvidenceData}</p>
             </div>
 
             {/* 3. Root Cause Reason */}
@@ -175,7 +175,7 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
                 <select
                   value={targetStatus}
                   onChange={(e) => setTargetStatus(e.target.value as RiskAlertStatus)}
-                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 >
                   <option value="ACKNOWLEDGED">ACKNOWLEDGED (Under Monitoring)</option>
                   <option value="RESOLVED">RESOLVED (Mitigation Verified)</option>
@@ -190,7 +190,7 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
                   value={resolutionNotes}
                   onChange={(e) => setResolutionNotes(e.target.value)}
                   placeholder="e.g. Core test validated 41mm, shift re-sequenced"
-                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -206,7 +206,7 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
               <button
                 type="submit"
                 disabled={isUpdating}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-teal-600 hover:bg-teal-700 transition flex items-center gap-1.5 shadow-xs"
+                className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition flex items-center gap-1.5 shadow-xs"
               >
                 {isUpdating ? 'Saving...' : 'Update Risk Status'}
               </button>

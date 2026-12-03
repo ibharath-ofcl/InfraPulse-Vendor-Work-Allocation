@@ -148,8 +148,8 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
         title="Contractor Performance Directory &amp; Rankings"
         subtitle="Objective 10-KPI evaluation engine, explainable weighted scoring, and empirical tier allocations."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-teal-50 text-teal-700 rounded-full border border-teal-200 flex items-center gap-1.5">
-            <HardHat className="w-3.5 h-3.5 text-teal-600" />
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
+            <HardHat className="w-3.5 h-3.5 text-blue-600" />
             {vendors.length} Contractors Evaluated
           </span>
         }
@@ -189,7 +189,7 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
             Mean Performance Score
           </span>
-          <div className="text-2xl font-bold text-teal-700">{avgScore} / 100</div>
+          <div className="text-2xl font-bold text-blue-700">{avgScore} / 100</div>
           <div className="text-[11px] text-slate-400 mt-1">Weighted governance index</div>
         </div>
 
@@ -224,7 +224,7 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
               placeholder="Filter contractor name or code..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
 
@@ -279,8 +279,8 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
 
         {/* Selected Compare Bar */}
         {selectedVendorIds.length > 0 && (
-          <div className="flex items-center justify-between p-2.5 bg-teal-50 border border-teal-200 rounded-lg text-xs">
-            <span className="font-semibold text-teal-800">
+          <div className="flex items-center justify-between p-2.5 bg-blue-50 border border-blue-200 rounded-lg text-xs">
+            <span className="font-semibold text-blue-800">
               {selectedVendorIds.length} vendor(s) selected for side-by-side comparison
             </span>
             <div className="flex items-center gap-2">
@@ -295,7 +295,7 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
                 onClick={() =>
                   navigate(`/analytics/vendor-comparison?vendors=${selectedVendorIds.join(',')}`)
                 }
-                className="px-3 py-1.5 bg-teal-600 text-white rounded font-bold hover:bg-teal-700 disabled:opacity-50"
+                className="px-3 py-1.5 bg-blue-600 text-white rounded font-bold hover:bg-blue-700 disabled:opacity-50"
               >
                 Launch Side-by-Side Comparison ({selectedVendorIds.length})
               </button>
@@ -324,7 +324,7 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
                         setSelectedVendorIds([]);
                       }
                     }}
-                    className="rounded text-teal-600 focus:ring-teal-500"
+                    className="rounded text-blue-600 focus:ring-blue-500"
                   />
                 </th>
                 <th className="py-3 px-3">Contractor &amp; Code</th>
@@ -343,7 +343,7 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
               {loading && (
                 <tr>
                   <td colSpan={11} className="py-12 text-center text-slate-400">
-                    <RefreshCw className="w-5 h-5 animate-spin mx-auto text-teal-600 mb-2" />
+                    <RefreshCw className="w-5 h-5 animate-spin mx-auto text-blue-600 mb-2" />
                     Calculating real database analytics metrics...
                   </td>
                 </tr>
@@ -365,7 +365,7 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
                     <tr
                       key={v.vendorId}
                       className={`hover:bg-slate-50/80 transition-colors ${
-                        isSelected ? 'bg-teal-50/30' : ''
+                        isSelected ? 'bg-blue-50/30' : ''
                       }`}
                     >
                       <td className="py-3 px-3 text-center">
@@ -373,13 +373,13 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => toggleSelectVendor(v.vendorId)}
-                          className="rounded text-teal-600 focus:ring-teal-500"
+                          className="rounded text-blue-600 focus:ring-blue-500"
                         />
                       </td>
                       <td className="py-3 px-3 font-medium text-slate-900">
                         <Link
                           to={`/analytics/vendors/${v.vendorId}`}
-                          className="hover:text-teal-600 hover:underline font-bold block"
+                          className="hover:text-blue-600 hover:underline font-bold block"
                         >
                           {v.companyName}
                         </Link>
@@ -414,7 +414,7 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
                               score >= 85
                                 ? 'bg-emerald-500'
                                 : score >= 70
-                                ? 'bg-teal-500'
+                                ? 'bg-blue-500'
                                 : score >= 50
                                 ? 'bg-amber-500'
                                 : 'bg-rose-500'
@@ -442,7 +442,7 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
                         <div className="flex items-center justify-center gap-1.5">
                           <Link
                             to={`/analytics/vendors/${v.vendorId}`}
-                            className="p-1 text-teal-600 hover:text-teal-700 hover:bg-teal-50 rounded"
+                            className="p-1 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded"
                             title="Detailed 10-KPI Dashboard"
                           >
                             <Eye className="w-4 h-4" />

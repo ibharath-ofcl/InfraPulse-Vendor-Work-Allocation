@@ -151,8 +151,8 @@ export const ReportsPage: React.FC = () => {
         title="Enterprise Data Reports &amp; Export Center"
         subtitle="Export cryptographic audit logs, empirical 10-KPI vendor analytics, and operational ledgers in standard CSV format."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-teal-50 text-teal-700 rounded-full border border-teal-200 flex items-center gap-1.5">
-            <FileSpreadsheet className="w-3.5 h-3.5 text-teal-600" />
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
+            <FileSpreadsheet className="w-3.5 h-3.5 text-blue-600" />
             CSV Export Engine
           </span>
         }
@@ -182,7 +182,7 @@ export const ReportsPage: React.FC = () => {
       {/* Export Configuration Form Card */}
       <div className="bg-white rounded-xl p-6 border border-surface-border shadow-card mb-8">
         <h3 className="font-bold text-sm text-slate-800 mb-4 flex items-center gap-2">
-          <FileCheck2 className="w-4 h-4 text-teal-600" />
+          <FileCheck2 className="w-4 h-4 text-blue-600" />
           <span>Generate New CSV Report</span>
         </h3>
 
@@ -201,14 +201,14 @@ export const ReportsPage: React.FC = () => {
                     onClick={() => setSelectedType(rt.type)}
                     className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                       isSelected
-                        ? 'border-teal-500 bg-teal-50/40 ring-2 ring-teal-500/20'
+                        ? 'border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/20'
                         : 'border-slate-200 hover:border-slate-300 bg-white'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-bold text-xs text-slate-900">{rt.label}</span>
                       {isSelected && (
-                        <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
                       )}
                     </div>
                     <p className="text-[11px] text-slate-500 leading-normal">
@@ -230,7 +230,7 @@ export const ReportsPage: React.FC = () => {
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
             </div>
             <div>
@@ -241,7 +241,7 @@ export const ReportsPage: React.FC = () => {
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
             </div>
             <div>
@@ -261,7 +261,7 @@ export const ReportsPage: React.FC = () => {
             <button
               type="submit"
               disabled={exporting}
-              className="px-5 py-2.5 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-lg shadow-sm flex items-center gap-2 disabled:opacity-50 transition-colors"
+              className="px-5 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm flex items-center gap-2 disabled:opacity-50 transition-colors"
             >
               <Download className={`w-4 h-4 ${exporting ? 'animate-bounce' : ''}`} />
               {exporting ? 'Generating & Downloading...' : 'Generate & Export CSV Report'}
@@ -304,7 +304,7 @@ export const ReportsPage: React.FC = () => {
               {jobs.map((job) => (
                 <tr key={job.id} className="hover:bg-slate-50/80 transition-colors">
                   <td className="py-3 px-4 font-medium text-slate-900">
-                    <div className="font-mono font-bold text-teal-800">{job.reportCode}</div>
+                    <div className="font-mono font-bold text-blue-800">{job.reportCode}</div>
                     <div className="text-[11px] text-slate-400 font-mono">{job.fileName}</div>
                   </td>
                   <td className="py-3 px-4 text-slate-700 font-medium">
@@ -324,7 +324,7 @@ export const ReportsPage: React.FC = () => {
                     <button
                       onClick={() => handleDownload(job.id, job.fileName)}
                       disabled={job.status !== 'COMPLETED' || downloadingId === job.id}
-                      className="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 disabled:opacity-40"
+                      className="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 disabled:opacity-40"
                     >
                       <Download className={`w-3.5 h-3.5 ${downloadingId === job.id ? 'animate-bounce' : ''}`} />
                       Download

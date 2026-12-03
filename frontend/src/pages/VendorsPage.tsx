@@ -197,7 +197,7 @@ export const VendorsPage: React.FC = () => {
               onClick={handleOpenRegisterModal}
               className="flex items-center gap-2 px-3.5 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold hover:bg-[#1D4ED8] transition-all shadow-sm"
             >
-              <Plus className="w-4 h-4 text-teal-400" />
+              <Plus className="w-4 h-4 text-blue-400" />
               <span>Register Vendor</span>
             </button>
           ) : undefined
@@ -238,7 +238,7 @@ export const VendorsPage: React.FC = () => {
       {/* Loading, Error, and Content */}
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20 text-ink-muted">
-          <RefreshCw className="w-7 h-7 animate-spin text-teal-600 mb-2" />
+          <RefreshCw className="w-7 h-7 animate-spin text-blue-600 mb-2" />
           <p className="text-xs font-medium">Fetching contractor registry...</p>
         </div>
       ) : error ? (
@@ -275,20 +275,20 @@ export const VendorsPage: React.FC = () => {
               <div
                 key={vendor.id}
                 onClick={() => navigate(`/vendors/${vendor.id}`)}
-                className="bg-white rounded-xl p-5 border border-surface-border shadow-card hover:shadow-card-hover hover:border-teal-500/30 transition-all cursor-pointer flex flex-col justify-between group"
+                className="bg-white rounded-xl p-5 border border-surface-border shadow-card hover:shadow-card-hover hover:border-blue-500/30 transition-all cursor-pointer flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                        <span className="text-[10px] font-mono font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                           {vendor.vendorCode}
                         </span>
                         <span className="text-[11px] text-ink-muted">
                           Registered {new Date(vendor.createdAt).toLocaleDateString()}
                         </span>
                       </div>
-                      <h3 className="text-base font-bold text-ink-primary mt-1 group-hover:text-teal-600 transition-colors">
+                      <h3 className="text-base font-bold text-ink-primary mt-1 group-hover:text-blue-600 transition-colors">
                         {vendor.companyName}
                       </h3>
                     </div>
@@ -336,7 +336,7 @@ export const VendorsPage: React.FC = () => {
                   <span className="text-[11px]">
                     Active Corridors: <strong>{vendor.activeProjectsCount}</strong>
                   </span>
-                  <span className="text-teal-600 font-semibold group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 text-xs">
+                  <span className="text-blue-600 font-semibold group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 text-xs">
                     Inspect Dossier <ChevronRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
@@ -523,7 +523,7 @@ export const VendorsPage: React.FC = () => {
                     type="checkbox"
                     checked={createForm.serviceCategories.includes(cat)}
                     onChange={() => toggleCategory(cat)}
-                    className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                    className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                   />
                   <span>{cat.replace(/_/g, ' ')}</span>
                 </label>

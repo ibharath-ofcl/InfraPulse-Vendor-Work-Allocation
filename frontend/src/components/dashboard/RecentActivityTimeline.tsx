@@ -34,8 +34,8 @@ export const RecentActivityTimeline: React.FC<RecentActivityTimelineProps> = ({
       case 'WORK_ASSIGNMENT_CREATED':
       case 'VENDOR_ASSOCIATED':
         return {
-          icon: <UserCheck className="w-3.5 h-3.5 text-teal-600" />,
-          bg: 'bg-teal-50 border-teal-200 text-teal-800',
+          icon: <UserCheck className="w-3.5 h-3.5 text-blue-600" />,
+          bg: 'bg-blue-50 border-blue-200 text-blue-800',
         };
       case 'VENDOR_ACCEPTED_ASSIGNMENT':
       case 'WORK_STARTED':
@@ -100,7 +100,7 @@ export const RecentActivityTimeline: React.FC<RecentActivityTimelineProps> = ({
       <div className="flex items-center justify-between pb-3 mb-3 border-b border-surface-border">
         <div>
           <h3 className="font-bold text-sm text-ink-primary flex items-center gap-2">
-            <Clock className="w-4 h-4 text-teal-600" />
+            <Clock className="w-4 h-4 text-blue-600" />
             Operational Activity & Audit Trail
           </h3>
           <p className="text-xs text-ink-secondary">
@@ -189,7 +189,7 @@ export const RecentActivityTimeline: React.FC<RecentActivityTimelineProps> = ({
                 type="button"
                 onClick={onLoadMore}
                 disabled={isLoadingMore}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-1.5 rounded-lg transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-lg transition-colors"
               >
                 <ChevronDown className="w-3.5 h-3.5" />
                 <span>{isLoadingMore ? 'Loading more events...' : 'Load Older Events'}</span>

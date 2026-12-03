@@ -59,7 +59,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           {/* Underground Utility & Road Arterial Network */}
           <path
             d="M12 30 L24 24 L36 30"
-            stroke="#13A89E"
+            stroke="#2563EB"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -72,14 +72,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           />
 
           {/* Connected Work-Zone Waypoint Nodes */}
-          <circle cx="12" cy="30" r="3" fill="#13A89E" />
-          <circle cx="36" cy="30" r="3" fill="#13A89E" />
+          <circle cx="12" cy="30" r="3" fill="#2563EB" />
+          <circle cx="36" cy="30" r="3" fill="#2563EB" />
           <circle cx="24" cy="10" r="2.5" fill="#F5A623" />
 
           {/* Central AI Pulse Beacon (Construction Amber Center with Teal Ring) */}
           <circle cx="24" cy="24" r="5.5" fill="#F5A623" />
           <circle cx="24" cy="24" r="2.5" fill="#FFFFFF" />
-          <circle cx="24" cy="24" r="7.5" stroke="#13A89E" strokeWidth="1.5" strokeDasharray="3 2" />
+          <circle cx="24" cy="24" r="7.5" stroke="#2563EB" strokeWidth="1.5" strokeDasharray="3 2" />
         </svg>
       </div>
 
@@ -97,7 +97,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             <span
               className={`font-extrabold text-[10px] tracking-wider px-1.5 py-0.5 rounded-md font-mono border ${
                 isDark
-                  ? 'bg-gradient-to-r from-teal-500/20 to-emerald-500/20 text-teal-300 border-teal-500/30 shadow-[0_0_8px_rgba(20,184,166,0.25)]'
+                  ? 'bg-gradient-to-r from-blue-500/20 to-emerald-500/20 text-blue-300 border-blue-500/30 shadow-[0_0_8px_rgba(20,184,166,0.25)]'
                   : 'bg-blue-50 text-[#2563EB] border-blue-200/90 shadow-2xs'
               }`}
             >

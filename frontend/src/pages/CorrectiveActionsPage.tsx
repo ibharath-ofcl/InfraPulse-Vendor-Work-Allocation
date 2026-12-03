@@ -454,7 +454,7 @@ export const CorrectiveActionsPage: React.FC = () => {
               {ca.evidenceList && ca.evidenceList.length > 0 && (
                 <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
                   <div className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
-                    <Camera className="w-3.5 h-3.5 text-[#0E827B]" />
+                    <Camera className="w-3.5 h-3.5 text-[#1D4ED8]" />
                     Submitted Vendor Proof Documents ({ca.evidenceList.length})
                   </div>
 
@@ -462,7 +462,7 @@ export const CorrectiveActionsPage: React.FC = () => {
                     {ca.evidenceList.map((ev) => (
                       <div key={ev.id} className="p-3 bg-white rounded-lg border border-slate-200 space-y-1 shadow-2xs">
                         <div className="flex items-center justify-between">
-                          <span className="font-mono text-[#0E827B] text-[11px] font-bold">{ev.evidenceCode}</span>
+                          <span className="font-mono text-[#1D4ED8] text-[11px] font-bold">{ev.evidenceCode}</span>
                           <span className="text-[10px] text-slate-500">{new Date(ev.submittedAt).toLocaleString()}</span>
                         </div>
                         <div className="text-slate-700 text-xs">{ev.vendorNotes || 'Remediation proof uploaded by vendor.'}</div>
@@ -482,7 +482,7 @@ export const CorrectiveActionsPage: React.FC = () => {
           <div className="bg-white border border-slate-200/90 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200/90 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <UserCheck className="w-5 h-5 text-[#0E827B]" />
+                <UserCheck className="w-5 h-5 text-[#1D4ED8]" />
                 Sign-off Corrective Action
               </h3>
               <button onClick={() => setVerifyingAction(null)} className="text-slate-400 hover:text-slate-700 text-sm font-bold cursor-pointer">✕</button>

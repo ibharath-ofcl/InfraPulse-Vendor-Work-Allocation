@@ -298,7 +298,7 @@ export const HumanReviewQueuePage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200/90">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-[#2563EB]/15 border border-[#13A89E]/30 rounded-xl text-[#0E827B] shadow-xs">
+          <div className="p-2.5 bg-[#2563EB]/15 border border-[#2563EB]/30 rounded-xl text-[#1D4ED8] shadow-xs">
             <ClipboardCheck className="w-6 h-6" />
           </div>
           <div>
@@ -450,7 +450,7 @@ export const HumanReviewQueuePage: React.FC = () => {
               <tbody className="divide-y divide-[#F1F5F9] text-xs">
                 {filteredReviews.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-50/80 transition">
-                    <td className="py-3.5 px-4 font-mono font-bold text-[#0E827B]">
+                    <td className="py-3.5 px-4 font-mono font-bold text-[#1D4ED8]">
                       <div>{r.reviewCode}</div>
                       <div className="text-[10px] text-slate-500 font-sans mt-0.5">{r.assignmentCode}</div>
                     </td>
@@ -464,7 +464,7 @@ export const HumanReviewQueuePage: React.FC = () => {
 
                     <td className="py-3.5 px-4">
                       <div className="font-semibold text-slate-800">{r.vendorName}</div>
-                      <span className="inline-block mt-0.5 px-2 py-0.5 bg-slate-100 text-[#0E827B] border border-slate-200 rounded text-[10px] font-semibold">
+                      <span className="inline-block mt-0.5 px-2 py-0.5 bg-slate-100 text-[#1D4ED8] border border-slate-200 rounded text-[10px] font-semibold">
                         {r.workType?.replace('_', ' ')}
                       </span>
                     </td>
@@ -517,7 +517,7 @@ export const HumanReviewQueuePage: React.FC = () => {
                     <td className="py-3.5 px-4 text-slate-700">
                       {r.assignedReviewerName ? (
                         <div className="flex items-center gap-1.5 text-xs font-medium text-slate-800">
-                          <UserCheck className="w-3.5 h-3.5 text-[#0E827B]" />
+                          <UserCheck className="w-3.5 h-3.5 text-[#1D4ED8]" />
                           <span>{r.assignedReviewerName}</span>
                         </div>
                       ) : (
@@ -553,7 +553,7 @@ export const HumanReviewQueuePage: React.FC = () => {
           <div className="bg-white border border-slate-200/90 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <UserCheck className="w-5 h-5 text-[#0E827B]" />
+                <UserCheck className="w-5 h-5 text-[#1D4ED8]" />
                 Assign Reviewer
               </h3>
               <button
@@ -565,7 +565,7 @@ export const HumanReviewQueuePage: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed">
-              Assign inspection review <strong className="text-[#0E827B] font-mono">{assigningReview.reviewCode}</strong> to a Field Engineer or Project Manager for authoritative assessment.
+              Assign inspection review <strong className="text-[#1D4ED8] font-mono">{assigningReview.reviewCode}</strong> to a Field Engineer or Project Manager for authoritative assessment.
             </p>
 
             <form onSubmit={handleAssignSubmit} className="space-y-4">

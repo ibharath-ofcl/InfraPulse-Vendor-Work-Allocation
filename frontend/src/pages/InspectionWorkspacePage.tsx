@@ -396,7 +396,7 @@ export const InspectionWorkspacePage: React.FC = () => {
   if (loading) {
     return (
       <div className="p-12 text-center text-slate-400 flex flex-col items-center justify-center gap-3">
-        <RefreshCw className="w-8 h-8 text-teal-400 animate-spin" />
+        <RefreshCw className="w-8 h-8 text-blue-400 animate-spin" />
         <span className="text-sm">Loading inspection workspace...</span>
       </div>
     );
@@ -426,19 +426,19 @@ export const InspectionWorkspacePage: React.FC = () => {
           <div className="flex items-center gap-2 text-xs text-slate-600">
             <button
               onClick={() => navigate('/human-review')}
-              className="hover:text-[#0E827B] flex items-center gap-1 transition font-medium cursor-pointer"
+              className="hover:text-[#1D4ED8] flex items-center gap-1 transition font-medium cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Inspection Queue
             </button>
             <span>/</span>
-            <span className="font-mono text-[#0E827B] font-bold">{review.reviewCode}</span>
+            <span className="font-mono text-[#1D4ED8] font-bold">{review.reviewCode}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
               <span>Inspection Review:</span>
-              <span className="font-mono text-[#0E827B]">{review.reviewCode}</span>
+              <span className="font-mono text-[#1D4ED8]">{review.reviewCode}</span>
             </h1>
 
             <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
@@ -497,7 +497,7 @@ export const InspectionWorkspacePage: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
         <div>
           <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Work Assignment</span>
-          <div className="font-mono font-bold text-sm text-[#0E827B] mt-1">{review.assignmentCode}</div>
+          <div className="font-mono font-bold text-sm text-[#1D4ED8] mt-1">{review.assignmentCode}</div>
           <div className="text-xs text-slate-900 font-semibold mt-0.5">{review.workType?.replace('_', ' ')}</div>
         </div>
 
@@ -629,7 +629,7 @@ export const InspectionWorkspacePage: React.FC = () => {
             <div>
               <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">AI Quality Assessment</div>
               <div className="text-base font-bold text-slate-900 mt-0.5">
-                Completeness Score: <span className="text-[#0E827B] font-mono">{review.evidenceCompletenessScore?.toFixed(1)}%</span>
+                Completeness Score: <span className="text-[#1D4ED8] font-mono">{review.evidenceCompletenessScore?.toFixed(1)}%</span>
               </div>
               <p className="text-xs text-slate-600 mt-1 max-w-xl">
                 {review.evaluationSummary || 'Assessment computed against configured inspection template criteria.'}
@@ -675,7 +675,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-[#0E827B] px-2 py-0.5 bg-slate-100 border border-slate-200 rounded">
+                        <span className="font-mono text-xs font-bold text-[#1D4ED8] px-2 py-0.5 bg-slate-100 border border-slate-200 rounded">
                           {f.criterionCode}
                         </span>
                         <span className="font-bold text-slate-900 text-sm">{f.criterionName}</span>
@@ -704,10 +704,10 @@ export const InspectionWorkspacePage: React.FC = () => {
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
                       {f.detectedClasses && f.detectedClasses.length > 0 && (
                         <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                          <Sparkles className="w-3.5 h-3.5 text-[#0E827B]" />
+                          <Sparkles className="w-3.5 h-3.5 text-[#1D4ED8]" />
                           <span className="text-[11px] text-slate-500 font-medium">AI Detections:</span>
                           {f.detectedClasses.map((dc, i) => (
-                            <span key={i} className="px-2 py-0.5 bg-slate-100 text-[#0E827B] border border-[#13A89E]/30 rounded font-mono text-[11px] font-semibold">
+                            <span key={i} className="px-2 py-0.5 bg-slate-100 text-[#1D4ED8] border border-[#2563EB]/30 rounded font-mono text-[11px] font-semibold">
                               {dc}
                             </span>
                           ))}
@@ -779,7 +779,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                     {/* Viewer Controls Toolbar */}
                     <div className="p-3 bg-slate-50 border-b border-slate-200/90 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-[#0E827B] px-2 py-0.5 bg-white rounded border border-slate-200 shadow-2xs">
+                        <span className="font-mono text-xs font-bold text-[#1D4ED8] px-2 py-0.5 bg-white rounded border border-slate-200 shadow-2xs">
                           {currentEvidence.evidenceCode}
                         </span>
                         <span className="text-xs font-bold text-slate-900">
@@ -814,7 +814,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                           >
                             <ZoomOut className="w-3.5 h-3.5" />
                           </button>
-                          <span className="text-[10px] font-mono px-1.5 min-w-[36px] text-center font-bold text-[#0E827B]">
+                          <span className="text-[10px] font-mono px-1.5 min-w-[36px] text-center font-bold text-[#1D4ED8]">
                             {zoomLevel}%
                           </span>
                           <button
@@ -859,7 +859,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                           return (
                             <div
                               key={dIdx}
-                              className="absolute border-2 border-teal-400 bg-teal-500/15 pointer-events-none transition"
+                              className="absolute border-2 border-blue-400 bg-blue-500/15 pointer-events-none transition"
                               style={{
                                 top: `${top}%`,
                                 left: `${left}%`,
@@ -867,7 +867,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                                 height: `${height}%`,
                               }}
                             >
-                              <span className="absolute -top-5 left-0 px-1.5 py-0.5 bg-slate-950/90 text-teal-300 font-mono text-[9px] font-bold border border-teal-500/50 rounded whitespace-nowrap shadow-sm">
+                              <span className="absolute -top-5 left-0 px-1.5 py-0.5 bg-slate-950/90 text-blue-300 font-mono text-[9px] font-bold border border-blue-500/50 rounded whitespace-nowrap shadow-sm">
                                 {det.classLabel} ({(det.confidence * 100).toFixed(1)}%)
                               </span>
                             </div>
@@ -877,7 +877,7 @@ export const InspectionWorkspacePage: React.FC = () => {
 
                       {showAiOverlay && !hasDetections && (
                         <div className="absolute bottom-4 left-4 right-4 bg-slate-900/90 backdrop-blur-sm border border-slate-700 rounded-lg p-2.5 text-center text-xs text-slate-300 pointer-events-none">
-                          <span className="text-teal-400 font-semibold">Original Image:</span> No model detection bounding boxes generated for this evidence category.
+                          <span className="text-blue-400 font-semibold">Original Image:</span> No model detection bounding boxes generated for this evidence category.
                         </div>
                       )}
                     </div>
@@ -915,7 +915,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                     {/* Metadata Card */}
                     <div className="bg-white border border-slate-200/90 rounded-xl p-4 space-y-3 shadow-xs">
                       <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                        <FileText className="w-3.5 h-3.5 text-[#0E827B]" />
+                        <FileText className="w-3.5 h-3.5 text-[#1D4ED8]" />
                         Evidence Metadata
                       </h4>
 
@@ -926,7 +926,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                         </div>
                         <div className="pt-2 flex items-center justify-between">
                           <span className="text-slate-500">Category:</span>
-                          <span className="text-[#0E827B] font-bold">{currentEvidence.evidenceCategory}</span>
+                          <span className="text-[#1D4ED8] font-bold">{currentEvidence.evidenceCategory}</span>
                         </div>
                         <div className="pt-2 flex items-center justify-between">
                           <span className="text-slate-500">Submitted By:</span>
@@ -962,7 +962,7 @@ export const InspectionWorkspacePage: React.FC = () => {
 
                         <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200">
                           <div className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Blur Metric</div>
-                          <div className="text-sm font-bold text-[#0E827B] mt-0.5">
+                          <div className="text-sm font-bold text-[#1D4ED8] mt-0.5">
                             {currentEvidence.aiBlurScore ? currentEvidence.aiBlurScore.toFixed(1) : '< 15.0 (Sharp)'}
                           </div>
                         </div>
@@ -1062,7 +1062,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                       <tr key={m.id} className="hover:bg-slate-50/80 transition">
                         <td className="py-3 px-4 font-mono font-bold text-purple-700">{m.measurementCode}</td>
                         <td className="py-3 px-4 font-bold text-slate-900">{m.measurementType}</td>
-                        <td className="py-3 px-4 font-bold text-[#0E827B]">
+                        <td className="py-3 px-4 font-bold text-[#1D4ED8]">
                           {m.measuredValue} <span className="font-normal text-slate-500">{m.unit}</span>
                         </td>
                         <td className="py-3 px-4 text-slate-700">
@@ -1176,13 +1176,13 @@ export const InspectionWorkspacePage: React.FC = () => {
                   {ca.evidenceList && ca.evidenceList.length > 0 && (
                     <div className="bg-slate-50 rounded-lg p-3 border border-slate-200 space-y-2">
                       <div className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
-                        <Camera className="w-3.5 h-3.5 text-[#0E827B]" />
+                        <Camera className="w-3.5 h-3.5 text-[#1D4ED8]" />
                         Submitted Vendor Rework Evidence ({ca.evidenceList.length})
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                         {ca.evidenceList.map((ev) => (
                           <div key={ev.id} className="p-2.5 bg-white rounded border border-slate-200 space-y-1 shadow-2xs">
-                            <div className="font-mono text-[#0E827B] text-[11px] font-bold">{ev.evidenceCode}</div>
+                            <div className="font-mono text-[#1D4ED8] text-[11px] font-bold">{ev.evidenceCode}</div>
                             <div className="text-slate-700 text-xs">{ev.vendorNotes || 'Rework proof uploaded'}</div>
                             <div className="text-[10px] text-slate-500">{new Date(ev.submittedAt).toLocaleString()}</div>
                           </div>
@@ -1243,7 +1243,7 @@ export const InspectionWorkspacePage: React.FC = () => {
           <div className="bg-white border border-slate-200/90 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200/90 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <ClipboardCheck className="w-5 h-5 text-[#0E827B]" />
+                <ClipboardCheck className="w-5 h-5 text-[#1D4ED8]" />
                 Record Authoritative Inspection Decision
               </h3>
               <button onClick={() => setShowDecisionModal(false)} className="text-slate-400 hover:text-slate-700 text-sm font-bold cursor-pointer">✕</button>
@@ -1603,7 +1603,7 @@ export const InspectionWorkspacePage: React.FC = () => {
           <div className="bg-white border border-slate-200/90 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200/90 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <UserCheck className="w-5 h-5 text-[#0E827B]" />
+                <UserCheck className="w-5 h-5 text-[#1D4ED8]" />
                 Verify Vendor Rework Proof
               </h3>
               <button onClick={() => setVerifyingCA(null)} className="text-slate-400 hover:text-slate-700 text-sm font-bold cursor-pointer">✕</button>

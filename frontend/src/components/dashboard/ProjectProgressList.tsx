@@ -85,7 +85,7 @@ export const ProjectProgressList: React.FC<ProjectProgressListProps> = ({ projec
               {/* Progress Bar */}
               <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden mb-2">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-600 to-teal-500 transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-blue-600 to-blue-500 transition-all duration-500"
                   style={{ width: `${Math.min(100, Math.max(0, p.completionPercentage))}%` }}
                 />
               </div>

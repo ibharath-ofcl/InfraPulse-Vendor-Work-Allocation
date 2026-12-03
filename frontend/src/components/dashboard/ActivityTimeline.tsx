@@ -65,7 +65,7 @@ export const ActivityTimeline: React.FC = () => {
         return <CreditCard className="w-4 h-4 text-emerald-600" />;
       case 'ALLOCATION':
       default:
-        return <UserCheck className="w-4 h-4 text-teal-600" />;
+        return <UserCheck className="w-4 h-4 text-blue-600" />;
     }
   };
 
@@ -81,7 +81,7 @@ export const ActivityTimeline: React.FC = () => {
         return 'bg-emerald-50 border-emerald-200';
       case 'ALLOCATION':
       default:
-        return 'bg-teal-50 border-teal-200';
+        return 'bg-blue-50 border-blue-200';
     }
   };
 
@@ -96,7 +96,7 @@ export const ActivityTimeline: React.FC = () => {
             Continuous sequence tracking and audit triggers
           </p>
         </div>
-        <span className="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
+        <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
           Sample Log
         </span>
       </div>
@@ -109,7 +109,7 @@ export const ActivityTimeline: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-semibold text-ink-primary group-hover:text-teal-600 transition-colors">
+                <h4 className="text-xs font-semibold text-ink-primary group-hover:text-blue-600 transition-colors">
                   {act.title}
                 </h4>
                 <span className="text-[10px] text-ink-muted">

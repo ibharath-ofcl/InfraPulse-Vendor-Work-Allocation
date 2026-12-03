@@ -320,14 +320,14 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
               {ca.evidenceList && ca.evidenceList.length > 0 && (
                 <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
                   <div className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0E827B]" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#1D4ED8]" />
                     Uploaded Proofs Pending Engineering Sign-off ({ca.evidenceList.length})
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
                     {ca.evidenceList.map((ev) => (
                       <div key={ev.id} className="p-3 bg-white rounded-lg border border-slate-200 space-y-1 shadow-2xs">
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-mono text-[#0E827B] font-bold">{ev.evidenceCode}</span>
+                          <span className="font-mono text-[#1D4ED8] font-bold">{ev.evidenceCode}</span>
                           <span className="text-slate-500">{new Date(ev.submittedAt).toLocaleDateString()}</span>
                         </div>
                         <div className="text-slate-700 text-xs">{ev.vendorNotes || 'Proof submitted'}</div>

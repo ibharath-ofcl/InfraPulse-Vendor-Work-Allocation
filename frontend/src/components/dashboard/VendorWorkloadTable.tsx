@@ -46,7 +46,7 @@ export const VendorWorkloadTable: React.FC<VendorWorkloadTableProps> = ({ vendor
               <th className="py-2.5 px-3 font-semibold">Vendor Code</th>
               <th className="py-2.5 px-3 font-semibold">Contractor / Company Name</th>
               <th className="py-2.5 px-3 font-semibold">Service Categories</th>
-              <th className="py-2.5 px-2 font-semibold text-center text-teal-700">Active Workload</th>
+              <th className="py-2.5 px-2 font-semibold text-center text-blue-700">Active Workload</th>
               <th className="py-2.5 px-2 font-semibold text-center text-amber-700">Pending</th>
               <th className="py-2.5 px-2 font-semibold text-center text-rose-700">Blocked</th>
               <th className="py-2.5 px-2 font-semibold text-center text-emerald-700">Done</th>
@@ -59,7 +59,7 @@ export const VendorWorkloadTable: React.FC<VendorWorkloadTableProps> = ({ vendor
                 v.currentWorkload >= 5
                   ? { label: 'High Load', bg: 'bg-amber-50 text-amber-700 border-amber-200' }
                   : v.currentWorkload > 0
-                  ? { label: 'Active', bg: 'bg-teal-50 text-teal-700 border-teal-200' }
+                  ? { label: 'Active', bg: 'bg-blue-50 text-blue-700 border-blue-200' }
                   : { label: 'Available', bg: 'bg-slate-100 text-slate-700 border-slate-200' };
 
               return (
@@ -100,7 +100,7 @@ export const VendorWorkloadTable: React.FC<VendorWorkloadTableProps> = ({ vendor
                     </div>
                   </td>
 
-                  <td className="py-2.5 px-2 text-center font-mono font-bold text-teal-700 text-sm">
+                  <td className="py-2.5 px-2 text-center font-mono font-bold text-blue-700 text-sm">
                     {v.activeAssignments}
                   </td>
 

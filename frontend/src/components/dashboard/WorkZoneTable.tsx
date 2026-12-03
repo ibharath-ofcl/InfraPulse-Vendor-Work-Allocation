@@ -53,7 +53,7 @@ export const WorkZoneTable: React.FC<WorkZoneTableProps> = ({
               placeholder="Filter zones, PIN..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-teal-500 w-36 sm:w-44"
+              className="text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500 w-36 sm:w-44"
             />
           </div>
 
@@ -80,7 +80,7 @@ export const WorkZoneTable: React.FC<WorkZoneTableProps> = ({
               <th className="py-2.5 px-3 font-semibold">PIN Code</th>
               <th className="py-2.5 px-3 font-semibold">Project</th>
               <th className="py-2.5 px-2 font-semibold text-center">Total</th>
-              <th className="py-2.5 px-2 font-semibold text-center text-teal-700">Active</th>
+              <th className="py-2.5 px-2 font-semibold text-center text-blue-700">Active</th>
               <th className="py-2.5 px-2 font-semibold text-center text-rose-700">Blocked</th>
               <th className="py-2.5 px-2 font-semibold text-center text-emerald-700">Done</th>
               <th className="py-2.5 px-3 font-semibold text-right">Status</th>
@@ -123,7 +123,7 @@ export const WorkZoneTable: React.FC<WorkZoneTableProps> = ({
                     <td className="py-2.5 px-2 text-center font-mono font-medium text-ink-primary">
                       {z.totalAssignments}
                     </td>
-                    <td className="py-2.5 px-2 text-center font-mono font-bold text-teal-700">
+                    <td className="py-2.5 px-2 text-center font-mono font-bold text-blue-700">
                       {z.activeWork}
                     </td>
                     <td className="py-2.5 px-2 text-center font-mono font-bold text-rose-700">
@@ -150,8 +150,8 @@ export const WorkZoneTable: React.FC<WorkZoneTableProps> = ({
                           <AlertCircle className="w-3 h-3" /> BLOCKED
                         </span>
                       ) : z.operationalStatus === 'ACTIVE' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
-                          <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
                           ACTIVE
                         </span>
                       ) : (

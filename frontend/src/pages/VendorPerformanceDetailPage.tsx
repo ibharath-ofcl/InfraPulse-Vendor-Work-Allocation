@@ -114,7 +114,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
     return (
       <PageContainer>
         <div className="py-24 text-center text-slate-400 text-xs">
-          <RefreshCw className="w-8 h-8 animate-spin mx-auto text-teal-600 mb-3" />
+          <RefreshCw className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-3" />
           Loading real contractor KPI analytics and scoring weights...
         </div>
       </PageContainer>
@@ -130,7 +130,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
           <p className="text-xs text-slate-500 mt-1">Unable to locate records for vendor #{vendorId}</p>
           <Link
             to="/analytics/vendors"
-            className="inline-block mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg text-xs font-semibold"
+            className="inline-block mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold"
           >
             Return to Vendor Directory
           </Link>
@@ -151,7 +151,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
       <div className="mb-4">
         <Link
           to="/analytics/vendors"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-teal-600 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-blue-600 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Contractor Directory</span>
@@ -162,8 +162,8 @@ export const VendorPerformanceDetailPage: React.FC = () => {
       <div className="bg-white rounded-xl p-6 border border-surface-border shadow-card mb-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center shrink-0">
-              <HardHat className="w-7 h-7 text-teal-600" />
+            <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
+              <HardHat className="w-7 h-7 text-blue-600" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -197,7 +197,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
             <button
               onClick={handleExportCsv}
               disabled={exporting}
-              className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 flex items-center gap-1.5 disabled:opacity-50"
+              className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-1.5 disabled:opacity-50"
             >
               <Download className={`w-3.5 h-3.5 ${exporting ? 'animate-bounce' : ''}`} />
               Export CSV
@@ -235,14 +235,14 @@ export const VendorPerformanceDetailPage: React.FC = () => {
       <div className="bg-white rounded-xl p-6 border border-surface-border shadow-card mb-6">
         <div className="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
           <div className="flex items-center gap-2">
-            <Sliders className="w-5 h-5 text-teal-600" />
+            <Sliders className="w-5 h-5 text-blue-600" />
             <h3 className="font-bold text-sm text-slate-800">
               Explainable Scoring Engine Breakdown (v{performance.scoringConfigurationVersion})
             </h3>
           </div>
           <div className="text-right">
             <span className="text-[11px] text-slate-400 block">Overall Weighted Score:</span>
-            <span className="text-2xl font-black text-teal-700">{score.toFixed(1)} / 100</span>
+            <span className="text-2xl font-black text-blue-700">{score.toFixed(1)} / 100</span>
           </div>
         </div>
 
@@ -252,7 +252,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
             <div className="font-bold text-slate-800 text-sm mt-1">
               {performance.qualityPassRate?.toFixed(1) ?? '0.0'}%
             </div>
-            <div className="text-[11px] text-teal-600 font-mono mt-1">
+            <div className="text-[11px] text-blue-600 font-mono mt-1">
               &times; {qW}% = {((performance.qualityPassRate * qW) / 100).toFixed(1)} pts
             </div>
           </div>
@@ -262,7 +262,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
             <div className="font-bold text-slate-800 text-sm mt-1">
               {performance.onTimeRate?.toFixed(1) ?? '0.0'}%
             </div>
-            <div className="text-[11px] text-teal-600 font-mono mt-1">
+            <div className="text-[11px] text-blue-600 font-mono mt-1">
               &times; {oW}% = {((performance.onTimeRate * oW) / 100).toFixed(1)} pts
             </div>
           </div>
@@ -272,7 +272,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
             <div className="font-bold text-slate-800 text-sm mt-1">
               {performance.evidenceComplianceRate?.toFixed(1) ?? '0.0'}%
             </div>
-            <div className="text-[11px] text-teal-600 font-mono mt-1">
+            <div className="text-[11px] text-blue-600 font-mono mt-1">
               &times; {eW}% = {((performance.evidenceComplianceRate * eW) / 100).toFixed(1)} pts
             </div>
           </div>
@@ -282,7 +282,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
             <div className="font-bold text-slate-800 text-sm mt-1">
               {(100 - performance.reworkRate).toFixed(1)}%
             </div>
-            <div className="text-[11px] text-teal-600 font-mono mt-1">
+            <div className="text-[11px] text-blue-600 font-mono mt-1">
               &times; {rW}% = {(((100 - performance.reworkRate) * rW) / 100).toFixed(1)} pts
             </div>
           </div>
@@ -292,7 +292,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
             <div className="font-bold text-slate-800 text-sm mt-1">
               {performance.completionRate?.toFixed(1) ?? '0.0'}%
             </div>
-            <div className="text-[11px] text-teal-600 font-mono mt-1">
+            <div className="text-[11px] text-blue-600 font-mono mt-1">
               &times; {cW}% = {((performance.completionRate * cW) / 100).toFixed(1)} pts
             </div>
           </div>
@@ -302,7 +302,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
       {/* 10 KPIs Grid */}
       <div className="mb-6">
         <h3 className="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2">
-          <Layers className="w-4 h-4 text-teal-600" />
+          <Layers className="w-4 h-4 text-blue-600" />
           <span>10 Empirical Performance KPIs</span>
         </h3>
 
@@ -338,7 +338,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
             <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">
               KPI 3 &bull; Quality Pass Rate
             </div>
-            <div className="text-xl font-bold text-teal-700">
+            <div className="text-xl font-bold text-blue-700">
               {performance.qualityPassRate?.toFixed(1) ?? '0.0'}%
             </div>
             <div className="text-[11px] text-slate-500 mt-1">

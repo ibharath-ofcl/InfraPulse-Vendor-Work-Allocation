@@ -121,10 +121,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 h-20 w-full bg-white border-b border-slate-200 shadow-[0_2px_10px_rgba(15,23,42,0.06)]">
-      <div className="h-full w-full px-4 sm:px-5 lg:px-6 flex items-center justify-between gap-4 lg:gap-6">
+    <header className="sticky top-0 z-40 h-[72px] w-full bg-white border-b border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.05)]">
+      <div className="h-full w-full px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3">
         {/* Left: Mobile Drawer Button & Crisp Institutional Brand Identity */}
-        <div className="flex items-center gap-2.5 shrink-0 lg:min-w-[235px]">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onOpenMobile}
@@ -143,162 +143,161 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
           </button>
         </div>
 
-        {/* Center: Large Prominent Royal-Blue Rectangle Bar (Matching Reference Proportions) */}
-        <div className="hidden md:flex flex-1 min-w-0 justify-center">
-          <div className="w-full h-[54px] px-6 lg:px-10 rounded-lg bg-gradient-to-r from-[#1D5CE5] via-[#2563EB] to-[#3B82F6] shadow-[0_4px_14px_rgba(37,99,235,0.28)] border border-blue-400/35 flex flex-col items-center justify-center text-center">
-            <span className="text-white font-bold text-base lg:text-[17px] tracking-tight leading-tight truncate max-w-full">
+        {/* Center: Signature Royal-Blue Gradient Hero Banner Pill */}
+        <div className="hidden md:flex flex-1 justify-center px-2 xl:px-4 max-w-2xl">
+          <div className="w-full px-5 lg:px-8 py-2 rounded-xl bg-gradient-to-r from-[#1E5AE8] via-[#2563EB] to-[#3B82F6] shadow-[0_4px_14px_rgba(37,99,235,0.26)] border border-blue-400/30 flex flex-col items-center justify-center text-center">
+            <span className="text-white font-bold text-sm lg:text-[15.5px] tracking-tight leading-tight truncate max-w-full">
               InfraPulse Management System
             </span>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-100/95 mt-0.5 truncate max-w-full">
-              {getPageTitle(location.pathname)} &bull; Vendor &amp; Quality Assurance
+            <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-blue-100/95 mt-0.5 truncate max-w-full">
+              {getPageTitle(location.pathname)} &bull; Vendor &amp; QA Coordination
             </span>
           </div>
         </div>
 
-        {/* Right: Reference Two-Tier Utility + Red Log Out + Welcome Telemetry */}
-        <div className="flex flex-col items-end justify-center gap-1 shrink-0">
-          {/* Top Row: Compact Utility Controls & Prominent Red Log Out */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* Right: Utility Controls + Welcome Telemetry + Prominent Red Log Out Pill */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {/* Quick Search Trigger */}
+          <button
+            type="button"
+            onClick={() => setSearchModalOpen(true)}
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-slate-600 hover:text-[#2563EB] bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 rounded-lg transition-colors"
+            title="Quick Search (Cmd+K)"
+            aria-label="Open global search"
+          >
+            <Search className="w-3.5 h-3.5 text-[#2563EB]" />
+            <kbd className="hidden 2xl:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-white border border-slate-200 rounded text-slate-500">
+              Cmd+K
+            </kbd>
+          </button>
+
+          {/* Project Scope Dropdown */}
+          <div className="relative hidden sm:block" ref={projectRef}>
             <button
               type="button"
-              onClick={() => setSearchModalOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1 px-2 py-1 text-[11px] text-slate-600 hover:text-[#2563EB] bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 rounded-md transition-colors"
-              title="Quick Search (Cmd+K)"
-              aria-label="Open global search"
+              onClick={() => setProjectDropdownOpen(!projectDropdownOpen)}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-slate-700 bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 rounded-lg transition-colors max-w-[155px] xl:max-w-[185px]"
+              title="Filter by Project Scope"
             >
-              <Search className="w-3 h-3 text-[#2563EB]" />
-              <kbd className="hidden xl:inline-block font-mono text-[10px] text-slate-500">
-                Cmd+K
-              </kbd>
+              <Layers className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+              <span className="truncate font-medium">{selectedProjectName}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             </button>
 
-            <div className="relative hidden sm:block" ref={projectRef}>
-              <button
-                type="button"
-                onClick={() => setProjectDropdownOpen(!projectDropdownOpen)}
-                className="flex items-center gap-1 px-2.5 py-1 text-[11px] text-slate-700 bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 rounded-md transition-colors max-w-[175px]"
-                title="Filter by Project Scope"
-              >
-                <Layers className="w-3 h-3 text-[#2563EB] shrink-0" />
-                <span className="truncate font-medium">{selectedProjectName}</span>
-                <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
-              </button>
-
-              {projectDropdownOpen && (
-                <div className="absolute right-0 mt-1.5 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs">
-                  <div className="px-3 py-1.5 font-bold text-[10px] text-slate-400 uppercase tracking-wider border-b border-slate-100">
-                    Select Project Scope
-                  </div>
+            {projectDropdownOpen && (
+              <div className="absolute right-0 mt-1.5 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs">
+                <div className="px-3 py-1.5 font-bold text-[10px] text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                  Select Project Scope
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setSelectedProjectId('ALL'); setProjectDropdownOpen(false); }}
+                  className={`w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 transition-colors ${
+                    selectedProjectId === 'ALL' ? 'text-[#2563EB] font-semibold bg-blue-50/60' : 'text-slate-700'
+                  }`}
+                >
+                  <span>All Active Projects</span>
+                  {selectedProjectId === 'ALL' && <Check className="w-3.5 h-3.5 text-[#2563EB]" />}
+                </button>
+                {mockProjects.map((proj) => (
                   <button
+                    key={proj.id}
                     type="button"
-                    onClick={() => { setSelectedProjectId('ALL'); setProjectDropdownOpen(false); }}
+                    onClick={() => { setSelectedProjectId(proj.id); setProjectDropdownOpen(false); }}
                     className={`w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 transition-colors ${
-                      selectedProjectId === 'ALL' ? 'text-[#2563EB] font-semibold bg-blue-50/60' : 'text-slate-700'
+                      selectedProjectId === proj.id ? 'text-[#2563EB] font-semibold bg-blue-50/60' : 'text-slate-700'
                     }`}
                   >
-                    <span>All Active Projects</span>
-                    {selectedProjectId === 'ALL' && <Check className="w-3.5 h-3.5 text-[#2563EB]" />}
+                    <div className="truncate">
+                      <p className="truncate font-medium">{proj.name}</p>
+                      <p className="text-[10px] text-slate-400">{proj.pinCode} &bull; {proj.code}</p>
+                    </div>
+                    {selectedProjectId === proj.id && <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />}
                   </button>
-                  {mockProjects.map((proj) => (
-                    <button
-                      key={proj.id}
-                      type="button"
-                      onClick={() => { setSelectedProjectId(proj.id); setProjectDropdownOpen(false); }}
-                      className={`w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 transition-colors ${
-                        selectedProjectId === proj.id ? 'text-[#2563EB] font-semibold bg-blue-50/60' : 'text-slate-700'
-                      }`}
-                    >
-                      <div className="truncate">
-                        <p className="truncate font-medium">{proj.name}</p>
-                        <p className="text-[10px] text-slate-400">{proj.pinCode} &bull; {proj.code}</p>
-                      </div>
-                      {selectedProjectId === proj.id && <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="relative" ref={notifRef}>
-              <button
-                type="button"
-                onClick={() => setNotificationOpen(!notificationOpen)}
-                className="relative p-1.5 rounded-md text-slate-600 hover:text-[#2563EB] bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 transition-colors"
-                aria-label="Operational Notifications"
-              >
-                <Bell className="w-3.5 h-3.5" />
-                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500 ring-1 ring-white" />
-              </button>
-
-              {notificationOpen && (
-                <div className="absolute right-0 mt-1.5 w-80 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs animate-fadeIn">
-                  <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-                    <span className="font-bold text-slate-900">Operational Alerts</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">
-                      2 Pending
-                    </span>
-                  </div>
-                  <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
-                    <div className="p-3 hover:bg-slate-50 transition-colors cursor-pointer">
-                      <p className="font-semibold text-rose-600 text-[11px] flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                        Sequential Dependency Conflict
-                      </p>
-                      <p className="text-slate-600 mt-0.5 text-[11px]">
-                        Road Resurfacing blocked in WZ-002: Trenching requires prior QA sign-off.
-                      </p>
-                      <span className="text-[10px] text-slate-400 mt-1 block">12 mins ago</span>
-                    </div>
-                    <div className="p-3 hover:bg-slate-50 transition-colors cursor-pointer">
-                      <p className="font-semibold text-emerald-700 text-[11px] flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        Field Evidence Verified
-                      </p>
-                      <p className="text-slate-600 mt-0.5 text-[11px]">
-                        Apex Infra submitted 3 Trenching depth photos for PIN 560001.
-                      </p>
-                      <span className="text-[10px] text-slate-400 mt-1 block">42 mins ago</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-gradient-to-r from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] text-white text-xs font-bold shadow-[0_2px_6px_rgba(239,68,68,0.28)] transition-all active:scale-[0.98]"
-              title="Sign out of active operator session"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Log Out</span>
-            </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Bottom Row: Welcome! Operator Name • Role • Live Timestamp */}
+          {/* Operational Alerts Dropdown */}
+          <div className="relative" ref={notifRef}>
+            <button
+              type="button"
+              onClick={() => setNotificationOpen(!notificationOpen)}
+              className="relative p-2 rounded-lg text-slate-600 hover:text-[#2563EB] bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 transition-colors"
+              aria-label="Operational Notifications"
+            >
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white" />
+            </button>
+
+            {notificationOpen && (
+              <div className="absolute right-0 mt-1.5 w-80 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs animate-fadeIn">
+                <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                  <span className="font-bold text-slate-900">Operational Alerts</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">
+                    2 Pending
+                  </span>
+                </div>
+                <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+                  <div className="p-3 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <p className="font-semibold text-rose-600 text-[11px] flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                      Sequential Dependency Conflict
+                    </p>
+                    <p className="text-slate-600 mt-0.5 text-[11px]">
+                      Road Resurfacing blocked in WZ-002: Trenching requires prior QA sign-off.
+                    </p>
+                    <span className="text-[10px] text-slate-400 mt-1 block">12 mins ago</span>
+                  </div>
+                  <div className="p-3 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <p className="font-semibold text-emerald-700 text-[11px] flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      Field Evidence Verified
+                    </p>
+                    <p className="text-slate-600 mt-0.5 text-[11px]">
+                      Apex Infra submitted 3 Trenching depth photos for PIN 560001.
+                    </p>
+                    <span className="text-[10px] text-slate-400 mt-1 block">42 mins ago</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="hidden xl:block h-8 w-px bg-slate-200 mx-0.5" />
+
+          {/* Reference-Style Welcome + Telemetry Identity Dropdown */}
           <div className="relative" ref={profileRef}>
             <button
               type="button"
               onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-              className="flex items-center gap-2 text-[11.5px] text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap"
+              className="flex items-center gap-2 px-2 py-1 rounded-xl hover:bg-slate-50 transition-colors text-right"
               aria-label="Operator menu"
             >
-              <span>
-                Welcome!{' '}
-                <strong className="font-bold text-slate-900">
-                  {user?.fullName || 'Platform Administrator'}
-                </strong>
-              </span>
-              <span className="text-slate-300 hidden xl:inline">|</span>
-              <span className="hidden xl:inline font-mono font-bold text-[#2563EB] text-[10.5px]">
-                {user?.role || 'PLATFORM_ADMIN'}
-              </span>
-              <span className="text-slate-300 hidden sm:inline">|</span>
-              <span className="hidden sm:inline-flex items-center gap-1 text-slate-500 font-medium text-[11px]">
-                <Clock className="w-3 h-3 text-slate-400" />
-                {formatLiveTimestamp(now)}
-              </span>
-              <ChevronDown className="w-3 h-3 text-slate-400" />
+              <div className="hidden lg:block text-right leading-tight">
+                <div className="text-xs text-slate-600">
+                  Welcome!{' '}
+                  <span className="font-bold text-slate-900">
+                    {user?.fullName || 'Platform Administrator'}
+                  </span>
+                </div>
+                <div className="text-[10.5px] text-slate-500 flex items-center justify-end gap-1.5 mt-0.5">
+                  <span className="font-mono font-semibold text-[#2563EB]">
+                    {user?.role || 'PLATFORM_ADMIN'}
+                  </span>
+                  <span className="text-slate-300">&bull;</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-slate-500">
+                    <Clock className="w-2.5 h-2.5 text-slate-400" />
+                    {formatLiveTimestamp(now)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#2563EB] to-[#3B82F6] text-white font-bold text-xs flex items-center justify-center shadow-xs lg:hidden">
+                {user?.fullName?.charAt(0) || 'K'}
+              </div>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden lg:block" />
             </button>
 
             {profileDropdownOpen && (
@@ -308,7 +307,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                     <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#2563EB] to-[#3B82F6] text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
                       {user?.fullName?.charAt(0) || 'K'}
                     </div>
-                    <div className="min-w-0 flex-1 text-left">
+                    <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-slate-900 truncate">{user?.fullName || 'Platform User'}</p>
                       <p className="text-[11px] text-slate-500 truncate">{user?.email || 'field@infrapulse.gov.in'}</p>
                     </div>
@@ -342,6 +341,17 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
               </div>
             )}
           </div>
+
+          {/* Prominent Signature Red Pill Log Out Button */}
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg bg-gradient-to-r from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] text-white text-xs font-bold shadow-[0_2px_8px_rgba(239,68,68,0.28)] transition-all active:scale-[0.98]"
+            title="Sign out of active operator session"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Log Out</span>
+          </button>
         </div>
       </div>
 

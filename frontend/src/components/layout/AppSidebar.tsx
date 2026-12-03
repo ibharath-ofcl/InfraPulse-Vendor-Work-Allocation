@@ -441,7 +441,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     <>
       {/* Desktop Floating Rounded White Sidebar Card */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 sticky top-[96px] max-h-[calc(100vh-112px)] rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_rgba(15,23,42,0.05)] overflow-hidden transition-all duration-300 ${
+        className={`hidden lg:flex flex-col shrink-0 sticky top-[88px] max-h-[calc(100vh-104px)] rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_rgba(15,23,42,0.05)] overflow-hidden transition-all duration-300 ${
           collapsed ? 'w-[76px]' : 'w-[258px]'
         }`}
       >

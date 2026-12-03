@@ -582,11 +582,11 @@ export const OverviewPage: React.FC = () => {
           </div>
 
           {/* Section E & Section 5: Work-Zone Deployment & Operational GIS Map */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* GIS Map */}
-            <div className="lg:col-span-5">
-              <div className="bg-white rounded-xl p-5 border border-surface-border shadow-card flex flex-col justify-between h-full">
-                <div className="flex items-center justify-between pb-3 mb-3 border-b border-surface-border">
+            <div className="lg:col-span-5 flex flex-col">
+              <div className="bg-white rounded-xl p-5 border border-surface-border shadow-card flex flex-col flex-1 h-full">
+                <div className="shrink-0 flex items-center justify-between pb-3 mb-3 border-b border-surface-border">
                   <div>
                     <h3 className="font-bold text-sm text-ink-primary flex items-center gap-2">
                       <MapPin className="w-4 h-4 text-blue-600" />
@@ -603,18 +603,20 @@ export const OverviewPage: React.FC = () => {
                   )}
                 </div>
 
-                <WorkZoneMap
-                  zones={mapZones}
-                  selectedZoneId={selectedZone?.workZoneId}
-                  onSelectZone={(zone) => {
-                    const match = workZones.find((z) => z.workZoneId === zone.id);
-                    if (match) setSelectedZone(match);
-                  }}
-                  height="340px"
-                />
+                <div className="flex-1 min-h-[420px] flex flex-col">
+                  <WorkZoneMap
+                    zones={mapZones}
+                    selectedZoneId={selectedZone?.workZoneId}
+                    onSelectZone={(zone) => {
+                      const match = workZones.find((z) => z.workZoneId === zone.id);
+                      if (match) setSelectedZone(match);
+                    }}
+                    height="100%"
+                  />
+                </div>
 
                 {selectedZone && (
-                  <div className="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                  <div className="shrink-0 mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
                     <div>
                       <div className="font-bold text-ink-primary">{selectedZone.zoneName}</div>
                       <div className="text-[11px] text-ink-muted">

@@ -34,6 +34,7 @@ export interface WorkZoneMapProps {
   onSelectZone?: (zone: MapZoneData) => void;
   onResetFilters?: () => void;
   height?: string;
+  className?: string;
 }
 
 const escapeHtml = (unsafe?: string | number | null): string => {
@@ -220,6 +221,7 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
   onSelectZone,
   onResetFilters,
   height = '450px',
+  className = '',
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -450,13 +452,19 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
     }
   }, [validZones]);
 
+  const isFillHeight = height === '100%';
+
   return (
-    <div className="relative rounded-xl overflow-hidden border border-surface-border bg-slate-100 shadow-card">
+    <div
+      className={`relative rounded-xl overflow-hidden border border-surface-border bg-slate-100 shadow-card ${
+        isFillHeight ? 'flex-1 h-full min-h-[380px] flex flex-col' : ''
+      } ${className}`}
+    >
       {/* Map Canvas */}
       <div
         ref={mapContainerRef}
-        style={{ height, width: '100%' }}
-        className="z-0"
+        style={isFillHeight ? { width: '100%' } : { height, width: '100%' }}
+        className={`z-0 ${isFillHeight ? 'flex-1 h-full min-h-[380px]' : ''}`}
       />
 
       {/* Map Header Controls Overlay (Top Left beside Leaflet zoom buttons) */}

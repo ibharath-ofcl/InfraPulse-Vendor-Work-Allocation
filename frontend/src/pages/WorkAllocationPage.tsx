@@ -1329,7 +1329,14 @@ export const WorkAllocationPage: React.FC = () => {
                   return (
                     <tr key={asn.id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3 px-4 font-mono font-bold text-blue-700">
-                        {asn.assignmentCode}
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/work-allocation/${asn.id}`)}
+                          className="hover:underline text-left font-mono font-bold text-blue-700"
+                          title={`Open ${asn.assignmentCode}`}
+                        >
+                          {asn.assignmentCode}
+                        </button>
                       </td>
                       <td className="py-3 px-4 font-semibold max-w-[150px] truncate" title={asn.projectName}>
                         {asn.projectName}
@@ -1373,6 +1380,7 @@ export const WorkAllocationPage: React.FC = () => {
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
+                            type="button"
                             onClick={() => navigate(`/work-allocation/${asn.id}`)}
                             className="px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-md border border-blue-200 transition-colors flex items-center gap-1"
                             title="Inspect Assignment Details"

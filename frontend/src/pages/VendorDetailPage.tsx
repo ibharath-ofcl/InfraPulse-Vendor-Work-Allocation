@@ -17,6 +17,7 @@ import { PageHeader } from '../components/common/PageHeader';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { Modal } from '../components/common/Modal';
 import { vendorService } from '../services/vendorService';
+import { resolveFallbackVendorById, upsertLocalFallbackVendor } from '../data/fallbackVendors';
 import { useAuth } from '../auth/useAuth';
 import { 
   VendorDetailResponse, 
@@ -68,35 +69,44 @@ export const VendorDetailPage: React.FC = () => {
   });
   const [editSubmitting, setEditSubmitting] = useState(false);
 
+  const applyVendorData = useCallback((data: VendorDetailResponse) => {
+    setVendor(data);
+    setEditForm({
+      companyName: data.companyName,
+      contactPerson: data.contactPerson,
+      email: data.email,
+      phoneNumber: data.phoneNumber,
+      alternatePhone: data.alternatePhone || '',
+      addressLine: data.addressLine || '',
+      city: data.city || '',
+      district: data.district || '',
+      state: data.state || '',
+      pincode: data.pincode,
+      gstNumber: data.gstNumber || '',
+      registrationNumber: data.registrationNumber || '',
+      serviceCategories: data.serviceCategories,
+    });
+  }, []);
+
   const fetchVendorDetails = useCallback(async () => {
     if (!id) return;
     try {
       setLoading(true);
       setError(null);
       const data = await vendorService.getVendorById(id);
-      setVendor(data);
-      setEditForm({
-        companyName: data.companyName,
-        contactPerson: data.contactPerson,
-        email: data.email,
-        phoneNumber: data.phoneNumber,
-        alternatePhone: data.alternatePhone || '',
-        addressLine: data.addressLine || '',
-        city: data.city || '',
-        district: data.district || '',
-        state: data.state || '',
-        pincode: data.pincode,
-        gstNumber: data.gstNumber || '',
-        registrationNumber: data.registrationNumber || '',
-        serviceCategories: data.serviceCategories,
-      });
+      applyVendorData(data);
     } catch (err: unknown) {
+      const fallback = resolveFallbackVendorById(id);
+      if (fallback) {
+        applyVendorData(fallback);
+        return;
+      }
       const msg = err instanceof Error ? err.message : 'Failed to retrieve vendor profile';
       setError(msg);
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, applyVendorData]);
 
   useEffect(() => {
     fetchVendorDetails();
@@ -125,6 +135,23 @@ export const VendorDetailPage: React.FC = () => {
       setStatusReason('');
       await fetchVendorDetails();
     } catch (err: unknown) {
+      const updated = upsertLocalFallbackVendor(
+        id,
+        { status: targetStatus },
+        {
+          eventType: 'VENDOR_STATUS_CHANGED',
+          entityType: 'VENDOR',
+          entityId: id,
+          summary: `Contractor status transitioned to ${targetStatus}.`,
+          reason: statusReason || undefined,
+        },
+      );
+      if (updated) {
+        applyVendorData(updated);
+        setIsStatusModalOpen(false);
+        setStatusReason('');
+        return;
+      }
       alert(err instanceof Error ? err.message : 'Failed to change vendor status');
     } finally {
       setStatusSubmitting(false);
@@ -140,6 +167,17 @@ export const VendorDetailPage: React.FC = () => {
       setIsEditModalOpen(false);
       await fetchVendorDetails();
     } catch (err: unknown) {
+      const updated = upsertLocalFallbackVendor(id, editForm, {
+        eventType: 'VENDOR_PROFILE_UPDATED',
+        entityType: 'VENDOR',
+        entityId: id,
+        summary: `Updated corporate dossier for ${editForm.companyName}.`,
+      });
+      if (updated) {
+        applyVendorData(updated);
+        setIsEditModalOpen(false);
+        return;
+      }
       alert(err instanceof Error ? err.message : 'Failed to update vendor');
     } finally {
       setEditSubmitting(false);

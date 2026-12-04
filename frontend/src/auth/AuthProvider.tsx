@@ -27,28 +27,32 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   // Silently restore session via HttpOnly refresh cookie or localStorage fallback
   const restoreSession = useCallback(async () => {
-    try {
-      const authData = await authService.refresh();
-      setUser(authData.user);
-      setPermissions(authData.permissions);
-      return true;
-    } catch {
-      // Check stored custom profile
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const stored = window.localStorage.getItem('infrapulse_operator_profile');
-        if (stored) {
-          try {
-            const parsed = JSON.parse(stored);
-            if (parsed.user) {
-              setUser(parsed.user);
-              setPermissions(parsed.permissions || rolePermissionsMap[parsed.user.role as UserRole] || rolePermissionsMap.FIELD_ENGINEER);
-              return true;
+      try {
+        const authData = await authService.refresh();
+        setUser(authData.user);
+        const role = authData.user?.role as UserRole;
+        const mergedPerms = Array.from(new Set([...(authData.permissions || []), ...(rolePermissionsMap[role] || [])]));
+        setPermissions(mergedPerms);
+        return true;
+      } catch {
+        // Check stored custom profile
+        if (typeof window !== 'undefined' && window.localStorage) {
+          const stored = window.localStorage.getItem('infrapulse_operator_profile');
+          if (stored) {
+            try {
+              const parsed = JSON.parse(stored);
+              if (parsed.user) {
+                setUser(parsed.user);
+                const role = (parsed.user.role as UserRole) || 'FIELD_ENGINEER';
+                const mergedPerms = Array.from(new Set([...(parsed.permissions || []), ...(rolePermissionsMap[role] || [])]));
+                setPermissions(mergedPerms);
+                return true;
+              }
+            } catch (e) {
+              console.error('Failed to parse stored operator profile', e);
             }
-          } catch (e) {
-            console.error('Failed to parse stored operator profile', e);
           }
         }
-      }
 
       // Default seed operator
       setUser(DEFAULT_FIELD_OPERATOR);
@@ -204,9 +208,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const hasPermission = useCallback(
     (permission: Permission): boolean => {
+      if (user?.role === 'PLATFORM_ADMIN') return true;
       return permissions.includes(permission);
     },
-    [permissions]
+    [permissions, user?.role]
   );
 
   return (

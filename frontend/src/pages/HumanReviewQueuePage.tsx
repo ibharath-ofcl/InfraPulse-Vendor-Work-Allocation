@@ -436,7 +436,7 @@ export const HumanReviewQueuePage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                   <th className="py-3 px-4">Review ID</th>
                   <th className="py-3 px-4">Work Zone / Project</th>
                   <th className="py-3 px-4">Vendor & Work Type</th>
@@ -447,7 +447,7 @@ export const HumanReviewQueuePage: React.FC = () => {
                   <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9] text-xs">
+              <tbody className="divide-y divide-slate-100 text-xs">
                 {filteredReviews.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-50/80 transition">
                     <td className="py-3.5 px-4 font-mono font-bold text-[#1D4ED8]">

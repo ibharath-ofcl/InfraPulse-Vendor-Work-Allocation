@@ -156,6 +156,7 @@ export const HumanReviewQueuePage: React.FC = () => {
 
   // Filters
   const [activeTab, setActiveTab] = useState<string>('ALL');
+  const [kpiFilter, setKpiFilter] = useState<'ALL' | 'PENDING' | 'IN_REVIEW' | 'MEASUREMENTS' | 'REWORK' | 'ESCALATED'>('ALL');
   const [selectedPriority, setSelectedPriority] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -218,9 +219,12 @@ export const HumanReviewQueuePage: React.FC = () => {
     }
   };
 
-  // Filtered reviews based on active tabs
+  // Filtered reviews based on active KPI card, tab, priority, and search
   const filteredReviews = useMemo(() => {
     return reviews.filter((r) => {
+      if (kpiFilter === 'MEASUREMENTS' && (r.pendingMeasurementsCount || 0) <= 0) return false;
+      if (kpiFilter === 'REWORK' && (r.openCorrectiveActionsCount || 0) <= 0) return false;
+      if (kpiFilter === 'ESCALATED' && r.status !== 'ESCALATED' && r.priority !== 'CRITICAL') return false;
       if (activeTab !== 'ALL' && r.status !== activeTab) return false;
       if (selectedPriority !== 'ALL' && r.priority !== selectedPriority) return false;
       if (searchQuery.trim()) {
@@ -235,7 +239,33 @@ export const HumanReviewQueuePage: React.FC = () => {
       }
       return true;
     });
-  }, [reviews, activeTab, selectedPriority, searchQuery]);
+  }, [reviews, kpiFilter, activeTab, selectedPriority, searchQuery]);
+
+  const handleKpiClick = (target: 'ALL' | 'PENDING' | 'IN_REVIEW' | 'MEASUREMENTS' | 'REWORK' | 'ESCALATED') => {
+    if (target === 'ALL') {
+      setKpiFilter('ALL');
+      setActiveTab('ALL');
+      setSelectedPriority('ALL');
+      setSearchQuery('');
+      return;
+    }
+
+    const isAlreadyActive = kpiFilter === target;
+    if (isAlreadyActive) {
+      setKpiFilter('ALL');
+      setActiveTab('ALL');
+      return;
+    }
+
+    setKpiFilter(target);
+    if (target === 'PENDING') {
+      setActiveTab('PENDING');
+    } else if (target === 'IN_REVIEW') {
+      setActiveTab('IN_REVIEW');
+    } else {
+      setActiveTab('ALL');
+    }
+  };
 
   // Quick metrics
   const stats = useMemo(() => {
@@ -323,43 +353,117 @@ export const HumanReviewQueuePage: React.FC = () => {
         </div>
       </div>
 
-      {/* KPI Stats Cards */}
+      {/* Interactive KPI Filter Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <div className="bg-white border border-slate-200/90 rounded-xl p-4 shadow-xs hover:shadow-sm transition">
-          <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">Total Queue</span>
+        <button
+          type="button"
+          onClick={() => handleKpiClick('ALL')}
+          aria-pressed={kpiFilter === 'ALL' && activeTab === 'ALL' && selectedPriority === 'ALL'}
+          className={`text-left bg-white rounded-xl p-4 shadow-xs hover:shadow-sm transition-all cursor-pointer border ${
+            kpiFilter === 'ALL' && activeTab === 'ALL' && selectedPriority === 'ALL'
+              ? 'border-[#2563EB] ring-2 ring-blue-500/25'
+              : 'border-slate-200/90 hover:border-blue-300'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">Total Queue</span>
+            {kpiFilter === 'ALL' && activeTab === 'ALL' && (
+              <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
+            )}
+          </div>
           <div className="text-2xl font-bold text-slate-900 mt-1">{stats.total}</div>
           <span className="text-[11px] text-slate-500 mt-0.5 block">Total assessments</span>
-        </div>
+        </button>
 
-        <div className="bg-white border border-amber-200/90 rounded-xl p-4 shadow-xs hover:shadow-sm transition">
-          <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider block">Pending</span>
+        <button
+          type="button"
+          onClick={() => handleKpiClick('PENDING')}
+          aria-pressed={kpiFilter === 'PENDING'}
+          className={`text-left bg-white rounded-xl p-4 shadow-xs hover:shadow-sm transition-all cursor-pointer border ${
+            kpiFilter === 'PENDING'
+              ? 'border-amber-500 ring-2 ring-amber-500/25'
+              : 'border-amber-200/90 hover:border-amber-400'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider block">Pending</span>
+            {kpiFilter === 'PENDING' && <span className="w-2 h-2 rounded-full bg-amber-500" />}
+          </div>
           <div className="text-2xl font-bold text-amber-700 mt-1">{stats.pending}</div>
           <span className="text-[11px] text-slate-500 mt-0.5 block">Awaiting reviewer</span>
-        </div>
+        </button>
 
-        <div className="bg-white border border-sky-200/90 rounded-xl p-4 shadow-xs hover:shadow-sm transition">
-          <span className="text-[11px] font-bold text-sky-800 uppercase tracking-wider block">In Review</span>
+        <button
+          type="button"
+          onClick={() => handleKpiClick('IN_REVIEW')}
+          aria-pressed={kpiFilter === 'IN_REVIEW'}
+          className={`text-left bg-white rounded-xl p-4 shadow-xs hover:shadow-sm transition-all cursor-pointer border ${
+            kpiFilter === 'IN_REVIEW'
+              ? 'border-sky-500 ring-2 ring-sky-500/25'
+              : 'border-sky-200/90 hover:border-sky-400'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-sky-800 uppercase tracking-wider block">In Review</span>
+            {kpiFilter === 'IN_REVIEW' && <span className="w-2 h-2 rounded-full bg-sky-500" />}
+          </div>
           <div className="text-2xl font-bold text-sky-700 mt-1">{stats.inReview}</div>
           <span className="text-[11px] text-slate-500 mt-0.5 block">Actively evaluating</span>
-        </div>
+        </button>
 
-        <div className="bg-white border border-purple-200/90 rounded-xl p-4 shadow-xs hover:shadow-sm transition">
-          <span className="text-[11px] font-bold text-purple-800 uppercase tracking-wider block">Measurements</span>
+        <button
+          type="button"
+          onClick={() => handleKpiClick('MEASUREMENTS')}
+          aria-pressed={kpiFilter === 'MEASUREMENTS'}
+          className={`text-left bg-white rounded-xl p-4 shadow-xs hover:shadow-sm transition-all cursor-pointer border ${
+            kpiFilter === 'MEASUREMENTS'
+              ? 'border-purple-500 ring-2 ring-purple-500/25'
+              : 'border-purple-200/90 hover:border-purple-400'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-purple-800 uppercase tracking-wider block">Measurements</span>
+            {kpiFilter === 'MEASUREMENTS' && <span className="w-2 h-2 rounded-full bg-purple-500" />}
+          </div>
           <div className="text-2xl font-bold text-purple-700 mt-1">{stats.pendingMeasurements}</div>
           <span className="text-[11px] text-slate-500 mt-0.5 block">Dipstick / tests needed</span>
-        </div>
+        </button>
 
-        <div className="bg-white border border-orange-200/90 rounded-xl p-4 shadow-xs hover:shadow-sm transition">
-          <span className="text-[11px] font-bold text-orange-800 uppercase tracking-wider block">Open Rework</span>
+        <button
+          type="button"
+          onClick={() => handleKpiClick('REWORK')}
+          aria-pressed={kpiFilter === 'REWORK'}
+          className={`text-left bg-white rounded-xl p-4 shadow-xs hover:shadow-sm transition-all cursor-pointer border ${
+            kpiFilter === 'REWORK'
+              ? 'border-orange-500 ring-2 ring-orange-500/25'
+              : 'border-orange-200/90 hover:border-orange-400'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-orange-800 uppercase tracking-wider block">Open Rework</span>
+            {kpiFilter === 'REWORK' && <span className="w-2 h-2 rounded-full bg-orange-500" />}
+          </div>
           <div className="text-2xl font-bold text-orange-700 mt-1">{stats.openRework}</div>
           <span className="text-[11px] text-slate-500 mt-0.5 block">Active corrective actions</span>
-        </div>
+        </button>
 
-        <div className="bg-white border border-rose-200/90 rounded-xl p-4 shadow-xs hover:shadow-sm transition">
-          <span className="text-[11px] font-bold text-rose-800 uppercase tracking-wider block">Escalated</span>
+        <button
+          type="button"
+          onClick={() => handleKpiClick('ESCALATED')}
+          aria-pressed={kpiFilter === 'ESCALATED'}
+          className={`text-left bg-white rounded-xl p-4 shadow-xs hover:shadow-sm transition-all cursor-pointer border ${
+            kpiFilter === 'ESCALATED'
+              ? 'border-rose-500 ring-2 ring-rose-500/25'
+              : 'border-rose-200/90 hover:border-rose-400'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-rose-800 uppercase tracking-wider block">Escalated</span>
+            {kpiFilter === 'ESCALATED' && <span className="w-2 h-2 rounded-full bg-rose-500" />}
+          </div>
           <div className="text-2xl font-bold text-rose-700 mt-1">{stats.escalated}</div>
           <span className="text-[11px] text-slate-500 mt-0.5 block">Critical / Dispute</span>
-        </div>
+        </button>
       </div>
 
       {/* Filter and Search Bar */}
@@ -369,9 +473,13 @@ export const HumanReviewQueuePage: React.FC = () => {
           {['ALL', 'PENDING', 'IN_REVIEW', 'COMPLETED', 'ESCALATED'].map((tab) => (
             <button
               key={tab}
-              onClick={() => setActiveTab(tab)}
+              type="button"
+              onClick={() => {
+                setActiveTab(tab);
+                setKpiFilter('ALL');
+              }}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
-                activeTab === tab
+                activeTab === tab && kpiFilter === 'ALL'
                   ? 'bg-white text-slate-900 shadow-xs border border-slate-200/60'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
               }`}

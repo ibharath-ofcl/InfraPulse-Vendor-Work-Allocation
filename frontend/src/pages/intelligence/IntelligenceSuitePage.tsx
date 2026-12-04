@@ -13,6 +13,7 @@ import {
   Check,
   Building2,
   Users,
+  X,
 } from 'lucide-react';
 import { intelligenceService } from '../../services/intelligenceService';
 import { projectService } from '../../services/projectService';
@@ -44,6 +45,7 @@ export const IntelligenceSuitePage: React.FC = () => {
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [selectedProjectName, setSelectedProjectName] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'overview' | 'contracts' | 'defects' | 'risk'>('overview');
+  const [inspectedMetric, setInspectedMetric] = useState<'compliance' | 'defects' | 'recurrence' | 'risk' | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Overview Data
@@ -369,49 +371,67 @@ export const IntelligenceSuitePage: React.FC = () => {
       {/* TAB 1: OVERVIEW */}
       {activeTab === 'overview' && (
         <div className="space-y-6">
-          {/* Top 4 Real Intelligence KPIs */}
+          {/* Top 4 Interactive Intelligence KPIs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 sm:p-5 bg-white border border-surface-border hover:border-blue-500/30 rounded-xl shadow-card hover:shadow-card-hover flex flex-col justify-between space-y-3 transition-all min-h-[135px]">
-              <div className="flex items-center justify-between text-ink-secondary text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setInspectedMetric((prev) => (prev === 'compliance' ? null : 'compliance'))}
+              aria-pressed={inspectedMetric === 'compliance'}
+              className={`text-left p-4 sm:p-5 bg-white border rounded-xl shadow-card hover:shadow-card-hover flex flex-col justify-between space-y-3 transition-all min-h-[135px] cursor-pointer ${
+                inspectedMetric === 'compliance'
+                  ? 'border-[#2563EB] ring-2 ring-blue-500/25'
+                  : 'border-surface-border hover:border-blue-500/40'
+              }`}
+            >
+              <div className="flex items-center justify-between text-ink-secondary text-xs font-semibold w-full">
                 <span className="font-bold text-ink-primary">Contract Compliance</span>
                 <div className="p-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-600">
                   <FileText className="w-4 h-4" />
                 </div>
               </div>
-              <div>
+              <div className="w-full">
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                    {requirements.length > 0 
-                      ? `${(Math.round((requirements.filter(r => r.approvalStatus === 'APPROVED').length / requirements.length) * 100 * 10) / 10).toFixed(1)}%` 
+                    {requirements.length > 0
+                      ? `${(Math.round((requirements.filter(r => r.approvalStatus === 'APPROVED').length / requirements.length) * 100 * 10) / 10).toFixed(1)}%`
                       : (complianceSummary ? `${complianceSummary.overallCompliancePercentage.toFixed(1)}%` : '85.0%')}
                   </span>
                   <span className="text-[11px] text-blue-700 font-bold px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200">
-                    {requirements.length > 0 
-                      ? `${requirements.filter(r => r.approvalStatus === 'APPROVED').length}/${requirements.length} Approved` 
+                    {requirements.length > 0
+                      ? `${requirements.filter(r => r.approvalStatus === 'APPROVED').length}/${requirements.length} Approved`
                       : (complianceSummary ? `${complianceSummary.verifiedEvidenceRequirements}/${complianceSummary.totalRequirements} Verified` : 'Active')}
                   </span>
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-3">
                   <div
                     className="bg-gradient-to-r from-blue-500 to-emerald-500 h-full rounded-full transition-all duration-500"
-                    style={{ 
-                      width: `${requirements.length > 0 
-                        ? Math.round((requirements.filter(r => r.approvalStatus === 'APPROVED').length / requirements.length) * 100) 
-                        : (complianceSummary?.overallCompliancePercentage || 85)}%` 
+                    style={{
+                      width: `${requirements.length > 0
+                        ? Math.round((requirements.filter(r => r.approvalStatus === 'APPROVED').length / requirements.length) * 100)
+                        : (complianceSummary?.overallCompliancePercentage || 85)}%`
                     }}
                   />
                 </div>
               </div>
-            </div>
+            </button>
 
-            <div className="p-4 sm:p-5 bg-white border border-surface-border hover:border-amber-500/30 rounded-xl shadow-card hover:shadow-card-hover flex flex-col justify-between space-y-3 transition-all min-h-[135px]">
-              <div className="flex items-center justify-between text-ink-secondary text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setInspectedMetric((prev) => (prev === 'defects' ? null : 'defects'))}
+              aria-pressed={inspectedMetric === 'defects'}
+              className={`text-left p-4 sm:p-5 bg-white border rounded-xl shadow-card hover:shadow-card-hover flex flex-col justify-between space-y-3 transition-all min-h-[135px] cursor-pointer ${
+                inspectedMetric === 'defects'
+                  ? 'border-amber-500 ring-2 ring-amber-500/25'
+                  : 'border-surface-border hover:border-amber-500/40'
+              }`}
+            >
+              <div className="flex items-center justify-between text-ink-secondary text-xs font-semibold w-full">
                 <span className="font-bold text-ink-primary">Computer Vision Defects</span>
                 <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-600">
                   <AlertTriangle className="w-4 h-4" />
                 </div>
               </div>
-              <div>
+              <div className="w-full">
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{defects.length}</span>
                   <span className="text-[11px] text-amber-700 font-bold px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200">
@@ -422,16 +442,25 @@ export const IntelligenceSuitePage: React.FC = () => {
                   {defects.filter((d) => d.severity === 'CRITICAL' || d.severity === 'HIGH').length} High/Critical Severity
                 </p>
               </div>
-            </div>
+            </button>
 
-            <div className="p-4 sm:p-5 bg-white border border-surface-border hover:border-purple-500/30 rounded-xl shadow-card hover:shadow-card-hover flex flex-col justify-between space-y-3 transition-all min-h-[135px]">
-              <div className="flex items-center justify-between text-ink-secondary text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setInspectedMetric((prev) => (prev === 'recurrence' ? null : 'recurrence'))}
+              aria-pressed={inspectedMetric === 'recurrence'}
+              className={`text-left p-4 sm:p-5 bg-white border rounded-xl shadow-card hover:shadow-card-hover flex flex-col justify-between space-y-3 transition-all min-h-[135px] cursor-pointer ${
+                inspectedMetric === 'recurrence'
+                  ? 'border-purple-500 ring-2 ring-purple-500/25'
+                  : 'border-surface-border hover:border-purple-500/40'
+              }`}
+            >
+              <div className="flex items-center justify-between text-ink-secondary text-xs font-semibold w-full">
                 <span className="font-bold text-ink-primary">Defect Recurrence Rate</span>
                 <div className="p-2 rounded-lg bg-purple-50 border border-purple-200 text-purple-600">
                   <Repeat className="w-4 h-4" />
                 </div>
               </div>
-              <div>
+              <div className="w-full">
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                     {defects.length > 0
@@ -444,16 +473,25 @@ export const IntelligenceSuitePage: React.FC = () => {
                 </div>
                 <p className="text-[11px] text-ink-secondary mt-2 truncate font-medium">Spatial proximity & category congruent</p>
               </div>
-            </div>
+            </button>
 
-            <div className="p-4 sm:p-5 bg-white border border-surface-border hover:border-rose-500/30 rounded-xl shadow-card hover:shadow-card-hover flex flex-col justify-between space-y-3 transition-all min-h-[135px]">
-              <div className="flex items-center justify-between text-ink-secondary text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setInspectedMetric((prev) => (prev === 'risk' ? null : 'risk'))}
+              aria-pressed={inspectedMetric === 'risk'}
+              className={`text-left p-4 sm:p-5 bg-white border rounded-xl shadow-card hover:shadow-card-hover flex flex-col justify-between space-y-3 transition-all min-h-[135px] cursor-pointer ${
+                inspectedMetric === 'risk'
+                  ? 'border-rose-500 ring-2 ring-rose-500/25'
+                  : 'border-surface-border hover:border-rose-500/40'
+              }`}
+            >
+              <div className="flex items-center justify-between text-ink-secondary text-xs font-semibold w-full">
                 <span className="font-bold text-ink-primary">Predictive Risk Score</span>
                 <div className="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-600">
                   <TrendingUp className="w-4 h-4" />
                 </div>
               </div>
-              <div>
+              <div className="w-full">
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                     {riskAssessment ? riskAssessment.overallScore : 35.0} / 100
@@ -466,8 +504,351 @@ export const IntelligenceSuitePage: React.FC = () => {
                   {riskAlerts.filter((a) => a.alertStatus === 'ACTIVE').length} Active Actionable Alerts
                 </p>
               </div>
-            </div>
+            </button>
           </div>
+
+          {/* Interactive Detail Panel for Clicked KPI Card */}
+          {inspectedMetric && (
+            <div
+              id="intelligence-kpi-inspector"
+              className="bg-white border border-blue-200/90 rounded-2xl p-5 sm:p-6 shadow-card space-y-4 animate-fadeIn"
+            >
+              {inspectedMetric === 'compliance' && (
+                <>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-surface-border">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-2 rounded-lg bg-blue-50 border border-blue-200 text-[#2563EB]">
+                        <FileText className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-900">Contract Compliance Breakdown — {selectedProjectName}</h3>
+                        <p className="text-xs text-slate-500">
+                          Module A extracts engineering tolerances from BOQ/tender documents and tracks clause approval status.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('contracts')}
+                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                      >
+                        <span>Open Module A: Contracts</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setInspectedMetric(null)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                        aria-label="Close breakdown"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <span className="text-slate-500 font-semibold block text-[10px] uppercase">Total Specifications</span>
+                      <span className="text-lg font-extrabold text-slate-900 mt-0.5 block">{requirements.length} Clauses</span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                      <span className="text-emerald-700 font-semibold block text-[10px] uppercase">Approved Rules</span>
+                      <span className="text-lg font-extrabold text-emerald-700 mt-0.5 block">
+                        {requirements.filter((r) => r.approvalStatus === 'APPROVED').length} Approved
+                      </span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                      <span className="text-amber-700 font-semibold block text-[10px] uppercase">Pending / Draft</span>
+                      <span className="text-lg font-extrabold text-amber-700 mt-0.5 block">
+                        {requirements.filter((r) => r.approvalStatus === 'PENDING_APPROVAL' || r.approvalStatus === 'DRAFT').length} Pending
+                      </span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                      <span className="text-blue-700 font-semibold block text-[10px] uppercase">Physical Checks</span>
+                      <span className="text-lg font-extrabold text-blue-700 mt-0.5 block">
+                        {requirements.filter((r) => r.requiresPhysicalMeasurement).length} Mandatory
+                      </span>
+                    </div>
+                  </div>
+
+                  {requirements.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        Extracted Specification Clauses (Click any to inspect in Module A)
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        {requirements.slice(0, 4).map((req) => (
+                          <button
+                            key={req.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedRequirement(req);
+                              loadRequirementEvidence(req.id);
+                              setActiveTab('contracts');
+                            }}
+                            className="p-3 rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200 hover:border-blue-300 text-left transition flex items-start justify-between gap-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono font-bold text-[#2563EB]">{req.requirementCode}</span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">{req.category}</span>
+                              </div>
+                              <p className="font-semibold text-slate-900 mt-1 truncate">{req.title}</p>
+                              {req.requiredValue && (
+                                <p className="text-[10.5px] text-slate-500 mt-0.5 font-mono">
+                                  Target: {req.requiredValue} {req.measurementUnit || ''} {req.permittedTolerance ? `(${req.permittedTolerance})` : ''}
+                                </p>
+                              )}
+                            </div>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${
+                              req.approvalStatus === 'APPROVED'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : req.approvalStatus === 'REJECTED'
+                                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                : 'bg-amber-50 text-amber-700 border-amber-200'
+                            }`}>
+                              {req.approvalStatus}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {inspectedMetric === 'defects' && (
+                <>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-surface-border">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-600">
+                        <AlertTriangle className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-900">Computer Vision Defect Pipeline — {selectedProjectName}</h3>
+                        <p className="text-xs text-slate-500">
+                          Module B runs YOLOv8-Civil object detection &amp; depth verification across field uploads to flag quality breaches.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('defects')}
+                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                      >
+                        <span>Open Module B: Defects</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setInspectedMetric(null)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                        aria-label="Close breakdown"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <span className="text-slate-500 font-semibold block text-[10px] uppercase">Total Flagged</span>
+                      <span className="text-lg font-extrabold text-slate-900 mt-0.5 block">{defects.length} Defects</span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                      <span className="text-amber-700 font-semibold block text-[10px] uppercase">Unresolved Queue</span>
+                      <span className="text-lg font-extrabold text-amber-700 mt-0.5 block">
+                        {defects.filter((d) => d.status !== 'RESOLVED').length} Open
+                      </span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200">
+                      <span className="text-rose-700 font-semibold block text-[10px] uppercase">High / Critical</span>
+                      <span className="text-lg font-extrabold text-rose-700 mt-0.5 block">
+                        {defects.filter((d) => d.severity === 'CRITICAL' || d.severity === 'HIGH').length} Priority
+                      </span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                      <span className="text-emerald-700 font-semibold block text-[10px] uppercase">Resolved &amp; Closed</span>
+                      <span className="text-lg font-extrabold text-emerald-700 mt-0.5 block">
+                        {defects.filter((d) => d.status === 'RESOLVED').length} Cleared
+                      </span>
+                    </div>
+                  </div>
+
+                  {defects.length === 0 ? (
+                    <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2.5">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>
+                        No unresolved computer vision defects have been flagged for <strong>{selectedProjectName}</strong>. All uploaded trenching, safety barricade, and restoration scans currently meet engineering tolerances.
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                      {defects.slice(0, 4).map((d) => (
+                        <button
+                          key={d.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedDefect(d);
+                            setIsDefectModalOpen(true);
+                          }}
+                          className="p-3 rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200 hover:border-blue-300 text-left transition flex items-start justify-between gap-2 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <span className="font-mono font-bold text-[#2563EB]">{d.defectCode}</span>
+                            <p className="font-semibold text-slate-900 mt-0.5 truncate">{d.description}</p>
+                            <p className="text-[10.5px] text-slate-500 mt-0.5">{d.workZoneName || 'Corridor Zone'} &bull; {d.category}</p>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${riskBadge(d.severity)}`}>
+                            {d.severity}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {inspectedMetric === 'recurrence' && (
+                <>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-surface-border">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-2 rounded-lg bg-purple-50 border border-purple-200 text-purple-600">
+                        <Repeat className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-900">Spatial &amp; Categorical Recurrence Analytics — {selectedProjectName}</h3>
+                        <p className="text-xs text-slate-500">
+                          Detects systemic contractor rework patterns by clustering congruent defects within 150m spatial proximity.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('defects')}
+                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                      >
+                        <span>Inspect Clusters in Module B</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setInspectedMetric(null)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                        aria-label="Close breakdown"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div className="p-3 rounded-xl bg-purple-50 border border-purple-200">
+                      <span className="text-purple-700 font-semibold block text-[10px] uppercase">Recurrence Rate</span>
+                      <span className="text-lg font-extrabold text-purple-700 mt-0.5 block">
+                        {defects.length > 0 ? `${((defects.filter((d) => d.recurring).length * 100) / defects.length).toFixed(1)}%` : '0.0%'}
+                      </span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <span className="text-slate-500 font-semibold block text-[10px] uppercase">Recurring Clusters</span>
+                      <span className="text-lg font-extrabold text-slate-900 mt-0.5 block">
+                        {defects.filter((d) => d.recurring).length} Cluster(s)
+                      </span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <span className="text-slate-500 font-semibold block text-[10px] uppercase">Isolated Findings</span>
+                      <span className="text-lg font-extrabold text-slate-900 mt-0.5 block">
+                        {defects.filter((d) => !d.recurring).length} Isolated
+                      </span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                      <span className="text-blue-700 font-semibold block text-[10px] uppercase">First-Pass Yield</span>
+                      <span className="text-lg font-extrabold text-blue-700 mt-0.5 block">
+                        {vendorScorecard ? `${vendorScorecard.firstPassApprovalRate.toFixed(0)}%` : '100%'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                    <strong>How Recurrence Scoring Works:</strong> When multiple defects of the same category (e.g., <em>Insufficient Trench Depth</em> or <em>Missing Safety Barricade</em>) occur repeatedly by the same vendor or within the same work-zone PIN radius, the suite links them into a recurring cluster and escalates vendor predictive risk.
+                  </div>
+                </>
+              )}
+
+              {inspectedMetric === 'risk' && (
+                <>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-surface-border">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-600">
+                        <TrendingUp className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-900">Predictive Risk Multi-Factor Index — {selectedProjectName}</h3>
+                        <p className="text-xs text-slate-500">
+                          Module C evaluates schedule adherence, vendor history, defect density, resource load, and DAG prerequisites (0–100 scale).
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('risk')}
+                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                      >
+                        <span>Open Module C: Risk</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setInspectedMetric(null)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                        aria-label="Close breakdown"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+                    {[
+                      { label: 'Schedule Risk', level: riskAssessment?.scheduleRiskLevel || 'LOW' },
+                      { label: 'Vendor Execution', level: riskAssessment?.vendorRiskLevel || 'LOW' },
+                      { label: 'Quality & CV', level: riskAssessment?.qualityRiskLevel || 'LOW' },
+                      { label: 'Resource Load', level: riskAssessment?.resourceRiskLevel || 'LOW' },
+                      { label: 'DAG Dependencies', level: riskAssessment?.dependencyRiskLevel || 'LOW' },
+                    ].map((dim) => (
+                      <div key={dim.label} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-1.5">
+                        <span className="text-[10px] font-bold uppercase text-slate-500">{dim.label}</span>
+                        <span className={`self-start px-2 py-0.5 rounded-full text-[10px] font-bold border ${riskBadge(dim.level)}`}>
+                          {dim.level}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <div className="text-slate-600">
+                      <strong className="text-slate-900">Risk Gate Thresholds:</strong>{' '}
+                      <span className="font-mono">0–39 LOW</span> (Clear) &bull;{' '}
+                      <span className="font-mono">40–69 MEDIUM</span> (Monitored) &bull;{' '}
+                      <span className="font-mono">70–100 HIGH/CRITICAL</span> (Payout Lock Active)
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleEvaluateRisk}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-blue-300 text-slate-800 font-semibold flex items-center gap-1.5 shrink-0"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] ${loading ? 'animate-spin' : ''}`} />
+                      <span>Re-Run Evaluation</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
 
           {/* Connected Flow Banner */}
           <div className="p-5 sm:p-6 bg-gradient-to-r from-blue-50/80 via-slate-50 to-blue-50/50 border border-blue-200/80 rounded-2xl shadow-card flex flex-col md:flex-row md:items-center justify-between gap-5">

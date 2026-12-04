@@ -133,6 +133,14 @@ export const AppRoutes: React.FC = () => {
               </PermissionGuard>
             } 
           />
+          <Route 
+            path="work-assignments/:id" 
+            element={
+              <PermissionGuard requiredPermission="VIEW_ASSIGNED_WORK">
+                <WorkAssignmentDetailPage />
+              </PermissionGuard>
+            } 
+          />
 
           {/* Stage 6 Work Type Dependencies */}
           <Route 

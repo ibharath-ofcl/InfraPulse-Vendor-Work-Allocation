@@ -77,7 +77,7 @@ export const FALLBACK_WORK_ZONE_OVERVIEWS: WorkZoneOverviewItem[] = FALLBACK_WOR
 
 export const FALLBACK_BLOCKED_DEPENDENCIES: BlockedDependencyItem[] = [
   {
-    assignmentId: 'asn-blk-001',
+    assignmentId: 'asn-002',
     assignmentCode: 'INF-WA-2026-001002',
     title: 'Surface Restoration - George Town Heritage Corridor',
     workType: 'ROAD_RESURFACING',
@@ -99,7 +99,7 @@ export const FALLBACK_BLOCKED_DEPENDENCIES: BlockedDependencyItem[] = [
     requiredAction: 'Await trench excavation clearance and compaction testing sign-off.',
   },
   {
-    assignmentId: 'asn-blk-002',
+    assignmentId: 'asn-004',
     assignmentCode: 'INF-WA-2026-002002',
     title: 'High-Tension Cable Encasement - Brigade Sector',
     workType: 'ELECTRICAL',
@@ -124,7 +124,7 @@ export const FALLBACK_BLOCKED_DEPENDENCIES: BlockedDependencyItem[] = [
 
 export const FALLBACK_READY_DEPENDENCIES: ReadyDependencyItem[] = [
   {
-    assignmentId: 'asn-rdy-001',
+    assignmentId: 'asn-001',
     assignmentCode: 'INF-WA-2026-001001',
     title: 'Trenching - Anna Nagar Sector A',
     workType: 'TRENCHING',
@@ -141,7 +141,7 @@ export const FALLBACK_READY_DEPENDENCIES: ReadyDependencyItem[] = [
     action: 'Ready to commence excavation upon site surveyor layout verification.',
   },
   {
-    assignmentId: 'asn-rdy-002',
+    assignmentId: 'asn-005',
     assignmentCode: 'INF-WA-2026-003001',
     title: 'Optical Fiber Backbone Pulling - Indiranagar 100ft Rd',
     workType: 'FIBER_OPTIC',

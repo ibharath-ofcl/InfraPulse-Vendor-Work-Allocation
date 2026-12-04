@@ -98,7 +98,7 @@ export const DependencyMonitor: React.FC<DependencyMonitorProps> = ({
                   {blockedAssignments.map((item, idx) => (
                     <tr
                       key={`${item.assignmentId}-${idx}`}
-                      onClick={() => navigate(`/work-assignments/${item.assignmentId}`)}
+                      onClick={() => navigate(`/work-allocation/${item.assignmentId || item.assignmentCode}`)}
                       className="hover:bg-rose-50/30 transition-colors cursor-pointer group"
                     >
                       <td className="py-2.5 px-3">
@@ -157,10 +157,18 @@ export const DependencyMonitor: React.FC<DependencyMonitorProps> = ({
                       </td>
 
                       <td className="py-2.5 px-3 text-right">
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-50 text-rose-700 font-semibold border border-rose-200 text-[10px] text-left">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/work-allocation/${item.assignmentId || item.assignmentCode}`);
+                          }}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold border border-rose-200 text-[10px] text-left transition-colors"
+                          title="Inspect blocked work assignment details"
+                        >
                           <AlertTriangle className="w-3 h-3 shrink-0" />
                           <span>{item.requiredAction}</span>
-                        </span>
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -196,7 +204,7 @@ export const DependencyMonitor: React.FC<DependencyMonitorProps> = ({
                   {readyAssignments.map((item, idx) => (
                     <tr
                       key={`${item.assignmentId}-${idx}`}
-                      onClick={() => navigate(`/work-assignments/${item.assignmentId}`)}
+                      onClick={() => navigate(`/work-allocation/${item.assignmentId || item.assignmentCode}`)}
                       className="hover:bg-emerald-50/30 transition-colors cursor-pointer group"
                     >
                       <td className="py-2.5 px-3">
@@ -233,10 +241,18 @@ export const DependencyMonitor: React.FC<DependencyMonitorProps> = ({
                       </td>
 
                       <td className="py-2.5 px-3 text-right">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200 text-[10px]">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/work-allocation/${item.assignmentId || item.assignmentCode}`);
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200 text-[10px] transition-colors"
+                          title="Inspect ready work assignment details"
+                        >
                           <span>{item.action}</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </span>
+                          <ArrowRight className="w-3 h-3 shrink-0" />
+                        </button>
                       </td>
                     </tr>
                   ))}

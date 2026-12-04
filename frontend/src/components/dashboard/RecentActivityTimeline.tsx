@@ -140,8 +140,8 @@ export const RecentActivityTimeline: React.FC<RecentActivityTimelineProps> = ({
                         <button
                           type="button"
                           onClick={() => {
-                            if (ev.entityType === 'WORK_ASSIGNMENT') {
-                              navigate(`/work-assignments/${ev.entityId}`);
+                            if (ev.assignmentCode || ev.entityType === 'WORK_ASSIGNMENT') {
+                              navigate(`/work-allocation/${ev.assignmentCode || ev.entityId}`);
                             }
                           }}
                           className="font-mono text-[10px] font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200 hover:underline"

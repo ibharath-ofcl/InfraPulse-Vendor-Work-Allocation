@@ -80,16 +80,16 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
   const getCategoryBadgeClass = (category: EvidenceCategory) => {
     switch (category) {
       case 'BEFORE_WORK':
-        return 'bg-blue-950/80 text-blue-300 border-blue-800';
+        return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'WORK_IN_PROGRESS':
-        return 'bg-amber-950/80 text-amber-300 border-amber-800';
+        return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'AFTER_WORK':
       case 'COMPLETION_EVIDENCE':
-        return 'bg-emerald-950/80 text-emerald-300 border-emerald-800';
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'MATERIAL_EVIDENCE':
-        return 'bg-purple-950/80 text-purple-300 border-purple-800';
+        return 'bg-purple-50 text-purple-700 border-purple-200';
       default:
-        return 'bg-slate-800 text-slate-300 border-slate-700';
+        return 'bg-slate-100 text-slate-700 border-slate-200';
     }
   };
 
@@ -97,28 +97,28 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
     switch (status) {
       case 'APPROVED':
         return (
-          <span className="flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/80">
-            <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+          <span className="flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
             Approved
           </span>
         );
       case 'REJECTED':
         return (
-          <span className="flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-red-950/80 text-red-300 border border-red-800/80">
-            <XCircle className="w-3 h-3 text-red-400" />
+          <span className="flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+            <XCircle className="w-3 h-3 text-rose-600" />
             Rejected
           </span>
         );
       case 'PENDING_REVIEW':
         return (
-          <span className="flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-800/80">
-            <Clock className="w-3 h-3 text-amber-400" />
+          <span className="flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+            <Clock className="w-3 h-3 text-amber-600" />
             Pending Review
           </span>
         );
       default:
         return (
-          <span className="flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          <span className="flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
             Not Reviewed
           </span>
         );
@@ -128,17 +128,18 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
   return (
     <div className="space-y-4" id="evidence-gallery">
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
         {/* Category Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0 scrollbar-none">
           {CATEGORY_TABS.map((tab) => (
             <button
               key={tab.value}
+              type="button"
               onClick={() => setSelectedCategory(tab.value)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-colors ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors ${
                 selectedCategory === tab.value
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                  ? 'bg-[#2563EB] text-white shadow-xs'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:text-[#2563EB] hover:bg-blue-50/50'
               }`}
             >
               {tab.label}
@@ -155,12 +156,13 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
               placeholder="Search code or notes..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+              className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15"
             />
           </div>
           <button
+            type="button"
             onClick={fetchEvidence}
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
+            className="p-2 rounded-lg bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 transition-colors"
             title="Refresh gallery"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -170,8 +172,8 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
 
       {/* Error state */}
       {error && (
-        <div className="p-4 bg-red-950/40 border border-red-800/80 rounded-xl flex items-center gap-3 text-red-300 text-sm">
-          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+        <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-3 text-rose-700 text-xs">
+          <AlertCircle className="w-4 h-4 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -180,17 +182,17 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
       {loading && (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 py-8">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="animate-pulse bg-slate-900 border border-slate-800 rounded-xl h-64" />
+            <div key={i} className="animate-pulse bg-slate-100 border border-slate-200 rounded-xl h-64" />
           ))}
         </div>
       )}
 
       {/* Empty state */}
       {!loading && filteredEvidence.length === 0 && (
-        <div className="p-12 text-center bg-slate-900/50 border border-slate-800/80 rounded-xl">
-          <ImageIcon className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-          <h4 className="text-base font-semibold text-slate-300">No Evidence Photographs Found</h4>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
+        <div className="p-10 text-center bg-slate-50/70 border border-dashed border-slate-200 rounded-xl">
+          <ImageIcon className="w-10 h-10 text-slate-400 mx-auto mb-2.5" />
+          <h4 className="text-sm font-bold text-slate-800">No Evidence Photographs Found</h4>
+          <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 leading-relaxed">
             {selectedCategory !== 'ALL'
               ? `No photographic evidence uploaded under category "${selectedCategory}".`
               : 'Vendors and field engineers can upload site photographs using the panel above.'}
@@ -205,7 +207,7 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
             <div
               key={item.id}
               onClick={() => setSelectedEvidence(item)}
-              className="group bg-slate-900 border border-slate-800 hover:border-indigo-500/60 rounded-xl overflow-hidden shadow-lg transition-all duration-200 cursor-pointer flex flex-col"
+              className="group bg-white border border-slate-200 hover:border-blue-400 rounded-xl overflow-hidden shadow-card transition-all duration-200 cursor-pointer flex flex-col"
               id={`evidence-card-${item.evidenceCode}`}
             >
               {/* Image Preview Container */}
@@ -239,8 +241,8 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
                 </div>
 
                 {/* View Overlay Hover */}
-                <div className="absolute inset-0 bg-indigo-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-semibold shadow-lg">
+                <div className="absolute inset-0 bg-blue-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#2563EB] text-white text-xs font-semibold shadow-lg">
                     <Eye className="w-3.5 h-3.5" />
                     Inspect Evidence
                   </span>
@@ -251,20 +253,20 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
               <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2">
                 <div>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono font-semibold text-indigo-400">{item.evidenceCode}</span>
-                    <span className="text-[11px] text-slate-400">{item.fileSizeFormatted}</span>
+                    <span className="font-mono font-bold text-[#2563EB]">{item.evidenceCode}</span>
+                    <span className="text-[11px] text-slate-500">{item.fileSizeFormatted}</span>
                   </div>
                   {item.description && (
-                    <p className="text-xs text-slate-300 line-clamp-2 mt-1">
+                    <p className="text-xs text-slate-700 line-clamp-2 mt-1">
                       {item.description}
                     </p>
                   )}
                 </div>
 
-                <div className="pt-2 border-t border-slate-800/80 space-y-1 text-[11px] text-slate-400">
+                <div className="pt-2 border-t border-slate-100 space-y-1 text-[11px] text-slate-500">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1 truncate">
-                      <HardHat className="w-3 h-3 text-slate-500" />
+                      <HardHat className="w-3 h-3 text-slate-400" />
                       {item.uploadedByName}
                     </span>
                     <span className="font-mono text-slate-500">
@@ -277,8 +279,8 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
                       <Calendar className="w-3 h-3" />
                       {new Date(item.uploadedAt).toLocaleDateString()}
                     </span>
-                    <span className="flex items-center gap-1 text-emerald-400 text-[10px] font-mono">
-                      <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                    <span className="flex items-center gap-1 text-emerald-600 text-[10px] font-mono font-semibold">
+                      <ShieldCheck className="w-3 h-3 text-emerald-600" />
                       SHA-256
                     </span>
                   </div>

@@ -138,28 +138,28 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl" id="evidence-upload-panel">
-      <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+    <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-5 shadow-xs" id="evidence-upload-panel">
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
         <div>
-          <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-            <Upload className="w-5 h-5 text-indigo-400" />
-            Upload Field Evidence Photograph
+          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <Upload className="w-4 h-4 text-[#2563EB]" />
+            <span>Upload Field Evidence Photograph</span>
           </h3>
-          <p className="text-sm text-slate-400">
-            Submit original high-resolution site photographs. Cryptographic SHA-256 hash & EXIF metadata are extracted automatically.
+          <p className="text-xs text-slate-500 mt-0.5">
+            Submit original high-resolution site photographs. Cryptographic SHA-256 hash &amp; EXIF metadata are extracted automatically.
           </p>
         </div>
       </div>
 
       {errorMessage && (
-        <div className="mb-4 p-3 bg-red-950/50 border border-red-800/80 rounded-lg flex items-center gap-2 text-sm text-red-300">
+        <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center gap-2 text-xs text-rose-700">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {successMessage && (
-        <div className="mb-4 p-3 bg-emerald-950/50 border border-emerald-800/80 rounded-lg flex items-center gap-2 text-sm text-emerald-300">
+        <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-2 text-xs text-emerald-700">
           <CheckCircle className="w-4 h-4 flex-shrink-0" />
           <span>{successMessage}</span>
         </div>
@@ -172,10 +172,10 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onClick={() => fileInputRef.current?.click()}
-          className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all duration-200 ${
+          className={`border-2 border-dashed rounded-xl p-7 text-center cursor-pointer transition-all duration-200 ${
             isDragging
-              ? 'border-indigo-500 bg-indigo-950/20'
-              : 'border-slate-700 hover:border-slate-500 bg-slate-950/40'
+              ? 'border-[#2563EB] bg-blue-50/70'
+              : 'border-slate-300 hover:border-[#2563EB] bg-white hover:bg-blue-50/40'
           }`}
           id="evidence-drop-zone"
         >
@@ -189,13 +189,13 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
             id="evidence-file-input"
           />
           <div className="flex flex-col items-center justify-center gap-2">
-            <div className="w-12 h-12 rounded-full bg-indigo-900/40 flex items-center justify-center text-indigo-400">
-              <ImageIcon className="w-6 h-6" />
+            <div className="w-11 h-11 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center text-[#2563EB]">
+              <ImageIcon className="w-5 h-5" />
             </div>
-            <p className="text-sm font-medium text-slate-200">
-              Drop photographs here, or <span className="text-indigo-400 underline">browse files</span>
+            <p className="text-xs font-semibold text-slate-800">
+              Drop photographs here, or <span className="text-[#2563EB] underline">browse files</span>
             </p>
-            <p className="text-xs text-slate-400">
+            <p className="text-[11px] text-slate-500">
               JPEG, PNG or WebP up to 10MB each. EXIF orientation and GPS coordinates will be preserved.
             </p>
           </div>
@@ -204,12 +204,12 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
         {/* Selected Previews */}
         {selectedFiles.length > 0 && (
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block mb-2">
               Selected Photographs ({selectedFiles.length})
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
               {selectedFiles.map((file, idx) => (
-                <div key={idx} className="relative group rounded-lg overflow-hidden border border-slate-700 bg-slate-800 aspect-video">
+                <div key={idx} className="relative group rounded-lg overflow-hidden border border-slate-200 bg-white aspect-video">
                   <img
                     src={previews[idx]}
                     alt={file.name}
@@ -222,12 +222,12 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
                         e.stopPropagation();
                         removeFile(idx);
                       }}
-                      className="self-end p-1 rounded-full bg-red-600/80 hover:bg-red-600 text-white"
+                      className="self-end p-1 rounded-full bg-rose-600 hover:bg-rose-700 text-white"
                       title="Remove"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
-                    <p className="text-[11px] text-slate-200 truncate font-mono">{file.name}</p>
+                    <p className="text-[11px] text-white truncate font-mono">{file.name}</p>
                   </div>
                 </div>
               ))}
@@ -238,14 +238,14 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
         {/* Form Controls */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5" htmlFor="evidence-category-select">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5" htmlFor="evidence-category-select">
               Evidence Category *
             </label>
             <select
               id="evidence-category-select"
               value={category}
               onChange={(e) => setCategory(e.target.value as EvidenceCategory)}
-              className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 font-medium"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat.value} value={cat.value}>
@@ -256,7 +256,7 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5" htmlFor="evidence-description-input">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5" htmlFor="evidence-description-input">
               Description / Site Notes
             </label>
             <input
@@ -265,15 +265,15 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g. Trench line chainage 0+150 to 0+200, depth 1.2m"
-              className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15"
             />
           </div>
         </div>
 
         {/* Optional Manual GPS Coordinates */}
-        <div className="p-3 bg-slate-950/40 rounded-lg border border-slate-800">
-          <span className="text-xs font-medium text-slate-400 flex items-center gap-1.5 mb-2">
-            <MapPin className="w-3.5 h-3.5 text-indigo-400" />
+        <div className="p-3.5 bg-white rounded-lg border border-slate-200">
+          <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-2">
+            <MapPin className="w-3.5 h-3.5 text-[#2563EB]" />
             Manual GPS Override (Optional if camera lacks GPS sensor)
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -283,7 +283,7 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
               value={latitude}
               onChange={(e) => setLatitude(e.target.value)}
               placeholder="Latitude (e.g. 17.385044)"
-              className="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-md text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+              className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15"
               id="evidence-latitude-input"
             />
             <input
@@ -292,28 +292,28 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
               value={longitude}
               onChange={(e) => setLongitude(e.target.value)}
               placeholder="Longitude (e.g. 78.486671)"
-              className="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-md text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+              className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15"
               id="evidence-longitude-input"
             />
           </div>
         </div>
 
         {/* Submit Button */}
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-end pt-1">
           <button
             type="submit"
             disabled={isUploading || selectedFiles.length === 0}
-            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-sm font-medium rounded-lg shadow-lg shadow-indigo-950/40 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-400 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
             id="evidence-upload-submit-btn"
           >
             {isUploading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Uploading & Processing Evidence...
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                Uploading &amp; Processing Evidence...
               </>
             ) : (
               <>
-                <Upload className="w-4 h-4" />
+                <Upload className="w-3.5 h-3.5" />
                 Upload Evidence ({selectedFiles.length})
               </>
             )}

@@ -579,60 +579,60 @@ export const WorkAssignmentDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Stage 6 & Future Stages Placeholders */}
-          <div className="bg-gradient-to-br from-slate-900 to-navy-900 rounded-xl p-6 text-white shadow-card">
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-navy-800">
+          {/* Stage 6 & Future Stages Lifecycle Capabilities */}
+          <div className="bg-white rounded-xl border border-surface-border p-5 shadow-card">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-surface-border">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-blue-400" />
-                <h3 className="font-bold text-sm text-white">Upcoming Lifecycle Modules</h3>
+                <Sparkles className="w-4 h-4 text-[#2563EB]" />
+                <h3 className="font-bold text-sm text-slate-900">Upcoming Lifecycle Modules</h3>
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                Architectural Placeholders
+              <span className="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8] border border-blue-200">
+                Architectural Modules
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3 rounded-lg bg-blue-950/60 border border-blue-500/40">
-                <div className="flex items-center justify-between mb-1">
-                  <div className="flex items-center gap-2 text-xs font-bold text-blue-300">
-                    <Layers className="w-3.5 h-3.5" />
-                    Stage 6: Dependency Engine
+              <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/90">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#1D4ED8]">
+                    <Layers className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span>Stage 6: Dependency Engine</span>
                   </div>
-                  <span className="text-[9px] font-bold text-blue-400 bg-blue-900/60 px-1.5 py-0.2 rounded border border-blue-500/30">
+                  <span className="text-[9px] font-bold font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shrink-0">
                     LIVE ACTIVE
                   </span>
                 </div>
-                <p className="text-[11px] text-blue-100/70 leading-tight">
+                <p className="text-[11px] text-slate-600 leading-relaxed">
                   Sequential activity gating, transactional work zone locking, and authorized operational clearance verification.
                 </p>
               </div>
 
-              <div className="p-3 rounded-lg bg-navy-800/60 border border-navy-700/60">
-                <div className="flex items-center gap-2 text-xs font-bold text-blue-300 mb-1">
-                  <Camera className="w-3.5 h-3.5" />
-                  Stage 8: Photo Evidence Vault
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 mb-1.5">
+                  <Camera className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <span>Stage 8: Photo Evidence Vault</span>
                 </div>
-                <p className="text-[11px] text-blue-100/70 leading-tight">
+                <p className="text-[11px] text-slate-600 leading-relaxed">
                   Cryptographic SHA-256 verified field photography with GPS telemetry and EXIF metadata preservation.
                 </p>
               </div>
 
-              <div className="p-3 rounded-lg bg-navy-800/60 border border-navy-700/60">
-                <div className="flex items-center gap-2 text-xs font-bold text-blue-300 mb-1">
-                  <FileCheck2 className="w-3.5 h-3.5" />
-                  Stage 9 & 10: Quality Assessment
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 mb-1.5">
+                  <FileCheck2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <span>Stage 9 &amp; 10: Quality Assessment</span>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-tight">
+                <p className="text-[11px] text-slate-600 leading-relaxed">
                   AI-assisted computer vision defect detection and explainable compliance findings.
                 </p>
               </div>
 
-              <div className="p-3 rounded-lg bg-navy-800/60 border border-navy-700/60">
-                <div className="flex items-center gap-2 text-xs font-bold text-blue-300 mb-1">
-                  <Landmark className="w-3.5 h-3.5" />
-                  Stage 11: Human Inspection Review
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 mb-1.5">
+                  <Landmark className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <span>Stage 11: Human Inspection Review</span>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-tight">
+                <p className="text-[11px] text-slate-600 leading-relaxed">
                   Field engineer review queue, physical measurement verification, and corrective actions.
                 </p>
               </div>

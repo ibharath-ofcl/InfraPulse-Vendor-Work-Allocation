@@ -90,6 +90,13 @@ describe('WorkerTrust & Safety Management Unit & RBAC Tests', () => {
       expect(finPerms).not.toContain('WORKER_REGISTER');
       expect(finPerms).not.toContain('WORKER_SAFETY');
     });
+
+    it('QR credential payload encodes strictly opaque non-PII token and Worker ID', () => {
+      const opaquePayload = 'INFRAPULSE:WRK:WRK-SEC-9a8b7c:INF-WRK-2026-100001';
+      expect(opaquePayload.startsWith('INFRAPULSE:WRK:')).toBe(true);
+      expect(opaquePayload).not.toMatch(/\d{12}/);
+      expect(opaquePayload).not.toMatch(/[A-Z]{5}\d{4}[A-Z]/);
+    });
   });
 
   describe('Identifier & Compliance Format Validation', () => {

@@ -27,15 +27,18 @@ export type VerificationMethod =
   | 'VOTER_ID'
   | 'PASSPORT'
   | 'DRIVING_LICENSE'
-  | 'POLICE_CLEARANCE_CERT';
+  | 'POLICE_CLEARANCE_CERT'
+  | 'PAN_TAX_VERIFICATION';
 
 export type VerificationStatus =
   | 'NOT_SUBMITTED'
   | 'PENDING'
+  | 'UNDER_REVIEW'
   | 'IN_REVIEW'
   | 'VERIFIED'
   | 'REJECTED'
   | 'EXPIRED'
+  | 'REQUIRES_RESUBMISSION'
   | 'REQUIRES_CORRECTION'
   | 'UNAVAILABLE';
 
@@ -78,7 +81,10 @@ export type IncidentType =
   | 'EQUIPMENT_MISUSE'
   | 'ACCIDENT'
   | 'NEAR_MISS'
-  | 'CERTIFICATION_BREACH';
+  | 'CERTIFICATION_BREACH'
+  | 'MISSING_WORKER'
+  | 'EMERGENCY_EVACUATION'
+  | 'EXPIRED_CERTIFICATION';
 
 export type IncidentSeverity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
@@ -96,6 +102,7 @@ export interface WorkerSummaryResponse {
   id: string;
   workerCode: string;
   fullName: string;
+  photoReference?: string;
   mobileNumber: string;
   email?: string;
   dateOfBirth?: string;
@@ -110,9 +117,30 @@ export interface WorkerSummaryResponse {
   activeWorkZoneName?: string;
   activeCertificationsCount: number;
   expiredCertificationsCount: number;
+  identityVerificationStatus?: VerificationStatus | null;
+  safetyTrainingStatus?: string;
+  documentsCount?: number;
+  pendingDocumentsCount?: number;
   isCurrentlyOnSite: boolean;
   isSuspended: boolean;
   createdAt: string;
+}
+
+export interface WorkerConsentDto {
+  id: string;
+  consentType: string;
+  purpose: string;
+  consentVersion: string;
+  grantedAt: string;
+  recordedByName: string;
+}
+
+export interface WorkerApprovalDto {
+  id: string;
+  reviewerName: string;
+  decision: ApprovalDecision;
+  reason: string;
+  decidedAt: string;
 }
 
 export interface WorkerDocumentDto {
@@ -147,6 +175,8 @@ export interface WorkerVerificationDto {
   verificationMethod: VerificationMethod;
   verificationReference?: string;
   verificationStatus: VerificationStatus;
+  purposeExplanation?: string;
+  expiryDate?: string;
   verifiedByName?: string;
   verifiedAt?: string;
   reviewNotes?: string;
@@ -186,8 +216,12 @@ export interface WorkerSiteAccessDto {
   entryTime: string;
   exitTime?: string;
   accessStatus: SiteAccessStatus;
+  actionType?: string;
   blockingReason?: string;
   recordingOfficerName?: string;
+  gpsLatitude?: number;
+  gpsLongitude?: number;
+  locationSource?: string;
   isCurrentlyOnSite: boolean;
 }
 
@@ -206,6 +240,8 @@ export interface WorkerIncidentDto {
   severity: IncidentSeverity;
   description: string;
   immediateActionTaken?: string;
+  evidenceReference?: string;
+  involvedWorkerIds?: string;
   incidentStatus: IncidentStatus;
   reportedByName: string;
   assignedInvestigatorName?: string;
@@ -255,9 +291,14 @@ export interface WorkerDetailResponse {
   dateOfBirth?: string;
   jobRole: string;
   skillsExperience?: string;
+  addressSummary?: string;
+  experienceYears?: number;
+  qualifications?: string;
+  safetyTrainingDetails?: string;
   emergencyContactName?: string;
   emergencyContactPhone?: string;
   currentStatus: WorkerStatus;
+  identityVerificationStatus?: VerificationStatus | null;
   vendorId?: string;
   vendorName: string;
   vendorCode?: string;
@@ -267,9 +308,12 @@ export interface WorkerDetailResponse {
   activeWorkZoneName?: string;
   isCurrentlyOnSite: boolean;
   isSuspended: boolean;
+  archived?: boolean;
+  consents?: WorkerConsentDto[];
   documents: WorkerDocumentDto[];
   verifications: WorkerVerificationDto[];
   certifications: WorkerCertificationDto[];
+  approvals?: WorkerApprovalDto[];
   assignments: WorkerAssignmentDto[];
   recentSiteAccess: WorkerSiteAccessDto[];
   incidents: WorkerIncidentDto[];
@@ -327,6 +371,65 @@ export interface WorkforceAnalyticsResponse {
   dailyAttendanceTrend: { date: string; count: number }[];
 }
 
+export interface WorkerNotificationDto {
+  id: string;
+  notificationType: string;
+  message: string;
+  referenceType?: string;
+  referenceId?: string;
+  isRead: boolean;
+  readAt?: string;
+  createdAt: string;
+}
+
+export interface WorkerTrustPolicyDto {
+  id: string;
+  policyKey: string;
+  requireInformedConsent: boolean;
+  requireIdentityVerification: boolean;
+  allowAadhaarOffline: boolean;
+  allowPanTaxOnly: boolean;
+  requireValidSafetyTraining: boolean;
+  enforceStrictQrOnly: boolean;
+  qrValidityDays: number;
+  qrRotationDays: number;
+  maxDocumentSizeMb: number;
+  updatedByName?: string;
+  updatedAt?: string;
+}
+
+export interface WorkerAuditEventDto {
+  id: string;
+  actorId?: string;
+  eventType: string;
+  entityType: string;
+  entityId: string;
+  summary: string;
+  reason?: string;
+  createdAt: string;
+}
+
+export interface FinanceWorkforceRecordDto {
+  workerId: string;
+  workerCode: string;
+  fullName: string;
+  jobRole: string;
+  currentStatus: WorkerStatus;
+  vendorId: string;
+  vendorCode?: string;
+  vendorName: string;
+  projectId: string;
+  projectCode: string;
+  projectName: string;
+  workZoneName: string;
+  assignmentStatus: AssignmentStatus;
+  assignmentStartDate: string;
+  assignmentEndDate: string;
+  verifiedAttendanceSessions: number;
+  latestPaymentRequestCode: string;
+  latestPaymentStatus: string;
+}
+
 export interface RegisterWorkerPayload {
   fullName: string;
   mobileNumber: string;
@@ -334,12 +437,39 @@ export interface RegisterWorkerPayload {
   dateOfBirth?: string;
   jobRole: string;
   skillsExperience?: string;
+  addressSummary?: string;
+  experienceYears?: number;
+  qualifications?: string;
+  safetyTrainingDetails?: string;
   emergencyContactName?: string;
   emergencyContactPhone?: string;
   vendorId?: string;
   consentGranted: boolean;
   verificationMethod?: VerificationMethod;
   verificationReference?: string;
+}
+
+export interface UpdateWorkerPayload {
+  fullName: string;
+  mobileNumber: string;
+  email?: string;
+  dateOfBirth?: string;
+  jobRole?: string;
+  skillsExperience?: string;
+  addressSummary?: string;
+  experienceYears?: number;
+  qualifications?: string;
+  safetyTrainingDetails?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+}
+
+export interface SubmitVerificationPayload {
+  verificationMethod: VerificationMethod;
+  verificationReference: string;
+  purposeExplanation?: string;
+  consentGranted: boolean;
+  expiryDate?: string;
 }
 
 export interface AddCertificationPayload {
@@ -369,6 +499,9 @@ export interface SiteCheckInPayload {
   projectId: string;
   workZoneId?: string;
   deviceReference?: string;
+  gpsLatitude?: number;
+  gpsLongitude?: number;
+  locationSource?: 'DEVICE_REPORTED' | 'INDEPENDENTLY_VERIFIED' | 'NOT_PROVIDED';
 }
 
 export interface ReportIncidentPayload {
@@ -379,6 +512,8 @@ export interface ReportIncidentPayload {
   severity: IncidentSeverity;
   description: string;
   immediateActionTaken?: string;
+  evidenceReference?: string;
+  involvedWorkerIds?: string;
 }
 
 export interface ResolveIncidentPayload {
@@ -394,4 +529,3 @@ export interface SuspendWorkerPayload {
 export interface ReactivateWorkerPayload {
   resolutionNotes: string;
 }
-

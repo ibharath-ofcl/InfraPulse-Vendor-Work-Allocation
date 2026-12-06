@@ -126,9 +126,15 @@ export const LoginPage: React.FC = () => {
     try {
       const authenticatedUser = await login({ email, password });
 
+      const fromPath = (location.state as { from?: { pathname?: string } })?.from?.pathname;
+      const landing = getRoleLandingRoute(authenticatedUser.role);
       const destination =
-        (location.state as { from?: { pathname?: string } })?.from?.pathname ||
-        getRoleLandingRoute(authenticatedUser.role);
+        !fromPath ||
+        fromPath === '/' ||
+        fromPath === '/unauthorized' ||
+        (fromPath === '/overview' && authenticatedUser.role === 'VENDOR')
+          ? landing
+          : fromPath;
 
       navigate(destination, { replace: true });
     } catch (err: unknown) {

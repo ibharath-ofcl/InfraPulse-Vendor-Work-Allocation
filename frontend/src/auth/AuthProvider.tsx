@@ -84,11 +84,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       const authData = await authService.login(credentials);
       setUser(authData.user);
-      setPermissions(authData.permissions);
+      const role = authData.user?.role as UserRole;
+      const mergedPerms = Array.from(new Set([...(authData.permissions || []), ...(rolePermissionsMap[role] || [])]));
+      setPermissions(mergedPerms);
       if (typeof window !== 'undefined' && window.localStorage) {
         window.localStorage.setItem('infrapulse_operator_profile', JSON.stringify({
           user: authData.user,
-          permissions: authData.permissions,
+          permissions: mergedPerms,
         }));
       }
       return authData.user;

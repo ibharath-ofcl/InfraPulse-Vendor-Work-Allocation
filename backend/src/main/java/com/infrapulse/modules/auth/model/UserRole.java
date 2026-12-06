@@ -125,6 +125,7 @@ public enum UserRole {
         Permission.VIEW_ANALYTICS,
         Permission.EXPORT_REPORTS,
         Permission.WORKER_VIEW,
+        Permission.WORKER_HEADCOUNT,
         Permission.WORKER_ANALYTICS,
         Permission.INTELLIGENCE_VIEW,
         Permission.CONTRACT_VIEW,

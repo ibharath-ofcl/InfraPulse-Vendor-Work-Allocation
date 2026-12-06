@@ -46,6 +46,8 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
     private final WorkerSiteAccessRepository siteAccessRepository;
     private final WorkerIncidentRepository incidentRepository;
     private final WorkerAccessSuspensionRepository suspensionRepository;
+    private final WorkerNotificationRepository notificationRepository;
+    private final WorkerTrustPolicyRepository policyRepository;
     private final VendorRepository vendorRepository;
     private final ProjectRepository projectRepository;
     private final WorkZoneRepository workZoneRepository;
@@ -67,6 +69,8 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
         WorkerSiteAccessRepository siteAccessRepository,
         WorkerIncidentRepository incidentRepository,
         WorkerAccessSuspensionRepository suspensionRepository,
+        WorkerNotificationRepository notificationRepository,
+        WorkerTrustPolicyRepository policyRepository,
         VendorRepository vendorRepository,
         ProjectRepository projectRepository,
         WorkZoneRepository workZoneRepository,
@@ -84,6 +88,8 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
         this.siteAccessRepository = siteAccessRepository;
         this.incidentRepository = incidentRepository;
         this.suspensionRepository = suspensionRepository;
+        this.notificationRepository = notificationRepository;
+        this.policyRepository = policyRepository;
         this.vendorRepository = vendorRepository;
         this.projectRepository = projectRepository;
         this.workZoneRepository = workZoneRepository;
@@ -95,6 +101,21 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
         if (!seedDemoData) {
             log.info("Demo data seeding is disabled by configuration");
             return;
+        }
+
+        if (policyRepository.findByPolicyKey("DEFAULT").isEmpty()) {
+            WorkerTrustPolicy defaultPolicy = new WorkerTrustPolicy();
+            defaultPolicy.setPolicyKey("DEFAULT");
+            defaultPolicy.setRequireInformedConsent(true);
+            defaultPolicy.setRequireIdentityVerification(true);
+            defaultPolicy.setAllowAadhaarOffline(true);
+            defaultPolicy.setAllowPanTaxOnly(true);
+            defaultPolicy.setRequireValidSafetyTraining(true);
+            defaultPolicy.setEnforceStrictQrOnly(false);
+            defaultPolicy.setQrValidityDays(180);
+            defaultPolicy.setQrRotationDays(90);
+            defaultPolicy.setMaxDocumentSizeMb(10);
+            policyRepository.save(defaultPolicy);
         }
 
         if (workerRepository.count() > 0) {
@@ -126,6 +147,10 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
         w1.setEmail("ramesh.kumar@contractor-workforce.in");
         w1.setDateOfBirth(LocalDate.of(1988, 5, 14));
         w1.setJobRole("EXCAVATOR_OPERATOR");
+        w1.setAddressSummary("Ward 14, Indiranagar Stage 2, Bengaluru 560038");
+        w1.setExperienceYears(10);
+        w1.setQualifications("ITI Heavy Machinery Operator Certification, Class-HMV License");
+        w1.setSafetyTrainingDetails("NSC Excavation Safety & Underground Utility Trenching (Valid through next year)");
         w1.setSkillsExperience("10+ years operating heavy crawler excavators, micro-trenchers, and horizontal directional drilling rigs in dense urban utility corridors.");
         w1.setEmergencyContactName("Lakshmi Kumar");
         w1.setEmergencyContactPhone("+91 98451 99887");
@@ -331,6 +356,33 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
         inc.setImmediateActionTaken("Work halted immediately. Worker escorted off site and safety suspension issued.");
         inc.setIncidentStatus(IncidentStatus.UNDER_INVESTIGATION);
         incidentRepository.save(inc);
+
+        userRepository.findByEmail("pm@infrapulse.gov.in").ifPresent(pmUser -> {
+            notificationRepository.save(new WorkerNotification(
+                pmUser,
+                "WORKER_REGISTERED",
+                "Worker INF-WRK-2026-000003 (Anil Deshmukh) is awaiting Project Manager verification & approval.",
+                "WORKER",
+                w3.getId()
+            ));
+            notificationRepository.save(new WorkerNotification(
+                pmUser,
+                "SAFETY_INCIDENT_REPORTED",
+                "Incident INC-2026-0001 (SAFETY_VIOLATION / HIGH) logged for Vikram Singh — pending investigation closure.",
+                "INCIDENT",
+                inc.getId()
+            ));
+        });
+
+        userRepository.findByEmail("vendor@infrapulse.gov.in").ifPresent(vendorUser ->
+            notificationRepository.save(new WorkerNotification(
+                vendorUser,
+                "ADDITIONAL_INFO_REQUESTED",
+                "Project Manager requested high-resolution photo ID re-upload for INF-WRK-2026-000004 (Deepak Naik).",
+                "WORKER",
+                w4.getId()
+            ))
+        );
 
         log.info("Successfully seeded 5 realistic WorkerTrust demonstration records across various lifecycles!");
     }

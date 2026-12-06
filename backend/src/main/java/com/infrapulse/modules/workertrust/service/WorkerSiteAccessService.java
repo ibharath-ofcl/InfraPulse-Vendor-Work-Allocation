@@ -1,7 +1,5 @@
 package com.infrapulse.modules.workertrust.service;
 
-import com.infrapulse.common.audit.AuditCategory;
-import com.infrapulse.common.audit.AuditOutcome;
 import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.common.exception.BadRequestException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
@@ -19,9 +17,11 @@ import com.infrapulse.modules.workzone.repository.WorkZoneRepository;
 import com.infrapulse.security.HashUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,6 +47,9 @@ public class WorkerSiteAccessService {
     private final WorkZoneRepository workZoneRepository;
     private final WorkerService workerService;
     private final AuditService auditService;
+
+    private WorkerTrustPolicyRepository policyRepository;
+    private WorkerNotificationService notificationService;
 
     public WorkerSiteAccessService(
         WorkerRepository workerRepository,
@@ -74,10 +77,22 @@ public class WorkerSiteAccessService {
         this.auditService = auditService;
     }
 
+    @Autowired(required = false)
+    public void setPolicyRepository(WorkerTrustPolicyRepository policyRepository) {
+        this.policyRepository = policyRepository;
+    }
+
+    @Autowired(required = false)
+    public void setNotificationService(WorkerNotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
+
     @Transactional
     public WorkerQrBadgeResponse generateOrGetQrBadge(String workerId, User currentUser) {
         Worker worker = workerRepository.findById(workerId)
             .orElseThrow(() -> new ResourceNotFoundException("Worker not found: " + workerId));
+
+        workerService.assertVendorOwnershipIfVendor(worker, currentUser);
 
         if (worker.getCurrentStatus() != WorkerStatus.APPROVED &&
             worker.getCurrentStatus() != WorkerStatus.ASSIGNED &&
@@ -89,52 +104,80 @@ public class WorkerSiteAccessService {
             throw new BadRequestException("Cannot generate badge for SUSPENDED worker");
         }
 
+        int validityDays = getValidityDays();
         WorkerQrCredential credential = qrCredentialRepository
             .findFirstByWorkerIdAndCredentialStatusOrderByIssuedAtDesc(worker.getId(), CredentialStatus.ACTIVE)
             .filter(WorkerQrCredential::isValid)
-            .orElseGet(() -> {
-                String opaqueToken = "WRK-SEC-" + UUID.randomUUID().toString().replace("-", "") + "-" + HashUtil.generateSecureRandomToken(16);
-                String tokenHash = HashUtil.sha256(opaqueToken);
-                String payload = "INFRAPULSE:WRK:" + opaqueToken + ":" + worker.getWorkerCode();
-                WorkerQrCredential cred = new WorkerQrCredential(
-                    worker,
-                    tokenHash,
-                    payload,
-                    Instant.now().plus(180, ChronoUnit.DAYS),
-                    currentUser
-                );
-                return qrCredentialRepository.save(cred);
-            });
+            .orElseGet(() -> issueNewCredential(worker, currentUser, validityDays));
 
-        WorkerSummaryResponse summary = workerService.toSummaryResponse(worker);
-
-        return new WorkerQrBadgeResponse(
-            credential.getId(),
-            worker.getId(),
-            worker.getWorkerCode(),
-            worker.getFullName(),
-            worker.getJobRole(),
-            worker.getPhotoReference(),
-            summary.vendorName(),
-            summary.vendorCode(),
-            summary.activeProjectName(),
-            summary.activeWorkZoneName(),
-            credential.getTokenHash(),
-            credential.getCredentialPayload(),
-            credential.getCredentialStatus(),
-            credential.getIssuedAt(),
-            credential.getExpiresAt(),
-            credential.isValid()
-        );
+        return toBadgeResponse(worker, credential);
     }
 
     @Transactional
-    public SiteAccessScanResult checkIn(SiteCheckInRequest request, User recordingOfficer) {
-        log.info("Processing site check-in attempt for identifier={} on project={}", request.tokenOrWorkerCode(), request.projectId());
+    public WorkerQrBadgeResponse revokeQrBadge(String workerId, User currentUser) {
+        Worker worker = workerRepository.findById(workerId)
+            .orElseThrow(() -> new ResourceNotFoundException("Worker not found: " + workerId));
 
-        String input = request.tokenOrWorkerCode().trim();
-        Worker worker = resolveWorkerFromInput(input);
+        WorkerQrCredential cred = qrCredentialRepository
+            .findFirstByWorkerIdAndCredentialStatusOrderByIssuedAtDesc(worker.getId(), CredentialStatus.ACTIVE)
+            .orElseThrow(() -> new BadRequestException("Worker does not hold an active QR credential"));
 
+        cred.setCredentialStatus(CredentialStatus.REVOKED);
+        cred.setRevokedAt(Instant.now());
+        WorkerQrCredential saved = qrCredentialRepository.save(cred);
+
+        auditService.recordEvent(
+            currentUser.getId(),
+            "WORKER_QR_REVOKED",
+            "WORKER_QR",
+            worker.getId(),
+            "QR access credential revoked for worker " + worker.getWorkerCode(),
+            "QR_CREDENTIAL_REVOCATION"
+        );
+
+        return toBadgeResponse(worker, saved);
+    }
+
+    @Transactional
+    public WorkerQrBadgeResponse regenerateQrBadge(String workerId, User currentUser) {
+        Worker worker = workerRepository.findById(workerId)
+            .orElseThrow(() -> new ResourceNotFoundException("Worker not found: " + workerId));
+
+        if (worker.getCurrentStatus() != WorkerStatus.APPROVED &&
+            worker.getCurrentStatus() != WorkerStatus.ASSIGNED &&
+            worker.getCurrentStatus() != WorkerStatus.ACTIVE_ON_SITE) {
+            throw new BadRequestException("Only APPROVED workers can rotate QR credentials");
+        }
+
+        if (suspensionRepository.existsByWorkerIdAndSuspensionStatus(worker.getId(), SuspensionStatus.ACTIVE)) {
+            throw new BadRequestException("Cannot regenerate QR credential for a SUSPENDED worker");
+        }
+
+        qrCredentialRepository.findFirstByWorkerIdAndCredentialStatusOrderByIssuedAtDesc(
+            worker.getId(), CredentialStatus.ACTIVE
+        ).ifPresent(oldCred -> {
+            oldCred.setCredentialStatus(CredentialStatus.REVOKED);
+            oldCred.setRevokedAt(Instant.now());
+            qrCredentialRepository.save(oldCred);
+        });
+
+        WorkerQrCredential cred = issueNewCredential(worker, currentUser, getValidityDays());
+
+        auditService.recordEvent(
+            currentUser.getId(),
+            "WORKER_QR_REGENERATED",
+            "WORKER_QR",
+            worker.getId(),
+            "QR access credential rotated/regenerated for worker " + worker.getWorkerCode(),
+            "QR_CREDENTIAL_ROTATION"
+        );
+
+        return toBadgeResponse(worker, cred);
+    }
+
+    @Transactional(readOnly = true)
+    public SiteAccessScanResult validateQrAccess(SiteCheckInRequest request) {
+        ResolutionOutcome resolved = resolveWorkerStrictly(request.tokenOrWorkerCode().trim());
         Project project = projectRepository.findById(request.projectId())
             .orElseThrow(() -> new ResourceNotFoundException("Project not found with ID: " + request.projectId()));
 
@@ -144,89 +187,87 @@ public class WorkerSiteAccessService {
                 .orElseThrow(() -> new ResourceNotFoundException("Work Zone not found with ID: " + request.workZoneId()));
         }
 
-        if (worker == null) {
-            recordSiteAccess(null, project, workZone, SiteAccessStatus.BLOCK_ENTRY, recordingOfficer,
-                SiteBlockingReason.INVALID_OR_REVOKED_QR.name(), request.deviceReference());
-            return buildBlockedResult(SiteBlockingReason.INVALID_OR_REVOKED_QR, "Invalid or unrecognized Worker QR credential / Worker ID", null, project, workZone);
+        GateValidationDecision decision = evaluateGateAccess(resolved, project, workZone, true);
+        if (!decision.allowed()) {
+            return buildBlockedResult(decision.blockingReason(), decision.reason(), decision.worker(), project, decision.effectiveZone());
+        }
+
+        Worker worker = decision.worker();
+        WorkZone zone = decision.effectiveZone();
+        String vendorName = associationRepository.findFirstByWorkerIdAndAssociationStatus(worker.getId(), "ACTIVE")
+            .map(a -> a.getVendor().getCompanyName()).orElse("Unassigned");
+
+        return new SiteAccessScanResult(
+            true,
+            SiteAccessStatus.ALLOW_ENTRY,
+            null,
+            "QR Validated: Worker approved and authorized for this site and zone. Ready to record site entry.",
+            null,
+            worker.getId(),
+            worker.getWorkerCode(),
+            worker.getFullName(),
+            worker.getJobRole(),
+            vendorName,
+            project.getId(),
+            project.getProjectName(),
+            zone != null ? zone.getId() : null,
+            zone != null ? zone.getZoneName() : null,
+            worker.getPhotoReference(),
+            Instant.now()
+        );
+    }
+
+    @Transactional
+    public SiteAccessScanResult checkIn(SiteCheckInRequest request, User recordingOfficer) {
+        log.info("Processing site check-in attempt for project={}", request.projectId());
+
+        ResolutionOutcome resolved = resolveWorkerStrictly(request.tokenOrWorkerCode().trim());
+        Project project = projectRepository.findById(request.projectId())
+            .orElseThrow(() -> new ResourceNotFoundException("Project not found with ID: " + request.projectId()));
+
+        WorkZone workZone = null;
+        if (request.workZoneId() != null && !request.workZoneId().isBlank()) {
+            workZone = workZoneRepository.findById(request.workZoneId())
+                .orElseThrow(() -> new ResourceNotFoundException("Work Zone not found with ID: " + request.workZoneId()));
+        }
+
+        GateValidationDecision decision = evaluateGateAccess(resolved, project, workZone, false);
+        Worker worker = decision.worker();
+        WorkZone effectiveZone = decision.effectiveZone();
+
+        if (!decision.allowed()) {
+            recordSiteAccess(worker, project, effectiveZone, SiteAccessStatus.BLOCK_ENTRY, "DENIED",
+                recordingOfficer, decision.blockingReason().name(), request);
+
+            if (notificationService != null && worker != null) {
+                notificationService.notifyRoles(
+                    List.of(UserRole.PROJECT_MANAGER, UserRole.PLATFORM_ADMIN),
+                    "SITE_ACCESS_DENIED",
+                    String.format("Site entry DENIED for %s (%s) on Project %s: %s",
+                        worker.getFullName(), worker.getWorkerCode(), project.getProjectCode(), decision.blockingReason()),
+                    "SITE_ACCESS",
+                    worker.getId()
+                );
+            }
+
+            return buildBlockedResult(decision.blockingReason(), decision.reason(), worker, project, effectiveZone);
         }
 
         Optional<WorkerVendorAssociation> assocOpt = associationRepository.findFirstByWorkerIdAndAssociationStatus(worker.getId(), "ACTIVE");
         String vendorName = assocOpt.map(a -> a.getVendor().getCompanyName()).orElse("Unassigned");
 
-        // Rule 1: Suspension Check
-        if (suspensionRepository.existsByWorkerIdAndSuspensionStatus(worker.getId(), SuspensionStatus.ACTIVE)) {
-            recordSiteAccess(worker, project, workZone, SiteAccessStatus.BLOCK_ENTRY, recordingOfficer,
-                SiteBlockingReason.WORKER_SUSPENDED.name(), request.deviceReference());
-            return buildBlockedResult(SiteBlockingReason.WORKER_SUSPENDED,
-                "Worker site access is currently SUSPENDED due to an active safety or compliance hold", worker, project, workZone);
-        }
-
-        // Rule 2: Approval Status Check
-        if (worker.getCurrentStatus() != WorkerStatus.APPROVED &&
-            worker.getCurrentStatus() != WorkerStatus.ASSIGNED &&
-            worker.getCurrentStatus() != WorkerStatus.ACTIVE_ON_SITE) {
-            recordSiteAccess(worker, project, workZone, SiteAccessStatus.BLOCK_ENTRY, recordingOfficer,
-                SiteBlockingReason.WORKER_NOT_APPROVED.name(), request.deviceReference());
-            return buildBlockedResult(SiteBlockingReason.WORKER_NOT_APPROVED,
-                "Worker has not been APPROVED by a Project Manager. Current status: " + worker.getCurrentStatus(), worker, project, workZone);
-        }
-
-        // Rule 3: Active Project Assignment Check
-        Optional<WorkerProjectAssignment> assignmentOpt = assignmentRepository.findActiveAssignmentForWorkerAndProject(
-            worker.getId(), project.getId(), LocalDate.now()
-        );
-
-        if (assignmentOpt.isEmpty()) {
-            recordSiteAccess(worker, project, workZone, SiteAccessStatus.BLOCK_ENTRY, recordingOfficer,
-                SiteBlockingReason.NO_ACTIVE_ASSIGNMENT.name(), request.deviceReference());
-            return buildBlockedResult(SiteBlockingReason.NO_ACTIVE_ASSIGNMENT,
-                "Worker does not have an active authorized assignment on Project: " + project.getProjectName(), worker, project, workZone);
-        }
-
-        WorkerProjectAssignment assignment = assignmentOpt.get();
-        if (workZone == null) {
-            workZone = assignment.getWorkZone();
-        } else if (!workZone.getId().equals(assignment.getWorkZone().getId())) {
-            recordSiteAccess(worker, project, workZone, SiteAccessStatus.BLOCK_ENTRY, recordingOfficer,
-                SiteBlockingReason.WRONG_WORK_ZONE.name(), request.deviceReference());
-            return buildBlockedResult(SiteBlockingReason.WRONG_WORK_ZONE,
-                "Worker is assigned to Zone " + assignment.getWorkZone().getZoneCode() + " (" + assignment.getWorkZone().getZoneName() + "), but attempted entry at Zone " + workZone.getZoneCode(), worker, project, workZone);
-        }
-
-        // Rule 4: Mandatory Safety Certification Expiry Check
-        List<WorkerCertification> certs = certificationRepository.findByWorkerId(worker.getId());
-        boolean hasExpiredMandatory = certs.stream().anyMatch(c ->
-            c.getVerificationStatus() == CertificationStatus.VERIFIED && c.isExpired()
-        );
-        if (hasExpiredMandatory) {
-            recordSiteAccess(worker, project, workZone, SiteAccessStatus.BLOCK_ENTRY, recordingOfficer,
-                SiteBlockingReason.CERTIFICATION_EXPIRED.name(), request.deviceReference());
-            return buildBlockedResult(SiteBlockingReason.CERTIFICATION_EXPIRED,
-                "Worker possesses one or more EXPIRED mandatory safety certifications. Recertification required before site entry.", worker, project, workZone);
-        }
-
-        // Rule 5: Duplicate Check-In Prevention
-        Optional<WorkerSiteAccess> openSessionOpt = siteAccessRepository.findFirstByWorkerIdAndExitTimeIsNullAndAccessStatus(
-            worker.getId(), SiteAccessStatus.ALLOW_ENTRY
-        );
-        if (openSessionOpt.isPresent()) {
-            recordSiteAccess(worker, project, workZone, SiteAccessStatus.BLOCK_ENTRY, recordingOfficer,
-                SiteBlockingReason.ALREADY_CHECKED_IN.name(), request.deviceReference());
-            return buildBlockedResult(SiteBlockingReason.ALREADY_CHECKED_IN,
-                "Worker is already checked in on-site (Active session since " + openSessionOpt.get().getEntryTime() + "). Check out previous session first.", worker, project, workZone);
-        }
-
-        // All checks passed: Record Site Entry
         WorkerSiteAccess access = new WorkerSiteAccess(
             worker,
             project,
-            workZone,
+            effectiveZone,
             Instant.now(),
             SiteAccessStatus.ALLOW_ENTRY,
             recordingOfficer,
             null
         );
         access.setDeviceReference(request.deviceReference());
+        access.setActionType("ENTRY");
+        applyGpsMetadata(access, request);
         WorkerSiteAccess savedAccess = siteAccessRepository.save(access);
 
         worker.setCurrentStatus(WorkerStatus.ACTIVE_ON_SITE);
@@ -238,7 +279,7 @@ public class WorkerSiteAccessService {
             "SITE_ACCESS",
             worker.getId(),
             String.format("Site entry ALLOWED for worker %s (%s) at Project %s / Zone %s",
-                worker.getWorkerCode(), worker.getFullName(), project.getProjectCode(), workZone.getZoneCode()),
+                worker.getWorkerCode(), worker.getFullName(), project.getProjectCode(), effectiveZone.getZoneCode()),
             "GATE_ENTRY"
         );
 
@@ -255,8 +296,8 @@ public class WorkerSiteAccessService {
             vendorName,
             project.getId(),
             project.getProjectName(),
-            workZone.getId(),
-            workZone.getZoneName(),
+            effectiveZone.getId(),
+            effectiveZone.getZoneName(),
             worker.getPhotoReference(),
             savedAccess.getEntryTime()
         );
@@ -271,10 +312,10 @@ public class WorkerSiteAccessService {
         if (byId.isPresent()) {
             activeAccess = byId.get();
         } else {
-            Worker worker = resolveWorkerFromInput(input);
-            if (worker != null) {
+            ResolutionOutcome resolved = resolveWorkerStrictly(input);
+            if (resolved.worker() != null) {
                 activeAccess = siteAccessRepository.findFirstByWorkerIdAndExitTimeIsNullAndAccessStatus(
-                    worker.getId(), SiteAccessStatus.ALLOW_ENTRY
+                    resolved.worker().getId(), SiteAccessStatus.ALLOW_ENTRY
                 ).orElse(null);
             }
         }
@@ -284,6 +325,7 @@ public class WorkerSiteAccessService {
         }
 
         activeAccess.setExitTime(Instant.now());
+        activeAccess.setActionType("EXIT");
         WorkerSiteAccess updated = siteAccessRepository.save(activeAccess);
 
         Worker worker = activeAccess.getWorker();
@@ -384,36 +426,214 @@ public class WorkerSiteAccessService {
             return siteAccessRepository.findByVendorId(vendorId, pageable).map(workerService::toSiteAccessDto);
         }
 
-        return siteAccessRepository.findAll(pageable).map(workerService::toSiteAccessDto);
+        return siteAccessRepository.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "entryTime")))
+            .map(workerService::toSiteAccessDto);
     }
 
-    private Worker resolveWorkerFromInput(String input) {
-        if (input.startsWith("INFRAPULSE:WRK:")) {
-            String[] parts = input.split(":");
-            if (parts.length >= 4) {
-                String token = parts[2];
-                String workerCode = parts[3];
-                String tokenHash = HashUtil.sha256(token);
-                Optional<WorkerQrCredential> cred = qrCredentialRepository.findByTokenHash(tokenHash);
-                if (cred.isPresent() && cred.get().isValid()) {
-                    return cred.get().getWorker();
-                }
-                return workerRepository.findByWorkerCode(workerCode).orElse(null);
+    private GateValidationDecision evaluateGateAccess(
+        ResolutionOutcome resolved,
+        Project project,
+        WorkZone requestedZone,
+        boolean validationOnly
+    ) {
+        if (resolved.revokedOrInvalidToken()) {
+            return GateValidationDecision.blocked(
+                SiteBlockingReason.INVALID_OR_REVOKED_QR,
+                "QR credential has been REVOKED, EXPIRED, or is invalid. Re-issue active badge before entry.",
+                resolved.worker(),
+                requestedZone
+            );
+        }
+
+        Worker worker = resolved.worker();
+        if (worker == null) {
+            return GateValidationDecision.blocked(
+                SiteBlockingReason.INVALID_OR_REVOKED_QR,
+                "Invalid or unrecognized Worker QR credential / Worker ID",
+                null,
+                requestedZone
+            );
+        }
+
+        if (suspensionRepository.existsByWorkerIdAndSuspensionStatus(worker.getId(), SuspensionStatus.ACTIVE)) {
+            return GateValidationDecision.blocked(
+                SiteBlockingReason.WORKER_SUSPENDED,
+                "Worker site access is currently SUSPENDED due to an active safety or compliance hold",
+                worker,
+                requestedZone
+            );
+        }
+
+        if (worker.getCurrentStatus() != WorkerStatus.APPROVED &&
+            worker.getCurrentStatus() != WorkerStatus.ASSIGNED &&
+            worker.getCurrentStatus() != WorkerStatus.ACTIVE_ON_SITE) {
+            return GateValidationDecision.blocked(
+                SiteBlockingReason.WORKER_NOT_APPROVED,
+                "Worker has not been APPROVED by a Project Manager. Current status: " + worker.getCurrentStatus(),
+                worker,
+                requestedZone
+            );
+        }
+
+        Optional<WorkerProjectAssignment> assignmentOpt = assignmentRepository.findActiveAssignmentForWorkerAndProject(
+            worker.getId(), project.getId(), LocalDate.now()
+        );
+        if (assignmentOpt.isEmpty()) {
+            return GateValidationDecision.blocked(
+                SiteBlockingReason.NO_ACTIVE_ASSIGNMENT,
+                "Worker does not have an active authorized assignment on Project: " + project.getProjectName(),
+                worker,
+                requestedZone
+            );
+        }
+
+        WorkerProjectAssignment assignment = assignmentOpt.get();
+        WorkZone effectiveZone = requestedZone != null ? requestedZone : assignment.getWorkZone();
+        if (requestedZone != null && !requestedZone.getId().equals(assignment.getWorkZone().getId())) {
+            return GateValidationDecision.blocked(
+                SiteBlockingReason.WRONG_WORK_ZONE,
+                "Worker is assigned to Zone " + assignment.getWorkZone().getZoneCode() + " (" + assignment.getWorkZone().getZoneName() + "), but attempted entry at Zone " + requestedZone.getZoneCode(),
+                worker,
+                effectiveZone
+            );
+        }
+
+        List<WorkerCertification> certs = certificationRepository.findByWorkerId(worker.getId());
+        boolean hasExpiredMandatory = certs.stream().anyMatch(c ->
+            c.getVerificationStatus() == CertificationStatus.VERIFIED && c.isExpired()
+        );
+        if (hasExpiredMandatory) {
+            return GateValidationDecision.blocked(
+                SiteBlockingReason.CERTIFICATION_EXPIRED,
+                "Worker possesses one or more EXPIRED mandatory safety certifications. Recertification required before site entry.",
+                worker,
+                effectiveZone
+            );
+        }
+
+        if (!validationOnly) {
+            Optional<WorkerSiteAccess> openSessionOpt = siteAccessRepository.findFirstByWorkerIdAndExitTimeIsNullAndAccessStatus(
+                worker.getId(), SiteAccessStatus.ALLOW_ENTRY
+            );
+            if (openSessionOpt.isPresent()) {
+                return GateValidationDecision.blocked(
+                    SiteBlockingReason.ALREADY_CHECKED_IN,
+                    "Worker is already checked in on-site (Active session since " + openSessionOpt.get().getEntryTime() + "). Check out previous session first.",
+                    worker,
+                    effectiveZone
+                );
             }
         }
 
+        return GateValidationDecision.allowedDecision(worker, effectiveZone);
+    }
+
+    /**
+     * Strictly resolves a worker without allowing revoked/expired QR tokens to bypass validation via workerCode fallback.
+     */
+    private ResolutionOutcome resolveWorkerStrictly(String input) {
+        if (input.startsWith("INFRAPULSE:WRK:")) {
+            String[] parts = input.split(":");
+            if (parts.length < 4) {
+                return new ResolutionOutcome(null, true);
+            }
+            String token = parts[2];
+            String tokenHash = HashUtil.sha256(token);
+            Optional<WorkerQrCredential> credOpt = qrCredentialRepository.findByTokenHash(tokenHash);
+            if (credOpt.isEmpty()) {
+                return new ResolutionOutcome(null, true);
+            }
+            WorkerQrCredential cred = credOpt.get();
+            if (!cred.isValid()) {
+                return new ResolutionOutcome(cred.getWorker(), true);
+            }
+            return new ResolutionOutcome(cred.getWorker(), false);
+        }
+
         String hash = HashUtil.sha256(input);
-        Optional<WorkerQrCredential> cred = qrCredentialRepository.findByTokenHash(hash);
-        if (cred.isPresent() && cred.get().isValid()) {
-            return cred.get().getWorker();
+        Optional<WorkerQrCredential> credByHash = qrCredentialRepository.findByTokenHash(hash);
+        if (credByHash.isPresent()) {
+            WorkerQrCredential cred = credByHash.get();
+            if (!cred.isValid()) {
+                return new ResolutionOutcome(cred.getWorker(), true);
+            }
+            return new ResolutionOutcome(cred.getWorker(), false);
+        }
+
+        if (policyRepository != null) {
+            boolean strictQr = policyRepository.findByPolicyKey("DEFAULT")
+                .map(WorkerTrustPolicy::isEnforceStrictQrOnly)
+                .orElse(false);
+            if (strictQr) {
+                return new ResolutionOutcome(null, true);
+            }
         }
 
         Optional<Worker> byCode = workerRepository.findByWorkerCode(input);
         if (byCode.isPresent()) {
-            return byCode.get();
+            return new ResolutionOutcome(byCode.get(), false);
         }
 
-        return workerRepository.findById(input).orElse(null);
+        return new ResolutionOutcome(workerRepository.findById(input).orElse(null), false);
+    }
+
+    private WorkerQrCredential issueNewCredential(Worker worker, User issuer, int validityDays) {
+        String opaqueToken = "WRK-SEC-" + UUID.randomUUID().toString().replace("-", "") + "-" + HashUtil.generateSecureRandomToken(16);
+        String tokenHash = HashUtil.sha256(opaqueToken);
+        String payload = "INFRAPULSE:WRK:" + opaqueToken + ":" + worker.getWorkerCode();
+        WorkerQrCredential cred = new WorkerQrCredential(
+            worker,
+            tokenHash,
+            payload,
+            Instant.now().plus(validityDays, ChronoUnit.DAYS),
+            issuer
+        );
+        return qrCredentialRepository.save(cred);
+    }
+
+    private WorkerQrBadgeResponse toBadgeResponse(Worker worker, WorkerQrCredential credential) {
+        WorkerSummaryResponse summary = workerService.toSummaryResponse(worker);
+        return new WorkerQrBadgeResponse(
+            credential.getId(),
+            worker.getId(),
+            worker.getWorkerCode(),
+            worker.getFullName(),
+            worker.getJobRole(),
+            worker.getPhotoReference(),
+            summary.vendorName(),
+            summary.vendorCode(),
+            summary.activeProjectName(),
+            summary.activeWorkZoneName(),
+            credential.getTokenHash(),
+            credential.getCredentialPayload(),
+            credential.getCredentialStatus(),
+            credential.getIssuedAt(),
+            credential.getExpiresAt(),
+            credential.isValid()
+        );
+    }
+
+    private int getValidityDays() {
+        if (policyRepository == null) return 180;
+        return policyRepository.findByPolicyKey("DEFAULT")
+            .map(p -> Math.max(7, p.getQrValidityDays()))
+            .orElse(180);
+    }
+
+    private void applyGpsMetadata(WorkerSiteAccess access, SiteCheckInRequest request) {
+        if (request.gpsLatitude() != null && request.gpsLongitude() != null) {
+            access.setGpsLatitude(request.gpsLatitude());
+            access.setGpsLongitude(request.gpsLongitude());
+            String src = request.locationSource() != null && !request.locationSource().isBlank()
+                ? request.locationSource().toUpperCase(Locale.ROOT)
+                : "DEVICE_REPORTED";
+            if (!src.equals("DEVICE_REPORTED") && !src.equals("INDEPENDENTLY_VERIFIED")) {
+                src = "DEVICE_REPORTED";
+            }
+            access.setLocationSource(src);
+        } else {
+            access.setLocationSource("NOT_PROVIDED");
+        }
     }
 
     private void recordSiteAccess(
@@ -421,9 +641,10 @@ public class WorkerSiteAccessService {
         Project project,
         WorkZone workZone,
         SiteAccessStatus status,
+        String actionType,
         User officer,
         String reason,
-        String deviceRef
+        SiteCheckInRequest request
     ) {
         if (worker == null) return;
         WorkerSiteAccess sa = new WorkerSiteAccess(
@@ -435,7 +656,9 @@ public class WorkerSiteAccessService {
             officer,
             reason
         );
-        sa.setDeviceReference(deviceRef);
+        sa.setDeviceReference(request.deviceReference());
+        sa.setActionType(actionType);
+        applyGpsMetadata(sa, request);
         siteAccessRepository.save(sa);
     }
 
@@ -471,5 +694,23 @@ public class WorkerSiteAccessService {
             worker != null ? worker.getPhotoReference() : null,
             Instant.now()
         );
+    }
+
+    private record ResolutionOutcome(Worker worker, boolean revokedOrInvalidToken) {}
+
+    private record GateValidationDecision(
+        boolean allowed,
+        SiteBlockingReason blockingReason,
+        String reason,
+        Worker worker,
+        WorkZone effectiveZone
+    ) {
+        static GateValidationDecision allowedDecision(Worker worker, WorkZone effectiveZone) {
+            return new GateValidationDecision(true, null, null, worker, effectiveZone);
+        }
+
+        static GateValidationDecision blocked(SiteBlockingReason code, String reason, Worker worker, WorkZone zone) {
+            return new GateValidationDecision(false, code, reason, worker, zone);
+        }
     }
 }

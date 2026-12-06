@@ -49,6 +49,18 @@ public class WorkerSiteAccess {
     @Column(name = "device_reference", length = 100)
     private String deviceReference;
 
+    @Column(name = "action_type", length = 20, nullable = false)
+    private String actionType = "ENTRY";
+
+    @Column(name = "gps_latitude")
+    private Double gpsLatitude;
+
+    @Column(name = "gps_longitude")
+    private Double gpsLongitude;
+
+    @Column(name = "location_source", length = 50, nullable = false)
+    private String locationSource = "NOT_PROVIDED";
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -108,6 +120,18 @@ public class WorkerSiteAccess {
 
     public String getDeviceReference() { return deviceReference; }
     public void setDeviceReference(String deviceReference) { this.deviceReference = deviceReference; }
+
+    public String getActionType() { return actionType; }
+    public void setActionType(String actionType) { this.actionType = actionType; }
+
+    public Double getGpsLatitude() { return gpsLatitude; }
+    public void setGpsLatitude(Double gpsLatitude) { this.gpsLatitude = gpsLatitude; }
+
+    public Double getGpsLongitude() { return gpsLongitude; }
+    public void setGpsLongitude(Double gpsLongitude) { this.gpsLongitude = gpsLongitude; }
+
+    public String getLocationSource() { return locationSource; }
+    public void setLocationSource(String locationSource) { this.locationSource = locationSource; }
 
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }

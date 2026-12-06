@@ -12,7 +12,13 @@ import {
   SiteAccessScanResult,
   EmergencyHeadcountResponse,
   WorkforceAnalyticsResponse,
+  WorkerNotificationDto,
+  WorkerTrustPolicyDto,
+  WorkerAuditEventDto,
+  FinanceWorkforceRecordDto,
   RegisterWorkerPayload,
+  UpdateWorkerPayload,
+  SubmitVerificationPayload,
   AddCertificationPayload,
   WorkerApprovalPayload,
   AssignWorkerPayload,
@@ -25,6 +31,7 @@ import {
   CertificationStatus,
   IncidentStatus,
   IncidentSeverity,
+  DocumentType,
 } from '../types/workertrust';
 import { PageResponse } from '../types/project';
 
@@ -65,6 +72,38 @@ export const workertrustService = {
     return res.data.data;
   },
 
+  updateWorker: async (workerId: string, payload: UpdateWorkerPayload): Promise<WorkerDetailResponse> => {
+    const res = await backendClient.put<ApiResponse<WorkerDetailResponse>>(`/v1/workertrust/workers/${workerId}`, payload);
+    return res.data.data;
+  },
+
+  uploadPhoto: async (workerId: string, file: File): Promise<WorkerDetailResponse> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await backendClient.post<ApiResponse<WorkerDetailResponse>>(
+      `/v1/workertrust/workers/${workerId}/photo`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } },
+    );
+    return res.data.data;
+  },
+
+  uploadDocumentFile: async (
+    workerId: string,
+    documentType: DocumentType,
+    file: File,
+  ): Promise<WorkerDocumentDto> => {
+    const formData = new FormData();
+    formData.append('documentType', documentType);
+    formData.append('file', file);
+    const res = await backendClient.post<ApiResponse<WorkerDocumentDto>>(
+      `/v1/workertrust/workers/${workerId}/documents/upload`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } },
+    );
+    return res.data.data;
+  },
+
   uploadDocument: async (
     workerId: string,
     documentType: string,
@@ -86,11 +125,27 @@ export const workertrustService = {
     return res.data.data;
   },
 
+  fetchProtectedBlobUrl: async (apiRelativePath: string): Promise<string> => {
+    const cleanPath = apiRelativePath.startsWith('/api')
+      ? apiRelativePath.replace(/^\/api/, '')
+      : apiRelativePath;
+    const res = await backendClient.get(cleanPath, { responseType: 'blob' });
+    return URL.createObjectURL(res.data);
+  },
+
   reviewDocument: async (documentId: string, documentStatus: string, reviewNotes?: string): Promise<WorkerDocumentDto> => {
     const res = await backendClient.patch<ApiResponse<WorkerDocumentDto>>(`/v1/workertrust/documents/${documentId}/review`, {
       documentStatus,
       reviewNotes,
     });
+    return res.data.data;
+  },
+
+  submitVerification: async (workerId: string, payload: SubmitVerificationPayload): Promise<WorkerVerificationDto> => {
+    const res = await backendClient.post<ApiResponse<WorkerVerificationDto>>(
+      `/v1/workertrust/workers/${workerId}/verifications`,
+      payload,
+    );
     return res.data.data;
   },
 
@@ -134,6 +189,16 @@ export const workertrustService = {
     return res.data.data;
   },
 
+  revokeQrBadge: async (workerId: string): Promise<WorkerQrBadgeResponse> => {
+    const res = await backendClient.post<ApiResponse<WorkerQrBadgeResponse>>(`/v1/workertrust/workers/${workerId}/qr-badge/revoke`);
+    return res.data.data;
+  },
+
+  regenerateQrBadge: async (workerId: string): Promise<WorkerQrBadgeResponse> => {
+    const res = await backendClient.post<ApiResponse<WorkerQrBadgeResponse>>(`/v1/workertrust/workers/${workerId}/qr-badge/regenerate`);
+    return res.data.data;
+  },
+
   assignWorker: async (workerId: string, payload: AssignWorkerPayload): Promise<WorkerAssignmentDto> => {
     const res = await backendClient.post<ApiResponse<WorkerAssignmentDto>>(`/v1/workertrust/workers/${workerId}/assignments`, payload);
     return res.data.data;
@@ -141,6 +206,11 @@ export const workertrustService = {
 
   cancelAssignment: async (assignmentId: string): Promise<WorkerAssignmentDto> => {
     const res = await backendClient.delete<ApiResponse<WorkerAssignmentDto>>(`/v1/workertrust/assignments/${assignmentId}`);
+    return res.data.data;
+  },
+
+  validateQrAccess: async (payload: SiteCheckInPayload): Promise<SiteAccessScanResult> => {
+    const res = await backendClient.post<ApiResponse<SiteAccessScanResult>>('/v1/workertrust/site-access/validate-qr', payload);
     return res.data.data;
   },
 
@@ -173,6 +243,17 @@ export const workertrustService = {
     return res.data.data;
   },
 
+  attachIncidentEvidence: async (incidentId: string, file: File): Promise<WorkerIncidentDto> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await backendClient.post<ApiResponse<WorkerIncidentDto>>(
+      `/v1/workertrust/incidents/${incidentId}/evidence`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } },
+    );
+    return res.data.data;
+  },
+
   listIncidents: async (params?: {
     status?: IncidentStatus;
     severity?: IncidentSeverity;
@@ -195,6 +276,47 @@ export const workertrustService = {
 
   resolveIncident: async (incidentId: string, payload: ResolveIncidentPayload): Promise<WorkerIncidentDto> => {
     const res = await backendClient.patch<ApiResponse<WorkerIncidentDto>>(`/v1/workertrust/incidents/${incidentId}/resolve`, payload);
+    return res.data.data;
+  },
+
+  listNotifications: async (page = 0, size = 20): Promise<PageResponse<WorkerNotificationDto>> => {
+    const res = await backendClient.get<ApiResponse<PageResponse<WorkerNotificationDto>>>('/v1/workertrust/notifications', {
+      params: { page, size },
+    });
+    return res.data.data;
+  },
+
+  getUnreadNotificationCount: async (): Promise<number> => {
+    const res = await backendClient.get<ApiResponse<{ unreadCount: number }>>('/v1/workertrust/notifications/unread-count');
+    return res.data.data.unreadCount;
+  },
+
+  markNotificationRead: async (notificationId: string): Promise<WorkerNotificationDto> => {
+    const res = await backendClient.patch<ApiResponse<WorkerNotificationDto>>(`/v1/workertrust/notifications/${notificationId}/read`);
+    return res.data.data;
+  },
+
+  listAuditEvents: async (workerId?: string, page = 0, size = 25): Promise<PageResponse<WorkerAuditEventDto>> => {
+    const res = await backendClient.get<ApiResponse<PageResponse<WorkerAuditEventDto>>>('/v1/workertrust/audit', {
+      params: { workerId: workerId || undefined, page, size },
+    });
+    return res.data.data;
+  },
+
+  getPolicies: async (): Promise<WorkerTrustPolicyDto> => {
+    const res = await backendClient.get<ApiResponse<WorkerTrustPolicyDto>>('/v1/workertrust/admin/policies');
+    return res.data.data;
+  },
+
+  updatePolicies: async (payload: Omit<WorkerTrustPolicyDto, 'id' | 'policyKey' | 'updatedByName' | 'updatedAt'>): Promise<WorkerTrustPolicyDto> => {
+    const res = await backendClient.put<ApiResponse<WorkerTrustPolicyDto>>('/v1/workertrust/admin/policies', payload);
+    return res.data.data;
+  },
+
+  getFinanceWorkforceRecords: async (vendorId?: string, projectId?: string): Promise<FinanceWorkforceRecordDto[]> => {
+    const res = await backendClient.get<ApiResponse<FinanceWorkforceRecordDto[]>>('/v1/workertrust/finance/workforce-records', {
+      params: { vendorId: vendorId || undefined, projectId: projectId || undefined },
+    });
     return res.data.data;
   },
 

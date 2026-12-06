@@ -6,6 +6,7 @@ public enum VerificationMethod {
     VOTER_ID,
     PASSPORT,
     DRIVING_LICENSE,
-    POLICE_CLEARANCE_CERT
+    POLICE_CLEARANCE_CERT,
+    PAN_TAX_VERIFICATION
 }
 

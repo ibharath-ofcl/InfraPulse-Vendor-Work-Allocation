@@ -40,6 +40,12 @@ public interface WorkTypeDependencyRepository extends JpaRepository<WorkTypeDepe
 
     Page<WorkTypeDependency> findByProjectId(String projectId, Pageable pageable);
 
+    Page<WorkTypeDependency> findByProjectIdAndIsActive(String projectId, boolean isActive, Pageable pageable);
+
+    Page<WorkTypeDependency> findByProjectIsNull(Pageable pageable);
+
+    Page<WorkTypeDependency> findByProjectIsNullAndIsActive(boolean isActive, Pageable pageable);
+
     Page<WorkTypeDependency> findByIsActive(boolean isActive, Pageable pageable);
 
     boolean existsBySuccessorWorkTypeAndPredecessorWorkTypeAndProjectId(

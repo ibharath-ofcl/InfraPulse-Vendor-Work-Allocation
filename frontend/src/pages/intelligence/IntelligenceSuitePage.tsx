@@ -39,6 +39,7 @@ import { RecordMeasurementModal } from './components/RecordMeasurementModal';
 import { WaiverModal } from './components/WaiverModal';
 import { DefectDetailModal } from './components/DefectDetailModal';
 import { RiskAlertDetailModal } from './components/RiskAlertDetailModal';
+import { CustomSelect } from '../../components/common/CustomSelect';
 
 export const IntelligenceSuitePage: React.FC = () => {
   const [projects, setProjects] = useState<any[]>([]);
@@ -298,7 +299,7 @@ export const IntelligenceSuitePage: React.FC = () => {
           {/* Project Selector */}
           <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-w-[220px] max-w-[300px] shadow-2xs">
             <Building2 className="w-4 h-4 text-[#2563EB] shrink-0" />
-            <select
+            <CustomSelect
               value={selectedProjectId}
               onChange={(e) => {
                 const p = projects.find((x) => x.id === e.target.value);
@@ -312,7 +313,7 @@ export const IntelligenceSuitePage: React.FC = () => {
                   {p.projectName || p.name}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           <button

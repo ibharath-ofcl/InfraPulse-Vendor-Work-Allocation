@@ -34,6 +34,7 @@ import { workertrustService } from '../../services/workertrustService';
 import { useAuth } from '../../auth/useAuth';
 import { WorkerQrSvg } from './components/WorkerQrSvg';
 import { WorkerPhotoAvatar } from './components/WorkerPhotoAvatar';
+import { CustomSelect } from '../../components/common/CustomSelect';
 
 interface WorkerDetailModalProps {
   worker: WorkerDetailResponse;
@@ -578,14 +579,14 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
                             Notice: Direct UIDAI/PAN government APIs are not connected. Verification requests route to authorized Project Managers for manual inspection with masked last-4 reference & AES-256-GCM encryption at rest.
                           </p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <select value={verifMethod} onChange={(e) => setVerifMethod(e.target.value as VerificationMethod)} className="rounded-lg border border-surface-border bg-surface-card p-2 text-ink-primary">
+                            <CustomSelect value={verifMethod} onChange={(e) => setVerifMethod(e.target.value as VerificationMethod)} className="rounded-lg border border-surface-border bg-surface-card p-2 text-ink-primary">
                               <option value="OFFLINE_UIDAI_XML_CONSENT">Aadhaar Offline XML (Consent Only)</option>
                               <option value="DRIVING_LICENSE">Driving License (Manual Review)</option>
                               <option value="VOTER_ID">Voter ID (Manual Review)</option>
                               <option value="PASSPORT">Passport (Manual Review)</option>
                               <option value="PAN_TAX_VERIFICATION">PAN Verification (Tax / Payment Purposes Only)</option>
                               <option value="POLICE_CLEARANCE_CERT">Official Background Clearance</option>
-                            </select>
+                            </CustomSelect>
                             <input required value={verifRef} onChange={(e) => setVerifRef(e.target.value)} placeholder="Reference / Masked Number (last 4 retained)" className="rounded-lg border border-surface-border bg-surface-card p-2 text-ink-primary" />
                           </div>
                           <input value={verifPurpose} onChange={(e) => setVerifPurpose(e.target.value)} placeholder="Purpose explanation (optional)" className="w-full rounded-lg border border-surface-border bg-surface-card p-2 text-ink-primary" />
@@ -644,13 +645,13 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
                 <form onSubmit={handleUploadDocument} className="p-4 rounded-xl border border-surface-border bg-surface-hover/50 space-y-3">
                   <h4 className="text-xs font-bold text-ink-primary uppercase tracking-wider">Upload Encrypted Verification Document</h4>
                   <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                    <select value={uploadDocType} onChange={(e) => setUploadDocType(e.target.value as DocumentType)} className="rounded-lg border border-surface-border bg-surface-card p-2 text-ink-primary">
+                    <CustomSelect value={uploadDocType} onChange={(e) => setUploadDocType(e.target.value as DocumentType)} className="rounded-lg border border-surface-border bg-surface-card p-2 text-ink-primary">
                       <option value="GOVT_ID_OFFLINE_VERIFY">Government ID Offline Proof</option>
                       <option value="PHOTO_ID">Worker Photograph</option>
                       <option value="SKILL_CERTIFICATE">Skill / Trade Certificate</option>
                       <option value="SAFETY_TRAINING_RECORD">Safety Training Record</option>
                       <option value="MEDICAL_FITNESS">Medical Fitness Certificate</option>
-                    </select>
+                    </CustomSelect>
                     <input
                       type="file"
                       accept=".pdf,.png,.jpg,.jpeg,.webp"
@@ -957,7 +958,7 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
               <h3 className="text-base font-bold mb-1">Worker Review &amp; Approval Decision</h3>
               <p className="text-xs text-ink-muted mb-4">Mandatory documented justification required by audit policy.</p>
               <form onSubmit={handleApprovalSubmit} className="space-y-4">
-                <select
+                <CustomSelect
                   value={approvalDecision}
                   onChange={(e) => setApprovalDecision(e.target.value as ApprovalDecision)}
                   className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2.5"
@@ -965,7 +966,7 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
                   <option value="APPROVED">APPROVE — Clear for site assignment &amp; QR badge</option>
                   <option value="CORRECTION_REQUESTED">REQUEST ADDITIONAL INFO — Return to vendor</option>
                   <option value="REJECTED">REJECT — Deny site clearance</option>
-                </select>
+                </CustomSelect>
                 <textarea
                   required
                   rows={3}

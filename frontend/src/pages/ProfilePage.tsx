@@ -36,6 +36,7 @@ import {
   Layers,
   Palette
 } from 'lucide-react';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 interface PersonaOption {
   role: UserRole;
@@ -1040,7 +1041,7 @@ export const ProfilePage: React.FC = () => {
                   <label className="block font-semibold text-slate-900 mb-1">
                     Operational Status
                   </label>
-                  <select
+                  <CustomSelect
                     value={formStatus}
                     onChange={(e) => setFormStatus(e.target.value as UserStatus)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-200/90 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 text-slate-900 bg-white"
@@ -1048,7 +1049,7 @@ export const ProfilePage: React.FC = () => {
                     <option value="ACTIVE">ACTIVE (Operational)</option>
                     <option value="INACTIVE">INACTIVE (Standby)</option>
                     <option value="LOCKED">LOCKED (Restricted)</option>
-                  </select>
+                  </CustomSelect>
                 </div>
               </div>
 

@@ -4,6 +4,7 @@ export * from './common/FilterBar';
 export * from './common/PageHeader';
 export * from './common/EmptyState';
 export * from './common/Modal';
+export * from './common/CustomSelect';
 export * from './layout/AppSidebar';
 export * from './layout/TopNavbar';
 export * from './layout/PageContainer';

@@ -36,6 +36,7 @@ import { getFallbackProjectDetail } from '../data/fallbackProjects';
 import { workZoneService } from '../services/workZoneService';
 import { WorkZoneItem } from '../types/workZone';
 import { FALLBACK_WORK_ZONES } from '../data/fallbackWorkZones';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 export const ProjectDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -664,7 +665,7 @@ export const ProjectDetailPage: React.FC = () => {
         <form onSubmit={handleUpdateStatus} className="space-y-3 text-xs">
           <div>
             <label className="block font-semibold text-ink-primary mb-1">Target Status</label>
-            <select
+            <CustomSelect
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value as ProjectStatus)}
               className="w-full px-3 py-2 border border-surface-border rounded-lg"
@@ -674,7 +675,7 @@ export const ProjectDetailPage: React.FC = () => {
               <option value="ON_HOLD">ON_HOLD</option>
               <option value="COMPLETED">COMPLETED</option>
               <option value="CANCELLED">CANCELLED</option>
-            </select>
+            </CustomSelect>
           </div>
           <div>
             <label className="block font-semibold text-ink-primary mb-1">Reason for Status Transition</label>
@@ -719,7 +720,7 @@ export const ProjectDetailPage: React.FC = () => {
             {availableManagers.length === 0 ? (
               <p className="text-ink-muted">No active project managers found in system registry.</p>
             ) : (
-              <select
+              <CustomSelect
                 value={selectedManagerId}
                 onChange={(e) => setSelectedManagerId(e.target.value)}
                 className="w-full px-3 py-2 border border-surface-border rounded-lg"
@@ -729,7 +730,7 @@ export const ProjectDetailPage: React.FC = () => {
                     {m.fullName} ({m.email})
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             )}
           </div>
           <div className="flex justify-end gap-2 pt-2">
@@ -764,7 +765,7 @@ export const ProjectDetailPage: React.FC = () => {
             {activeVendors.length === 0 ? (
               <p className="text-ink-muted">No active vendors found. Activate pending vendors first.</p>
             ) : (
-              <select
+              <CustomSelect
                 value={selectedVendorId}
                 onChange={(e) => setSelectedVendorId(e.target.value)}
                 className="w-full px-3 py-2 border border-surface-border rounded-lg"
@@ -774,7 +775,7 @@ export const ProjectDetailPage: React.FC = () => {
                     {v.companyName} ({v.vendorCode}) • {v.serviceCategories.join(', ')}
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             )}
           </div>
           <div>
@@ -865,7 +866,7 @@ export const ProjectDetailPage: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-ink-primary mb-1">Project Type</label>
-              <select
+              <CustomSelect
                 value={editForm.projectType}
                 onChange={(e) => setEditForm({ ...editForm, projectType: e.target.value as ProjectType })}
                 className="w-full px-3 py-2 border border-surface-border rounded-lg"
@@ -876,7 +877,7 @@ export const ProjectDetailPage: React.FC = () => {
                 <option value="UTILITY">UTILITY</option>
                 <option value="ELECTRICAL">ELECTRICAL</option>
                 <option value="OTHER">OTHER</option>
-              </select>
+              </CustomSelect>
             </div>
             <div>
               <label className="block font-semibold text-ink-primary mb-1">Client Name</label>

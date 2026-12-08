@@ -17,6 +17,7 @@ import {
 } from '../../../data/mockIntelligence';
 import { recordAuditEvent } from '../../../data/mockAuditEvents';
 import { ContractType, ContractRequirement } from '../../../types/intelligence';
+import { CustomSelect } from '../../../components/common/CustomSelect';
 
 interface ContractUploadModalProps {
   isOpen: boolean;
@@ -361,7 +362,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-ink-primary mb-1">Contract Type</label>
-                <select
+                <CustomSelect
                   value={contractType}
                   onChange={(e) => {
                     const ct = e.target.value as ContractType;
@@ -375,7 +376,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                   <option value="ROAD_WORKS">Road Works</option>
                   <option value="WATER_SUPPLY_DRAINAGE">Water Supply & Drainage</option>
                   <option value="ELECTRICAL_GRID">Electrical Grid</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>

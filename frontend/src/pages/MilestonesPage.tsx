@@ -14,6 +14,7 @@ import { SearchInput } from '../components/common/SearchInput';
 import { Modal } from '../components/common/Modal';
 import { getAllMergedMilestones, saveStoredMilestones } from '../data/mockMilestones';
 import { Milestone } from '../types';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 export const MilestonesPage: React.FC = () => {
   const [milestones, setMilestones] = useState<Milestone[]>(() => getAllMergedMilestones());
@@ -144,7 +145,7 @@ export const MilestonesPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <select
+            <CustomSelect
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="text-xs px-2.5 py-1.5 border border-surface-border rounded-lg bg-slate-50 outline-none"
@@ -154,7 +155,7 @@ export const MilestonesPage: React.FC = () => {
               <option value="LOCKED">Locked</option>
               <option value="APPROVED">Approved</option>
               <option value="REJECTED">Rejected</option>
-            </select>
+            </CustomSelect>
             <SearchInput
               value={search}
               onChange={setSearch}

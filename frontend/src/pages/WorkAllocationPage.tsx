@@ -18,6 +18,7 @@ import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { Modal } from '../components/common/Modal';
+import { CustomSelect } from '../components/common/CustomSelect';
 import { projectService } from '../services/projectService';
 import { workZoneService } from '../services/workZoneService';
 import { workAssignmentService } from '../services/workAssignmentService';
@@ -455,7 +456,7 @@ export const WorkAllocationPage: React.FC = () => {
         all = all.filter(a =>
           a.assignmentCode.toLowerCase().includes(q) ||
           a.zoneName.toLowerCase().includes(q) ||
-          a.vendorName.toLowerCase().includes(q) ||
+          (a.vendorCompanyName || a.vendorName || '').toLowerCase().includes(q) ||
           a.pincode.includes(q) ||
           a.projectName.toLowerCase().includes(q)
         );
@@ -699,7 +700,7 @@ export const WorkAllocationPage: React.FC = () => {
         title="PIN-Code-Based Work Allocation & Assignment Management"
         subtitle="Centralized infrastructure package assignment engine with real database persistence, PIN-zone mapping, and vendor qualification validation."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
+          <span className="px-3 py-1 text-[13px] font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
             Stage 05 Live Engine
           </span>
@@ -712,13 +713,13 @@ export const WorkAllocationPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
             <div>
-              <p className="font-bold text-sm">Assignment Confirmed: {successToast.code}</p>
-              <p className="text-xs text-emerald-800">{successToast.message}</p>
+              <p className="font-bold text-base">Assignment Confirmed: {successToast.code}</p>
+              <p className="text-sm text-emerald-800">{successToast.message}</p>
             </div>
           </div>
           <button 
             onClick={() => setSuccessToast(null)}
-            className="text-emerald-700 hover:text-emerald-900 text-xs font-semibold"
+            className="text-emerald-700 hover:text-emerald-900 text-sm font-semibold"
           >
             Dismiss
           </button>
@@ -728,24 +729,24 @@ export const WorkAllocationPage: React.FC = () => {
       {/* Main 2-Column Allocation Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
         {/* Left Column (7 cols): Production Allocation Form */}
-        <div className="lg:col-span-7 bg-white rounded-xl p-5 border border-surface-border shadow-card">
-          <div className="flex items-center justify-between pb-3 mb-4 border-b border-surface-border">
+        <div className="lg:col-span-7 bg-white rounded-xl p-6 border border-surface-border shadow-card">
+          <div className="flex items-start sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-surface-border">
             <div>
-              <h3 className="font-bold text-sm text-ink-primary flex items-center gap-2">
-                <Layers className="w-4 h-4 text-blue-600" />
+              <h3 className="font-bold text-lg text-ink-primary flex items-center gap-2">
+                <Layers className="w-5 h-5 text-blue-600 shrink-0" />
                 Issue Infrastructure Work Assignment
               </h3>
-              <p className="text-xs text-ink-secondary">
+              <p className="text-sm text-ink-secondary mt-0.5">
                 Select project, PIN code, zone parcel, qualified vendor, and timeline
               </p>
             </div>
-            <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-ink-muted uppercase tracking-wider">
+            <span className="px-2.5 py-1 text-xs font-bold rounded-md bg-slate-100 text-ink-secondary border border-surface-border uppercase tracking-wider shrink-0">
               RBAC Verified
             </span>
           </div>
 
           {formError && (
-            <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-800 flex items-start gap-2">
+            <div className="mb-4 p-3.5 bg-rose-50 border border-rose-200 rounded-lg text-sm text-rose-800 flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold">Validation Error:</span> {formError}
@@ -753,31 +754,31 @@ export const WorkAllocationPage: React.FC = () => {
             </div>
           )}
 
-          <form onSubmit={handleReviewSubmission} className="space-y-4 text-xs">
+          <form onSubmit={handleReviewSubmission} className="space-y-5 text-sm">
             {/* Step 1: Master Project Selection */}
             <div>
-              <label className="block font-semibold text-ink-primary mb-1">
+              <label className="block text-sm font-semibold text-ink-primary mb-1.5">
                 Step 1 — Master Project <span className="text-rose-500">*</span>
               </label>
-              <select
+              <CustomSelect
                 value={formProjectId}
                 onChange={(e) => setFormProjectId(e.target.value)}
                 disabled={loadingProjects || !canAllocate}
-                className="w-full px-3 py-2 bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none cursor-pointer"
-              >
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.projectName} ({p.projectCode}) — {p.district}, {p.state} [{p.status}]
-                  </option>
-                ))}
-              </select>
+                placeholder={loadingProjects ? 'Loading projects...' : 'Select master project...'}
+                options={projects.map((p) => ({
+                  value: p.id,
+                  label: `${p.projectName} (${p.projectCode})`,
+                  description: `${p.district}, ${p.state} • ${p.status}`,
+                }))}
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-600"
+              />
               {selectedProjectDetail && (
-                <div className="mt-1 flex items-center gap-3 text-[11px] text-ink-muted">
-                  <span>Type: <strong>{selectedProjectDetail.projectType}</strong></span>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2.5 text-[13px] text-ink-secondary">
+                  <span>Type: <strong className="text-ink-primary">{selectedProjectDetail.projectType}</strong></span>
                   <span>•</span>
-                  <span>Default PIN: <strong>{selectedProjectDetail.primaryPincode}</strong></span>
+                  <span>Default PIN: <strong className="text-ink-primary">{selectedProjectDetail.primaryPincode}</strong></span>
                   <span>•</span>
-                  <span>Vendors: <strong>{activeVendors.length} qualified</strong></span>
+                  <span>Vendors: <strong className="text-ink-primary">{activeVendors.length} qualified</strong></span>
                 </div>
               )}
             </div>
@@ -785,11 +786,11 @@ export const WorkAllocationPage: React.FC = () => {
             {/* Step 2 & 3: PIN Code & Geographical Work Zone */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-semibold text-ink-primary mb-1">
+                <label className="block text-sm font-semibold text-ink-primary mb-1.5">
                   Step 2 — Postal PIN Code <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
-                  <MapPin className="w-4 h-4 text-ink-muted absolute left-3 top-2.5" />
+                  <MapPin className="w-4 h-4 text-ink-secondary absolute left-3.5 top-3" />
                   <input
                     type="text"
                     maxLength={6}
@@ -797,37 +798,31 @@ export const WorkAllocationPage: React.FC = () => {
                     onChange={(e) => setFormPinCode(e.target.value.replace(/\D/g, ''))}
                     placeholder="e.g. 560001"
                     disabled={!canAllocate}
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none font-mono"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none font-mono"
                   />
                 </div>
-                <span className="text-[10px] text-ink-muted">
+                <span className="mt-1.5 block text-[13px] text-ink-secondary">
                   Enter 6 digits to discover sub-zones
                 </span>
               </div>
 
               <div>
-                <label className="block font-semibold text-ink-primary mb-1">
+                <label className="block text-sm font-semibold text-ink-primary mb-1.5">
                   Step 3 — Specific Work Zone <span className="text-rose-500">*</span>
                 </label>
-                <select
+                <CustomSelect
                   value={formZoneId}
                   onChange={(e) => setFormZoneId(e.target.value)}
                   disabled={loadingZones || matchingZones.length === 0 || !canAllocate}
-                  className="w-full px-3 py-2 bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none cursor-pointer"
-                >
-                  {matchingZones.length === 0 ? (
-                    <option value="">
-                      {loadingZones ? 'Loading work zones...' : 'No zones mapped for this PIN'}
-                    </option>
-                  ) : (
-                    matchingZones.map((z) => (
-                      <option key={z.id} value={z.id}>
-                        {z.zoneName} ({z.zoneCode}) — {z.locality} [{z.status}]
-                      </option>
-                    ))
-                  )}
-                </select>
-                <span className="text-[10px] text-ink-muted">
+                  placeholder={loadingZones ? 'Loading work zones...' : 'No zones mapped for this PIN'}
+                  options={matchingZones.map((z) => ({
+                    value: z.id,
+                    label: `${z.zoneName} (${z.zoneCode})`,
+                    description: `${z.locality} • Status: ${z.status}`,
+                  }))}
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-600"
+                />
+                <span className="mt-1.5 block text-[13px] text-ink-secondary">
                   {matchingZones.length} parcel(s) located in PIN {formPinCode}
                 </span>
               </div>
@@ -835,42 +830,41 @@ export const WorkAllocationPage: React.FC = () => {
 
             {/* Step 4: Infrastructure Work Type */}
             <div>
-              <label className="block font-semibold text-ink-primary mb-1">
+              <label className="block text-sm font-semibold text-ink-primary mb-1.5">
                 Step 4 — Infrastructure Work Type <span className="text-rose-500">*</span>
               </label>
-              <select
+              <CustomSelect
                 value={formWorkType}
                 onChange={(e) => setFormWorkType(e.target.value as WorkTypeEnum)}
                 disabled={!canAllocate}
-                className="w-full px-3 py-2 bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none cursor-pointer font-medium"
-              >
-                {WORK_TYPE_OPTIONS.map((w) => (
-                  <option key={w.code} value={w.code}>
-                    {w.label} — {w.desc}
-                  </option>
-                ))}
-              </select>
+                options={WORK_TYPE_OPTIONS.map((w) => ({
+                  value: w.code,
+                  label: w.label,
+                  description: w.desc,
+                }))}
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-600 font-medium"
+              />
             </div>
 
             {/* Step 5: Contracted Eligible Vendor */}
             <div>
-              <label className="block font-semibold text-ink-primary mb-1">
+              <label className="block text-sm font-semibold text-ink-primary mb-1.5">
                 Step 5 — Contracted & Qualified Vendor <span className="text-rose-500">*</span>
               </label>
-              <select
+              <CustomSelect
                 value={formVendorId}
                 onChange={(e) => setFormVendorId(e.target.value)}
                 disabled={activeVendors.length === 0 || !canAllocate}
-                className="w-full px-3 py-2 bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none cursor-pointer"
-              >
-                {activeVendors.map((v) => (
-                  <option key={v.vendorId} value={v.vendorId}>
-                    {v.companyName} ({v.vendorCode}) • Contact: {v.contactPerson} [{v.serviceCategories?.join(', ')}]
-                  </option>
-                ))}
-              </select>
-              <div className="mt-1 flex items-center gap-1.5 text-[11px] text-blue-800">
-                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                placeholder={activeVendors.length === 0 ? 'No qualified vendors available' : 'Select contracted vendor...'}
+                options={activeVendors.map((v) => ({
+                  value: v.vendorId,
+                  label: `${v.companyName} (${v.vendorCode})`,
+                  description: `Contact: ${v.contactPerson}${v.serviceCategories?.length ? ` • ${v.serviceCategories.join(', ')}` : ''}`,
+                }))}
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-600"
+              />
+              <div className="mt-1.5 flex items-center gap-2 text-[13px] text-blue-700 font-medium">
+                <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>
                   {activeVendors.length} vendor(s) certified with <strong>{WORK_TYPE_OPTIONS.find(w => w.code === formWorkType)?.label || formWorkType}</strong> capability.
                 </span>
@@ -878,20 +872,20 @@ export const WorkAllocationPage: React.FC = () => {
             </div>
 
             {/* Step 6: Dates, Priority & Day Calculations */}
-            <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-ink-primary flex items-center gap-1.5 text-xs">
+            <div className="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-ink-primary flex items-center gap-2 text-sm">
                   <Calendar className="w-4 h-4 text-blue-600" />
                   Step 6 — Timeline, Schedule & Duration
                 </span>
-                <span className="text-[11px] text-ink-muted">
+                <span className="text-[13px] text-ink-secondary">
                   Select dates to calculate calendar days automatically
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label className="block font-semibold text-ink-primary mb-1">
+                  <label className="block text-sm font-semibold text-ink-primary mb-1.5">
                     Planned Start Date <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -899,18 +893,18 @@ export const WorkAllocationPage: React.FC = () => {
                     value={formStartDate}
                     onChange={(e) => setFormStartDate(e.target.value)}
                     disabled={!canAllocate}
-                    className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-ink-primary outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-mono text-xs cursor-pointer"
+                    className="w-full px-3.5 py-2.5 bg-white border border-surface-border rounded-lg text-ink-primary outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-mono text-sm cursor-pointer"
                   />
                   {startDayInfo && (
-                    <div className="mt-1 flex items-center gap-1 text-[11px] text-blue-700 font-medium">
-                      <Clock className="w-3 h-3 text-blue-600 shrink-0" />
+                    <div className="mt-1.5 flex items-center gap-1.5 text-[13px] text-blue-700 font-medium">
+                      <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                       <span>{startDayInfo.displayDate}</span>
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-ink-primary mb-1">
+                  <label className="block text-sm font-semibold text-ink-primary mb-1.5">
                     Target Due Date <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -918,39 +912,39 @@ export const WorkAllocationPage: React.FC = () => {
                     value={formEndDate}
                     onChange={(e) => setFormEndDate(e.target.value)}
                     disabled={!canAllocate}
-                    className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-ink-primary outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-mono text-xs cursor-pointer"
+                    className="w-full px-3.5 py-2.5 bg-white border border-surface-border rounded-lg text-ink-primary outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-mono text-sm cursor-pointer"
                   />
                   {endDayInfo && (
-                    <div className="mt-1 flex items-center gap-1 text-[11px] text-blue-700 font-medium">
-                      <Clock className="w-3 h-3 text-blue-600 shrink-0" />
+                    <div className="mt-1.5 flex items-center gap-1.5 text-[13px] text-blue-700 font-medium">
+                      <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                       <span>{endDayInfo.displayDate}</span>
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-ink-primary mb-1">
+                  <label className="block text-sm font-semibold text-ink-primary mb-1.5">
                     Assignment Priority <span className="text-rose-500">*</span>
                   </label>
-                  <select
+                  <CustomSelect
                     value={formPriority}
                     onChange={(e) => setFormPriority(e.target.value as AssignmentPriorityEnum)}
                     disabled={!canAllocate}
-                    className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-ink-primary outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 text-xs cursor-pointer"
+                    className="w-full px-3.5 py-2.5 bg-white border border-surface-border rounded-lg text-ink-primary focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-600 text-sm"
                   >
                     <option value="LOW">LOW</option>
                     <option value="MEDIUM">MEDIUM</option>
                     <option value="HIGH">HIGH</option>
                     <option value="CRITICAL">CRITICAL</option>
-                  </select>
+                  </CustomSelect>
                 </div>
               </div>
 
               {/* Day & Duration Calculation Banner + Quick Presets */}
-              <div className="pt-2 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-ink-muted">Quick Presets:</span>
-                  <div className="flex items-center gap-1">
+              <div className="pt-3 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[13px] font-medium text-ink-secondary">Quick Presets:</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {[
                       { days: 7, label: '+7 Days' },
                       { days: 14, label: '+14 Days' },
@@ -962,7 +956,7 @@ export const WorkAllocationPage: React.FC = () => {
                         key={preset.days}
                         type="button"
                         onClick={() => applyQuickDuration(preset.days)}
-                        className="px-2 py-0.5 text-[10px] font-semibold bg-white border border-slate-200 text-slate-700 rounded hover:bg-blue-50 hover:border-blue-300 hover:text-blue-800 transition-colors"
+                        className="px-2.5 py-1 text-xs font-semibold bg-white border border-slate-200 text-slate-700 rounded-md hover:bg-blue-50 hover:border-blue-300 hover:text-blue-800 transition-colors"
                       >
                         {preset.label}
                       </button>
@@ -971,13 +965,13 @@ export const WorkAllocationPage: React.FC = () => {
                 </div>
 
                 {calculatedDuration !== null ? (
-                  <div className="px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-semibold flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                  <div className="px-3 py-1.5 rounded-md bg-blue-50 border border-blue-200 text-blue-800 text-[13px] font-semibold flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-blue-600" />
                     <span>Duration: <strong>{calculatedDuration} Calendar Days</strong></span>
                   </div>
                 ) : (
                   formStartDate && formEndDate && (
-                    <span className="text-[11px] text-rose-600 font-semibold">
+                    <span className="text-[13px] text-rose-600 font-semibold">
                       Invalid: Target date cannot precede start date
                     </span>
                   )
@@ -987,7 +981,7 @@ export const WorkAllocationPage: React.FC = () => {
 
             {/* Directives & Instructions */}
             <div>
-              <label className="block font-semibold text-ink-primary mb-1">
+              <label className="block text-sm font-semibold text-ink-primary mb-1.5">
                 Package Title (Optional)
               </label>
               <input
@@ -996,12 +990,12 @@ export const WorkAllocationPage: React.FC = () => {
                 onChange={(e) => setFormTitle(e.target.value)}
                 placeholder="e.g. Primary Cable Trenching - Sector 1"
                 disabled={!canAllocate}
-                className="w-full px-3 py-2 bg-slate-50 border border-surface-border rounded-lg text-ink-primary outline-none focus:bg-white"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-surface-border rounded-lg text-ink-primary outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-ink-primary mb-1">
+              <label className="block text-sm font-semibold text-ink-primary mb-1.5">
                 Work Instructions & Directives
               </label>
               <textarea
@@ -1010,13 +1004,13 @@ export const WorkAllocationPage: React.FC = () => {
                 onChange={(e) => setFormInstructions(e.target.value)}
                 placeholder="Safety precautions, municipal clearance IDs, night shift allowances..."
                 disabled={!canAllocate}
-                className="w-full px-3 py-2 bg-slate-50 border border-surface-border rounded-lg text-ink-primary outline-none focus:bg-white"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-surface-border rounded-lg text-ink-primary outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
               />
             </div>
 
             {/* Stage 6: Dependency & Conflict Status Card */}
             {validating && (
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-center gap-2 text-xs text-ink-muted">
+              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center gap-2.5 text-sm text-ink-secondary">
                 <RefreshCw className="w-4 h-4 text-blue-600 animate-spin shrink-0" />
                 <span>Evaluating prerequisite dependency graph & zone operational conflicts...</span>
               </div>
@@ -1024,28 +1018,28 @@ export const WorkAllocationPage: React.FC = () => {
 
             {!validating && validationResult && (
               validationResult.eligible ? (
-                <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs space-y-1">
-                  <div className="flex items-center gap-1.5 font-semibold text-emerald-800">
+                <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-sm space-y-1.5">
+                  <div className="flex items-center gap-2 font-semibold text-emerald-800">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>Dependency Ready & Conflict Free</span>
                   </div>
-                  <p className="text-emerald-700 text-[11px]">
+                  <p className="text-emerald-700 text-[13px] leading-relaxed">
                     {validationResult.message || `Activity ${formWorkType} is cleared for assignment in this work zone.`}
                   </p>
                 </div>
               ) : (
-                <div className="p-3.5 bg-rose-50/80 border border-rose-200 rounded-lg text-xs space-y-2.5">
+                <div className="p-4 bg-rose-50/80 border border-rose-200 rounded-lg text-sm space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-1.5 font-bold text-rose-900">
+                    <div className="flex items-center gap-2 font-bold text-rose-900">
                       <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
                       <span>Allocation Blocked: {validationResult.code}</span>
                     </div>
-                    <span className="px-2 py-0.5 bg-rose-100 text-rose-800 text-[10px] font-mono font-bold rounded">
+                    <span className="px-2.5 py-0.5 bg-rose-100 text-rose-800 text-xs font-mono font-bold rounded">
                       BLOCKED
                     </span>
                   </div>
                   
-                  <p className="text-rose-800 font-medium text-[11px] leading-relaxed">
+                  <p className="text-rose-800 font-medium text-[13px] leading-relaxed">
                     {validationResult.message}
                   </p>
                 </div>
@@ -1053,8 +1047,8 @@ export const WorkAllocationPage: React.FC = () => {
             )}
 
             {/* Submit Action */}
-            <div className="pt-2 flex items-center justify-between">
-              <span className="text-[11px] text-ink-muted">
+            <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span className="text-[13px] text-ink-secondary">
                 Assignments are committed transactionally with sequence codes (INF-WA-YYYY-XXXXXX).
               </span>
               <button
@@ -1066,16 +1060,16 @@ export const WorkAllocationPage: React.FC = () => {
                   (validationResult !== null && !validationResult.eligible) ||
                   validating
                 }
-                className="px-5 py-2.5 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-semibold text-xs hover:bg-[#1D4ED8] disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 shadow-sm"
+                className="px-5 py-2.5 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-semibold text-sm hover:bg-[#1D4ED8] disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 shrink-0"
               >
                 {validationResult && !validationResult.eligible ? (
                   <>
-                    <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
+                    <ShieldAlert className="w-4 h-4 text-rose-200" />
                     <span>Blocked by Dependency Engine</span>
                   </>
                 ) : (
                   <>
-                    <Plus className="w-3.5 h-3.5 text-blue-400" />
+                    <Plus className="w-4 h-4 text-blue-100" />
                     <span>Review & Create Assignment</span>
                   </>
                 )}
@@ -1085,63 +1079,63 @@ export const WorkAllocationPage: React.FC = () => {
         </div>
 
         {/* Right Column (5 cols): Work Zone Map & GIS Panel */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="bg-white rounded-xl p-5 border border-surface-border shadow-card">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-surface-border">
-              <h4 className="font-bold text-sm text-ink-primary flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-blue-600" />
+        <div className="lg:col-span-5 space-y-5">
+          <div className="bg-white rounded-xl p-6 border border-surface-border shadow-card">
+            <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-surface-border">
+              <h4 className="font-bold text-base text-ink-primary flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-blue-600 shrink-0" />
                 Geographical Work Zones ({matchingZones.length})
               </h4>
-              <span className="text-[11px] text-blue-700 font-mono">
+              <span className="px-2.5 py-1 rounded-md bg-blue-50 border border-blue-200 text-[13px] text-blue-700 font-mono font-semibold shrink-0">
                 PIN: {formPinCode || '—'}
               </span>
             </div>
 
             {matchingZones.length === 0 ? (
-              <div className="py-8 text-center text-ink-muted text-xs">
-                <p>No work zones registered for PIN code <strong>{formPinCode || 'none'}</strong> in this project.</p>
+              <div className="py-8 text-center text-ink-secondary text-sm">
+                <p>No work zones registered for PIN code <strong className="text-ink-primary">{formPinCode || 'none'}</strong> in this project.</p>
                 <button
                   onClick={() => navigate('/work-zones')}
-                  className="mt-3 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100"
+                  className="mt-3 px-4 py-2 text-sm font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100"
                 >
                   Manage / Register Work Zones
                 </button>
               </div>
             ) : (
-              <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+              <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
                 {matchingZones.map((z) => {
                   const isSelected = z.id === formZoneId;
                   return (
                     <div
                       key={z.id}
                       onClick={() => setFormZoneId(z.id)}
-                      className={`p-3 rounded-lg border text-xs cursor-pointer transition-all ${
+                      className={`p-3.5 rounded-lg border text-sm cursor-pointer transition-all ${
                         isSelected 
                           ? 'border-blue-500 bg-blue-50/50 shadow-sm' 
                           : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100/70'
                       }`}
                     >
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-blue-800">{z.zoneCode}</span>
-                            <span className="font-semibold text-ink-primary">{z.zoneName}</span>
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span className="font-mono font-bold text-sm text-blue-700">{z.zoneCode}</span>
+                            <span className="font-semibold text-sm text-ink-primary">{z.zoneName}</span>
                           </div>
-                          <p className="text-[11px] text-ink-secondary mt-0.5">
+                          <p className="text-[13px] text-ink-secondary mt-1">
                             {z.locality}, {z.district}
                           </p>
                         </div>
                         <StatusBadge status={z.status} size="sm" />
                       </div>
 
-                      <div className="mt-2 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-ink-muted">
-                        <span>Active Tasks: <strong>{z.activeAssignmentsCount}</strong></span>
+                      <div className="mt-2.5 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-[13px] text-ink-secondary">
+                        <span>Active Tasks: <strong className="text-ink-primary">{z.activeAssignmentsCount}</strong></span>
                         {z.centerLatitude && z.centerLongitude ? (
-                          <span className="font-mono text-[10px]">
+                          <span className="font-mono text-xs text-ink-secondary">
                             {z.centerLatitude.toFixed(4)}, {z.centerLongitude.toFixed(4)}
                           </span>
                         ) : (
-                          <span className="italic text-[10px]">No GPS set</span>
+                          <span className="italic text-xs text-ink-secondary">No GPS set</span>
                         )}
                       </div>
                     </div>
@@ -1152,34 +1146,34 @@ export const WorkAllocationPage: React.FC = () => {
           </div>
 
           {/* Civil Infrastructure Lifecycle Blueprint */}
-          <div className="bg-white rounded-xl p-5 border border-surface-border shadow-card text-xs">
-            <h4 className="font-bold text-ink-primary mb-1 flex items-center gap-1.5">
-              <ShieldAlert className="w-4 h-4 text-navy-800" />
+          <div className="bg-white rounded-xl p-6 border border-surface-border shadow-card text-sm">
+            <h4 className="font-bold text-base text-ink-primary mb-1.5 flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5 text-blue-600 shrink-0" />
               Stage 6 Prerequisite Rules Preview
             </h4>
-            <p className="text-ink-secondary mb-3">
+            <p className="text-[13px] text-ink-secondary mb-3.5">
               Prerequisite sequence rules enforced by Stage 6 Dependency Engine:
             </p>
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="w-5 h-5 rounded-full bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-bold text-[10px] flex items-center justify-center">1</span>
-                <span className="font-semibold text-ink-primary">Trenching</span>
-                <span className="text-ink-muted ml-auto text-[11px]">Excavation phase</span>
+            <div className="space-y-2">
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <span className="w-6 h-6 rounded-full bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                <span className="font-semibold text-sm text-ink-primary">Trenching</span>
+                <span className="text-ink-secondary ml-auto text-[13px] text-right">Excavation phase</span>
               </div>
-              <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="w-5 h-5 rounded-full bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-bold text-[10px] flex items-center justify-center">2</span>
-                <span className="font-semibold text-ink-primary">Cable / Conduit Laying</span>
-                <span className="text-ink-muted ml-auto text-[11px]">Prerequisite: Approved trench</span>
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <span className="w-6 h-6 rounded-full bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                <span className="font-semibold text-sm text-ink-primary">Cable / Conduit Laying</span>
+                <span className="text-ink-secondary ml-auto text-[13px] text-right">Prerequisite: Approved trench</span>
               </div>
-              <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="w-5 h-5 rounded-full bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-bold text-[10px] flex items-center justify-center">3</span>
-                <span className="font-semibold text-ink-primary">Backfilling</span>
-                <span className="text-ink-muted ml-auto text-[11px]">Prerequisite: Cable installed</span>
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <span className="w-6 h-6 rounded-full bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                <span className="font-semibold text-sm text-ink-primary">Backfilling</span>
+                <span className="text-ink-secondary ml-auto text-[13px] text-right">Prerequisite: Cable installed</span>
               </div>
-              <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="w-5 h-5 rounded-full bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-bold text-[10px] flex items-center justify-center">4</span>
-                <span className="font-semibold text-ink-primary">Road Resurfacing</span>
-                <span className="text-rose-600 font-bold ml-auto text-[11px]">Requires approved backfill</span>
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <span className="w-6 h-6 rounded-full bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-bold text-xs flex items-center justify-center shrink-0">4</span>
+                <span className="font-semibold text-sm text-ink-primary">Road Resurfacing</span>
+                <span className="text-rose-600 font-semibold ml-auto text-[13px] text-right">Requires approved backfill</span>
               </div>
             </div>
           </div>
@@ -1188,16 +1182,16 @@ export const WorkAllocationPage: React.FC = () => {
 
       {/* Real Work Assignment Ledger Table */}
       <div id="assignment-ledger-table" className="bg-white rounded-xl border border-surface-border shadow-card overflow-hidden">
-        <div className="p-4 border-b border-surface-border space-y-3">
+        <div className="p-5 border-b border-surface-border space-y-3.5">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div>
-              <h3 className="font-bold text-sm text-ink-primary flex items-center gap-2">
+              <h3 className="font-bold text-base text-ink-primary flex items-center gap-2">
                 <span>Active Work Allocation Ledger</span>
-                <span className="px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200">
+                <span className="px-2.5 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200">
                   {totalElements} total
                 </span>
               </h3>
-              <p className="text-xs text-ink-secondary">
+              <p className="text-sm text-ink-secondary mt-0.5">
                 Database-persisted infrastructure work assignments across geographical zones
               </p>
             </div>
@@ -1205,33 +1199,33 @@ export const WorkAllocationPage: React.FC = () => {
             <button
               onClick={fetchAssignments}
               disabled={loadingAssignments}
-              className="px-3 py-1.5 text-xs font-semibold text-ink-primary bg-slate-50 border border-surface-border rounded-lg hover:bg-slate-100 flex items-center gap-1.5 self-start sm:self-auto"
+              className="px-3.5 py-2 text-sm font-semibold text-ink-primary bg-slate-50 border border-surface-border rounded-lg hover:bg-slate-100 flex items-center gap-1.5 self-start sm:self-auto"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingAssignments ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${loadingAssignments ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
           </div>
 
           {/* Filter Bar */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 pt-2 border-t border-slate-100 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 pt-2.5 border-t border-slate-100 text-sm">
             <div>
-              <select
+              <CustomSelect
                 value={projectFilter}
                 onChange={(e) => { setProjectFilter(e.target.value); setPage(0); }}
-                className="w-full px-2.5 py-1.5 border border-surface-border rounded-lg bg-slate-50 outline-none"
+                className="w-full px-3 py-2 border border-surface-border rounded-lg bg-slate-50 text-sm"
               >
                 <option value="ALL">All Projects</option>
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>{p.projectName}</option>
                 ))}
-              </select>
+              </CustomSelect>
             </div>
 
             <div>
-              <select
+              <CustomSelect
                 value={statusFilter}
                 onChange={(e) => { setStatusFilter(e.target.value as any); setPage(0); }}
-                className="w-full px-2.5 py-1.5 border border-surface-border rounded-lg bg-slate-50 outline-none"
+                className="w-full px-3 py-2 border border-surface-border rounded-lg bg-slate-50 text-sm"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="ASSIGNED">ASSIGNED</option>
@@ -1241,44 +1235,44 @@ export const WorkAllocationPage: React.FC = () => {
                 <option value="COMPLETED">COMPLETED</option>
                 <option value="REJECTED">REJECTED</option>
                 <option value="CANCELLED">CANCELLED</option>
-              </select>
+              </CustomSelect>
             </div>
 
             <div>
-              <select
+              <CustomSelect
                 value={workTypeFilter}
                 onChange={(e) => { setWorkTypeFilter(e.target.value as any); setPage(0); }}
-                className="w-full px-2.5 py-1.5 border border-surface-border rounded-lg bg-slate-50 outline-none"
+                className="w-full px-3 py-2 border border-surface-border rounded-lg bg-slate-50 text-sm"
               >
                 <option value="ALL">All Work Types</option>
                 {WORK_TYPE_OPTIONS.map((w) => (
                   <option key={w.code} value={w.code}>{w.label}</option>
                 ))}
-              </select>
+              </CustomSelect>
             </div>
 
             <div>
-              <select
+              <CustomSelect
                 value={priorityFilter}
                 onChange={(e) => { setPriorityFilter(e.target.value as any); setPage(0); }}
-                className="w-full px-2.5 py-1.5 border border-surface-border rounded-lg bg-slate-50 outline-none"
+                className="w-full px-3 py-2 border border-surface-border rounded-lg bg-slate-50 text-sm"
               >
                 <option value="ALL">All Priorities</option>
                 <option value="LOW">LOW</option>
                 <option value="MEDIUM">MEDIUM</option>
                 <option value="HIGH">HIGH</option>
                 <option value="CRITICAL">CRITICAL</option>
-              </select>
+              </CustomSelect>
             </div>
 
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-2.5" />
+              <Search className="w-4 h-4 text-ink-secondary absolute left-3 top-2.5" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(0); }}
                 placeholder="Search code, zone, vendor..."
-                className="w-full pl-8 pr-2.5 py-1.5 border border-surface-border rounded-lg bg-slate-50 outline-none"
+                className="w-full pl-9 pr-3 py-2 border border-surface-border rounded-lg bg-slate-50 outline-none text-sm"
               />
             </div>
           </div>
@@ -1286,40 +1280,40 @@ export const WorkAllocationPage: React.FC = () => {
 
         {/* Table Content */}
         {loadingAssignments ? (
-          <div className="py-12 text-center text-ink-muted text-xs">
+          <div className="py-12 text-center text-ink-secondary text-sm">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-blue-600" />
             <p>Loading work assignments from database...</p>
           </div>
         ) : tableError ? (
-          <div className="py-12 text-center text-rose-600 text-xs">
+          <div className="py-12 text-center text-rose-600 text-sm">
             <AlertCircle className="w-6 h-6 mx-auto mb-2" />
             <p>{tableError}</p>
             <button
               onClick={fetchAssignments}
-              className="mt-3 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100"
+              className="mt-3 px-4 py-2 text-sm font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100"
             >
               Retry
             </button>
           </div>
         ) : assignments.length === 0 ? (
-          <div className="py-12 text-center text-ink-muted text-xs">
+          <div className="py-12 text-center text-ink-secondary text-sm">
             <p className="font-semibold text-ink-primary">No work assignments found</p>
             <p className="mt-1">Try adjusting the filters or issue a new work package using the form above.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-surface-border text-ink-muted uppercase tracking-wider font-semibold">
+            <table className="w-full text-left text-[13px]">
+              <thead className="bg-slate-50 border-b border-surface-border text-ink-secondary text-[11px] uppercase tracking-wider font-bold">
                 <tr>
-                  <th className="py-3 px-4">Assignment ID</th>
-                  <th className="py-3 px-4">Project</th>
-                  <th className="py-3 px-4">PIN / Zone</th>
-                  <th className="py-3 px-4">Work Category</th>
-                  <th className="py-3 px-4">Contracted Vendor</th>
-                  <th className="py-3 px-4">Schedule & Duration</th>
-                  <th className="py-3 px-4">Priority</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 pl-4 pr-2.5 whitespace-nowrap">Assignment ID</th>
+                  <th className="py-3 px-2.5">Project</th>
+                  <th className="py-3 px-2.5">PIN / Zone</th>
+                  <th className="py-3 px-2.5">Work Category</th>
+                  <th className="py-3 px-2.5">Vendor</th>
+                  <th className="py-3 px-2.5 whitespace-nowrap">Schedule</th>
+                  <th className="py-3 px-2.5">Priority</th>
+                  <th className="py-3 px-2.5">Status</th>
+                  <th className="py-3 pl-2.5 pr-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-ink-primary">
@@ -1328,44 +1322,46 @@ export const WorkAllocationPage: React.FC = () => {
                   const startDay = getDayDetails(asn.plannedStartDate);
                   return (
                     <tr key={asn.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4 font-mono font-bold text-blue-700">
+                      <td className="py-3 pl-4 pr-2.5 font-mono font-bold text-blue-700 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => navigate(`/work-allocation/${asn.id}`)}
-                          className="hover:underline text-left font-mono font-bold text-blue-700"
+                          className="hover:underline text-left font-mono font-bold text-blue-700 whitespace-nowrap"
                           title={`Open ${asn.assignmentCode}`}
                         >
                           {asn.assignmentCode}
                         </button>
                       </td>
-                      <td className="py-3 px-4 font-semibold max-w-[150px] truncate" title={asn.projectName}>
+                      <td className="py-3 px-2.5 font-semibold max-w-[135px] truncate" title={asn.projectName}>
                         {asn.projectName}
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="font-semibold">{asn.zoneName}</div>
-                        <div className="text-[11px] text-ink-muted font-mono">PIN: {asn.pincode}</div>
+                      <td className="py-3 px-2.5 max-w-[165px]">
+                        <div className="font-semibold leading-snug truncate" title={asn.zoneName}>{asn.zoneName}</div>
+                        <div className="text-xs text-ink-secondary font-mono mt-0.5">PIN: {asn.pincode}</div>
                       </td>
-                      <td className="py-3 px-4 font-medium">
+                      <td className="py-3 px-2.5 font-medium max-w-[130px] leading-snug">
                         {asn.workTypeDisplayName || asn.workType}
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="font-semibold">{asn.vendorName}</div>
-                        <div className="text-[10px] text-ink-muted">{asn.vendorCode}</div>
+                      <td className="py-3 px-2.5 max-w-[140px]">
+                        <div className="font-semibold leading-snug truncate" title={asn.vendorCompanyName || asn.vendorName || asn.vendorCode}>
+                          {asn.vendorCompanyName || asn.vendorName || asn.vendorCode}
+                        </div>
+                        <div className="text-xs text-ink-secondary mt-0.5">{asn.vendorCode}</div>
                       </td>
-                      <td className="py-3 px-4 text-ink-secondary text-[11px] whitespace-nowrap">
+                      <td className="py-3 px-2.5 text-ink-secondary text-[13px] whitespace-nowrap">
                         <div className="font-medium text-ink-primary">
                           {asn.plannedStartDate} → {asn.targetEndDate}
                         </div>
                         {duration !== null && (
-                          <div className="text-[10px] text-blue-700 font-mono flex items-center gap-1 mt-0.5">
+                          <div className="text-xs text-blue-700 font-mono flex items-center gap-1 mt-0.5">
                             <span>{startDay?.dayName?.slice(0, 3)}</span>
                             <span>•</span>
                             <span className="font-semibold">{duration} calendar days</span>
                           </div>
                         )}
                       </td>
-                      <td className="py-3 px-4">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                      <td className="py-3 px-2.5 whitespace-nowrap">
+                        <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                           asn.priority === 'CRITICAL' ? 'bg-rose-100 text-rose-800' :
                           asn.priority === 'HIGH' ? 'bg-amber-100 text-amber-800' :
                           asn.priority === 'MEDIUM' ? 'bg-blue-100 text-blue-800' :
@@ -1374,18 +1370,18 @@ export const WorkAllocationPage: React.FC = () => {
                           {asn.priority}
                         </span>
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-2.5 whitespace-nowrap">
                         <StatusBadge status={asn.status} size="sm" />
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 pl-2.5 pr-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
                             onClick={() => navigate(`/work-allocation/${asn.id}`)}
-                            className="px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-md border border-blue-200 transition-colors flex items-center gap-1"
+                            className="px-2.5 py-1 text-xs font-semibold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-md border border-blue-200 transition-colors flex items-center gap-1"
                             title="Inspect Assignment Details"
                           >
-                            <Eye className="w-3 h-3" />
+                            <Eye className="w-3.5 h-3.5" />
                             <span>View</span>
                           </button>
 
@@ -1396,7 +1392,7 @@ export const WorkAllocationPage: React.FC = () => {
                                 setCancelReason('');
                                 setCancelError(null);
                               }}
-                              className="px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 rounded-md border border-rose-200 transition-colors"
+                              className="px-2.5 py-1 text-xs font-semibold text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 rounded-md border border-rose-200 transition-colors"
                               title="Cancel Assignment"
                             >
                               Cancel
@@ -1414,20 +1410,20 @@ export const WorkAllocationPage: React.FC = () => {
 
         {/* Pagination Footer */}
         {totalPages > 1 && (
-          <div className="p-3 border-t border-surface-border flex items-center justify-between text-xs text-ink-muted">
+          <div className="p-3.5 border-t border-surface-border flex items-center justify-between text-sm text-ink-secondary">
             <span>Page {page + 1} of {totalPages} ({totalElements} total assignments)</span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 onClick={() => setPage(p => Math.max(0, p - 1))}
                 disabled={page === 0}
-                className="px-3 py-1 border border-surface-border rounded bg-slate-50 disabled:opacity-50 hover:bg-slate-100 font-semibold"
+                className="px-3.5 py-1.5 border border-surface-border rounded-md bg-slate-50 disabled:opacity-50 hover:bg-slate-100 font-semibold"
               >
                 Previous
               </button>
               <button
                 onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
                 disabled={page >= totalPages - 1}
-                className="px-3 py-1 border border-surface-border rounded bg-slate-50 disabled:opacity-50 hover:bg-slate-100 font-semibold"
+                className="px-3.5 py-1.5 border border-surface-border rounded-md bg-slate-50 disabled:opacity-50 hover:bg-slate-100 font-semibold"
               >
                 Next
               </button>
@@ -1448,55 +1444,55 @@ export const WorkAllocationPage: React.FC = () => {
               <button
                 onClick={() => setShowConfirmModal(false)}
                 disabled={submitting}
-                className="px-4 py-2 border border-surface-border rounded-lg text-xs font-semibold text-ink-secondary hover:bg-slate-50"
+                className="px-4 py-2 border border-surface-border rounded-lg text-sm font-semibold text-ink-secondary hover:bg-slate-50"
               >
                 Go Back & Edit
               </button>
               <button
                 onClick={handleConfirmCreate}
                 disabled={submitting}
-                className="px-4 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold hover:bg-[#1D4ED8] flex items-center gap-1.5"
+                className="px-4 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-sm font-semibold hover:bg-[#1D4ED8] flex items-center gap-1.5"
               >
-                {submitting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {submitting && <RefreshCw className="w-4 h-4 animate-spin" />}
                 <span>Confirm & Create</span>
               </button>
             </div>
           }
         >
-          <div className="space-y-3 text-xs">
-            <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
-              <div className="flex justify-between">
-                <span className="text-ink-muted">Project:</span>
-                <span className="font-semibold text-ink-primary">
+          <div className="space-y-3.5 text-sm">
+            <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-200 space-y-2.5">
+              <div className="flex justify-between gap-4">
+                <span className="text-ink-secondary">Project:</span>
+                <span className="font-semibold text-ink-primary text-right">
                   {selectedProjectDetail?.projectName || projects.find(p => p.id === formProjectId)?.projectName}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-ink-muted">PIN Code & Zone:</span>
-                <span className="font-semibold text-ink-primary">{selectedZone?.zoneName} (PIN: {formPinCode})</span>
+              <div className="flex justify-between gap-4">
+                <span className="text-ink-secondary">PIN Code & Zone:</span>
+                <span className="font-semibold text-ink-primary text-right">{selectedZone?.zoneName} (PIN: {formPinCode})</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-ink-muted">Work Category:</span>
-                <span className="font-semibold text-blue-700">{WORK_TYPE_OPTIONS.find(w => w.code === formWorkType)?.label}</span>
+              <div className="flex justify-between gap-4">
+                <span className="text-ink-secondary">Work Category:</span>
+                <span className="font-semibold text-blue-700 text-right">{WORK_TYPE_OPTIONS.find(w => w.code === formWorkType)?.label}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-ink-muted">Contracted Vendor:</span>
-                <span className="font-semibold text-ink-primary">{selectedVendor?.companyName}</span>
+              <div className="flex justify-between gap-4">
+                <span className="text-ink-secondary">Contracted Vendor:</span>
+                <span className="font-semibold text-ink-primary text-right">{selectedVendor?.companyName}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-ink-muted">Schedule & Duration:</span>
-                <span className="font-semibold text-ink-primary">
+              <div className="flex justify-between gap-4">
+                <span className="text-ink-secondary">Schedule & Duration:</span>
+                <span className="font-semibold text-ink-primary text-right">
                   {startDayInfo?.dayName} {formStartDate} → {endDayInfo?.dayName} {formEndDate}
                   {calculatedDuration ? ` (${calculatedDuration} calendar days)` : ''}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-ink-muted">Priority:</span>
+              <div className="flex justify-between gap-4">
+                <span className="text-ink-secondary">Priority:</span>
                 <span className="font-bold text-ink-primary">{formPriority}</span>
               </div>
             </div>
 
-            <div className="p-2.5 bg-blue-50 border border-blue-200 rounded text-[11px] text-blue-800 flex items-center gap-2">
+            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-[13px] text-blue-800 flex items-center gap-2.5">
               <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
               <span>
                 Upon confirmation, this work assignment will be persisted in the active database and immediately reflected in the work allocation ledger.
@@ -1518,36 +1514,36 @@ export const WorkAllocationPage: React.FC = () => {
               <button
                 onClick={() => setCancelModalAssignment(null)}
                 disabled={cancelling}
-                className="px-4 py-2 border border-surface-border rounded-lg text-xs font-semibold text-ink-secondary hover:bg-slate-50"
+                className="px-4 py-2 border border-surface-border rounded-lg text-sm font-semibold text-ink-secondary hover:bg-slate-50"
               >
                 Abort
               </button>
               <button
                 onClick={handleConfirmCancel}
                 disabled={cancelling || !cancelReason.trim()}
-                className="px-4 py-2 bg-rose-600 text-white rounded-lg text-xs font-semibold hover:bg-rose-700 disabled:opacity-50 flex items-center gap-1.5"
+                className="px-4 py-2 bg-rose-600 text-white rounded-lg text-sm font-semibold hover:bg-rose-700 disabled:opacity-50 flex items-center gap-1.5"
               >
-                {cancelling && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {cancelling && <RefreshCw className="w-4 h-4 animate-spin" />}
                 <span>Confirm Cancellation</span>
               </button>
             </div>
           }
         >
-          <div className="space-y-3 text-xs">
+          <div className="space-y-3 text-sm">
             {cancelError && (
-              <div className="p-2.5 bg-rose-50 border border-rose-200 rounded text-rose-800 text-[11px]">
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-800 text-[13px]">
                 {cancelError}
               </div>
             )}
             <p className="text-ink-secondary">
-              Provide an administrative reason for cancelling <strong>{cancelModalAssignment.assignmentCode}</strong> ({cancelModalAssignment.workTypeDisplayName}):
+              Provide an administrative reason for cancelling <strong className="text-ink-primary">{cancelModalAssignment.assignmentCode}</strong> ({cancelModalAssignment.workTypeDisplayName}):
             </p>
             <textarea
               rows={3}
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               placeholder="e.g. Municipal road widening postponed; realignment approved by chief engineer..."
-              className="w-full px-3 py-2 border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600 text-xs"
+              className="w-full px-3.5 py-2.5 border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600 text-sm"
             />
           </div>
         </Modal>

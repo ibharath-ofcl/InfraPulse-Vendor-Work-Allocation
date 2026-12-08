@@ -63,6 +63,7 @@ import {
   WorkerAdminAuditPolicyPanel,
   FinanceWorkforcePanel,
 } from './components/WorkerAdminFinancePanels';
+import { CustomSelect } from '../../components/common/CustomSelect';
 
 type WorkerTrustTab =
   | 'overview'
@@ -700,7 +701,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <Filter className="w-3.5 h-3.5 text-ink-muted" />
-              <select
+              <CustomSelect
                 value={statusFilter}
                 onChange={(e) => {
                   setDirPage(0);
@@ -717,7 +718,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
                 <option value="REQUIRES_CORRECTION">Correction Required</option>
                 <option value="SUSPENDED">Suspended</option>
                 <option value="REJECTED">Rejected</option>
-              </select>
+              </CustomSelect>
             </div>
           </div>
 
@@ -879,13 +880,13 @@ export const WorkerTrustDashboardPage: React.FC = () => {
               Register Safety Certification
             </h3>
             <form onSubmit={handleAddCertification} className="space-y-3">
-              <select required value={newCertWorkerId} onChange={(e) => setNewCertWorkerId(e.target.value)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2">
+              <CustomSelect required value={newCertWorkerId} onChange={(e) => setNewCertWorkerId(e.target.value)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2">
                 <option value="">Select Worker...</option>
                 {workers.map((w) => (
                   <option key={w.id} value={w.id}>{w.fullName} ({w.workerCode})</option>
                 ))}
-              </select>
-              <select value={newCertType} onChange={(e) => setNewCertType(e.target.value as CertificationType)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2">
+              </CustomSelect>
+              <CustomSelect value={newCertType} onChange={(e) => setNewCertType(e.target.value as CertificationType)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2">
                 <option value="GENERAL_CONSTRUCTION_SAFETY">General Construction Safety</option>
                 <option value="EXCAVATION_SAFETY">Excavation &amp; Trenching Safety</option>
                 <option value="ELECTRICAL_SAFETY">Electrical Safety &amp; High Voltage</option>
@@ -893,7 +894,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
                 <option value="PPE_TRAINING">PPE Mandatory Training</option>
                 <option value="FIRST_AID">First Aid &amp; Emergency Response</option>
                 <option value="HEAVY_EQUIPMENT_OPERATION">Heavy Equipment Operation</option>
-              </select>
+              </CustomSelect>
               <input type="text" required value={newCertAuthority} onChange={(e) => setNewCertAuthority(e.target.value)} placeholder="Issuing Authority *" className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2" />
               <input type="text" value={newCertNumber} onChange={(e) => setNewCertNumber(e.target.value)} placeholder="Certificate Number" className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2" />
               <div className="grid grid-cols-2 gap-2">

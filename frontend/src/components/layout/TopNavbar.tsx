@@ -190,36 +190,42 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
               </button>
 
               {projectDropdownOpen && (
-                <div className="absolute right-0 mt-1.5 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs">
-                  <div className="px-3 py-1.5 font-bold text-[10px] text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                <div className="absolute right-0 mt-1.5 w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 text-xs">
+                  <div className="px-3 py-1.5 mb-1.5 font-bold text-[10px] text-slate-400 uppercase tracking-wider border-b border-slate-100">
                     Select Project Scope
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => { setSelectedProjectId('ALL'); setProjectDropdownOpen(false); }}
-                    className={`w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 transition-colors ${
-                      selectedProjectId === 'ALL' ? 'text-[#2563EB] font-semibold bg-blue-50/60' : 'text-slate-700'
-                    }`}
-                  >
-                    <span>All Active Projects</span>
-                    {selectedProjectId === 'ALL' && <Check className="w-3.5 h-3.5 text-[#2563EB]" />}
-                  </button>
-                  {mockProjects.map((proj) => (
+                  <div className="flex flex-col gap-1.5 max-h-80 overflow-y-auto custom-scrollbar">
                     <button
-                      key={proj.id}
                       type="button"
-                      onClick={() => { setSelectedProjectId(proj.id); setProjectDropdownOpen(false); }}
-                      className={`w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 transition-colors ${
-                        selectedProjectId === proj.id ? 'text-[#2563EB] font-semibold bg-blue-50/60' : 'text-slate-700'
+                      onClick={() => { setSelectedProjectId('ALL'); setProjectDropdownOpen(false); }}
+                      className={`w-full px-3 py-2.5 rounded-lg text-left flex items-center justify-between border transition-colors ${
+                        selectedProjectId === 'ALL'
+                          ? 'text-[#2563EB] font-semibold bg-blue-50/70 border-blue-200/80'
+                          : 'text-slate-700 border-transparent hover:bg-slate-50'
                       }`}
                     >
-                      <div className="truncate">
-                        <p className="truncate font-medium">{proj.name}</p>
-                        <p className="text-[10px] text-slate-400">{proj.pinCode} &bull; {proj.code}</p>
-                      </div>
-                      {selectedProjectId === proj.id && <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />}
+                      <span>All Active Projects</span>
+                      {selectedProjectId === 'ALL' && <Check className="w-3.5 h-3.5 text-[#2563EB]" />}
                     </button>
-                  ))}
+                    {mockProjects.map((proj) => (
+                      <button
+                        key={proj.id}
+                        type="button"
+                        onClick={() => { setSelectedProjectId(proj.id); setProjectDropdownOpen(false); }}
+                        className={`w-full px-3 py-2.5 rounded-lg text-left flex items-center justify-between gap-2 border transition-colors ${
+                          selectedProjectId === proj.id
+                            ? 'text-[#2563EB] font-semibold bg-blue-50/70 border-blue-200/80'
+                            : 'text-slate-700 border-transparent hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium leading-snug">{proj.name}</p>
+                          <p className="text-[11px] text-slate-400 mt-0.5">{proj.pinCode} &bull; {proj.code}</p>
+                        </div>
+                        {selectedProjectId === proj.id && <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

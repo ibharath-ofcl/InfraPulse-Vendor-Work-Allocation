@@ -37,6 +37,7 @@ import {
   ReviewPriority,
   FindingSeverity
 } from '../types/humanReview';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 const FALLBACK_DETAIL: HumanReviewDetailDto = {
   id: 'hr-001',
@@ -1258,7 +1259,7 @@ export const InspectionWorkspacePage: React.FC = () => {
             <form onSubmit={handleRecordDecision} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Decision Outcome</label>
-                <select
+                <CustomSelect
                   value={decisionType}
                   onChange={(e) => setDecisionType(e.target.value as ReviewDecisionType)}
                   aria-label="Inspection Decision Outcome"
@@ -1270,7 +1271,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                   <option value="REQUEST_MORE_EVIDENCE">REQUEST MORE EVIDENCE (Photographic proof insufficient)</option>
                   <option value="NEEDS_PHYSICAL_INSPECTION">NEEDS PHYSICAL INSPECTION (Requires on-site dip rod / test)</option>
                   <option value="ESCALATED">ESCALATED (Disputed specification or higher review needed)</option>
-                </select>
+                </CustomSelect>
               </div>
 
               {decisionType === 'APPROVED' && !rule2Status.canApprove && (
@@ -1354,7 +1355,7 @@ export const InspectionWorkspacePage: React.FC = () => {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">Measurement Type</label>
-                  <select
+                  <CustomSelect
                     value={measType}
                     onChange={(e) => setMeasType(e.target.value as PhysicalMeasurementType)}
                     aria-label="Measurement Type"
@@ -1367,12 +1368,12 @@ export const InspectionWorkspacePage: React.FC = () => {
                     <option value="CONDUIT_SEPARATION">Conduit Separation</option>
                     <option value="ASPHALT_THICKNESS">Asphalt Thickness</option>
                     <option value="COMPACTION_DENSITY">Compaction Density</option>
-                  </select>
+                  </CustomSelect>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">Unit</label>
-                  <select
+                  <CustomSelect
                     value={measUnit}
                     onChange={(e) => setMeasUnit(e.target.value as MeasurementUnit)}
                     aria-label="Measurement Unit"
@@ -1382,7 +1383,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                     <option value="CENTIMETERS">Centimeters (cm)</option>
                     <option value="MILLIMETERS">Millimeters (mm)</option>
                     <option value="PERCENTAGE">Percentage (%)</option>
-                  </select>
+                  </CustomSelect>
                 </div>
               </div>
 
@@ -1497,7 +1498,7 @@ export const InspectionWorkspacePage: React.FC = () => {
             <form onSubmit={handleCreateCorrectiveAction} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">Action Type</label>
-                <select
+                <CustomSelect
                   value={caType}
                   onChange={(e) => setCaType(e.target.value as CorrectiveActionType)}
                   aria-label="Corrective Action Type"
@@ -1510,13 +1511,13 @@ export const InspectionWorkspacePage: React.FC = () => {
                   <option value="CABLE_REROUTING">Cable Rerouting</option>
                   <option value="RE_COMPACTION">Re-compaction</option>
                   <option value="PHOTO_RETREAT">Photo Re-capture Needed</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">Priority</label>
-                  <select
+                  <CustomSelect
                     value={caPriority}
                     onChange={(e) => setCaPriority(e.target.value as ReviewPriority)}
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs text-slate-900 font-medium focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 focus:outline-hidden"
@@ -1525,11 +1526,11 @@ export const InspectionWorkspacePage: React.FC = () => {
                     <option value="MEDIUM">Medium</option>
                     <option value="HIGH">High</option>
                     <option value="CRITICAL">Critical</option>
-                  </select>
+                  </CustomSelect>
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">Severity</label>
-                  <select
+                  <CustomSelect
                     value={caSeverity}
                     onChange={(e) => setCaSeverity(e.target.value as FindingSeverity)}
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs text-slate-900 font-medium focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 focus:outline-hidden"
@@ -1538,7 +1539,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                     <option value="WARNING">Warning</option>
                     <option value="HIGH">High</option>
                     <option value="CRITICAL">Critical</option>
-                  </select>
+                  </CustomSelect>
                 </div>
               </div>
 
@@ -1661,7 +1662,7 @@ export const InspectionWorkspacePage: React.FC = () => {
             <form onSubmit={handleEscalateReview} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">Escalate To Role</label>
-                <select
+                <CustomSelect
                   value={escRole}
                   onChange={(e) => setEscRole(e.target.value)}
                   aria-label="Escalate To Role"
@@ -1669,7 +1670,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                 >
                   <option value="PROJECT_MANAGER">Project Manager</option>
                   <option value="PLATFORM_ADMIN">Platform Administrator</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>

@@ -38,6 +38,7 @@ import {
   getAllMergedProjects 
 } from '../data/fallbackProjects';
 import { recordAuditEvent } from '../data/mockAuditEvents';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 // Helper to extract day name and formatted display date from YYYY-MM-DD
 function getDayDetails(dateStr: string) {
@@ -409,7 +410,7 @@ export const ProjectsPage: React.FC = () => {
         />
 
         <div className="flex flex-col sm:flex-row items-center gap-3">
-          <select
+          <CustomSelect
             value={typeFilter}
             onChange={(e) => { setTypeFilter(e.target.value); setPage(0); }}
             className="w-full sm:w-44 px-3 py-1.5 text-xs bg-white border border-surface-border rounded-lg text-ink-primary"
@@ -421,7 +422,7 @@ export const ProjectsPage: React.FC = () => {
             <option value="UTILITY">UTILITY</option>
             <option value="ELECTRICAL">ELECTRICAL</option>
             <option value="OTHER">OTHER</option>
-          </select>
+          </CustomSelect>
 
           <SearchInput
             value={search}
@@ -609,7 +610,7 @@ export const ProjectsPage: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-ink-primary mb-1">Project Category *</label>
-              <select
+              <CustomSelect
                 value={createForm.projectType}
                 onChange={(e) => setCreateForm({ ...createForm, projectType: e.target.value as ProjectType })}
                 className="w-full px-3 py-2 border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 cursor-pointer"
@@ -620,7 +621,7 @@ export const ProjectsPage: React.FC = () => {
                 <option value="UTILITY">UTILITY</option>
                 <option value="ELECTRICAL">ELECTRICAL</option>
                 <option value="OTHER">OTHER</option>
-              </select>
+              </CustomSelect>
             </div>
             <div>
               <label className="block font-semibold text-ink-primary mb-1">Client Authority *</label>
@@ -775,7 +776,7 @@ export const ProjectsPage: React.FC = () => {
 
           <div>
             <label className="block font-semibold text-ink-primary mb-1">Designate Project Manager (Optional)</label>
-            <select
+            <CustomSelect
               value={createForm.projectManagerId}
               onChange={(e) => setCreateForm({ ...createForm, projectManagerId: e.target.value })}
               className="w-full px-3 py-2 border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 cursor-pointer"
@@ -786,7 +787,7 @@ export const ProjectsPage: React.FC = () => {
                   {pm.fullName} ({pm.email})
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">

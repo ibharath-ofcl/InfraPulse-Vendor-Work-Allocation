@@ -18,6 +18,7 @@ import { humanReviewService } from '../services/humanReviewService';
 import { HumanReviewSummaryDto, ReviewStatus, ReviewPriority } from '../types/humanReview';
 import { useAuth } from '../auth/useAuth';
 import { PageContainer } from '../components/layout/PageContainer';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 const FALLBACK_REVIEWS: HumanReviewSummaryDto[] = [
   {
@@ -504,7 +505,7 @@ export const HumanReviewQueuePage: React.FC = () => {
 
           <div className="flex items-center gap-1.5">
             <Filter className="w-3.5 h-3.5 text-slate-500" />
-            <select
+            <CustomSelect
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
               aria-label="Filter by priority"
@@ -515,7 +516,7 @@ export const HumanReviewQueuePage: React.FC = () => {
               <option value="HIGH">High</option>
               <option value="MEDIUM">Medium</option>
               <option value="LOW">Low</option>
-            </select>
+            </CustomSelect>
           </div>
         </div>
       </div>

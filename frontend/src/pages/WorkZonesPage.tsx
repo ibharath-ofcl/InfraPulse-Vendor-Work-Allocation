@@ -27,6 +27,7 @@ import { WorkAssignmentItem } from '../types/workAssignment';
 import { useAuth } from '../auth/useAuth';
 import { FALLBACK_WORK_ZONES } from '../data/fallbackWorkZones';
 import { FALLBACK_PROJECTS } from '../data/fallbackProjects';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 export const WorkZonesPage: React.FC = () => {
   const { user, hasPermission } = useAuth();
@@ -430,7 +431,7 @@ export const WorkZonesPage: React.FC = () => {
 
           {/* Project Filter */}
           <div className="sm:col-span-3">
-            <select
+            <CustomSelect
               value={projectFilter}
               onChange={(e) => {
                 setProjectFilter(e.target.value);
@@ -449,12 +450,12 @@ export const WorkZonesPage: React.FC = () => {
                   {p.projectCode ? `${p.projectCode} • ` : ''}{p.projectName}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           {/* Status Filter */}
           <div className="sm:col-span-2">
-            <select
+            <CustomSelect
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as ZoneStatus | 'ALL')}
               className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
@@ -464,7 +465,7 @@ export const WorkZonesPage: React.FC = () => {
               <option value="ACTIVE">ACTIVE</option>
               <option value="COMPLETED">COMPLETED</option>
               <option value="INACTIVE">INACTIVE</option>
-            </select>
+            </CustomSelect>
           </div>
 
           {/* Action Buttons: Reset Filters & Refresh */}
@@ -780,7 +781,7 @@ export const WorkZonesPage: React.FC = () => {
             {allProjects.length === 0 ? (
               <div className="text-xs text-slate-400 py-2">Loading active projects...</div>
             ) : (
-              <select
+              <CustomSelect
                 value={createForm.projectId}
                 onChange={(e) => setCreateForm({ ...createForm, projectId: e.target.value })}
                 required
@@ -792,7 +793,7 @@ export const WorkZonesPage: React.FC = () => {
                     {p.projectName} ({p.projectCode})
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             )}
           </div>
 

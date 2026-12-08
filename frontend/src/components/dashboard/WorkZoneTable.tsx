@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { WorkZoneOverviewItem } from '../../types/dashboard';
 import { MapPin, Search, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
+import { CustomSelect } from '../common/CustomSelect';
 
 interface WorkZoneTableProps {
   workZones: WorkZoneOverviewItem[];
@@ -58,7 +59,7 @@ export const WorkZoneTable: React.FC<WorkZoneTableProps> = ({
           </div>
 
           {/* Status Filter */}
-          <select
+          <CustomSelect
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-ink-primary font-medium focus:outline-none cursor-pointer"
@@ -67,7 +68,7 @@ export const WorkZoneTable: React.FC<WorkZoneTableProps> = ({
             <option value="ACTIVE">Active Work</option>
             <option value="BLOCKED">Blocked</option>
             <option value="AVAILABLE">Available</option>
-          </select>
+          </CustomSelect>
         </div>
       </div>
 

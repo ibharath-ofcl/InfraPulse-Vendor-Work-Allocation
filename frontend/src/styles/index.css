@@ -552,14 +552,20 @@ html.dark .hover\:text-purple-800:hover {
 /* Native Inputs, Textareas, and Selects */
 :where(html.dark) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 :where(html.dark) select,
-:where(html.dark) textarea {
+:where(html.dark) textarea,
+:where(html.dark) .infrapulse-select-trigger:not(.bg-transparent) {
   background-color: #0F172A;
   border-color: #334155;
   color: #F1F5F9;
 }
+:where(html.dark) .infrapulse-select-menu {
+  background-color: #111827;
+  border-color: rgba(148, 163, 184, 0.24);
+  box-shadow: 0 20px 44px -8px rgba(0, 0, 0, 0.72);
+}
 :where(html.dark) input::placeholder,
 :where(html.dark) textarea::placeholder {
-  color: #64748B;
+  color: #94A3B8;
 }
 
 /* Recharts Grid & Axis Legibility in Dark Mode */

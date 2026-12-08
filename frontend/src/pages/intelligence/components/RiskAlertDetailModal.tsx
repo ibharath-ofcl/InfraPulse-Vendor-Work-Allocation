@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { intelligenceService } from '../../../services/intelligenceService';
 import { ProjectRiskAlert, RiskAlertStatus } from '../../../types/intelligence';
+import { CustomSelect } from '../../../components/common/CustomSelect';
 
 interface RiskAlertDetailModalProps {
   isOpen: boolean;
@@ -172,7 +173,7 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-ink-primary mb-1">Alert Decision Status</label>
-                <select
+                <CustomSelect
                   value={targetStatus}
                   onChange={(e) => setTargetStatus(e.target.value as RiskAlertStatus)}
                   className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
@@ -180,7 +181,7 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
                   <option value="ACKNOWLEDGED">ACKNOWLEDGED (Under Monitoring)</option>
                   <option value="RESOLVED">RESOLVED (Mitigation Verified)</option>
                   <option value="DISMISSED">DISMISSED (Exception Granted)</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>

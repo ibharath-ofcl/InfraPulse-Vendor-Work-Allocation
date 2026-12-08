@@ -31,6 +31,7 @@ import { getAllMergedEvidence, saveStoredEvidence } from '../data/mockEvidence';
 import { recordAuditEvent } from '../data/mockAuditEvents';
 import { EvidenceItem, EvidenceStageCategory, GeofenceStatus } from '../types';
 import { analyzeImageAuthenticity, AuthenticityScanResult } from '../utils/imageAuthenticity';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 // Sample demonstration presets for instant real vs fake testing
 const SAMPLE_PRESETS = [
@@ -512,7 +513,7 @@ export const EvidencePage: React.FC = () => {
           <div className="flex items-center gap-2.5 flex-1 lg:flex-initial justify-end">
             {/* Stage Dropdown */}
             <div className="relative shrink-0">
-              <select
+              <CustomSelect
                 value={stageFilter}
                 onChange={(e) => setStageFilter(e.target.value)}
                 className="h-9 text-xs bg-white border border-surface-border rounded-lg pl-3 pr-7 font-medium text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-xs cursor-pointer"
@@ -522,7 +523,7 @@ export const EvidencePage: React.FC = () => {
                 <option value="WORK_IN_PROGRESS">Work in Progress</option>
                 <option value="COMPLETION">Completion</option>
                 <option value="CORRECTIVE_ACTION">Corrective Action</option>
-              </select>
+              </CustomSelect>
             </div>
 
             {/* Search Input */}
@@ -1009,7 +1010,7 @@ export const EvidencePage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-semibold text-slate-800 mb-1">Work Assignment</label>
-                <select
+                <CustomSelect
                   value={selectedAssignment}
                   onChange={(e) => setSelectedAssignment(e.target.value)}
                   className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 cursor-pointer"
@@ -1019,11 +1020,11 @@ export const EvidencePage: React.FC = () => {
                   <option>WA-BLR-003 (Sarjapur Main Link Road)</option>
                   <option>WA-BLR-004 (Yelahanka Satellite Town Outer Ring)</option>
                   <option>WA-BLR-005 (Whitefield ITPL Main Corridor)</option>
-                </select>
+                </CustomSelect>
               </div>
               <div>
                 <label className="block font-semibold text-slate-800 mb-1">Work Stage Category</label>
-                <select
+                <CustomSelect
                   value={selectedStage}
                   onChange={(e) => setSelectedStage(e.target.value as EvidenceStageCategory)}
                   className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 cursor-pointer"
@@ -1032,7 +1033,7 @@ export const EvidencePage: React.FC = () => {
                   <option value="WORK_IN_PROGRESS">WORK_IN_PROGRESS (Active Excavation)</option>
                   <option value="COMPLETION">COMPLETION (Handover Quality)</option>
                   <option value="CORRECTIVE_ACTION">CORRECTIVE_ACTION (Rework Resolution)</option>
-                </select>
+                </CustomSelect>
               </div>
             </div>
 

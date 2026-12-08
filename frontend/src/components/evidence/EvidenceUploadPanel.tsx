@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { EvidenceCategory } from '../../types/evidence';
 import { evidenceService } from '../../services/evidenceService';
+import { CustomSelect } from '../common/CustomSelect';
 
 interface EvidenceUploadPanelProps {
   assignmentId: string;
@@ -241,7 +242,7 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5" htmlFor="evidence-category-select">
               Evidence Category *
             </label>
-            <select
+            <CustomSelect
               id="evidence-category-select"
               value={category}
               onChange={(e) => setCategory(e.target.value as EvidenceCategory)}
@@ -252,7 +253,7 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
                   {cat.label} — {cat.desc}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           <div>

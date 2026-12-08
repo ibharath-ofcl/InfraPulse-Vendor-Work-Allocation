@@ -3,6 +3,7 @@ import { Shield, Upload, UserPlus, CheckCircle2 } from 'lucide-react';
 import { DocumentType, VerificationMethod } from '../../../types/workertrust';
 import { VendorResponse } from '../../../types/vendor';
 import { workertrustService } from '../../../services/workertrustService';
+import { CustomSelect } from '../../../components/common/CustomSelect';
 
 interface WorkerRegistrationPanelProps {
   isVendor: boolean;
@@ -175,7 +176,7 @@ export const WorkerRegistrationPanel: React.FC<WorkerRegistrationPanelProps> = (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-bold text-ink-primary mb-1">Primary Trade / Occupation *</label>
-            <select
+            <CustomSelect
               value={jobRole}
               onChange={(e) => setJobRole(e.target.value)}
               className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2.5"
@@ -188,13 +189,13 @@ export const WorkerRegistrationPanel: React.FC<WorkerRegistrationPanelProps> = (
               <option value="WELDER">Structural Welder</option>
               <option value="SAFETY_MARSHAL">Site Safety Marshal</option>
               <option value="FOREMAN">Site Foreman</option>
-            </select>
+            </CustomSelect>
           </div>
 
           {!isVendor ? (
             <div>
               <label className="block text-xs font-bold text-ink-primary mb-1">Associated Contractor / Vendor</label>
-              <select
+              <CustomSelect
                 value={vendorId}
                 onChange={(e) => setVendorId(e.target.value)}
                 className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2.5"
@@ -205,7 +206,7 @@ export const WorkerRegistrationPanel: React.FC<WorkerRegistrationPanelProps> = (
                     {v.companyName} ({v.vendorCode})
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             </div>
           ) : (
             <div>
@@ -305,7 +306,7 @@ export const WorkerRegistrationPanel: React.FC<WorkerRegistrationPanelProps> = (
             <div>
               <label className="block text-[11px] font-semibold text-ink-secondary mb-1">Document Type &amp; File (PDF / Image)</label>
               <div className="flex gap-1.5">
-                <select
+                <CustomSelect
                   value={docType}
                   onChange={(e) => setDocType(e.target.value as DocumentType)}
                   className="text-[11px] rounded-lg border border-surface-border bg-surface-card text-ink-primary px-2"
@@ -314,7 +315,7 @@ export const WorkerRegistrationPanel: React.FC<WorkerRegistrationPanelProps> = (
                   <option value="SAFETY_TRAINING_RECORD">Safety Training</option>
                   <option value="SKILL_CERTIFICATE">Skill Cert</option>
                   <option value="MEDICAL_FITNESS">Medical Fitness</option>
-                </select>
+                </CustomSelect>
                 <input
                   type="file"
                   accept=".pdf,.png,.jpg,.jpeg,.webp"
@@ -338,7 +339,7 @@ export const WorkerRegistrationPanel: React.FC<WorkerRegistrationPanelProps> = (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-semibold text-ink-secondary mb-1">Verification Document Method</label>
-              <select
+              <CustomSelect
                 value={verificationMethod}
                 onChange={(e) => setVerificationMethod(e.target.value as VerificationMethod)}
                 className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2"
@@ -350,7 +351,7 @@ export const WorkerRegistrationPanel: React.FC<WorkerRegistrationPanelProps> = (
                 <option value="PASSPORT">Passport (Manual Review)</option>
                 <option value="PAN_TAX_VERIFICATION">PAN Verification (Tax/Payment Use Only)</option>
                 <option value="POLICE_CLEARANCE_CERT">Official Background Clearance</option>
-              </select>
+              </CustomSelect>
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-ink-secondary mb-1">Verification Ref / Masked ID</label>

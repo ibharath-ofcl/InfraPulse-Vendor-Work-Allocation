@@ -22,6 +22,7 @@ import {
   Filter,
   CheckCircle
 } from 'lucide-react';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 const mockSeedUsers: AuthUser[] = [
   {
@@ -371,7 +372,7 @@ export const UserManagementPage: React.FC = () => {
           <div className="flex items-center gap-1.5 text-xs text-ink-secondary bg-slate-50 border border-surface-border rounded-lg px-2.5 py-1">
             <Filter className="w-3.5 h-3.5 text-ink-muted" />
             <span className="font-medium text-ink-primary">Role:</span>
-            <select
+            <CustomSelect
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
               className="text-xs bg-transparent border-0 text-ink-primary font-medium focus:outline-none cursor-pointer py-1"
@@ -382,12 +383,12 @@ export const UserManagementPage: React.FC = () => {
               <option value="VENDOR">Vendor Partner</option>
               <option value="FIELD_ENGINEER">Field QA Engineer</option>
               <option value="FINANCE_OFFICER">Finance Officer</option>
-            </select>
+            </CustomSelect>
           </div>
 
           <div className="flex items-center gap-1.5 text-xs text-ink-secondary bg-slate-50 border border-surface-border rounded-lg px-2.5 py-1">
             <span className="font-medium text-ink-primary">Status:</span>
-            <select
+            <CustomSelect
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="text-xs bg-transparent border-0 text-ink-primary font-medium focus:outline-none cursor-pointer py-1"
@@ -396,7 +397,7 @@ export const UserManagementPage: React.FC = () => {
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Inactive</option>
               <option value="LOCKED">Locked</option>
-            </select>
+            </CustomSelect>
           </div>
 
           {hasActiveFilters && (
@@ -643,7 +644,7 @@ export const UserManagementPage: React.FC = () => {
 
           <div>
             <label className="block text-xs font-medium text-ink-primary mb-1">Assigned Operational Role</label>
-            <select
+            <CustomSelect
               value={newRole}
               onChange={(e) => setNewRole(e.target.value as UserRole)}
               className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
@@ -653,7 +654,7 @@ export const UserManagementPage: React.FC = () => {
               <option value="FIELD_ENGINEER">FIELD_ENGINEER (Quality Inspections &amp; Site QA)</option>
               <option value="FINANCE_OFFICER">FINANCE_OFFICER (Milestones &amp; Escrow Payments)</option>
               <option value="PLATFORM_ADMIN">PLATFORM_ADMIN (Full Platform Governance)</option>
-            </select>
+            </CustomSelect>
           </div>
 
           <div className="pt-3 border-t border-surface-border flex justify-end gap-2">
@@ -692,7 +693,7 @@ export const UserManagementPage: React.FC = () => {
 
           <div>
             <label className="block text-xs font-medium text-ink-primary mb-1">Select New Role</label>
-            <select
+            <CustomSelect
               value={targetRole}
               onChange={(e) => setTargetRole(e.target.value as UserRole)}
               className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none bg-white"
@@ -702,7 +703,7 @@ export const UserManagementPage: React.FC = () => {
               <option value="VENDOR">VENDOR &mdash; Execution &amp; Evidence</option>
               <option value="FIELD_ENGINEER">FIELD_ENGINEER &mdash; Field Inspections &amp; QA</option>
               <option value="FINANCE_OFFICER">FINANCE_OFFICER &mdash; Escrow &amp; Disbursements</option>
-            </select>
+            </CustomSelect>
           </div>
 
           <p className="text-[11px] text-ink-muted">
@@ -745,7 +746,7 @@ export const UserManagementPage: React.FC = () => {
 
           <div>
             <label className="block text-xs font-medium text-ink-primary mb-1">Account Status</label>
-            <select
+            <CustomSelect
               value={targetStatus}
               onChange={(e) => setTargetStatus(e.target.value as UserStatus)}
               className="w-full px-3 py-2 text-xs border border-surface-border rounded-lg outline-none bg-white"
@@ -753,7 +754,7 @@ export const UserManagementPage: React.FC = () => {
               <option value="ACTIVE">ACTIVE &mdash; Account operational</option>
               <option value="INACTIVE">INACTIVE &mdash; Sign in disabled</option>
               <option value="LOCKED">LOCKED &mdash; Account security lock</option>
-            </select>
+            </CustomSelect>
           </div>
 
           <div className="pt-3 border-t border-surface-border flex justify-end gap-2">

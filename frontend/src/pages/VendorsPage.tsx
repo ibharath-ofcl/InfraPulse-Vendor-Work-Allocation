@@ -26,6 +26,7 @@ import {
   ServiceCategory, 
   CreateVendorPayload 
 } from '../types/vendor';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 const ALL_CATEGORIES: ServiceCategory[] = [
   'TRENCHING',
@@ -238,7 +239,7 @@ export const VendorsPage: React.FC = () => {
         />
 
         <div className="flex flex-col sm:flex-row items-center gap-3">
-          <select
+          <CustomSelect
             value={categoryFilter}
             onChange={(e) => { setCategoryFilter(e.target.value); setPage(0); }}
             className="w-full sm:w-48 px-3 py-1.5 text-xs bg-white border border-surface-border rounded-lg text-ink-primary"
@@ -249,7 +250,7 @@ export const VendorsPage: React.FC = () => {
                 {cat.replace(/_/g, ' ')}
               </option>
             ))}
-          </select>
+          </CustomSelect>
 
           <SearchInput
             value={search}

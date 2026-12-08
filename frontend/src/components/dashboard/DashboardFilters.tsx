@@ -11,6 +11,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { DashboardFilterParams } from '../../types/dashboard';
+import { CustomSelect } from '../common/CustomSelect';
 
 interface ProjectOption {
   id: string;
@@ -91,7 +92,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
           {/* Quick Project Select */}
           <div className="hidden sm:flex items-center gap-1.5 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 text-xs text-ink-primary">
             <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <select
+            <CustomSelect
               value={localFilters.projectId || 'ALL'}
               onChange={(e) => {
                 handleChange('projectId', e.target.value);
@@ -105,7 +106,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
                   {p.code} - {p.name}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
         </div>
 
@@ -175,7 +176,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
               <Briefcase className="w-3 h-3 text-slate-400" />
               Work Type Category
             </label>
-            <select
+            <CustomSelect
               value={localFilters.workType || 'ALL'}
               onChange={(e) => handleChange('workType', e.target.value)}
               className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500 cursor-pointer"
@@ -186,7 +187,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
                   {wt.label}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           {/* Status */}
@@ -195,7 +196,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
               <Layers className="w-3 h-3 text-slate-400" />
               Assignment Status
             </label>
-            <select
+            <CustomSelect
               value={localFilters.status || 'ALL'}
               onChange={(e) => handleChange('status', e.target.value)}
               className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500 cursor-pointer"
@@ -206,7 +207,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
                   {st.label}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           {/* Date Range Selection */}
@@ -215,7 +216,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
               <Calendar className="w-3 h-3 text-slate-400" />
               Time Horizon
             </label>
-            <select
+            <CustomSelect
               value={localFilters.dateRange || 'ALL'}
               onChange={(e) => {
                 const range = e.target.value;
@@ -246,7 +247,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
               <option value="TODAY">Today Only</option>
               <option value="7_DAYS">Last 7 Days</option>
               <option value="30_DAYS">Last 30 Days</option>
-            </select>
+            </CustomSelect>
           </div>
         </div>
       )}

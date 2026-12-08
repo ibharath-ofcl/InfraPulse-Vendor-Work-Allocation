@@ -53,6 +53,7 @@ import {
   RecentActivityItem,
   DashboardFilterParams,
 } from '../types/dashboard';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
@@ -367,7 +368,7 @@ export const OverviewPage: React.FC = () => {
           {/* Project Selector */}
           <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-surface-border rounded-lg shadow-sm text-xs text-ink-primary">
             <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <select
+            <CustomSelect
               value={filters.projectId || 'ALL'}
               onChange={(e) => {
                 const val = e.target.value === 'ALL' ? undefined : e.target.value;
@@ -381,7 +382,7 @@ export const OverviewPage: React.FC = () => {
                   {p.code} - {p.name}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           {/* User Profile Chip */}

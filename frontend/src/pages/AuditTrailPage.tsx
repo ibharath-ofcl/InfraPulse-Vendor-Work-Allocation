@@ -28,6 +28,7 @@ import {
 } from '../types/analytics';
 import { useAuth } from '../auth/useAuth';
 import { getAllMergedAuditEvents } from '../data/mockAuditEvents';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 export const AuditTrailPage: React.FC = () => {
   const { hasPermission } = useAuth();
@@ -260,7 +261,7 @@ export const AuditTrailPage: React.FC = () => {
           </div>
 
           <div>
-            <select
+            <CustomSelect
               value={category}
               onChange={(e) => { setCategory(e.target.value as any); setPage(0); }}
               className="w-full py-2 px-3 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
@@ -274,11 +275,11 @@ export const AuditTrailPage: React.FC = () => {
               <option value="FINANCIAL_WORKFLOW">Financial Workflow</option>
               <option value="PROJECT_MANAGEMENT">Project Management</option>
               <option value="SYSTEM_ADMINISTRATION">System Admin</option>
-            </select>
+            </CustomSelect>
           </div>
 
           <div>
-            <select
+            <CustomSelect
               value={outcome}
               onChange={(e) => { setOutcome(e.target.value as any); setPage(0); }}
               className="w-full py-2 px-3 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
@@ -288,7 +289,7 @@ export const AuditTrailPage: React.FC = () => {
               <option value="FAILURE">Failure</option>
               <option value="BLOCKED">Blocked</option>
               <option value="WARNING">Warning</option>
-            </select>
+            </CustomSelect>
           </div>
 
           <div className="flex items-center gap-1">

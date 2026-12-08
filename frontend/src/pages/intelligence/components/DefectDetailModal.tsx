@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { intelligenceService } from '../../../services/intelligenceService';
 import { InfrastructureDefect, DefectRecurrenceCandidate, DefectStatus } from '../../../types/intelligence';
+import { CustomSelect } from '../../../components/common/CustomSelect';
 
 interface DefectDetailModalProps {
   isOpen: boolean;
@@ -258,7 +259,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-ink-primary mb-1">Target Status</label>
-                <select
+                <CustomSelect
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value as DefectStatus)}
                   className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
@@ -270,7 +271,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
                   <option value="REWORK_SUBMITTED">REWORK_SUBMITTED (Awaiting Inspection)</option>
                   <option value="REINSPECTION">REINSPECTION (Field Re-test)</option>
                   <option value="RESOLVED">RESOLVED (Closed & Approved)</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>

@@ -17,6 +17,7 @@ import { projectService } from '../services/projectService';
 import { WorkTypeDependencyItem, WorkTypeEnum, CreateDependencyPayload } from '../types/workAssignment';
 import { ProjectResponse } from '../types/project';
 import { useAuth } from '../auth/useAuth';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 const WORK_TYPES: Array<{ code: WorkTypeEnum; label: string }> = [
   { code: 'TRENCHING', label: 'Trenching' },
@@ -25,6 +26,11 @@ const WORK_TYPES: Array<{ code: WorkTypeEnum; label: string }> = [
   { code: 'ROAD_RESURFACING', label: 'Road Resurfacing' },
   { code: 'FINAL_INSPECTION', label: 'Final Inspection' },
 ];
+
+function getWorkTypeLabel(code: WorkTypeEnum, backendLabel?: string): string {
+  if (backendLabel) return backendLabel;
+  return WORK_TYPES.find((w) => w.code === code)?.label || code.replace(/_/g, ' ');
+}
 
 export const WorkDependenciesPage: React.FC = () => {
   const { user } = useAuth();
@@ -97,7 +103,15 @@ export const WorkDependenciesPage: React.FC = () => {
     if (!isAdmin) return;
     try {
       await workDependencyService.toggleStatus(rule.id, !rule.isActive);
-      setSuccessToast(`Rule "${rule.predecessorDisplayName} → ${rule.successorDisplayName}" ${rule.isActive ? 'deactivated' : 'activated'} successfully.`);
+      const predLabel = getWorkTypeLabel(
+        rule.predecessorWorkType,
+        rule.predecessorWorkTypeDisplayName || rule.predecessorDisplayName,
+      );
+      const succLabel = getWorkTypeLabel(
+        rule.successorWorkType,
+        rule.successorWorkTypeDisplayName || rule.successorDisplayName,
+      );
+      setSuccessToast(`Rule "${predLabel} → ${succLabel}" ${rule.isActive ? 'deactivated' : 'activated'} successfully.`);
       fetchRules();
       setTimeout(() => setSuccessToast(null), 4000);
     } catch (err: any) {
@@ -144,8 +158,12 @@ export const WorkDependenciesPage: React.FC = () => {
     }
   };
 
-  const activeCount = rules.filter(r => r.isActive).length;
-  const globalCount = rules.filter(r => !r.projectId).length;
+  const activeCount = rules.filter((r) => r.isActive).length;
+  const globalCount = rules.filter((r) => !r.projectId).length;
+  const projectSpecificCount = rules.filter((r) => Boolean(r.projectId)).length;
+  const releasePercentage = rules.length > 0
+    ? Math.round((rules.filter((r) => r.requiresReleaseApproval).length / rules.length) * 100)
+    : 100;
 
   return (
     <PageContainer>
@@ -165,9 +183,9 @@ export const WorkDependenciesPage: React.FC = () => {
                 setCreateError(null);
                 setShowCreateModal(true);
               }}
-              className="px-4 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold hover:bg-[#1D4ED8] transition-all flex items-center gap-2 shadow-sm"
+              className="px-4 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-sm font-semibold hover:bg-[#1D4ED8] transition-all flex items-center gap-2"
             >
-              <Plus className="w-4 h-4 text-blue-400" />
+              <Plus className="w-4 h-4 text-blue-100" />
               <span>New Dependency Rule</span>
             </button>
           )
@@ -204,26 +222,26 @@ export const WorkDependenciesPage: React.FC = () => {
       )}
 
       {/* KPI Stats Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="p-4 bg-white border border-surface-border rounded-xl shadow-sm">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Total Defined Rules</span>
+          <span className="text-xs font-semibold text-ink-secondary uppercase tracking-wider">Total Defined Rules</span>
           <p className="text-2xl font-bold text-ink-primary mt-1">{rules.length}</p>
-          <span className="text-[11px] text-blue-600 font-medium">Configured in PostgreSQL</span>
+          <span className="text-xs text-blue-600 font-medium">{projectSpecificCount} project-specific rules</span>
         </div>
         <div className="p-4 bg-white border border-surface-border rounded-xl shadow-sm">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Active Rules Enforced</span>
+          <span className="text-xs font-semibold text-ink-secondary uppercase tracking-wider">Active Rules Enforced</span>
           <p className="text-2xl font-bold text-emerald-600 mt-1">{activeCount}</p>
-          <span className="text-[11px] text-ink-muted font-medium">Blocking dependent work</span>
+          <span className="text-xs text-ink-secondary font-medium">Blocking out-of-order work</span>
         </div>
         <div className="p-4 bg-white border border-surface-border rounded-xl shadow-sm">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Global Baseline Pipeline</span>
+          <span className="text-xs font-semibold text-ink-secondary uppercase tracking-wider">Global Baseline Pipeline</span>
           <p className="text-2xl font-bold text-indigo-600 mt-1">{globalCount}</p>
-          <span className="text-[11px] text-ink-muted font-medium">Applied to all projects</span>
+          <span className="text-xs text-ink-secondary font-medium">Applied across all projects</span>
         </div>
         <div className="p-4 bg-white border border-surface-border rounded-xl shadow-sm">
-          <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Prerequisite Release</span>
-          <p className="text-2xl font-bold text-amber-600 mt-1">100%</p>
-          <span className="text-[11px] text-ink-muted font-medium">Mandatory clearance check</span>
+          <span className="text-xs font-semibold text-ink-secondary uppercase tracking-wider">Prerequisite Release</span>
+          <p className="text-2xl font-bold text-amber-600 mt-1">{releasePercentage}%</p>
+          <span className="text-xs text-ink-secondary font-medium">Mandatory clearance check</span>
         </div>
       </div>
 
@@ -231,166 +249,196 @@ export const WorkDependenciesPage: React.FC = () => {
       <div className="p-4 bg-white border border-surface-border rounded-xl shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-ink-muted" />
-            <span className="text-xs font-semibold text-ink-primary">Filter Scope:</span>
+            <Filter className="w-4 h-4 text-ink-secondary" />
+            <span className="text-sm font-semibold text-ink-primary">Filter Scope:</span>
           </div>
-          <select
+          <CustomSelect
             value={selectedProjectFilter}
             onChange={(e) => setSelectedProjectFilter(e.target.value)}
-            className="px-3 py-1.5 bg-slate-50 border border-surface-border rounded-lg text-xs text-ink-primary outline-none focus:bg-white"
-          >
-            <option value="ALL">All Project Scopes</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.projectCode} — {p.projectName}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: 'ALL', label: 'All Project Scopes', description: 'Global baseline & all project-specific rules' },
+              { value: 'GLOBAL', label: 'Global Baseline Pipeline Only', description: 'Platform-wide rules applied to all projects' },
+              ...projects.map((p) => ({
+                value: p.id,
+                label: `${p.projectCode} — ${p.projectName}`,
+                description: `${p.district}, ${p.state} • ${p.status}`,
+              })),
+            ]}
+            className="px-3.5 py-2 bg-slate-50 border border-surface-border rounded-lg text-sm text-ink-primary min-w-[240px]"
+          />
 
-          <select
+          <CustomSelect
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="px-3 py-1.5 bg-slate-50 border border-surface-border rounded-lg text-xs text-ink-primary outline-none focus:bg-white"
+            className="px-3.5 py-2 bg-slate-50 border border-surface-border rounded-lg text-sm text-ink-primary min-w-[150px]"
           >
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">Active Only</option>
             <option value="INACTIVE">Inactive Only</option>
-          </select>
+          </CustomSelect>
         </div>
 
         <button
           onClick={fetchRules}
           disabled={loading}
-          className="px-3 py-1.5 text-xs text-ink-secondary hover:text-ink-primary bg-slate-100 hover:bg-slate-200 rounded-lg font-medium flex items-center gap-1.5 transition-all"
+          className="px-3.5 py-2 text-sm text-ink-primary bg-slate-100 hover:bg-slate-200 border border-surface-border rounded-lg font-semibold flex items-center gap-1.5 transition-all"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Rules</span>
         </button>
       </div>
 
       {/* Rules Table */}
       <div className="bg-white border border-surface-border rounded-xl shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-surface-border flex items-center justify-between">
+        <div className="p-4 border-b border-surface-border flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Sliders className="w-4 h-4 text-blue-600" />
-            <h2 className="font-bold text-sm text-ink-primary">Configured Dependency Rules</h2>
+            <h2 className="font-bold text-base text-ink-primary">Configured Dependency Rules</h2>
           </div>
-          <span className="text-xs text-ink-muted">
+          <span className="text-[13px] text-ink-secondary">
             Rules execute in ascending priority order (1 = highest)
           </span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-ink-muted uppercase tracking-wider text-[10px] font-semibold border-b border-surface-border">
+          <table className="w-full text-left text-[13px]">
+            <thead className="bg-slate-50 text-ink-secondary uppercase tracking-wider text-xs font-bold border-b border-surface-border">
               <tr>
-                <th className="py-3 px-4">Priority</th>
-                <th className="py-3 px-4">Predecessor (Prerequisite)</th>
-                <th className="py-3 px-4 text-center">Flow</th>
-                <th className="py-3 px-4">Successor (Dependent Activity)</th>
-                <th className="py-3 px-4">Required Completion</th>
-                <th className="py-3 px-4">Release Clearance</th>
-                <th className="py-3 px-4">Project Scope</th>
-                <th className="py-3 px-4">Rule Status</th>
-                {isAdmin && <th className="py-3 px-4 text-right">Actions</th>}
+                <th className="py-3 px-3.5 whitespace-nowrap">Priority</th>
+                <th className="py-3 px-3.5">Predecessor (Prerequisite)</th>
+                <th className="py-3 px-2 text-center">Flow</th>
+                <th className="py-3 px-3.5">Successor (Dependent Activity)</th>
+                <th className="py-3 px-3.5 whitespace-nowrap">Required Status</th>
+                <th className="py-3 px-3.5 whitespace-nowrap">Release Clearance</th>
+                <th className="py-3 px-3.5">Project Scope & Rationale</th>
+                <th className="py-3 px-3.5 whitespace-nowrap">Rule Status</th>
+                {isAdmin && <th className="py-3 px-3.5 text-right whitespace-nowrap">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-border">
               {loading && rules.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-8 text-center text-ink-muted">
+                  <td colSpan={9} className="py-10 text-center text-ink-secondary text-sm">
                     <RefreshCw className="w-5 h-5 text-blue-600 animate-spin mx-auto mb-2" />
                     <span>Loading active dependency rules...</span>
                   </td>
                 </tr>
               ) : rules.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-8 text-center text-ink-muted">
+                  <td colSpan={9} className="py-10 text-center text-ink-secondary text-sm">
                     No dependency rules found matching the selected filters.
                   </td>
                 </tr>
               ) : (
-                rules.map((rule) => (
-                  <tr key={rule.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="py-3 px-4 font-mono font-bold text-ink-primary">
-                      #{rule.priority}
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-1.5">
-                        <span className="px-2 py-1 rounded bg-amber-50 text-amber-900 border border-amber-200 font-semibold text-[11px]">
-                          {rule.predecessorDisplayName}
-                        </span>
-                      </div>
-                      <span className="text-[10px] text-ink-muted font-mono">{rule.predecessorWorkType}</span>
-                    </td>
-                    <td className="py-3 px-4 text-center text-ink-muted">
-                      <ArrowRight className="w-4 h-4 mx-auto text-blue-600" />
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-1.5">
-                        <span className="px-2 py-1 rounded bg-blue-50 text-blue-900 border border-blue-200 font-semibold text-[11px]">
-                          {rule.successorDisplayName}
-                        </span>
-                      </div>
-                      <span className="text-[10px] text-ink-muted font-mono">{rule.successorWorkType}</span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        {rule.requiredPredecessorStatus}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4">
-                      {rule.requiresReleaseApproval ? (
-                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-800 border border-blue-200 flex items-center gap-1 w-fit">
-                          <CheckCircle2 className="w-3 h-3 text-blue-600" />
-                          <span>MANDATORY</span>
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-ink-muted">
-                          Auto
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4">
-                      {rule.projectId ? (
-                        <span className="font-medium text-ink-primary">
-                          {rule.projectName || rule.projectId}
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                          GLOBAL BASELINE
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4">
-                      {rule.isActive ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          Active
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-ink-muted">
-                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-                          Inactive
-                        </span>
-                      )}
-                    </td>
-                    {isAdmin && (
-                      <td className="py-3 px-4 text-right">
-                        <button
-                          onClick={() => handleToggleStatus(rule)}
-                          className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-all ${
-                            rule.isActive 
-                              ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200' 
-                              : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
-                          }`}
-                        >
-                          {rule.isActive ? 'Deactivate' : 'Activate'}
-                        </button>
+                rules.map((rule) => {
+                  const predLabel = getWorkTypeLabel(
+                    rule.predecessorWorkType,
+                    rule.predecessorWorkTypeDisplayName || rule.predecessorDisplayName,
+                  );
+                  const succLabel = getWorkTypeLabel(
+                    rule.successorWorkType,
+                    rule.successorWorkTypeDisplayName || rule.successorDisplayName,
+                  );
+                  const matchedProject = rule.projectId ? projects.find((p) => p.id === rule.projectId) : undefined;
+                  return (
+                    <tr key={rule.id} className="hover:bg-slate-50/60 transition-colors align-top">
+                      <td className="py-3.5 px-3.5 font-mono font-bold text-ink-primary whitespace-nowrap">
+                        #{rule.priority}
                       </td>
-                    )}
-                  </tr>
-                ))
+                      <td className="py-3.5 px-3.5">
+                        <span className="inline-block px-2.5 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 font-semibold text-xs">
+                          {predLabel}
+                        </span>
+                        <div className="text-[11px] text-ink-secondary font-mono mt-1">{rule.predecessorWorkType}</div>
+                      </td>
+                      <td className="py-3.5 px-2 text-center text-ink-secondary">
+                        <ArrowRight className="w-4 h-4 mx-auto mt-1 text-blue-600" />
+                      </td>
+                      <td className="py-3.5 px-3.5">
+                        <span className="inline-block px-2.5 py-1 rounded-md bg-blue-50 text-blue-900 border border-blue-200 font-semibold text-xs">
+                          {succLabel}
+                        </span>
+                        <div className="text-[11px] text-ink-secondary font-mono mt-1">{rule.successorWorkType}</div>
+                      </td>
+                      <td className="py-3.5 px-3.5 whitespace-nowrap">
+                        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          {rule.requiredPredecessorStatus}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-3.5 whitespace-nowrap">
+                        {rule.requiresReleaseApproval ? (
+                          <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200 flex items-center gap-1 w-fit">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
+                            <span>MANDATORY</span>
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-ink-secondary">
+                            Auto
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-3.5 max-w-[300px]">
+                        {rule.projectId ? (
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {matchedProject?.projectCode && (
+                                <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-100 text-ink-primary border border-surface-border">
+                                  {matchedProject.projectCode}
+                                </span>
+                              )}
+                              <span className="font-semibold text-ink-primary leading-snug">
+                                {rule.projectName || matchedProject?.projectName || rule.projectId}
+                              </span>
+                            </div>
+                            {rule.description && (
+                              <p className="text-xs text-ink-secondary leading-relaxed">
+                                {rule.description}
+                              </p>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="space-y-1">
+                            <span className="inline-block px-2.5 py-0.5 rounded text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                              GLOBAL BASELINE
+                            </span>
+                            {rule.description && (
+                              <p className="text-xs text-ink-secondary leading-relaxed">
+                                {rule.description}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-3.5 whitespace-nowrap">
+                        {rule.isActive ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            Active
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-ink-secondary border border-surface-border">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                            Inactive
+                          </span>
+                        )}
+                      </td>
+                      {isAdmin && (
+                        <td className="py-3.5 px-3.5 text-right whitespace-nowrap">
+                          <button
+                            onClick={() => handleToggleStatus(rule)}
+                            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                              rule.isActive
+                                ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
+                                : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
+                            }`}
+                          >
+                            {rule.isActive ? 'Deactivate' : 'Activate'}
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -419,7 +467,7 @@ export const WorkDependenciesPage: React.FC = () => {
             <label className="block font-semibold text-ink-primary mb-1">
               Project Scope (Optional)
             </label>
-            <select
+            <CustomSelect
               value={createProjectId}
               onChange={(e) => setCreateProjectId(e.target.value)}
               className="w-full px-3 py-2 bg-slate-50 border border-surface-border rounded-lg text-ink-primary outline-none focus:bg-white"
@@ -430,7 +478,7 @@ export const WorkDependenciesPage: React.FC = () => {
                   {p.projectCode} — {p.projectName}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
             <span className="text-[10px] text-ink-muted">
               Leave blank to enforce as platform-wide infrastructure rule.
             </span>
@@ -441,7 +489,7 @@ export const WorkDependenciesPage: React.FC = () => {
               <label className="block font-semibold text-ink-primary mb-1">
                 Required Predecessor Activity <span className="text-rose-500">*</span>
               </label>
-              <select
+              <CustomSelect
                 value={createPredecessor}
                 onChange={(e) => setCreatePredecessor(e.target.value as WorkTypeEnum)}
                 className="w-full px-3 py-2 bg-slate-50 border border-surface-border rounded-lg text-ink-primary outline-none focus:bg-white"
@@ -451,14 +499,14 @@ export const WorkDependenciesPage: React.FC = () => {
                     {w.label}
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             </div>
 
             <div>
               <label className="block font-semibold text-ink-primary mb-1">
                 Dependent Successor Activity <span className="text-rose-500">*</span>
               </label>
-              <select
+              <CustomSelect
                 value={createSuccessor}
                 onChange={(e) => setCreateSuccessor(e.target.value as WorkTypeEnum)}
                 className="w-full px-3 py-2 bg-slate-50 border border-surface-border rounded-lg text-ink-primary outline-none focus:bg-white"
@@ -468,7 +516,7 @@ export const WorkDependenciesPage: React.FC = () => {
                     {w.label}
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             </div>
           </div>
 

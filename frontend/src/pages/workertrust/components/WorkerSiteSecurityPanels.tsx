@@ -26,6 +26,7 @@ import { ProjectResponse } from '../../../types/project';
 import { WorkZoneItem } from '../../../types/workZone';
 import { workertrustService } from '../../../services/workertrustService';
 import { WorkerPhotoAvatar } from './WorkerPhotoAvatar';
+import { CustomSelect } from '../../../components/common/CustomSelect';
 
 interface GateTerminalPanelProps {
   projects: ProjectResponse[];
@@ -118,7 +119,7 @@ export const GateTerminalPanel: React.FC<GateTerminalPanelProps> = ({
         <form onSubmit={(e) => onCheckIn(e, gpsCoords)} className="space-y-3 pt-1">
           <div>
             <label className="block text-[11px] font-bold text-ink-primary mb-1">Target Project Site *</label>
-            <select
+            <CustomSelect
               required
               value={selectedProject}
               onChange={(e) => onProjectChange(e.target.value)}
@@ -127,12 +128,12 @@ export const GateTerminalPanel: React.FC<GateTerminalPanelProps> = ({
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>{p.projectName} ({p.projectCode})</option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           <div>
             <label className="block text-[11px] font-bold text-ink-primary mb-1">Work Zone (Optional)</label>
-            <select
+            <CustomSelect
               value={selectedZone}
               onChange={(e) => onZoneChange(e.target.value)}
               className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2"
@@ -141,7 +142,7 @@ export const GateTerminalPanel: React.FC<GateTerminalPanelProps> = ({
               {workZones.map((z) => (
                 <option key={z.id} value={z.id}>{z.zoneName} ({z.zoneCode})</option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           <div>
@@ -474,28 +475,28 @@ export const SafetyIncidentsPanel: React.FC<SafetyIncidentsPanelProps> = ({
         <form onSubmit={handleReport} className="space-y-3">
           <div>
             <label className="block text-[11px] font-bold text-ink-primary mb-1">Project Site</label>
-            <select value={projId} onChange={(e) => setProjId(e.target.value)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2">
+            <CustomSelect value={projId} onChange={(e) => setProjId(e.target.value)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2">
               <option value="">General Operations</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>{p.projectName} ({p.projectCode})</option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           <div>
             <label className="block text-[11px] font-bold text-ink-primary mb-1">Involved Worker (Optional)</label>
-            <select value={workerId} onChange={(e) => setWorkerId(e.target.value)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2">
+            <CustomSelect value={workerId} onChange={(e) => setWorkerId(e.target.value)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2">
               <option value="">None / General Site</option>
               {workers.map((w) => (
                 <option key={w.id} value={w.id}>{w.fullName} ({w.workerCode})</option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-[11px] font-bold text-ink-primary mb-1">Category *</label>
-              <select value={incType} onChange={(e) => setIncType(e.target.value as IncidentType)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2">
+              <CustomSelect value={incType} onChange={(e) => setIncType(e.target.value as IncidentType)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2">
                 <option value="SAFETY_VIOLATION">Safety Violation</option>
                 <option value="UNAUTHORIZED_ACCESS">Unauthorized Access</option>
                 <option value="ACCIDENT">Worker Injury / Accident</option>
@@ -505,16 +506,16 @@ export const SafetyIncidentsPanel: React.FC<SafetyIncidentsPanelProps> = ({
                 <option value="MISSING_PPE">Missing Mandatory PPE</option>
                 <option value="EQUIPMENT_MISUSE">Equipment Misuse</option>
                 <option value="NEAR_MISS">Near Miss Event</option>
-              </select>
+              </CustomSelect>
             </div>
             <div>
               <label className="block text-[11px] font-bold text-ink-primary mb-1">Severity *</label>
-              <select value={severity} onChange={(e) => setSeverity(e.target.value as IncidentSeverity)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2">
+              <CustomSelect value={severity} onChange={(e) => setSeverity(e.target.value as IncidentSeverity)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2">
                 <option value="LOW">Low</option>
                 <option value="MEDIUM">Medium</option>
                 <option value="HIGH">High</option>
                 <option value="CRITICAL">Critical</option>
-              </select>
+              </CustomSelect>
             </div>
           </div>
 
@@ -586,12 +587,12 @@ export const SafetyIncidentsPanel: React.FC<SafetyIncidentsPanelProps> = ({
             <h3 className="text-base font-bold mb-1">Evidence-Based Incident Review</h3>
             <p className="text-xs text-ink-muted mb-4">Record findings, corrective action, and closure decision.</p>
             <form onSubmit={handleResolveSubmit} className="space-y-3">
-              <select value={resStatus} onChange={(e) => setResStatus(e.target.value as IncidentStatus)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2.5">
+              <CustomSelect value={resStatus} onChange={(e) => setResStatus(e.target.value as IncidentStatus)} className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2.5">
                 <option value="UNDER_INVESTIGATION">Under Investigation</option>
                 <option value="ACTION_REQUIRED">Corrective Action Required</option>
                 <option value="RESOLVED">Resolved — Cleared After Review</option>
                 <option value="CLOSED">Closed</option>
-              </select>
+              </CustomSelect>
               <textarea required rows={3} value={resNotes} onChange={(e) => setResNotes(e.target.value)} placeholder="Document human investigation outcome..." className="w-full text-xs rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2.5" />
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => setResolvingId(null)} className="px-3 py-1.5 text-xs text-ink-secondary">Cancel</button>

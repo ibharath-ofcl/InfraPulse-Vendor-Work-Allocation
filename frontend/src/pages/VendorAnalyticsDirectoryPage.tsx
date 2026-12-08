@@ -16,6 +16,7 @@ import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
 import { analyticsService } from '../services/analyticsService';
 import { VendorPerformance } from '../types/analytics';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 export const VendorAnalyticsDirectoryPage: React.FC = () => {
   const navigate = useNavigate();
@@ -232,7 +233,7 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
             <div className="flex items-center gap-1.5 text-xs text-slate-500">
               <Filter className="w-3.5 h-3.5" />
               <span>Tier:</span>
-              <select
+              <CustomSelect
                 value={tierFilter}
                 onChange={(e) => setTierFilter(e.target.value)}
                 className="px-2 py-1.5 border border-slate-200 rounded-lg bg-white text-xs font-medium"
@@ -243,12 +244,12 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
                 <option value="SILVER">Silver</option>
                 <option value="BRONZE">Bronze</option>
                 <option value="PROBATION">Probation</option>
-              </select>
+              </CustomSelect>
             </div>
 
             <div className="flex items-center gap-1.5 text-xs text-slate-500">
               <span>Sufficiency:</span>
-              <select
+              <CustomSelect
                 value={sufficiencyFilter}
                 onChange={(e) => setSufficiencyFilter(e.target.value)}
                 className="px-2 py-1.5 border border-slate-200 rounded-lg bg-white text-xs font-medium"
@@ -256,13 +257,13 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
                 <option value="ALL">All</option>
                 <option value="SUFFICIENT_DATA">Sufficient Data (3+)</option>
                 <option value="INSUFFICIENT_DATA">Insufficient Data</option>
-              </select>
+              </CustomSelect>
             </div>
 
             <div className="flex items-center gap-1.5 text-xs text-slate-500">
               <ArrowUpDown className="w-3.5 h-3.5" />
               <span>Sort:</span>
-              <select
+              <CustomSelect
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
                 className="px-2 py-1.5 border border-slate-200 rounded-lg bg-white text-xs font-medium"
@@ -272,7 +273,7 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
                 <option value="onTime">On-Time %</option>
                 <option value="rework">Lowest Rework %</option>
                 <option value="completion">Completion %</option>
-              </select>
+              </CustomSelect>
             </div>
           </div>
         </div>

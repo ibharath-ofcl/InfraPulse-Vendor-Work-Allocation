@@ -13,6 +13,7 @@ import { WorkerSummaryResponse } from '../../../types/workertrust';
 import { ProjectResponse } from '../../../types/project';
 import { WorkZoneItem } from '../../../types/workZone';
 import { WorkerPhotoAvatar } from './WorkerPhotoAvatar';
+import { CustomSelect } from '../../../components/common/CustomSelect';
 
 interface ApprovalQueueProps {
   workers: WorkerSummaryResponse[];
@@ -247,7 +248,7 @@ export const WorkerAssignmentsPanel: React.FC<AssignmentsPanelProps> = ({
       <form onSubmit={onSubmit} className="space-y-3 pt-2">
         <div>
           <label className="block text-[11px] font-bold text-ink-primary mb-1">Approved / Eligible Worker *</label>
-          <select
+          <CustomSelect
             required
             value={assignWorkerId}
             onChange={(e) => onWorkerChange(e.target.value)}
@@ -257,12 +258,12 @@ export const WorkerAssignmentsPanel: React.FC<AssignmentsPanelProps> = ({
             {workers.filter((w) => w.currentStatus === 'APPROVED' || w.currentStatus === 'ASSIGNED').map((w) => (
               <option key={w.id} value={w.id}>{w.fullName} ({w.workerCode}) - {w.jobRole}</option>
             ))}
-          </select>
+          </CustomSelect>
         </div>
 
         <div>
           <label className="block text-[11px] font-bold text-ink-primary mb-1">Project Corridor *</label>
-          <select
+          <CustomSelect
             required
             value={assignProjId}
             onChange={(e) => onProjectChange(e.target.value)}
@@ -272,12 +273,12 @@ export const WorkerAssignmentsPanel: React.FC<AssignmentsPanelProps> = ({
             {projects.map((p) => (
               <option key={p.id} value={p.id}>{p.projectName} ({p.projectCode})</option>
             ))}
-          </select>
+          </CustomSelect>
         </div>
 
         <div>
           <label className="block text-[11px] font-bold text-ink-primary mb-1">Work Zone *</label>
-          <select
+          <CustomSelect
             required
             value={assignZoneId}
             onChange={(e) => onZoneChange(e.target.value)}
@@ -287,7 +288,7 @@ export const WorkerAssignmentsPanel: React.FC<AssignmentsPanelProps> = ({
             {workZones.map((z) => (
               <option key={z.id} value={z.id}>{z.zoneName} ({z.zoneCode})</option>
             ))}
-          </select>
+          </CustomSelect>
         </div>
 
         <div className="grid grid-cols-2 gap-2">

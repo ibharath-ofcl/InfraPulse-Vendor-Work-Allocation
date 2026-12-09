@@ -6,6 +6,9 @@ import { BrandLogo } from '../components/common/BrandLogo';
 import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
 import { useTheme } from '../context/ThemeContext';
 import heroIllustration from '../assets/login-hero-illustration.jpg';
+import heroDependencyClearance from '../assets/hero-dependency-clearance.jpg';
+import heroWorkerTrustQa from '../assets/hero-workertrust-qa.jpg';
+import heroCommandMilestones from '../assets/hero-command-milestones.jpg';
 import infrapulseBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
 import {
   PhEnvelope,
@@ -33,25 +36,40 @@ interface DemoRoleOption {
 }
 
 interface HeroSlide {
+  image: string;
+  alt: string;
   title: string;
   description: string;
 }
 
 const HERO_SLIDES: HeroSlide[] = [
   {
+    image: heroIllustration,
+    alt: 'Municipal work zone map grid showing underground fiber conduits, location marker, and civil field engineer',
     title: 'Municipal work zone coordination',
     description:
       'Allocate PIN code utility corridors across empanelled civil contractors without zone overlap or scheduling collisions.',
   },
   {
+    image: heroDependencyClearance,
+    alt: 'Three-stage sequential infrastructure clearance diagram showing trenching, optical fiber ducting, and road restoration',
     title: 'Sequential dependency clearance',
     description:
-      'Verify upstream approvals from trenching through conduit installation and compaction before surface restoration begins.',
+      'Enforce upstream prerequisites from excavated utility trenching through fiber conduit bracing before surface paving begins.',
   },
   {
+    image: heroWorkerTrustQa,
+    alt: 'Field QA engineer scanning a WorkerTrust QR credential beside safety barriers around an open utility trench',
     title: 'Visual QA and WorkerTrust safety',
     description:
-      'Combine geotagged site inspection photos with verified worker credentials and opaque QR entry tracking.',
+      'Combine geotagged site inspection verification with WorkerTrust credentials, safety barriers, and opaque QR gate check-ins.',
+  },
+  {
+    image: heroCommandMilestones,
+    alt: 'Elevated urban road and utility telemetry network with verified financial escrow shield emblem',
+    title: 'Command telemetry and milestone escrow',
+    description:
+      'Monitor active corridor health, triage operational alerts, and release contractor milestones after verified engineering approval.',
   },
 ];
 
@@ -118,8 +136,10 @@ export const LoginPage: React.FC = () => {
   const [policyNotice, setPolicyNotice] = useState(false);
   const [selectedDemoRole, setSelectedDemoRole] = useState<UserRole | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
 
   useEffect(() => {
+    if (carouselPaused) return;
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -127,9 +147,9 @@ export const LoginPage: React.FC = () => {
 
     const timer = window.setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6000);
+    }, 4500);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [carouselPaused]);
 
   const getRoleLandingRoute = (role: UserRole): string => {
     switch (role) {
@@ -241,17 +261,33 @@ export const LoginPage: React.FC = () => {
             </span>
           </div>
 
-          {/* Centered Bespoke Infrastructure Artwork + Slide Copy */}
-          <div className="my-auto py-8 flex flex-col items-center text-center">
-            <div className="w-full max-w-[400px] p-2.5 rounded-2xl bg-[#1F3FAC] border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_14px_36px_rgba(6,16,52,0.38)] flex items-center justify-center">
-              <img
-                src={heroIllustration}
-                alt="Municipal infrastructure cross section showing road corridors, underground utility conduits, map marker, and field engineer"
-                className="w-full h-auto object-contain rounded-xl select-none"
-              />
-            </div>
+          {/* Centered Bespoke Infrastructure Artwork + Rotating Feature Showcase */}
+          <div
+            className="my-auto py-8 flex flex-col items-center text-center"
+            onMouseEnter={() => setCarouselPaused(true)}
+            onMouseLeave={() => setCarouselPaused(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+              aria-label={`Advance project showcase (${currentSlide.title})`}
+              className="relative w-full max-w-[390px] aspect-square rounded-2xl bg-[#1F3FAC] border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_14px_36px_rgba(6,16,52,0.38)] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+            >
+              {HERO_SLIDES.map((slide, idx) => (
+                <img
+                  key={slide.title}
+                  src={slide.image}
+                  alt={slide.alt}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  className={`absolute inset-0 w-full h-full object-cover select-none transition-opacity duration-700 ease-out motion-reduce:transition-none ${
+                    idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                  }`}
+                />
+              ))}
+            </button>
 
-            <div className="mt-6 max-w-[460px] space-y-2">
+            <div className="mt-6 max-w-[460px] min-h-[84px] space-y-2 transition-opacity duration-300">
               <h1 className="heading-5 text-white text-balance">
                 {currentSlide.title}
               </h1>

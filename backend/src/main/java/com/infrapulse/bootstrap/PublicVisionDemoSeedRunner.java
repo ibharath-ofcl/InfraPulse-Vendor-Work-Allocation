@@ -78,11 +78,12 @@ public class PublicVisionDemoSeedRunner implements ApplicationRunner {
         User admin = userRepository.findByEmail("admin@infrapulse.gov.in").orElse(null);
         Instant now = Instant.now();
 
+        // 1. PRJ-CHE-101 — Chennai Fiber Network Expansion
         seedPublishedProject(
             "PRJ-CHE-101",
             "INF-PUB-2026-001001",
             "Chennai Fiber Network Expansion",
-            "Modernizing Chennai North & Central corridors with underground HDPE optical fiber ducts, protected road utility vaults, and resurfaced commuter corridors.",
+            "Modernizing Anna Nagar & George Town corridors with underground HDPE optical fiber ducts, protected splice chambers, and clean resurfaced walkways.",
             "Greater Chennai Corporation — Smart Infrastructure Division",
             "Chennai",
             "FIBER_OPTIC",
@@ -90,101 +91,346 @@ public class PublicVisionDemoSeedRunner implements ApplicationRunner {
             1,
             admin,
             now.minus(2, ChronoUnit.DAYS),
-            "INF-MED-2026-001001",
-            PublicMediaType.ILLUSTRATIVE_DIAGRAM,
-            "corridor-blueprint.jpg",
-            "Illustrative Corridor Blueprint (Demo)",
-            "Illustrative infrastructure corridor blueprint — demonstration schematic for public overview."
+            List.of(
+                new MediaSpec(
+                    "INF-MED-2026-001001",
+                    PublicMediaType.AI_GENERATED_VISUALIZATION,
+                    "che-101-corridor.jpg",
+                    "Anna Nagar Modernized Boulevard Concept",
+                    "Illustrative post-completion vision of Anna Nagar featuring smooth carriageway resurfacing, shaded pedestrian paths, and flush optical junction vaults.",
+                    "AI-generated illustrative visualization — not actual construction evidence.",
+                    "AI-generated illustrative visualization — not actual construction evidence."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-001002",
+                    PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "che-101-cutaway.jpg",
+                    "HDPE Multi-Duct & Splice Vault Cross-Section",
+                    "Technical cutaway showing compacted aggregate sub-base, orange optical fiber HDPE conduits on cushion sand, warning mesh, and recessed sidewalk chamber.",
+                    "Illustrative engineering cutaway",
+                    "Illustrative diagram for Chennai optical fiber duct depth and barricade spacing."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-001003",
+                    PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    "che-101-trench-spec.jpg",
+                    "Safety Barricading & Buried Warning Tape Spec",
+                    "Approved civil corridor reinstatement standard illustrating demarcated trench safety cones, warning tape, and parallel optical HDPE conduit spacing.",
+                    "Approved engineering visualization.",
+                    "Approved engineering visualization showing standard corridor safety alignment."
+                )
+            )
         );
 
-        seedSecondaryMedia(
-            "INF-PUB-2026-001001",
-            "INF-MED-2026-001002",
-            PublicMediaType.APPROVED_ENGINEERING_RENDER,
-            "road-compliant.jpg",
-            "Post-Reinstatement Arterial Finish Standard",
-            "Approved engineering specification render illustrating flush carriageway restoration and utility box clearance.",
-            "Approved engineering visualization.",
-            "Approved engineering visualization.",
+        // 2. PRJ-BLR-202 — Bengaluru Smart Utility Corridor
+        seedPublishedProject(
+            "PRJ-BLR-202",
+            "INF-PUB-2026-001002",
+            "Bengaluru Smart Utility Corridor",
+            "Underground utility ducting, 11kV power conduit encasement, and uninterrupted pedestrian promenades across MG Road & Brigade Junction.",
+            "Karnataka Urban Infrastructure Corp",
+            "Bengaluru",
+            "UTILITY",
+            true,
+            2,
             admin,
             now.minus(3, ChronoUnit.DAYS),
-            2
+            List.of(
+                new MediaSpec(
+                    "INF-MED-2026-002001",
+                    PublicMediaType.AI_GENERATED_VISUALIZATION,
+                    "blr-202-corridor.jpg",
+                    "MG Road Smart Utility Promenade Vision",
+                    "Illustrative completed view of Bengaluru MG Road with barrier-free granite sidewalks, recessed feeder pillars, and overhead wire removal alongside metro viaducts.",
+                    "AI-generated illustrative visualization — not actual construction evidence.",
+                    "AI-generated illustrative visualization — not actual construction evidence."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-002002",
+                    PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "blr-202-cutaway.jpg",
+                    "Three-Chamber Power, Telecom & Water Gallery",
+                    "Isometric cutaway separating 11kV encased red electrical conduits, telecom cable trough, and municipal water lines beneath upgraded footpaths.",
+                    "Illustrative engineering cutaway",
+                    "Illustrative cross-section diagram of separated underground utility chambers."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-002003",
+                    PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    "blr-202-sequence.jpg",
+                    "Sequential Clearance & Carriageway Restoration Flow",
+                    "Approved engineering stage sequence showing barriaded trench excavation, color-coded conduit encasement, and QA-cleared asphalt reinstatement.",
+                    "Approved engineering visualization.",
+                    "Approved engineering sequence model illustrating zero-rework dependency gates."
+                )
+            )
         );
 
+        // 3. PRJ-BLR-101 — Smart Grid Optical Fiber & Underground Ducting
         seedPublishedProject(
             "PRJ-BLR-101",
-            "INF-PUB-2026-001002",
+            "INF-PUB-2026-001003",
             "Smart Grid Optical Fiber & Underground Ducting",
-            "Deploying sub-surface intelligent utility ducting and optical sensors along Indiranagar & CMH Road to eliminate repeated open-cut road excavation.",
+            "High-density municipal optical conduit network, cycle-track surface continuity, and sub-surface IoT telemetry chambers across Indiranagar & CMH Road.",
             "Bengaluru Smart City Development Ltd",
             "Bengaluru",
             "FIBER_OPTIC",
             true,
-            2,
-            admin,
-            now.minus(1, ChronoUnit.DAYS),
-            "INF-MED-2026-001003",
-            PublicMediaType.ILLUSTRATIVE_DIAGRAM,
-            "trench-compliant.jpg",
-            "Standardized Trench & Conduit Cross-Section (Demo)",
-            "Illustrative infrastructure concept diagram — shows multi-layer conduit depth and barricade alignment."
-        );
-
-        seedPublishedProject(
-            "PRJ-KOL-808",
-            "INF-PUB-2026-001003",
-            "Kolkata Port Feeder Road & Utility Ducting Grid",
-            "Completed structural resurfacing and heavy-duty multi-utility ducting supporting port freight transit and stormwater resilience across Kolkata West.",
-            "Kolkata Metropolitan Development Authority",
-            "Kolkata",
-            "ROAD_INFRASTRUCTURE",
-            true,
             3,
             admin,
-            now.minus(5, ChronoUnit.DAYS),
-            "INF-MED-2026-001004",
-            PublicMediaType.APPROVED_ENGINEERING_RENDER,
-            "hero-command-milestones.jpg",
-            "Completed Arterial Corridor Concept Overview",
-            "Approved engineering visualization."
+            now.minus(1, ChronoUnit.DAYS),
+            List.of(
+                new MediaSpec(
+                    "INF-MED-2026-003001",
+                    PublicMediaType.AI_GENERATED_VISUALIZATION,
+                    "blr-101-corridor.jpg",
+                    "Indiranagar 100ft Road Cycle & Optical Smart Grid Vision",
+                    "Illustrative avenue concept pairing continuous cycle lanes and shaded walkways with compact smart-grid optical distribution kiosks.",
+                    "AI-generated illustrative visualization — not actual construction evidence.",
+                    "AI-generated illustrative visualization — not actual construction evidence."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-003002",
+                    PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "blr-101-cutaway.jpg",
+                    "IoT Telemetry Curb Chamber & Multi-Tube Optical Ducts",
+                    "Cutaway engineering schematic displaying color-coded micro-tube fiber bundles routed into ventilated sub-surface curb sensor enclosures.",
+                    "Illustrative engineering cutaway",
+                    "Illustrative diagram showing optical fiber bundle and telemetry sensor layout."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-003003",
+                    PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    "blr-101-reinstatement.jpg",
+                    "Flush Pavement Joint Sealing & Surface Reinstatement",
+                    "Approved street restoration benchmark depicting clean saw-cut edge sealing, compacted asphalt patch matching adjacent camber, and fresh thermoplastic markings.",
+                    "Approved engineering visualization.",
+                    "Approved engineering specification for flush carriage surface reinstatement."
+                )
+            )
         );
 
+        // 4. PRJ-HYD-404 — Cyberabad Telecom Conduit & 5G Micro-Cell Spine
+        seedPublishedProject(
+            "PRJ-HYD-404",
+            "INF-PUB-2026-001004",
+            "Cyberabad Telecom Conduit & 5G Micro-Cell Spine",
+            "Dedicated carrier-neutral telecom trunk ducting and integrated smart-pole 5G micro-cell street furniture along HITEC City & Madhapur corridors.",
+            "Hyderabad Metropolitan Development Authority",
+            "Hyderabad",
+            "TELECOM",
+            false,
+            4,
+            admin,
+            now.minus(2, ChronoUnit.DAYS),
+            List.of(
+                new MediaSpec(
+                    "INF-MED-2026-004001",
+                    PublicMediaType.AI_GENERATED_VISUALIZATION,
+                    "hyd-404-corridor.jpg",
+                    "HITEC City Twilight 5G Smart-Pole Corridor Concept",
+                    "Illustrative concept of Cyberabad tech boulevard featuring wire-free asphalt carriageways and integrated 5G small-cell LED streetlamp masts.",
+                    "AI-generated illustrative visualization — not actual construction evidence.",
+                    "AI-generated illustrative visualization — not actual construction evidence."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-004002",
+                    PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "hyd-404-subsurface-grid.jpg",
+                    "Carrier-Neutral Sub-Surface Telecom Corridor Section",
+                    "Multi-level utility cutaway depicting carrier-neutral telecom sub-ducts suspended cleanly above lower encasement structures.",
+                    "Illustrative engineering cutaway",
+                    "Illustrative sub-surface infrastructure stratification diagram."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-004003",
+                    PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    "hyd-404-mast-cad.jpg",
+                    "5G Micro-Cell Smart Pole & Optical Trunk CAD Schematic",
+                    "Indicative sectional blueprint detailing 1.35m trunk optical sub-duct cover depth connected via an RCC splice vault to the vertical 5G mast.",
+                    "Approved engineering CAD diagram",
+                    "Indicative CAD cross-section schematic — not a site survey drawing."
+                )
+            )
+        );
+
+        // 5. PRJ-PUN-505 — Pune Ring Road High-Tension Electrical Undergrounding
+        seedPublishedProject(
+            "PRJ-PUN-505",
+            "INF-PUB-2026-001005",
+            "Pune Ring Road High-Tension Electrical Undergrounding",
+            "Undergrounding overhead 33kV high-tension distribution lines with shielded trefoil trenches, copper earthing grids, and compact substation kiosks.",
+            "Maharashtra State Electricity Distribution Co",
+            "Pune",
+            "ELECTRICAL",
+            false,
+            5,
+            admin,
+            now.minus(4, ChronoUnit.DAYS),
+            List.of(
+                new MediaSpec(
+                    "INF-MED-2026-005001",
+                    PublicMediaType.AI_GENERATED_VISUALIZATION,
+                    "pun-505-corridor.jpg",
+                    "Pune East Ring Road Undergrounded Corridor Concept",
+                    "Golden-hour visualization of the divided Pune East Ring Road cleared of lattice pylons, with landscaped medians, W-beam crash barriers, and compact RMU enclosure.",
+                    "AI-generated illustrative visualization — not actual construction evidence.",
+                    "AI-generated illustrative visualization — not actual construction evidence."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-005002",
+                    PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    "pun-505-substation-zone.jpg",
+                    "RMU Switchgear Kiosk & Shoulder Buffer Layout",
+                    "Approved architectural layout render depicting bollard-protected Ring Main Unit switchgear plinth beside service lanes.",
+                    "Approved engineering visualization.",
+                    "Approved engineering visualization of roadside 33kV RMU safety clearance."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-005003",
+                    PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "pun-505-33kv-cad.jpg",
+                    "33kV XLPE Trefoil Duct & Earthing Cross-Section",
+                    "Technical cross-section detailing twin 33kV XLPE armored circuits in trefoil formation beneath thermal sand cushion, 50mm RCC warning slabs, and copper earth strips.",
+                    "Illustrative CAD cross-section",
+                    "Indicative engineering cross-section diagram — for public structural explanation."
+                )
+            )
+        );
+
+        // 6. PRJ-DEL-606 — National Capital Central Utility Vault Modernization
         seedPublishedProject(
             "PRJ-DEL-606",
-            "INF-PUB-2026-001004",
+            "INF-PUB-2026-001006",
             "National Capital Central Utility Vault Modernization",
-            "Modular pre-cast concrete utility vaults and shared power/telecom galleries designed to minimize surface congestion in Central Delhi.",
+            "Modular pre-cast concrete walk-through utility vaults and multi-operator shared conduits beneath Central New Delhi heritage avenues.",
             "Delhi Transco & Municipal Coordination Cell",
             "New Delhi",
             "UTILITY",
             false,
-            null,
+            6,
             admin,
-            now.minus(7, ChronoUnit.DAYS),
-            "INF-MED-2026-001005",
-            PublicMediaType.AI_GENERATED_VISUALIZATION,
-            "hero-dependency-clearance.jpg",
-            "Future Utility Chamber Concept Preview",
-            "AI-generated illustrative visualization — not actual construction evidence."
+            now.minus(6, ChronoUnit.DAYS),
+            List.of(
+                new MediaSpec(
+                    "INF-MED-2026-006001",
+                    PublicMediaType.AI_GENERATED_VISUALIZATION,
+                    "del-606-corridor.jpg",
+                    "Central New Delhi Sandstone Boulevard Concept",
+                    "Illustrative daylight visualization of upgraded Central Delhi avenues showcasing flush bronze utility hatches cleanly integrated into Dholpur sandstone footpaths.",
+                    "AI-generated illustrative visualization — not actual construction evidence.",
+                    "AI-generated illustrative visualization — not actual construction evidence."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-006002",
+                    PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "del-606-vault-cutaway.jpg",
+                    "Pre-Cast U-Vault Internal Utility Gallery Cutaway",
+                    "Architectural BIM cutaway revealing rack-mounted optical fiber trays, district chilled water mains, and armored power feeders inside a walk-through concrete box.",
+                    "Illustrative engineering cutaway",
+                    "Illustrative BIM cutaway diagram — for conceptual public reference."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-006003",
+                    PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    "del-606-vault-cad.jpg",
+                    "3.2m Walk-Through Vault Rack Clearance Schematic",
+                    "Approved schematic cross-section annotating multi-tier telecom racks, chilled water pipe offset, and central sump drainage channel.",
+                    "Approved CAD specification diagram",
+                    "Indicative engineering schematic illustrating vault clearance dimensions."
+                )
+            )
         );
 
-        // Seed one internal DRAFT (UNPUBLISHED) profile so Admin/PM can test curation & approval in UI
-        projectRepository.findByProjectCode("PRJ-HYD-404").ifPresent(project -> {
-            PublicProjectProfile draft = new PublicProjectProfile();
-            draft.setProject(project);
-            draft.setPublicCode("INF-PUB-2026-001005");
-            draft.setPublicationStatus(PublicPublicationStatus.DRAFT);
-            draft.setPublicTitle("Cyberabad Telecom Conduit & 5G Micro-Cell Spine");
-            draft.setPublicSummary("Draft public transparency summary awaiting Project Manager verification prior to citizen release.");
-            draft.setPublicAuthority(project.getClientName());
-            draft.setCityLocality("Hyderabad");
-            draft.setPublicCategory(project.getProjectType().name());
-            draft.setDemonstration(true);
-            draft.setProgressDisclosureNote("Draft profile — pending manager approval and milestone disclosure selection.");
-            profileRepository.save(draft);
-        });
+        // 7. PRJ-MUM-707 — Mumbai Coastal Arterial Resurfacing & Drainage Package
+        seedPublishedProject(
+            "PRJ-MUM-707",
+            "INF-PUB-2026-001007",
+            "Mumbai Coastal Arterial Resurfacing & Drainage Package",
+            "Stone-mastic asphalt corridor resurfacing, marine seawall curb realignment, and twin RCC monsoon stormwater box culverts across South Mumbai.",
+            "Brihanmumbai Municipal Corporation",
+            "Mumbai",
+            "ROAD_INFRASTRUCTURE",
+            false,
+            7,
+            admin,
+            now.minus(2, ChronoUnit.DAYS),
+            List.of(
+                new MediaSpec(
+                    "INF-MED-2026-007001",
+                    PublicMediaType.AI_GENERATED_VISUALIZATION,
+                    "mum-707-corridor.jpg",
+                    "Mumbai South Coastal Arterial & Storm Grating Vision",
+                    "Illustrative daylight coastal view highlighting resurfaced maritime lanes, flush storm grating inlets, and protective tetrapod promenade seafront.",
+                    "AI-generated illustrative visualization — not actual construction evidence.",
+                    "AI-generated illustrative visualization — not actual construction evidence."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-007002",
+                    PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    "mum-707-coastal-link.jpg",
+                    "Marine Arterial Connectivity & Approach Illumination",
+                    "Architectural visualization of coastal bridge link approaches and synchronized corridor structural lighting.",
+                    "Approved engineering visualization.",
+                    "Approved conceptual marine corridor visualization."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-007003",
+                    PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "mum-707-culvert-cad.jpg",
+                    "Coastal SMA Pavement & Twin Monsoon Box Culvert Section",
+                    "Engineering cross-section detailing 40mm Stone-Mastic Asphalt, 250mm Cement-Treated Base, and twin 2.0m x 1.8m RCC stormwater discharge culverts.",
+                    "Illustrative CAD cross-section",
+                    "Indicative structural & drainage cross-section specification for PRJ-MUM-707."
+                )
+            )
+        );
 
-        log.info("Seeded InfraPulse Public Vision demonstration profiles (4 PUBLISHED showcase, 1 internal DRAFT)");
+        // 8. PRJ-KOL-808 — Kolkata Port Feeder Road & Utility Ducting Grid
+        seedPublishedProject(
+            "PRJ-KOL-808",
+            "INF-PUB-2026-001008",
+            "Kolkata Port Feeder Road & Utility Ducting Grid",
+            "Completed structural reconstruction, heavy container-axle pavement stabilization, and side stormwater drainage serving Kolkata West Port freight corridors.",
+            "Syama Prasad Mookerjee Port Authority",
+            "Kolkata",
+            "ROAD_INFRASTRUCTURE",
+            true,
+            8,
+            admin,
+            now.minus(5, ChronoUnit.DAYS),
+            List.of(
+                new MediaSpec(
+                    "INF-MED-2026-008001",
+                    PublicMediaType.AI_GENERATED_VISUALIZATION,
+                    "kol-808-corridor.jpg",
+                    "Completed Kolkata Port Heavy-Freight Feeder Corridor",
+                    "Completed port logistics feeder artery featuring reflective thermoplastic markings, New Jersey safety barriers, high-mast lighting, and edge stormwater drains.",
+                    "AI-generated illustrative visualization — not actual construction evidence.",
+                    "AI-generated illustrative visualization — not actual construction evidence."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-008002",
+                    PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    "kol-808-freight-viaduct.jpg",
+                    "Port Approach Viaduct & Heavy Deck Lighting Envelope",
+                    "Approved architectural twilight render showcasing illuminated port feeder ramps and heavy deck span continuity.",
+                    "Approved engineering visualization.",
+                    "Approved engineering visualization of port transit approach structure."
+                ),
+                new MediaSpec(
+                    "INF-MED-2026-008003",
+                    PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "kol-808-pavement-cad.jpg",
+                    "Heavy-Freight Pavement & Geotextile Stabilization Spec",
+                    "Completed corridor structural cross-section showing PMB-40 wearing surface, DBM binder, WMM/GSB granular bases, woven geotextile membrane, and edge port drain.",
+                    "Illustrative CAD cross-section",
+                    "Indicative completed pavement design schematic for PRJ-KOL-808."
+                )
+            )
+        );
+
+        log.info("Seeded InfraPulse Public Vision showcase profiles for all 8 infrastructure projects (24 domain-matched visuals)");
     }
 
     private void seedPublishedProject(
@@ -199,11 +445,7 @@ public class PublicVisionDemoSeedRunner implements ApplicationRunner {
         Integer rank,
         User admin,
         Instant verifiedAt,
-        String heroMediaCode,
-        PublicMediaType mediaType,
-        String assetFile,
-        String mediaTitle,
-        String disclosureText
+        List<MediaSpec> mediaSpecs
     ) {
         Optional<Project> projectOpt = projectRepository.findByProjectCode(projectCode);
         if (projectOpt.isEmpty()) {
@@ -224,7 +466,7 @@ public class PublicVisionDemoSeedRunner implements ApplicationRunner {
         profile.setFeaturedRank(rank);
         profile.setDemonstration(true);
         profile.setShowBudget(false);
-        profile.setHeroMediaCode(heroMediaCode);
+        profile.setHeroMediaCode(mediaSpecs.isEmpty() ? null : mediaSpecs.get(0).mediaCode());
         profile.setSubmittedBy(admin);
         profile.setApprovedBy(admin);
         profile.setSubmittedAt(verifiedAt.minus(2, ChronoUnit.HOURS));
@@ -236,7 +478,6 @@ public class PublicVisionDemoSeedRunner implements ApplicationRunner {
         );
         PublicProjectProfile savedProfile = profileRepository.save(profile);
 
-        // Curate real milestones belonging to this project if present
         List<ProjectMilestone> milestones = projectMilestoneRepository.findByProjectIdOrderBySequenceNumberAsc(project.getId());
         for (ProjectMilestone m : milestones) {
             PublicMilestoneDisclosure disclosure = new PublicMilestoneDisclosure();
@@ -251,31 +492,28 @@ public class PublicVisionDemoSeedRunner implements ApplicationRunner {
             milestoneDisclosureRepository.save(disclosure);
         }
 
-        // Hero media asset
-        ProjectMediaAsset media = new ProjectMediaAsset();
-        media.setPublicMediaCode(heroMediaCode);
-        media.setPublicProfile(savedProfile);
-        media.setStorageKey("classpath:demo-media/public-vision/" + assetFile);
-        media.setMediaType(mediaType);
-        media.setApprovalStatus(PublicMediaApprovalStatus.PUBLISHED);
-        media.setTitle(mediaTitle);
-        media.setCaption("Demonstration corridor visual for public transparency layout testing.");
-        media.setSourceLabel(mediaType == PublicMediaType.AI_GENERATED_VISUALIZATION
-            ? "AI-generated illustrative visualization — not actual construction evidence."
-            : mediaType == PublicMediaType.APPROVED_ENGINEERING_RENDER
-                ? "Approved engineering visualization."
-                : "Illustrative demonstration concept — not field photo");
-        media.setDisclosureText(disclosureText);
-        media.setDemonstration(true);
-        media.setDisplayOrder(1);
-        media.setMimeType("image/jpeg");
-        media.setCreatedBy(admin);
-        media.setApprovedBy(admin);
-        media.setApprovedAt(verifiedAt);
-        media.setPublishedAt(verifiedAt);
-        mediaRepository.save(media);
+        int order = 1;
+        for (MediaSpec spec : mediaSpecs) {
+            ProjectMediaAsset asset = new ProjectMediaAsset();
+            asset.setPublicMediaCode(spec.mediaCode());
+            asset.setPublicProfile(savedProfile);
+            asset.setStorageKey("classpath:demo-media/public-vision/" + spec.file());
+            asset.setMediaType(spec.mediaType());
+            asset.setApprovalStatus(PublicMediaApprovalStatus.PUBLISHED);
+            asset.setTitle(spec.title());
+            asset.setCaption(spec.caption());
+            asset.setSourceLabel(spec.sourceLabel());
+            asset.setDisclosureText(spec.disclosureText());
+            asset.setDemonstration(true);
+            asset.setDisplayOrder(order++);
+            asset.setMimeType("image/jpeg");
+            asset.setCreatedBy(admin);
+            asset.setApprovedBy(admin);
+            asset.setApprovedAt(verifiedAt);
+            asset.setPublishedAt(verifiedAt);
+            mediaRepository.save(asset);
+        }
 
-        // Public timeline events derived strictly from real start dates + verified disclosure
         LocalDate start = project.getStartDate() != null ? project.getStartDate() : LocalDate.of(2026, 10, 1);
         saveTimelineEvent(
             savedProfile,
@@ -300,45 +538,10 @@ public class PublicVisionDemoSeedRunner implements ApplicationRunner {
             PublicTimelineEventType.PUBLIC_UPDATE,
             verifiedAt,
             "Public Vision Disclosure Published",
-            "Published project status, zone map outlines, and milestone summary for citizen review.",
+            "Published project status, zone map outlines, and multi-angle project visual documentation for citizen review.",
             "InfraPulse Public Publication",
             admin
         );
-    }
-
-    private void seedSecondaryMedia(
-        String publicCode,
-        String mediaCode,
-        PublicMediaType mediaType,
-        String file,
-        String title,
-        String caption,
-        String sourceLabel,
-        String disclosure,
-        User admin,
-        Instant publishedAt,
-        int order
-    ) {
-        profileRepository.findByPublicCode(publicCode).ifPresent(profile -> {
-            ProjectMediaAsset asset = new ProjectMediaAsset();
-            asset.setPublicMediaCode(mediaCode);
-            asset.setPublicProfile(profile);
-            asset.setStorageKey("classpath:demo-media/public-vision/" + file);
-            asset.setMediaType(mediaType);
-            asset.setApprovalStatus(PublicMediaApprovalStatus.PUBLISHED);
-            asset.setTitle(title);
-            asset.setCaption(caption);
-            asset.setSourceLabel(sourceLabel);
-            asset.setDisclosureText(disclosure);
-            asset.setDemonstration(true);
-            asset.setDisplayOrder(order);
-            asset.setMimeType("image/jpeg");
-            asset.setCreatedBy(admin);
-            asset.setApprovedBy(admin);
-            asset.setApprovedAt(publishedAt);
-            asset.setPublishedAt(publishedAt);
-            mediaRepository.save(asset);
-        });
     }
 
     private void saveTimelineEvent(
@@ -361,4 +564,14 @@ public class PublicVisionDemoSeedRunner implements ApplicationRunner {
         event.setCreatedBy(actor);
         timelineRepository.save(event);
     }
+
+    private record MediaSpec(
+        String mediaCode,
+        PublicMediaType mediaType,
+        String file,
+        String title,
+        String caption,
+        String sourceLabel,
+        String disclosureText
+    ) {}
 }

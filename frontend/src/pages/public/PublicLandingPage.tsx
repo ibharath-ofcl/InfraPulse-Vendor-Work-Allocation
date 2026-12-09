@@ -410,7 +410,72 @@ export const PublicLandingPage: React.FC = () => {
         )}
       </section>
 
-      {/* 5. Featured 3D Infrastructure Experience & Visualization Gallery */}
+      {/* 5. Public Visualization & Photo Archive across All Projects */}
+      <section className="rounded-3xl liquid-glass-panel p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
+              Public Visualization & Photo Archive
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              Corridor renders, cutaways, and engineering specifications across all published projects with source labels
+            </p>
+          </div>
+          <Link
+            to="/public/projects"
+            className="text-xs font-semibold text-[#1F3FAC] dark:text-blue-400 hover:underline"
+          >
+            Inspect full gallery per project
+          </Link>
+        </div>
+
+        {overview.previewMedia.length === 0 ? (
+          <div className="p-8 text-center rounded-2xl bg-white/70 dark:bg-slate-900/60">
+            <Layers className="w-6 h-6 mx-auto text-slate-400 mb-2" />
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              No approved site photos or visualizations published yet.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {overview.previewMedia.slice(0, 8).map((media) => (
+              <Link
+                key={media.mediaCode}
+                to={`/public/projects/${media.projectPublicId}`}
+                className="group rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 overflow-hidden flex flex-col"
+              >
+                <div className="relative h-40 bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <img
+                    src={media.contentUrl}
+                    alt={media.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute bottom-2 left-2 right-2">
+                    <MediaProvenanceBadge
+                      mediaType={media.mediaType}
+                      demonstration={media.demonstration}
+                    />
+                  </div>
+                </div>
+                <div className="p-3.5 space-y-1 flex-1">
+                  <p className="text-[11px] font-semibold text-[#1F3FAC] dark:text-blue-400 truncate">
+                    {media.projectTitle}
+                  </p>
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white line-clamp-1">
+                    {media.title}
+                  </p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2">
+                    {media.disclosureText}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 6. Featured 3D Infrastructure Experience & Citizen Connect */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-5 rounded-3xl liquid-glass-panel p-6 flex flex-col justify-between gap-5">
           <div className="space-y-3">
@@ -436,98 +501,36 @@ export const PublicLandingPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-7 rounded-3xl liquid-glass-panel p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
-                Public Visualization & Photo Archive
-              </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                Every visual states its source classification cleanly
-              </p>
+        <div
+          id="citizen-connect"
+          className="lg:col-span-7 rounded-3xl liquid-glass-panel p-6 sm:p-8 flex flex-col justify-between gap-6"
+        >
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#1F3FAC] dark:text-blue-400">
+              <MessageSquarePlus className="w-4 h-4" />
+              <span>Citizen Connect Roadmap</span>
             </div>
+            <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
+              Your City. Your Voice.
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+              Every published project separates approved milestone verification from unverified estimates. In Module 5, citizens will be able to submit geolocated pothole, barricade, or drainage reports directly from site QR notices with verified public tracking references.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/public/projects"
-              className="text-xs font-semibold text-[#1F3FAC] dark:text-blue-400 hover:underline"
+              className="px-5 py-2.5 rounded-xl bg-[#1F3FAC] text-white text-sm font-semibold hover:bg-[#2563EB] transition-colors"
             >
-              Inspect by project
+              Inspect Public Projects
+            </Link>
+            <Link
+              to="/login"
+              className="px-5 py-2.5 rounded-xl bg-white/85 dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-sm font-semibold hover:bg-white dark:hover:bg-slate-700 transition-colors"
+            >
+              Official Team Login
             </Link>
           </div>
-
-          {overview.previewMedia.length === 0 ? (
-            <div className="p-8 text-center rounded-2xl bg-white/70 dark:bg-slate-900/60">
-              <Layers className="w-6 h-6 mx-auto text-slate-400 mb-2" />
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                No approved site photos or visualizations published yet.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {overview.previewMedia.slice(0, 4).map((media) => (
-                <Link
-                  key={media.mediaCode}
-                  to={`/public/projects/${media.projectPublicId}`}
-                  className="group rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 overflow-hidden flex flex-col"
-                >
-                  <div className="relative h-36 bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                    <img
-                      src={media.contentUrl}
-                      alt={media.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute bottom-2 left-2 right-2">
-                      <MediaProvenanceBadge
-                        mediaType={media.mediaType}
-                        demonstration={media.demonstration}
-                      />
-                    </div>
-                  </div>
-                  <div className="p-3 space-y-1">
-                    <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
-                      {media.title}
-                    </p>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2">
-                      {media.disclosureText}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 6. Progress Transparency + Citizen Connect Teaser */}
-      <section
-        id="citizen-connect"
-        className="rounded-3xl liquid-glass-panel p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
-      >
-        <div className="lg:col-span-7 space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#1F3FAC] dark:text-blue-400">
-            <MessageSquarePlus className="w-4 h-4" />
-            <span>Citizen Connect Roadmap</span>
-          </div>
-          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
-            Your City. Your Voice.
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-            Every published project separates approved milestone verification from unverified estimates. In Module 5, citizens will be able to submit geolocated pothole, barricade, or drainage reports directly from site QR notices with verified public tracking references.
-          </p>
-        </div>
-        <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
-          <Link
-            to="/public/projects"
-            className="px-5 py-2.5 rounded-xl bg-[#1F3FAC] text-white text-sm font-semibold hover:bg-[#2563EB] transition-colors"
-          >
-            Inspect Public Projects
-          </Link>
-          <Link
-            to="/login"
-            className="px-5 py-2.5 rounded-xl bg-white/85 dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-sm font-semibold hover:bg-white dark:hover:bg-slate-700 transition-colors"
-          >
-            Official Team Login
-          </Link>
         </div>
       </section>
     </div>

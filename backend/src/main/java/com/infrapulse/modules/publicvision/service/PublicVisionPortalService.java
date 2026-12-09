@@ -129,7 +129,7 @@ public class PublicVisionPortalService {
 
         List<PublicProjectCardResponse> featuredCards = allCards.stream()
             .filter(PublicProjectCardResponse::featured)
-            .limit(4)
+            .limit(3)
             .toList();
         if (featuredCards.isEmpty()) {
             featuredCards = allCards.stream().limit(3).toList();
@@ -137,7 +137,7 @@ public class PublicVisionPortalService {
 
         List<PublicProjectCardResponse> ongoingCards = allCards.stream()
             .filter(c -> c.status() != PublicProjectStatus.COMPLETED)
-            .limit(4)
+            .limit(7)
             .toList();
 
         List<PublicProjectCardResponse> completedCards = allCards.stream()
@@ -145,16 +145,23 @@ public class PublicVisionPortalService {
             .limit(4)
             .toList();
 
-        List<PublicMediaItemResponse> previewMedia = mediaRepository
-            .findTop12ByApprovalStatusAndPublicProfilePublicationStatusOrderByPublishedAtDescCreatedAtDesc(
-                PublicMediaApprovalStatus.PUBLISHED,
-                PublicPublicationStatus.PUBLISHED
-            )
-            .stream()
-            .filter(m -> m.getMediaType() != PublicMediaType.APPROVED_3D_MODEL)
-            .limit(8)
-            .map(this::toMediaDto)
-            .toList();
+        // Pick one lead approved non-3D visual per published project (up to 8) so every corridor is represented
+        List<PublicMediaItemResponse> previewMedia = new ArrayList<>();
+        for (PublicProjectProfile profile : published) {
+            mediaRepository
+                .findByPublicProfileIdAndApprovalStatusOrderByDisplayOrderAscCreatedAtDesc(
+                    profile.getId(),
+                    PublicMediaApprovalStatus.PUBLISHED
+                )
+                .stream()
+                .filter(m -> m.getMediaType() != PublicMediaType.APPROVED_3D_MODEL)
+                .findFirst()
+                .map(this::toMediaDto)
+                .ifPresent(previewMedia::add);
+            if (previewMedia.size() >= 8) {
+                break;
+            }
+        }
 
         boolean has3d = allCards.stream().anyMatch(PublicProjectCardResponse::hasApproved3dModel);
 

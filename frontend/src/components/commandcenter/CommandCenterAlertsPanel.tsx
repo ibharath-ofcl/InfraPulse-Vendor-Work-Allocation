@@ -158,7 +158,7 @@ export const CommandCenterAlertsPanel: React.FC<Props> = ({
           No operational alerts match the selected filter view.
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 max-h-[460px] overflow-y-auto custom-scrollbar">
+        <div className="divide-y divide-slate-100 max-h-[360px] overflow-y-auto custom-scrollbar">
           {visibleAlerts.map((alert) => {
             const isExpanded = expandedId === alert.id;
             const busy = submittingId === alert.id;

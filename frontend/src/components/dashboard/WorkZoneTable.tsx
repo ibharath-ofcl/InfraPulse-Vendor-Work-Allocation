@@ -72,10 +72,10 @@ export const WorkZoneTable: React.FC<WorkZoneTableProps> = ({
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto overflow-y-auto max-h-[420px] custom-scrollbar">
         <table className="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr className="bg-slate-50 text-ink-secondary border-b border-slate-200">
+          <thead className="sticky top-0 z-10 bg-slate-50">
+            <tr className="text-ink-secondary border-b border-slate-200">
               <th className="py-2.5 px-3 font-semibold">Zone Code</th>
               <th className="py-2.5 px-3 font-semibold">Zone Name & Locality</th>
               <th className="py-2.5 px-3 font-semibold">PIN Code</th>

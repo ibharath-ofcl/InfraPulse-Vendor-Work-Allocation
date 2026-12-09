@@ -49,11 +49,11 @@ export const CommandProjectPerformancePanel: React.FC<Props> = ({
           No authorized infrastructure projects match the current filter criteria.
         </div>
       ) : (
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-slate-100 max-h-[360px] overflow-y-auto custom-scrollbar">
           {projects.map((p) => (
             <div
               key={p.projectId}
-              className="p-4 sm:px-5 hover:bg-slate-50/70 transition-colors flex flex-col xl:flex-row xl:items-center justify-between gap-4"
+              className="py-3.5 px-4 sm:px-5 hover:bg-slate-50/70 transition-colors flex flex-col xl:flex-row xl:items-center justify-between gap-4"
             >
               {/* Left: Identity & Vendors */}
               <div className="min-w-0 flex-1 space-y-1.5">

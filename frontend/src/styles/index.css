@@ -636,3 +636,29 @@ html.dark .hover\:text-purple-800:hover {
 :where(html.dark) .leaflet-control-attribution a {
   color: #60A5FA !important;
 }
+
+@layer components {
+  .font-geist {
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+  }
+
+  /* Named typography scale aligned with ai-design-skills Part B1 */
+  .heading-1 { @apply text-6xl font-semibold leading-none; }
+  .heading-2 { @apply text-5xl font-semibold leading-none; }
+  .heading-3 { @apply text-4xl font-semibold leading-10; }
+  .heading-4 { @apply text-3xl font-semibold leading-9; }
+  .heading-5 { @apply text-2xl font-semibold leading-8; }
+  .heading-6 { @apply text-xl font-semibold leading-7; }
+  .title-3 { @apply text-base font-medium leading-6; }
+  .title-4 { @apply text-sm font-medium leading-5; }
+  .title-5 { @apply text-xs font-medium leading-4; }
+  .body-3 { @apply text-base font-normal leading-6; }
+  .body-4 { @apply text-sm font-semibold leading-5; }
+  .body-5 { @apply text-sm font-medium leading-5; }
+  .body-6 { @apply text-sm font-normal leading-5; }
+  .button-md { @apply text-base font-semibold leading-6; }
+  .button-sm { @apply text-sm font-semibold leading-5; }
+  .caption-3 { @apply text-xs font-semibold leading-4; }
+  .caption-4 { @apply text-xs font-medium leading-4; }
+  .caption-5 { @apply text-xs font-normal leading-4; }
+}

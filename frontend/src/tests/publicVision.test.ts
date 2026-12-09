@@ -51,7 +51,7 @@ describe('InfraPulse Public Vision Client Isolation & Contracts', () => {
 
     const res = await publicVisionService.getOverview();
     expect(res.stats.totalPublishedProjects).toBe(4);
-    expect(publicApiClient.get).toHaveBeenCalledWith('/api/public/v1/overview');
+    expect(publicApiClient.get).toHaveBeenCalledWith('/public/v1/overview');
     expect(backendClient.get).not.toHaveBeenCalled();
   });
 
@@ -74,7 +74,7 @@ describe('InfraPulse Public Vision Client Isolation & Contracts', () => {
       size: 12,
     });
 
-    expect(publicApiClient.get).toHaveBeenCalledWith('/api/public/v1/projects', {
+    expect(publicApiClient.get).toHaveBeenCalledWith('/public/v1/projects', {
       params: {
         page: 1,
         size: 12,
@@ -99,14 +99,14 @@ describe('InfraPulse Public Vision Client Isolation & Contracts', () => {
     await publicVisionService.getProjectModels('INF-PUB-2026-001001');
     await publicVisionService.getProjectMapZones('INF-PUB-2026-001001');
 
-    expect(publicApiClient.get).toHaveBeenCalledWith('/api/public/v1/projects/INF-PUB-2026-001001');
-    expect(publicApiClient.get).toHaveBeenCalledWith('/api/public/v1/projects/INF-PUB-2026-001001/milestones');
-    expect(publicApiClient.get).toHaveBeenCalledWith('/api/public/v1/projects/INF-PUB-2026-001001/timeline');
-    expect(publicApiClient.get).toHaveBeenCalledWith('/api/public/v1/projects/INF-PUB-2026-001001/media', {
+    expect(publicApiClient.get).toHaveBeenCalledWith('/public/v1/projects/INF-PUB-2026-001001');
+    expect(publicApiClient.get).toHaveBeenCalledWith('/public/v1/projects/INF-PUB-2026-001001/milestones');
+    expect(publicApiClient.get).toHaveBeenCalledWith('/public/v1/projects/INF-PUB-2026-001001/timeline');
+    expect(publicApiClient.get).toHaveBeenCalledWith('/public/v1/projects/INF-PUB-2026-001001/media', {
       params: { mediaType: 'ACTUAL_SITE_PHOTO' },
     });
-    expect(publicApiClient.get).toHaveBeenCalledWith('/api/public/v1/projects/INF-PUB-2026-001001/models');
-    expect(publicApiClient.get).toHaveBeenCalledWith('/api/public/v1/projects/INF-PUB-2026-001001/map');
+    expect(publicApiClient.get).toHaveBeenCalledWith('/public/v1/projects/INF-PUB-2026-001001/models');
+    expect(publicApiClient.get).toHaveBeenCalledWith('/public/v1/projects/INF-PUB-2026-001001/map');
     expect(backendClient.get).not.toHaveBeenCalled();
   });
 
@@ -120,7 +120,7 @@ describe('InfraPulse Public Vision Client Isolation & Contracts', () => {
 
     await publicVisionService.transitionPublicationStatus('prj-123', 'PUBLISHED', 'Verified scope');
     expect(backendClient.patch).toHaveBeenCalledWith(
-      '/api/v1/public-publications/project/prj-123/transition',
+      '/v1/public-publications/project/prj-123/transition',
       { targetStatus: 'PUBLISHED', reason: 'Verified scope' }
     );
   });

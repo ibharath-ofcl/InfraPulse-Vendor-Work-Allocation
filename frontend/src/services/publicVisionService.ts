@@ -38,7 +38,7 @@ export const publicVisionService = {
   // ---- Public Read-Only Portal API (/api/public/v1) ----
 
   async getOverview(): Promise<PublicOverviewResponse> {
-    const res = await publicApiClient.get<ApiEnvelope<PublicOverviewResponse>>('/api/public/v1/overview');
+    const res = await publicApiClient.get<ApiEnvelope<PublicOverviewResponse>>('/public/v1/overview');
     return res.data.data;
   },
 
@@ -55,34 +55,34 @@ export const publicVisionService = {
     if (query.status) params.status = query.status;
     if (query.phase) params.phase = query.phase;
 
-    const res = await publicApiClient.get<ApiEnvelope<PublicDirectoryPage>>('/api/public/v1/projects', { params });
+    const res = await publicApiClient.get<ApiEnvelope<PublicDirectoryPage>>('/public/v1/projects', { params });
     return res.data.data;
   },
 
   async getProjectDetail(publicId: string): Promise<PublicProjectDetail> {
     const res = await publicApiClient.get<ApiEnvelope<PublicProjectDetail>>(
-      `/api/public/v1/projects/${encodeURIComponent(publicId)}`
+      `/public/v1/projects/${encodeURIComponent(publicId)}`
     );
     return res.data.data;
   },
 
   async getProjectProgress(publicId: string): Promise<PublicProgress> {
     const res = await publicApiClient.get<ApiEnvelope<PublicProgress>>(
-      `/api/public/v1/projects/${encodeURIComponent(publicId)}/progress`
+      `/public/v1/projects/${encodeURIComponent(publicId)}/progress`
     );
     return res.data.data;
   },
 
   async getProjectMilestones(publicId: string): Promise<PublicMilestone[]> {
     const res = await publicApiClient.get<ApiEnvelope<PublicMilestone[]>>(
-      `/api/public/v1/projects/${encodeURIComponent(publicId)}/milestones`
+      `/public/v1/projects/${encodeURIComponent(publicId)}/milestones`
     );
     return res.data.data;
   },
 
   async getProjectTimeline(publicId: string): Promise<PublicTimelineEvent[]> {
     const res = await publicApiClient.get<ApiEnvelope<PublicTimelineEvent[]>>(
-      `/api/public/v1/projects/${encodeURIComponent(publicId)}/timeline`
+      `/public/v1/projects/${encodeURIComponent(publicId)}/timeline`
     );
     return res.data.data;
   },
@@ -90,7 +90,7 @@ export const publicVisionService = {
   async getProjectMedia(publicId: string, mediaType?: PublicMediaType): Promise<PublicMediaItem[]> {
     const params = mediaType ? { mediaType } : undefined;
     const res = await publicApiClient.get<ApiEnvelope<PublicMediaItem[]>>(
-      `/api/public/v1/projects/${encodeURIComponent(publicId)}/media`,
+      `/public/v1/projects/${encodeURIComponent(publicId)}/media`,
       { params }
     );
     return res.data.data;
@@ -98,14 +98,14 @@ export const publicVisionService = {
 
   async getProjectModels(publicId: string): Promise<PublicModelSummary[]> {
     const res = await publicApiClient.get<ApiEnvelope<PublicModelSummary[]>>(
-      `/api/public/v1/projects/${encodeURIComponent(publicId)}/models`
+      `/public/v1/projects/${encodeURIComponent(publicId)}/models`
     );
     return res.data.data;
   },
 
   async getProjectMapZones(publicId: string): Promise<PublicMapZone[]> {
     const res = await publicApiClient.get<ApiEnvelope<PublicMapZone[]>>(
-      `/api/public/v1/projects/${encodeURIComponent(publicId)}/map`
+      `/public/v1/projects/${encodeURIComponent(publicId)}/map`
     );
     return res.data.data;
   },
@@ -114,7 +114,7 @@ export const publicVisionService = {
 
   async getPublicationConfig(projectId: string): Promise<PublicPublicationConfig> {
     const res = await backendClient.get<ApiEnvelope<PublicPublicationConfig>>(
-      `/api/v1/public-publications/project/${encodeURIComponent(projectId)}`
+      `/v1/public-publications/project/${encodeURIComponent(projectId)}`
     );
     return res.data.data;
   },
@@ -136,7 +136,7 @@ export const publicVisionService = {
     }
   ): Promise<PublicPublicationConfig> {
     const res = await backendClient.put<ApiEnvelope<PublicPublicationConfig>>(
-      `/api/v1/public-publications/project/${encodeURIComponent(projectId)}`,
+      `/v1/public-publications/project/${encodeURIComponent(projectId)}`,
       payload
     );
     return res.data.data;
@@ -148,7 +148,7 @@ export const publicVisionService = {
     reason?: string
   ): Promise<PublicPublicationConfig> {
     const res = await backendClient.patch<ApiEnvelope<PublicPublicationConfig>>(
-      `/api/v1/public-publications/project/${encodeURIComponent(projectId)}/transition`,
+      `/v1/public-publications/project/${encodeURIComponent(projectId)}/transition`,
       { targetStatus, reason }
     );
     return res.data.data;
@@ -166,7 +166,7 @@ export const publicVisionService = {
     }
   ): Promise<PublicPublicationConfig> {
     const res = await backendClient.put<ApiEnvelope<PublicPublicationConfig>>(
-      `/api/v1/public-publications/project/${encodeURIComponent(projectId)}/milestones/${encodeURIComponent(milestoneId)}`,
+      `/v1/public-publications/project/${encodeURIComponent(projectId)}/milestones/${encodeURIComponent(milestoneId)}`,
       payload
     );
     return res.data.data;
@@ -184,7 +184,7 @@ export const publicVisionService = {
     }
   ): Promise<PublicPublicationConfig> {
     const res = await backendClient.post<ApiEnvelope<PublicPublicationConfig>>(
-      `/api/v1/public-publications/project/${encodeURIComponent(projectId)}/timeline`,
+      `/v1/public-publications/project/${encodeURIComponent(projectId)}/timeline`,
       payload
     );
     return res.data.data;
@@ -192,7 +192,7 @@ export const publicVisionService = {
 
   async toggleTimelineEventVisibility(eventId: string, published: boolean): Promise<PublicPublicationConfig> {
     const res = await backendClient.patch<ApiEnvelope<PublicPublicationConfig>>(
-      `/api/v1/public-publications/timeline/${encodeURIComponent(eventId)}/visibility`,
+      `/v1/public-publications/timeline/${encodeURIComponent(eventId)}/visibility`,
       null,
       { params: { published } }
     );
@@ -206,7 +206,7 @@ export const publicVisionService = {
     caption?: string
   ): Promise<PublicPublicationConfig> {
     const res = await backendClient.post<ApiEnvelope<PublicPublicationConfig>>(
-      `/api/v1/public-publications/project/${encodeURIComponent(projectId)}/media/from-evidence/${encodeURIComponent(evidenceId)}`,
+      `/v1/public-publications/project/${encodeURIComponent(projectId)}/media/from-evidence/${encodeURIComponent(evidenceId)}`,
       null,
       { params: { title, caption } }
     );
@@ -226,7 +226,7 @@ export const publicVisionService = {
     formData.append('title', title);
     formData.append('caption', caption);
     const res = await backendClient.post<ApiEnvelope<PublicPublicationConfig>>(
-      `/api/v1/public-publications/project/${encodeURIComponent(projectId)}/media/upload`,
+      `/v1/public-publications/project/${encodeURIComponent(projectId)}/media/upload`,
       formData,
       { headers: { 'Content-Type': 'multipart/form-data' } }
     );
@@ -239,7 +239,7 @@ export const publicVisionService = {
     reason?: string
   ): Promise<PublicPublicationConfig> {
     const res = await backendClient.patch<ApiEnvelope<PublicPublicationConfig>>(
-      `/api/v1/public-publications/media/${encodeURIComponent(mediaId)}/transition`,
+      `/v1/public-publications/media/${encodeURIComponent(mediaId)}/transition`,
       { targetStatus, reason }
     );
     return res.data.data;

@@ -1,5 +1,15 @@
-import React from 'react';
-import { Calendar, Building2, CheckCircle2, AlertTriangle, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { Calendar, Building2, CheckCircle2, AlertTriangle, Clock, BarChart3, List } from 'lucide-react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+} from 'recharts';
 import { CommandProjectPerformance } from '../../types/commandCenter';
 
 interface Props {
@@ -27,8 +37,18 @@ export const CommandProjectPerformancePanel: React.FC<Props> = ({
   projects,
   onOpenProject,
 }) => {
+  const [viewMode, setViewMode] = useState<'list' | 'chart'>('list');
+
+  const chartData = projects.map((p) => ({
+    code: p.projectCode,
+    name: p.projectName,
+    planned: Number(p.plannedProgressPercent.toFixed(1)),
+    actual: p.actualProgressPercent !== null ? Number(p.actualProgressPercent.toFixed(1)) : 0,
+    insufficient: p.actualProgressPercent === null,
+  }));
+
   return (
-    <section className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+    <section className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col h-full">
       <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -39,24 +59,72 @@ export const CommandProjectPerformancePanel: React.FC<Props> = ({
             Planned elapsed timeline vs. verified package completion from persisted project &amp; quality records
           </p>
         </div>
-        <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
-          {projects.length} {projects.length === 1 ? 'Project' : 'Projects'}
-        </span>
+
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-semibold transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-[#2563EB] text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <List className="w-3 h-3" />
+              Health Matrix
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('chart')}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-semibold transition-colors ${
+                viewMode === 'chart'
+                  ? 'bg-[#2563EB] text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <BarChart3 className="w-3 h-3" />
+              Variance Chart
+            </button>
+          </div>
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+            {projects.length} {projects.length === 1 ? 'Project' : 'Projects'}
+          </span>
+        </div>
       </div>
 
       {projects.length === 0 ? (
         <div className="p-8 text-center text-xs text-slate-500">
           No authorized infrastructure projects match the current filter criteria.
         </div>
+      ) : viewMode === 'chart' ? (
+        <div className="p-4 h-[360px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={chartData} margin={{ top: 10, right: 16, left: -12, bottom: 20 }}>
+              <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.25} />
+              <XAxis dataKey="code" tick={{ fontSize: 11 }} />
+              <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} />
+              <Tooltip
+                formatter={(value: any, name: any, item: any) =>
+                  item?.payload?.insufficient && name === 'Actual Verified (%)'
+                    ? ['Insufficient progress data', name]
+                    : [`${value}%`, name]
+                }
+              />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <Bar dataKey="planned" name="Planned Elapsed (%)" fill="#64748B" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="actual" name="Actual Verified (%)" fill="#2563EB" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       ) : (
         <div className="divide-y divide-slate-100 max-h-[360px] overflow-y-auto custom-scrollbar">
           {projects.map((p) => (
             <div
               key={p.projectId}
-              className="py-3.5 px-4 sm:px-5 hover:bg-slate-50/70 transition-colors flex flex-col xl:flex-row xl:items-center justify-between gap-4"
+              className="py-3.5 px-4 sm:px-5 hover:bg-slate-50/70 transition-colors flex flex-col gap-3"
             >
-              {/* Left: Identity & Vendors */}
-              <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
@@ -108,11 +176,11 @@ export const CommandProjectPerformancePanel: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* Right: Planned vs Actual Progress */}
-              <div className="w-full xl:w-[340px] shrink-0 space-y-2 bg-slate-50/80 border border-slate-200/80 rounded-xl p-3">
+              {/* Planned vs Actual Inline Progress Split */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50/80 border border-slate-200/80 rounded-xl p-2.5">
                 <div>
                   <div className="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                    <span>Planned Timeline Progress</span>
+                    <span>Planned Timeline</span>
                     <span>{p.plannedProgressPercent.toFixed(1)}%</span>
                   </div>
                   <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
@@ -125,14 +193,14 @@ export const CommandProjectPerformancePanel: React.FC<Props> = ({
 
                 <div>
                   <div className="flex justify-between text-[11px] font-semibold text-slate-800 mb-1">
-                    <span>Actual Recorded Progress</span>
+                    <span>Actual Recorded</span>
                     <span>
                       {p.actualProgressPercent !== null
                         ? `${p.actualProgressPercent.toFixed(1)}% (${p.completedAssignments}/${p.totalAssignments} pkgs)`
                         : 'Insufficient progress data'}
                     </span>
                   </div>
-                  <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                  <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${
                         p.delayed ? 'bg-amber-500' : 'bg-[#2563EB]'

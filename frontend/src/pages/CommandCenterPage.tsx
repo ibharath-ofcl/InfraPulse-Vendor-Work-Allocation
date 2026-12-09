@@ -1,33 +1,20 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  FolderKanban,
-  HardHat,
-  PlayCircle,
-  FileCheck,
-  ShieldAlert,
   RefreshCw,
-  Building,
   MapPin,
-  Sliders,
-  Landmark,
-  CheckCircle2,
   Clock,
-  Users,
-  UserCheck,
   AlertTriangle,
-  Wrench,
-  XCircle,
   Pause,
   Play,
-  LayoutGrid,
+  Radar,
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
-import { MetricCard } from '../components/dashboard/MetricCard';
-import { DashboardFilters } from '../components/dashboard/DashboardFilters';
 import { DashboardSkeleton } from '../components/dashboard/DashboardSkeleton';
 import { WorkZoneMap, MapZoneData } from '../components/maps/WorkZoneMap';
 import { CommandRoleSummaryBanner } from '../components/commandcenter/CommandRoleSummaryBanner';
+import { CommandControlBar } from '../components/commandcenter/CommandControlBar';
+import { CommandTelemetryPods } from '../components/commandcenter/CommandTelemetryPods';
 import { CommandProjectPerformancePanel } from '../components/commandcenter/CommandProjectPerformancePanel';
 import { CommandCenterAlertsPanel } from '../components/commandcenter/CommandCenterAlertsPanel';
 import { CommandVendorPerformancePanel } from '../components/commandcenter/CommandVendorPerformancePanel';
@@ -37,7 +24,8 @@ import { projectService } from '../services/projectService';
 import { vendorService } from '../services/vendorService';
 import { CommandCenterOverviewResponse } from '../types/commandCenter';
 import { DashboardFilterParams } from '../types/dashboard';
-import { CustomSelect } from '../components/common/CustomSelect';
+
+type MapLayerFilter = 'STATUS' | 'BLOCKED' | 'DELAYED' | 'ACTIVE_SITE';
 
 export const CommandCenterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -52,10 +40,10 @@ export const CommandCenterPage: React.FC = () => {
 
   const [commandData, setCommandData] = useState<CommandCenterOverviewResponse | null>(null);
   const [selectedZoneId, setSelectedZoneId] = useState<string | undefined>(undefined);
+  const [mapLayer, setMapLayer] = useState<MapLayerFilter>('STATUS');
 
   const [autoRefreshEnabled, setAutoRefreshEnabled] = useState(true);
   const [refreshIntervalSec, setRefreshIntervalSec] = useState(60);
-  const [compactKpis, setCompactKpis] = useState(false);
   const [prefsLoaded, setPrefsLoaded] = useState(false);
 
   // Load filter dropdown entities from authorized database APIs
@@ -86,7 +74,10 @@ export const CommandCenterPage: React.FC = () => {
         if (!prefsLoaded && overviewRes.preferences) {
           setAutoRefreshEnabled(overviewRes.preferences.autoRefreshEnabled);
           setRefreshIntervalSec(overviewRes.preferences.refreshIntervalSeconds || 60);
-          setCompactKpis(overviewRes.preferences.compactKpis);
+          const prefLayer = overviewRes.preferences.preferredMapLayer;
+          if (prefLayer === 'BLOCKED' || prefLayer === 'DELAYED' || prefLayer === 'ACTIVE_SITE' || prefLayer === 'STATUS') {
+            setMapLayer(prefLayer);
+          }
           setPrefsLoaded(true);
         }
 
@@ -156,13 +147,12 @@ export const CommandCenterPage: React.FC = () => {
     }
   };
 
-  const handleToggleCompactKpis = async () => {
-    const next = !compactKpis;
-    setCompactKpis(next);
+  const handleMapLayerChange = async (layer: MapLayerFilter) => {
+    setMapLayer(layer);
     try {
-      await commandCenterService.updatePreferences({ compactKpis: next });
+      await commandCenterService.updatePreferences({ preferredMapLayer: layer });
     } catch {
-      // preserve local toggle
+      // keep local filter active
     }
   };
 
@@ -190,10 +180,20 @@ export const CommandCenterPage: React.FC = () => {
     );
   };
 
+  const isFinance = user?.role === 'FINANCE_OFFICER';
+
   const mapZones: MapZoneData[] = useMemo(() => {
     if (!commandData) return [];
     return commandData.mapZones
       .filter((z) => z.latitude !== null && z.longitude !== null)
+      .filter((z) => {
+        if (mapLayer === 'BLOCKED') return z.blockedWorkCount > 0 || z.visualStatus === 'BLOCKED';
+        if (mapLayer === 'DELAYED') return z.delayedWorkCount > 0 || z.visualStatus === 'DELAYED';
+        if (mapLayer === 'ACTIVE_SITE') {
+          return isFinance ? z.pendingInspectionsCount > 0 : z.workersOnSiteCount > 0 || z.openIncidentsCount > 0;
+        }
+        return true;
+      })
       .map((z) => ({
         id: z.id,
         code: z.code,
@@ -223,7 +223,7 @@ export const CommandCenterPage: React.FC = () => {
         lat: Number(z.latitude),
         lng: Number(z.longitude),
       }));
-  }, [commandData]);
+  }, [commandData, mapLayer, isFinance]);
 
   const selectedCommandZone = useMemo(
     () => commandData?.mapZones.find((z) => z.id === selectedZoneId),
@@ -235,19 +235,15 @@ export const CommandCenterPage: React.FC = () => {
     return commandData.mapZones.map((z) => ({ id: z.id, code: z.code, name: z.name }));
   }, [commandData]);
 
-  const activeFilterCount = Object.values(filters).filter(
-    (v) => v !== undefined && v !== '' && v !== 'ALL'
-  ).length;
-
-  const isFinance = user?.role === 'FINANCE_OFFICER';
   const kpis = commandData?.kpis;
 
   return (
     <PageContainer>
-      {/* Command Center Header */}
+      {/* Tactical Command Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-200/90">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
+            <Radar className="w-5 h-5 text-[#2563EB]" />
             <h1 className="text-xl md:text-2xl font-bold text-slate-900">
               InfraPulse Command Center
             </h1>
@@ -256,11 +252,11 @@ export const CommandCenterPage: React.FC = () => {
             </span>
           </div>
           <p className="text-xs text-[#718096] mt-1 font-medium">
-            Centralized alerts, project health scoring boundaries, WorkerTrust site telemetry, and QA escalations.
+            Incident &amp; escalation triage, WorkerTrust safety posture, geospatial corridor boundaries, and contractor QA standing.
           </p>
         </div>
 
-        {/* Controlled Polling + Project Scope + Compact Toggle */}
+        {/* Controlled Periodic Polling + Quick Navigation */}
         <div className="flex items-center gap-2 flex-wrap">
           {hasPermission('VIEW_OVERVIEW') && (
             <button
@@ -300,35 +296,6 @@ export const CommandCenterPage: React.FC = () => {
             </div>
           )}
 
-          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-surface-border rounded-xl shadow-xs text-xs text-ink-primary">
-            <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <CustomSelect
-              value={filters.projectId || 'ALL'}
-              onChange={(e) => {
-                const val = e.target.value === 'ALL' ? undefined : e.target.value;
-                setFilters((prev) => ({ ...prev, projectId: val }));
-              }}
-              className="bg-transparent font-semibold focus:outline-none cursor-pointer max-w-[160px] truncate"
-            >
-              <option value="ALL">All Authorized Projects</option>
-              {projectsList.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.code} - {p.name}
-                </option>
-              ))}
-            </CustomSelect>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleToggleCompactKpis}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:text-[#2563EB] transition-colors"
-            title="Toggle KPI grid density"
-          >
-            <LayoutGrid className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{compactKpis ? 'Expanded' : 'Compact'}</span>
-          </button>
-
           <button
             type="button"
             onClick={handleRefresh}
@@ -339,17 +306,6 @@ export const CommandCenterPage: React.FC = () => {
           </button>
         </div>
       </div>
-
-      {/* 7-Dimension Command Center Filter Bar */}
-      <DashboardFilters
-        filters={filters}
-        projects={projectsList}
-        zones={zoneOptions}
-        vendors={vendorsList}
-        onApplyFilters={(next) => setFilters(next)}
-        onClearFilters={() => setFilters({})}
-        activeCount={activeFilterCount}
-      />
 
       {loadError && (
         <div
@@ -374,199 +330,100 @@ export const CommandCenterPage: React.FC = () => {
         <DashboardSkeleton />
       ) : commandData && kpis ? (
         <div className="space-y-6">
-          {/* Role-Specific Command Focus Banner */}
+          {/* Role Focus Banner */}
           <CommandRoleSummaryBanner
             roleSection={commandData.roleSection}
             onNavigate={(path) => navigate(path)}
           />
 
-          {/* 14 Database-Derived Command Center KPI Cards */}
-          <section aria-label="Operational Command Key Performance Indicators">
-            <div
-              className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 ${
-                compactKpis ? 'gap-2.5' : 'gap-4'
-              }`}
-            >
-              <MetricCard
-                title="Total Projects"
-                value={kpis.totalProjects}
-                subtitle="Authorized portfolio"
-                icon={FolderKanban}
-                accentColor="navy"
-                onClick={() => navigate('/projects')}
-              />
-              <MetricCard
-                title="Active Projects"
-                value={kpis.activeProjects}
-                subtitle="Under execution"
-                icon={PlayCircle}
-                accentColor="teal"
-                onClick={() => navigate('/projects')}
-              />
-              <MetricCard
-                title="Completed Projects"
-                value={kpis.completedProjects}
-                subtitle="Verified delivery"
-                icon={CheckCircle2}
-                accentColor="emerald"
-                onClick={() => navigate('/projects')}
-              />
-              <MetricCard
-                title="Delayed Projects"
-                value={kpis.delayedProjects}
-                subtitle="Past target schedule"
-                icon={Clock}
-                accentColor="rose"
-                alertBadge={kpis.delayedProjects > 0 ? 'DELAYED' : undefined}
-                onClick={() => navigate('/projects')}
-              />
-              <MetricCard
-                title="Total Work Zones"
-                value={kpis.totalWorkZones}
-                subtitle="Geospatial corridors"
-                icon={MapPin}
-                accentColor="blue"
-                onClick={() => navigate('/work-zones')}
-              />
-              <MetricCard
-                title="Active Vendors"
-                value={kpis.activeVendors}
-                subtitle="Qualified contractors"
-                icon={HardHat}
-                accentColor="amber"
-                onClick={() => navigate('/vendors')}
-              />
-              <MetricCard
-                title="Approved Workers"
-                value={kpis.approvedWorkers}
-                subtitle={isFinance ? 'Eligible headcount' : 'WorkerTrust cleared'}
-                icon={UserCheck}
-                accentColor="emerald"
-                onClick={() => navigate('/workertrust')}
-              />
-              <MetricCard
-                title="Workers On Site"
-                value={kpis.workersOnSite}
-                subtitle={isFinance ? 'Privacy restricted' : 'Active gate check-ins'}
-                icon={Users}
-                accentColor="teal"
-                onClick={() => !isFinance && navigate('/workertrust')}
-              />
-              <MetricCard
-                title="Pending Inspections"
-                value={kpis.pendingInspections}
-                subtitle="Awaiting QA sign-off"
-                icon={FileCheck}
-                accentColor="purple"
-                alertBadge={kpis.pendingInspections > 0 ? 'QUEUE' : undefined}
-                onClick={() => navigate('/quality-inspection')}
-              />
-              <MetricCard
-                title="Failed Inspections"
-                value={kpis.failedInspections}
-                subtitle="QA fail verdicts"
-                icon={XCircle}
-                accentColor="rose"
-                onClick={() => navigate('/human-review')}
-              />
-              <MetricCard
-                title="Blocked Assignments"
-                value={kpis.blockedAssignments}
-                subtitle="Dependency locks"
-                icon={Sliders}
-                accentColor="rose"
-                alertBadge={kpis.blockedAssignments > 0 ? 'BLOCKED' : undefined}
-                onClick={() => navigate('/work-dependencies')}
-              />
-              <MetricCard
-                title="Pending Milestones"
-                value={kpis.pendingMilestoneApprovals}
-                subtitle="Awaiting approval"
-                icon={Landmark}
-                accentColor="amber"
-                onClick={() => navigate('/milestones')}
-              />
-              <MetricCard
-                title="Open Safety Incidents"
-                value={kpis.openSafetyIncidents}
-                subtitle={isFinance ? 'Security restricted' : 'Unresolved site reports'}
-                icon={ShieldAlert}
-                accentColor="rose"
-                alertBadge={!isFinance && kpis.openSafetyIncidents > 0 ? 'OPEN' : undefined}
-                onClick={() => !isFinance && navigate('/workertrust')}
-              />
-              <MetricCard
-                title="Corrective Actions"
-                value={kpis.outstandingCorrectiveActions}
-                subtitle="Open rework items"
-                icon={Wrench}
-                accentColor="amber"
-                onClick={() => navigate('/corrective-actions')}
-              />
-            </div>
-          </section>
-
-          {/* Centralized Operational Alerts & Escalations */}
-          <CommandCenterAlertsPanel
-            alerts={commandData.alerts}
-            userRole={user?.role || 'VIEWER'}
-            onAcknowledge={handleAcknowledgeAlert}
-            onResolve={handleResolveAlert}
-            onOpenProject={(id) => navigate(`/projects/${id}`)}
+          {/* Compact Inline Command Filter Strip */}
+          <CommandControlBar
+            filters={filters}
+            projects={projectsList}
+            zones={zoneOptions}
+            vendors={vendorsList}
+            onChange={(next) => setFilters(next)}
+            onReset={() => setFilters({})}
           />
 
-          {/* Project Performance & Health Matrix */}
-          <CommandProjectPerformancePanel
-            projects={commandData.projectPerformance}
-            onOpenProject={(id) => navigate(`/projects/${id}`)}
+          {/* 4 Grouped Command Telemetry Domain Pods (Zero repetitive MetricCards) */}
+          <CommandTelemetryPods
+            kpis={kpis}
+            roleSection={commandData.roleSection}
+            isFinance={isFinance}
+            onNavigate={(path) => navigate(path)}
           />
 
-          {/* Geospatial Intelligence Overlay + Factual Contractor Quality Ledger */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-5 flex flex-col">
+          {/* Tactical Split Workbench: Geospatial Command Map (7 cols) + Alert Escalation Queue (5 cols) */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+            <div className="xl:col-span-7 flex flex-col">
               <div className="bg-white rounded-2xl p-5 border border-surface-border shadow-card flex flex-col flex-1 h-full">
-                <div className="shrink-0 flex items-center justify-between pb-3 mb-3 border-b border-surface-border">
+                <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-surface-border">
                   <div>
                     <h3 className="font-bold text-sm text-ink-primary flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-blue-600" />
+                      <MapPin className="w-4 h-4 text-[#2563EB]" />
                       Geospatial Command Overlay
                     </h3>
                     <p className="text-xs text-ink-secondary">
-                      Boundaries, delays, pending QA &amp; authorized site presence
+                      Zone boundaries, prerequisite locks, delays, and site presence telemetry
                     </p>
                   </div>
-                  {selectedCommandZone && (
-                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-navy-800 font-bold">
-                      {selectedCommandZone.code}
-                    </span>
-                  )}
+
+                  {/* Interactive Layer Filter Chips */}
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    {(
+                      [
+                        { id: 'STATUS', label: 'All Zones' },
+                        { id: 'BLOCKED', label: 'Blocked' },
+                        { id: 'DELAYED', label: 'Delayed' },
+                        { id: 'ACTIVE_SITE', label: isFinance ? 'QA Queue' : 'Site Presence' },
+                      ] as { id: MapLayerFilter; label: string }[]
+                    ).map((chip) => (
+                      <button
+                        key={chip.id}
+                        type="button"
+                        onClick={() => handleMapLayerChange(chip.id)}
+                        className={`px-2.5 py-1 rounded-lg font-semibold border transition-colors ${
+                          mapLayer === chip.id
+                            ? 'bg-[#2563EB] text-white border-[#2563EB]'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {chip.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="flex-1 min-h-[380px] flex flex-col">
+                <div className="flex-1 min-h-[400px] flex flex-col">
                   <WorkZoneMap
                     zones={mapZones}
                     selectedZoneId={selectedZoneId}
                     onSelectZone={(zone) => setSelectedZoneId(zone.id)}
+                    onResetFilters={() => handleMapLayerChange('STATUS')}
                     height="100%"
                   />
                 </div>
 
                 {selectedCommandZone && (
-                  <div className="shrink-0 mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div className="shrink-0 mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                     <div>
-                      <div className="font-bold text-ink-primary">{selectedCommandZone.name}</div>
-                      <div className="text-[11px] text-ink-muted">
-                        PIN {selectedCommandZone.pincode} — {selectedCommandZone.locality}
+                      <div className="font-bold text-ink-primary">
+                        {selectedCommandZone.name} ({selectedCommandZone.code})
                       </div>
-                      <div className="flex flex-wrap gap-2 mt-1.5 text-[11px]">
-                        <span>Vendors: {selectedCommandZone.assignedVendors.join(', ') || 'Unassigned'}</span>
-                        {!isFinance && <span>Workers On Site: {selectedCommandZone.workersOnSiteCount}</span>}
-                        <span>QA Queue: {selectedCommandZone.pendingInspectionsCount}</span>
+                      <div className="text-[11px] text-ink-muted">
+                        PIN {selectedCommandZone.pincode} — Vendors:{' '}
+                        {selectedCommandZone.assignedVendors.join(', ') || 'Unassigned'}
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
+                      {!isFinance && (
+                        <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                          On Site: {selectedCommandZone.workersOnSiteCount}
+                        </span>
+                      )}
                       <span
-                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                           selectedCommandZone.visualStatus === 'BLOCKED'
                             ? 'bg-rose-50 text-rose-700 border border-rose-200'
                             : selectedCommandZone.visualStatus === 'DELAYED'
@@ -589,7 +446,27 @@ export const CommandCenterPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="xl:col-span-5">
+              <CommandCenterAlertsPanel
+                alerts={commandData.alerts}
+                userRole={user?.role || 'VIEWER'}
+                onAcknowledge={handleAcknowledgeAlert}
+                onResolve={handleResolveAlert}
+                onOpenProject={(id) => navigate(`/projects/${id}`)}
+              />
+            </div>
+          </div>
+
+          {/* Executive Intelligence Pair: Project Performance & Health Matrix + Contractor QA Ledger */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+            <div className="xl:col-span-6">
+              <CommandProjectPerformancePanel
+                projects={commandData.projectPerformance}
+                onOpenProject={(id) => navigate(`/projects/${id}`)}
+              />
+            </div>
+
+            <div className="xl:col-span-6">
               <CommandVendorPerformancePanel
                 vendors={commandData.vendorPerformance}
                 onOpenVendor={(vendorId) => navigate(`/vendors/${vendorId}`)}

@@ -33,50 +33,50 @@ export const CommandVendorPerformancePanel: React.FC<Props> = ({
           No contractor metrics match the current scope.
         </div>
       ) : (
-        <div className="overflow-x-auto overflow-y-auto max-h-[440px] custom-scrollbar">
+        <div className="overflow-x-auto overflow-y-auto max-h-[360px] custom-scrollbar">
           <table className="w-full text-left border-collapse text-xs">
             <thead className="sticky top-0 z-10 bg-slate-50">
               <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-600">
-                <th className="py-2.5 px-4">Vendor</th>
-                <th className="py-2.5 px-3 text-right">Assigned</th>
-                <th className="py-2.5 px-3 text-right">Completed</th>
-                <th className="py-2.5 px-3 text-right">On-Time</th>
-                <th className="py-2.5 px-3 text-right">QA Pass / Fail</th>
-                <th className="py-2.5 px-3 text-right">Repeated Defects</th>
-                <th className="py-2.5 px-3 text-right">CA Open / Closed</th>
-                <th className="py-2.5 px-3 text-right">Pending</th>
+                <th className="py-2 pl-3 pr-1.5">Vendor</th>
+                <th className="py-2 px-1.5 text-right">Asgn</th>
+                <th className="py-2 px-1.5 text-right">Done</th>
+                <th className="py-2 px-1.5 text-right">On-Time</th>
+                <th className="py-2 px-1.5 text-right">QA P/F</th>
+                <th className="py-2 px-1.5 text-right">Defects</th>
+                <th className="py-2 px-1.5 text-right">CA O/C</th>
+                <th className="py-2 pl-1.5 pr-3 text-right">Pend</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {vendors.map((v) => (
                 <tr key={v.vendorId} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-3 px-4">
+                  <td className="py-2.5 pl-3 pr-1.5">
                     <button
                       type="button"
                       onClick={() => onOpenVendor(v.vendorId)}
-                      className="font-bold text-slate-900 hover:text-[#2563EB] text-left block"
+                      className="font-bold text-slate-900 hover:text-[#2563EB] text-left block leading-snug"
                     >
                       {v.companyName}
                     </button>
                     <span className="text-[11px] font-mono text-slate-500">
-                      {v.vendorCode} — {v.activeWorkZones} active zones
+                      {v.vendorCode} — {v.activeWorkZones} zones
                     </span>
                   </td>
-                  <td className="py-3 px-3 text-right font-semibold text-slate-800">{v.assignedWork}</td>
-                  <td className="py-3 px-3 text-right font-semibold text-emerald-700">{v.completedWork}</td>
-                  <td className="py-3 px-3 text-right font-semibold text-blue-700">{v.onTimeCompleted}</td>
-                  <td className="py-3 px-3 text-right font-semibold">
+                  <td className="py-2.5 px-1.5 text-right font-semibold text-slate-800">{v.assignedWork}</td>
+                  <td className="py-2.5 px-1.5 text-right font-semibold text-emerald-700">{v.completedWork}</td>
+                  <td className="py-2.5 px-1.5 text-right font-semibold text-blue-700">{v.onTimeCompleted}</td>
+                  <td className="py-2.5 px-1.5 text-right font-semibold whitespace-nowrap">
                     <span className="text-emerald-700">{v.passedInspections}</span>
-                    <span className="text-slate-400 mx-1">/</span>
+                    <span className="text-slate-400 mx-0.5">/</span>
                     <span className="text-rose-700">{v.failedInspections}</span>
                   </td>
-                  <td className="py-3 px-3 text-right font-semibold text-amber-700">{v.repeatedDefects}</td>
-                  <td className="py-3 px-3 text-right font-semibold">
+                  <td className="py-2.5 px-1.5 text-right font-semibold text-amber-700">{v.repeatedDefects}</td>
+                  <td className="py-2.5 px-1.5 text-right font-semibold whitespace-nowrap">
                     <span className="text-amber-700">{v.openCorrectiveActions}</span>
-                    <span className="text-slate-400 mx-1">/</span>
+                    <span className="text-slate-400 mx-0.5">/</span>
                     <span className="text-slate-600">{v.closedCorrectiveActions}</span>
                   </td>
-                  <td className="py-3 px-3 text-right font-semibold text-slate-700">{v.pendingWork}</td>
+                  <td className="py-2.5 pl-1.5 pr-3 text-right font-semibold text-slate-700">{v.pendingWork}</td>
                 </tr>
               ))}
             </tbody>

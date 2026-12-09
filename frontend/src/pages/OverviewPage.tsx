@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FolderKanban,
@@ -9,7 +9,6 @@ import {
   Award,
   RefreshCw,
   Building,
-  MapPin,
   Sliders,
   Landmark,
   Radar,
@@ -24,7 +23,6 @@ import { VendorWorkloadTable } from '../components/dashboard/VendorWorkloadTable
 import { RecentActivityTimeline } from '../components/dashboard/RecentActivityTimeline';
 import { DashboardFilters } from '../components/dashboard/DashboardFilters';
 import { DashboardSkeleton } from '../components/dashboard/DashboardSkeleton';
-import { WorkZoneMap, MapZoneData } from '../components/maps/WorkZoneMap';
 import { useAuth } from '../auth/useAuth';
 import { dashboardService } from '../services/dashboardService';
 import { projectService } from '../services/projectService';
@@ -269,24 +267,6 @@ export const OverviewPage: React.FC = () => {
     }
   };
 
-  const mapZones: MapZoneData[] = useMemo(() => {
-    return workZones
-      .filter((z) => z.centerLatitude !== null && z.centerLongitude !== null)
-      .map((z) => ({
-        id: z.workZoneId,
-        code: z.zoneCode,
-        name: z.zoneName,
-        pinCode: z.pincode,
-        projectName: z.projectName,
-        status: z.operationalStatus,
-        activeWork: z.activeWork,
-        blockedWork: z.blockedWork,
-        completedWork: z.completedWork,
-        lat: Number(z.centerLatitude),
-        lng: Number(z.centerLongitude),
-      }));
-  }, [workZones]);
-
   const activeFilterCount = Object.values(filters).filter(
     (v) => v !== undefined && v !== '' && v !== 'ALL'
   ).length;
@@ -521,81 +501,20 @@ export const OverviewPage: React.FC = () => {
             />
           </div>
 
-          {/* Spatial Operational Map + Work-Zone Table */}
+          {/* Work-Zone Deployment Table + Recent Activity Timeline */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-5 flex flex-col">
-              <div className="bg-white rounded-2xl p-5 border border-surface-border shadow-card flex flex-col flex-1 h-full">
-                <div className="shrink-0 flex items-center justify-between pb-3 mb-3 border-b border-surface-border">
-                  <div>
-                    <h3 className="font-bold text-sm text-ink-primary flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-blue-600" />
-                      Spatial Operational Work-Zone Grid
-                    </h3>
-                    <p className="text-xs text-ink-secondary">
-                      Leaflet GIS mapping with persisted coordinates
-                    </p>
-                  </div>
-                  {selectedZone && (
-                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-navy-800 font-bold">
-                      {selectedZone.zoneCode}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex-1 min-h-[420px] flex flex-col">
-                  <WorkZoneMap
-                    zones={mapZones}
-                    selectedZoneId={selectedZone?.workZoneId}
-                    onSelectZone={(zone) => {
-                      const match = workZones.find((z) => z.workZoneId === zone.id);
-                      if (match) setSelectedZone(match);
-                    }}
-                    height="100%"
-                  />
-                </div>
-
-                {selectedZone && (
-                  <div className="shrink-0 mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-                    <div>
-                      <div className="font-bold text-ink-primary">{selectedZone.zoneName}</div>
-                      <div className="text-[11px] text-ink-muted">
-                        PIN {selectedZone.pincode} — {selectedZone.locality}
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
-                          selectedZone.operationalStatus === 'BLOCKED'
-                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                            : selectedZone.operationalStatus === 'ACTIVE'
-                            ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                            : 'bg-slate-100 text-slate-700'
-                        }`}
-                      >
-                        {selectedZone.operationalStatus}
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
             <div className="lg:col-span-7">
               <WorkZoneTable
                 workZones={workZones}
                 selectedZoneId={selectedZone?.workZoneId}
-                onSelectZone={(zone) => setSelectedZone(zone)}
+                onSelectZone={(zone) => {
+                  setSelectedZone(zone);
+                  navigate('/work-zones');
+                }}
               />
             </div>
-          </div>
 
-          {/* Vendor Capacity & Operational Workload + Recent Activity Timeline */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-6">
-              <VendorWorkloadTable vendors={vendorsWorkload} />
-            </div>
-
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-5">
               <RecentActivityTimeline
                 events={recentEvents}
                 totalElements={recentTotal}
@@ -604,6 +523,11 @@ export const OverviewPage: React.FC = () => {
                 isLoadingMore={isLoadingMoreActivity}
               />
             </div>
+          </div>
+
+          {/* Vendor Capacity & Operational Workload */}
+          <div>
+            <VendorWorkloadTable vendors={vendorsWorkload} />
           </div>
         </div>
       )}

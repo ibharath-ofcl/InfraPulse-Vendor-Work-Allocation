@@ -102,7 +102,7 @@ export const CommandCenterAlertsPanel: React.FC<Props> = ({
   const openCount = alerts.filter((a) => a.status !== 'RESOLVED').length;
 
   return (
-    <section className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+    <section className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col h-full">
       <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -158,7 +158,7 @@ export const CommandCenterAlertsPanel: React.FC<Props> = ({
           No operational alerts match the selected filter view.
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 max-h-[360px] overflow-y-auto custom-scrollbar">
+        <div className="divide-y divide-slate-100 max-h-[430px] overflow-y-auto custom-scrollbar flex-1">
           {visibleAlerts.map((alert) => {
             const isExpanded = expandedId === alert.id;
             const busy = submittingId === alert.id;

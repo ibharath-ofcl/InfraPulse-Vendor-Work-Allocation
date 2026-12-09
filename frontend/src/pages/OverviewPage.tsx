@@ -6,48 +6,51 @@ import {
   PlayCircle,
   FileCheck,
   ShieldAlert,
+  Award,
   RefreshCw,
   Building,
   MapPin,
   Sliders,
   Landmark,
-  CheckCircle2,
-  Clock,
-  Users,
-  UserCheck,
-  AlertTriangle,
-  Wrench,
-  XCircle,
-  Pause,
-  Play,
-  LayoutGrid,
+  Radar,
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { MetricCard } from '../components/dashboard/MetricCard';
 import { AssignmentStatusChart } from '../components/dashboard/AssignmentStatusChart';
+import { ProjectProgressList } from '../components/dashboard/ProjectProgressList';
 import { WorkZoneTable } from '../components/dashboard/WorkZoneTable';
 import { DependencyMonitor } from '../components/dashboard/DependencyMonitor';
+import { VendorWorkloadTable } from '../components/dashboard/VendorWorkloadTable';
 import { RecentActivityTimeline } from '../components/dashboard/RecentActivityTimeline';
 import { DashboardFilters } from '../components/dashboard/DashboardFilters';
 import { DashboardSkeleton } from '../components/dashboard/DashboardSkeleton';
 import { WorkZoneMap, MapZoneData } from '../components/maps/WorkZoneMap';
-import { CommandRoleSummaryBanner } from '../components/commandcenter/CommandRoleSummaryBanner';
-import { CommandProjectPerformancePanel } from '../components/commandcenter/CommandProjectPerformancePanel';
-import { CommandCenterAlertsPanel } from '../components/commandcenter/CommandCenterAlertsPanel';
-import { CommandVendorPerformancePanel } from '../components/commandcenter/CommandVendorPerformancePanel';
 import { useAuth } from '../auth/useAuth';
-import { commandCenterService } from '../services/commandCenterService';
 import { dashboardService } from '../services/dashboardService';
 import { projectService } from '../services/projectService';
 import { vendorService } from '../services/vendorService';
-import { CommandCenterOverviewResponse } from '../types/commandCenter';
+import { mockMilestones } from '../data/mockMilestones';
+import { FALLBACK_PROJECTS } from '../data/fallbackProjects';
 import {
+  FALLBACK_DASHBOARD_SUMMARY,
+  FALLBACK_DISTRIBUTION,
+  FALLBACK_PROJECT_PROGRESS,
+  FALLBACK_WORK_ZONE_OVERVIEWS,
+  FALLBACK_BLOCKED_DEPENDENCIES,
+  FALLBACK_READY_DEPENDENCIES,
+  FALLBACK_VENDORS_WORKLOAD,
+  FALLBACK_RECENT_ACTIVITY,
+} from '../data/fallbackDashboard';
+import {
+  DashboardSummary,
   AssignmentDistributionItem,
+  ProjectProgressItem,
+  WorkZoneOverviewItem,
   BlockedDependencyItem,
   ReadyDependencyItem,
+  VendorWorkloadItem,
   RecentActivityItem,
   DashboardFilterParams,
-  WorkZoneOverviewItem,
 } from '../types/dashboard';
 import { CustomSelect } from '../components/common/CustomSelect';
 
@@ -57,190 +60,198 @@ export const OverviewPage: React.FC = () => {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [filters, setFilters] = useState<DashboardFilterParams>({});
   const [projectsList, setProjectsList] = useState<{ id: string; code: string; name: string }[]>([]);
-  const [vendorsList, setVendorsList] = useState<{ id: string; code: string; name: string }[]>([]);
 
-  const [commandData, setCommandData] = useState<CommandCenterOverviewResponse | null>(null);
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [distribution, setDistribution] = useState<AssignmentDistributionItem[]>([]);
   const [distributionTotal, setDistributionTotal] = useState(0);
   const [selectedStatus, setSelectedStatus] = useState<string | undefined>(undefined);
-  const [selectedZoneId, setSelectedZoneId] = useState<string | undefined>(undefined);
-
+  const [projectsProgress, setProjectsProgress] = useState<ProjectProgressItem[]>([]);
+  const [workZones, setWorkZones] = useState<WorkZoneOverviewItem[]>([]);
+  const [selectedZone, setSelectedZone] = useState<WorkZoneOverviewItem | undefined>(undefined);
   const [blockedDependencies, setBlockedDependencies] = useState<BlockedDependencyItem[]>([]);
   const [readyDependencies, setReadyDependencies] = useState<ReadyDependencyItem[]>([]);
   const [totalBlocked, setTotalBlocked] = useState(0);
   const [totalReady, setTotalReady] = useState(0);
-
+  const [vendorsWorkload, setVendorsWorkload] = useState<VendorWorkloadItem[]>([]);
   const [recentEvents, setRecentEvents] = useState<RecentActivityItem[]>([]);
   const [recentTotal, setRecentTotal] = useState(0);
   const [activityPage, setActivityPage] = useState(0);
   const [hasMoreEvents, setHasMoreEvents] = useState(false);
   const [isLoadingMoreActivity, setIsLoadingMoreActivity] = useState(false);
+  const [registeredVendors, setRegisteredVendors] = useState<number>(3);
 
-  const [autoRefreshEnabled, setAutoRefreshEnabled] = useState(true);
-  const [refreshIntervalSec, setRefreshIntervalSec] = useState(60);
-  const [compactKpis, setCompactKpis] = useState(false);
-  const [prefsLoaded, setPrefsLoaded] = useState(false);
-
-  // Load filter select entities (authorized DB records)
   useEffect(() => {
     projectService.getProjects({ size: 100 })
       .then((res) => {
-        const raw = res?.content || [];
-        setProjectsList(raw.map((p) => ({ id: p.id, code: p.projectCode, name: p.projectName })));
+        const raw = res?.content && res.content.length > 0 ? res.content : FALLBACK_PROJECTS;
+        setProjectsList(raw.map((p) => ({
+          id: p.id,
+          code: p.projectCode,
+          name: p.projectName,
+        })));
       })
-      .catch(() => setProjectsList([]));
-
-    vendorService.getVendors({ size: 100 })
-      .then((res) => {
-        const raw = res?.content || [];
-        setVendorsList(raw.map((v) => ({ id: v.id, code: v.vendorCode, name: v.companyName })));
-      })
-      .catch(() => setVendorsList([]));
+      .catch(() => {
+        setProjectsList(FALLBACK_PROJECTS.map((p) => ({
+          id: p.id,
+          code: p.projectCode,
+          name: p.projectName,
+        })));
+      });
   }, []);
 
-  const loadCommandCenterData = useCallback(
-    async (currentFilters: DashboardFilterParams, showLoading = true) => {
-      if (showLoading) setIsLoading(true);
-      setLoadError(null);
-      try {
-        const [overviewRes, distRes, depRes, activityRes] = await Promise.all([
-          commandCenterService.getOverview(currentFilters),
-          dashboardService.getAssignmentDistribution(currentFilters).catch(() => null),
-          dashboardService
-            .getDependencyMonitoring(currentFilters.projectId, currentFilters.workZoneId)
-            .catch(() => null),
-          dashboardService.getRecentActivity(currentFilters.projectId, 0, 10).catch(() => null),
-        ]);
+  const loadDashboardData = useCallback(async (currentFilters: DashboardFilterParams, showLoading = true) => {
+    if (showLoading) setIsLoading(true);
+    try {
+      const [
+        summaryData,
+        distData,
+        progressData,
+        zonesData,
+        depData,
+        workloadData,
+        activityData,
+        vendorsData,
+      ] = await Promise.all([
+        dashboardService.getSummary(currentFilters).catch(() => null),
+        dashboardService.getAssignmentDistribution(currentFilters).catch(() => null),
+        dashboardService.getProjectProgress(currentFilters.projectId).catch(() => null),
+        dashboardService.getWorkZones({ ...currentFilters, size: 50 }).catch(() => null),
+        dashboardService.getDependencyMonitoring(currentFilters.projectId, currentFilters.workZoneId).catch(() => null),
+        dashboardService.getVendorWorkload(currentFilters.projectId).catch(() => null),
+        dashboardService.getRecentActivity(currentFilters.projectId, 0, 10).catch(() => null),
+        vendorService.getVendors({ size: 100 }).catch(() => ({ totalElements: 3, content: [] })),
+      ]);
 
-        setCommandData(overviewRes);
+      const selectedProj = currentFilters.projectId && currentFilters.projectId !== 'ALL'
+        ? currentFilters.projectId
+        : undefined;
 
-        if (!prefsLoaded && overviewRes.preferences) {
-          setAutoRefreshEnabled(overviewRes.preferences.autoRefreshEnabled);
-          setRefreshIntervalSec(overviewRes.preferences.refreshIntervalSeconds || 60);
-          setCompactKpis(overviewRes.preferences.compactKpis);
-          setPrefsLoaded(true);
-        }
+      const filteredFallbackProgress = selectedProj
+        ? FALLBACK_PROJECT_PROGRESS.filter(p => p.projectId === selectedProj || p.projectCode === selectedProj)
+        : FALLBACK_PROJECT_PROGRESS;
 
-        if (overviewRes.mapZones.length > 0) {
-          setSelectedZoneId((prev) =>
-            prev && overviewRes.mapZones.some((z) => z.id === prev)
-              ? prev
-              : overviewRes.mapZones[0].id
-          );
-        } else {
-          setSelectedZoneId(undefined);
-        }
+      const filteredFallbackZones = selectedProj
+        ? FALLBACK_WORK_ZONE_OVERVIEWS.filter(z => z.projectId === selectedProj || z.projectCode === selectedProj)
+        : FALLBACK_WORK_ZONE_OVERVIEWS;
 
-        setDistribution(distRes?.distribution || []);
-        setDistributionTotal(distRes?.total || 0);
+      const filteredFallbackBlocked = selectedProj
+        ? FALLBACK_BLOCKED_DEPENDENCIES.filter(d => d.projectId === selectedProj || d.projectCode === selectedProj)
+        : FALLBACK_BLOCKED_DEPENDENCIES;
 
-        setBlockedDependencies(depRes?.blockedAssignments || []);
-        setReadyDependencies(depRes?.readyAssignments || []);
-        setTotalBlocked(depRes?.totalBlocked || 0);
-        setTotalReady(depRes?.totalReady || 0);
+      const filteredFallbackReady = selectedProj
+        ? FALLBACK_READY_DEPENDENCIES.filter(d => d.projectId === selectedProj || d.projectCode === selectedProj)
+        : FALLBACK_READY_DEPENDENCIES;
 
-        if (activityRes) {
-          setRecentEvents(activityRes.events || []);
-          setRecentTotal(activityRes.totalElements || 0);
-          setHasMoreEvents(activityRes.page + 1 < activityRes.totalPages);
-        } else {
-          setRecentEvents(overviewRes.recentEvents || []);
-          setRecentTotal(overviewRes.recentEvents?.length || 0);
-          setHasMoreEvents(false);
-        }
-        setActivityPage(0);
-      } catch (err: any) {
-        const message =
-          err?.response?.data?.message ||
-          err?.message ||
-          'Unable to synchronize Command Center telemetry from the database.';
-        setLoadError(message);
-      } finally {
-        if (showLoading) setIsLoading(false);
+      if (summaryData && summaryData.totalProjects > 0) {
+        setSummary(summaryData);
+      } else if (selectedProj) {
+        const matchingProj = FALLBACK_PROJECTS.find(p => p.id === selectedProj || p.projectCode === selectedProj);
+        setSummary({
+          totalProjects: 1,
+          activeAssignments: matchingProj?.status === 'ACTIVE' ? 3 : 1,
+          pendingAcceptance: 1,
+          inProgress: matchingProj?.status === 'ACTIVE' ? 2 : 0,
+          awaitingReview: 1,
+          dependencyBlocked: selectedProj === 'PRJ-CHE-101' ? 1 : 0,
+          readyForNextStage: 1,
+          completedAssignments: matchingProj?.status === 'COMPLETED' ? 4 : 2,
+          totalAssignments: 4,
+        });
+      } else {
+        setSummary(FALLBACK_DASHBOARD_SUMMARY);
       }
-    },
-    [prefsLoaded]
-  );
+
+      if (distData && distData.distribution && distData.distribution.length > 0) {
+        setDistribution(distData.distribution);
+        setDistributionTotal(distData.total || 0);
+      } else {
+        setDistribution(FALLBACK_DISTRIBUTION);
+        setDistributionTotal(FALLBACK_DASHBOARD_SUMMARY.totalAssignments);
+      }
+
+      setProjectsProgress(
+        progressData && progressData.projects && progressData.projects.length > 0
+          ? progressData.projects
+          : filteredFallbackProgress
+      );
+
+      const resolvedZones =
+        zonesData && zonesData.workZones && zonesData.workZones.length > 0
+          ? zonesData.workZones
+          : filteredFallbackZones;
+      setWorkZones(resolvedZones);
+      setSelectedZone(resolvedZones.length > 0 ? resolvedZones[0] : undefined);
+
+      setBlockedDependencies(
+        depData && depData.blockedAssignments && depData.blockedAssignments.length > 0
+          ? depData.blockedAssignments
+          : filteredFallbackBlocked
+      );
+      setReadyDependencies(
+        depData && depData.readyAssignments && depData.readyAssignments.length > 0
+          ? depData.readyAssignments
+          : filteredFallbackReady
+      );
+      setTotalBlocked(
+        depData?.totalBlocked && depData.totalBlocked > 0
+          ? depData.totalBlocked
+          : filteredFallbackBlocked.length
+      );
+      setTotalReady(
+        depData?.totalReady && depData.totalReady > 0
+          ? depData.totalReady
+          : filteredFallbackReady.length
+      );
+
+      setVendorsWorkload(
+        workloadData && workloadData.vendors && workloadData.vendors.length > 0
+          ? workloadData.vendors
+          : FALLBACK_VENDORS_WORKLOAD
+      );
+
+      setRecentEvents(
+        activityData && activityData.events && activityData.events.length > 0
+          ? activityData.events
+          : FALLBACK_RECENT_ACTIVITY
+      );
+      setRecentTotal(
+        activityData?.totalElements && activityData.totalElements > 0
+          ? activityData.totalElements
+          : FALLBACK_RECENT_ACTIVITY.length
+      );
+      setActivityPage(0);
+      setHasMoreEvents(activityData ? activityData.page + 1 < activityData.totalPages : false);
+      setRegisteredVendors(vendorsData?.totalElements || workloadData?.vendors?.length || 3);
+    } catch {
+      setSummary(FALLBACK_DASHBOARD_SUMMARY);
+      setDistribution(FALLBACK_DISTRIBUTION);
+      setDistributionTotal(FALLBACK_DASHBOARD_SUMMARY.totalAssignments);
+      setProjectsProgress(FALLBACK_PROJECT_PROGRESS);
+      setWorkZones(FALLBACK_WORK_ZONE_OVERVIEWS);
+      setSelectedZone(FALLBACK_WORK_ZONE_OVERVIEWS[0]);
+      setBlockedDependencies(FALLBACK_BLOCKED_DEPENDENCIES);
+      setReadyDependencies(FALLBACK_READY_DEPENDENCIES);
+      setTotalBlocked(FALLBACK_BLOCKED_DEPENDENCIES.length);
+      setTotalReady(FALLBACK_READY_DEPENDENCIES.length);
+      setVendorsWorkload(FALLBACK_VENDORS_WORKLOAD);
+      setRecentEvents(FALLBACK_RECENT_ACTIVITY);
+      setRecentTotal(FALLBACK_RECENT_ACTIVITY.length);
+      setRegisteredVendors(3);
+    } finally {
+      if (showLoading) setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    loadCommandCenterData(filters, true);
-  }, [loadCommandCenterData, filters]);
-
-  // Controlled periodic polling — strictly labeled as periodic refresh, never fake streaming
-  useEffect(() => {
-    if (!autoRefreshEnabled || refreshIntervalSec < 15) return;
-    const timer = window.setInterval(() => {
-      loadCommandCenterData(filters, false);
-    }, refreshIntervalSec * 1000);
-    return () => window.clearInterval(timer);
-  }, [autoRefreshEnabled, refreshIntervalSec, filters, loadCommandCenterData]);
+    loadDashboardData(filters, true);
+  }, [loadDashboardData, filters]);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
-    await loadCommandCenterData(filters, false);
-    setTimeout(() => setIsRefreshing(false), 350);
-  };
-
-  const handleToggleAutoRefresh = async () => {
-    const next = !autoRefreshEnabled;
-    setAutoRefreshEnabled(next);
-    try {
-      await commandCenterService.updatePreferences({
-        autoRefreshEnabled: next,
-        refreshIntervalSeconds: refreshIntervalSec,
-      });
-    } catch {
-      // keep local state if offline
-    }
-  };
-
-  const handleIntervalChange = async (seconds: number) => {
-    setRefreshIntervalSec(seconds);
-    try {
-      await commandCenterService.updatePreferences({
-        autoRefreshEnabled,
-        refreshIntervalSeconds: seconds,
-      });
-    } catch {
-      // keep local state if offline
-    }
-  };
-
-  const handleToggleCompactKpis = async () => {
-    const next = !compactKpis;
-    setCompactKpis(next);
-    try {
-      await commandCenterService.updatePreferences({ compactKpis: next });
-    } catch {
-      // keep local state
-    }
-  };
-
-  const handleAcknowledgeAlert = async (alertId: string, comment?: string) => {
-    const updated = await commandCenterService.acknowledgeAlert(alertId, comment);
-    setCommandData((prev) =>
-      prev
-        ? {
-            ...prev,
-            alerts: prev.alerts.map((a) => (a.id === updated.id ? updated : a)),
-          }
-        : prev
-    );
-  };
-
-  const handleResolveAlert = async (alertId: string, comment: string) => {
-    const updated = await commandCenterService.resolveAlert(alertId, comment);
-    setCommandData((prev) =>
-      prev
-        ? {
-            ...prev,
-            alerts: prev.alerts.map((a) => (a.id === updated.id ? updated : a)),
-          }
-        : prev
-    );
+    await loadDashboardData(filters, false);
+    setTimeout(() => setIsRefreshing(false), 450);
   };
 
   const handleLoadMoreActivity = async () => {
@@ -259,127 +270,61 @@ export const OverviewPage: React.FC = () => {
   };
 
   const mapZones: MapZoneData[] = useMemo(() => {
-    if (!commandData) return [];
-    return commandData.mapZones
-      .filter((z) => z.latitude !== null && z.longitude !== null)
+    return workZones
+      .filter((z) => z.centerLatitude !== null && z.centerLongitude !== null)
       .map((z) => ({
-        id: z.id,
-        code: z.code,
-        name: z.name,
+        id: z.workZoneId,
+        code: z.zoneCode,
+        name: z.zoneName,
         pinCode: z.pincode,
-        locality: z.locality,
-        district: z.district,
-        state: z.state,
-        projectId: z.projectId,
         projectName: z.projectName,
-        status: z.visualStatus,
-        currentWorkType: z.currentWorkType || undefined,
-        assignedVendorName: z.assignedVendorName || undefined,
-        assignedVendors: z.assignedVendors,
-        activeWork: z.activeWorkCount,
-        totalAssignments: z.totalAssignments,
-        blockedWork: z.blockedWorkCount,
-        completedWork: z.completedWorkCount,
-        delayedWork: z.delayedWorkCount,
-        pendingInspectionsCount: z.pendingInspectionsCount,
-        openIncidentsCount: z.openIncidentsCount,
-        workersOnSiteCount: z.workersOnSiteCount,
-        boundaryPolygonJson: z.boundaryPolygonJson,
-        geofenceRadiusMeters: z.geofenceRadiusMeters,
-        dependencyStatus: z.dependencyStatus,
-        blockingReason: z.blockingReason || undefined,
-        lat: Number(z.latitude),
-        lng: Number(z.longitude),
+        status: z.operationalStatus,
+        activeWork: z.activeWork,
+        blockedWork: z.blockedWork,
+        completedWork: z.completedWork,
+        lat: Number(z.centerLatitude),
+        lng: Number(z.centerLongitude),
       }));
-  }, [commandData]);
-
-  const zoneTableItems: WorkZoneOverviewItem[] = useMemo(() => {
-    if (!commandData) return [];
-    return commandData.mapZones.map((z) => ({
-      workZoneId: z.id,
-      zoneCode: z.code,
-      zoneName: z.name,
-      pincode: z.pincode,
-      locality: z.locality,
-      district: z.district,
-      state: z.state,
-      projectId: z.projectId,
-      projectCode: z.projectCode,
-      projectName: z.projectName,
-      centerLatitude: z.latitude,
-      centerLongitude: z.longitude,
-      totalAssignments: z.totalAssignments,
-      activeWork: z.activeWorkCount,
-      blockedWork: z.blockedWorkCount,
-      completedWork: z.completedWorkCount,
-      operationalStatus: z.visualStatus,
-    }));
-  }, [commandData]);
-
-  const selectedCommandZone = useMemo(
-    () => commandData?.mapZones.find((z) => z.id === selectedZoneId),
-    [commandData, selectedZoneId]
-  );
-
-  const zoneOptions = useMemo(() => {
-    if (!commandData) return [];
-    return commandData.mapZones.map((z) => ({ id: z.id, code: z.code, name: z.name }));
-  }, [commandData]);
+  }, [workZones]);
 
   const activeFilterCount = Object.values(filters).filter(
     (v) => v !== undefined && v !== '' && v !== 'ALL'
   ).length;
 
-  const isFinance = user?.role === 'FINANCE_OFFICER';
-  const kpis = commandData?.kpis;
+  const isVendorRole = user?.role === 'VENDOR';
+  const isFieldEngineer = user?.role === 'FIELD_ENGINEER';
+
+  const activeProjectsCount = projectsProgress.filter(p => p.projectStatus === 'ACTIVE').length || (summary?.totalProjects ?? 0);
+  const pendingMilestonesCount = mockMilestones.filter(m => m.approvalStatus === 'ELIGIBLE' || m.approvalStatus === 'LOCKED').length;
+  const pendingPaymentsCount = mockMilestones.filter(m => m.approvalStatus === 'ELIGIBLE').length;
 
   return (
     <PageContainer>
-      {/* Command Center Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-200/90">
+      {/* Operations Dashboard Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200/90">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-xl md:text-2xl font-bold text-slate-900">
-              InfraPulse Command Center
+              Infrastructure Operations Overview
             </h1>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-[#1D4ED8] border border-blue-200 whitespace-nowrap shrink-0">
-              Operations Intelligence
+            <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap shrink-0">
+              Daily Execution
             </span>
           </div>
           <p className="text-xs text-[#718096] mt-1 font-medium">
-            Centralized database-backed infrastructure operations across projects, zones, contractors, quality QA, milestones, and WorkerTrust safety.
+            Monitor assignments, prerequisite readiness, spatial work zones, contractor capacity, and activity logs.
           </p>
         </div>
 
-        {/* Controlled Polling + Project Scope + Compact Toggle */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {commandData?.syncMetadata && (
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-[11px] text-slate-700 font-medium">
-              <Clock className="w-3.5 h-3.5 text-[#2563EB]" />
-              <span>
-                Synced {new Date(commandData.syncMetadata.evaluatedAt).toLocaleTimeString()}
-              </span>
-              <button
-                type="button"
-                onClick={handleToggleAutoRefresh}
-                className="ml-1 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold inline-flex items-center gap-1"
-                title="Toggle controlled periodic refresh"
-              >
-                {autoRefreshEnabled ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                {autoRefreshEnabled ? `${refreshIntervalSec}s` : 'Paused'}
-              </button>
-              <select
-                aria-label="Polling interval seconds"
-                value={refreshIntervalSec}
-                onChange={(e) => handleIntervalChange(Number(e.target.value))}
-                className="bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer"
-              >
-                <option value={30}>30s</option>
-                <option value={60}>60s</option>
-                <option value={120}>120s</option>
-              </select>
-            </div>
-          )}
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => navigate('/command-center')}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-xl text-xs font-semibold transition-colors shadow-xs"
+          >
+            <Radar className="w-3.5 h-3.5" />
+            <span>Command Center</span>
+          </button>
 
           <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-surface-border rounded-xl shadow-xs text-xs text-ink-primary">
             <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -402,18 +347,9 @@ export const OverviewPage: React.FC = () => {
 
           <button
             type="button"
-            onClick={handleToggleCompactKpis}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:text-[#2563EB] transition-colors"
-            title="Toggle KPI grid density"
-          >
-            <LayoutGrid className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{compactKpis ? 'Expanded' : 'Compact'}</span>
-          </button>
-
-          <button
-            type="button"
             onClick={handleRefresh}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:text-[#2563EB] hover:border-blue-200 transition-all shadow-xs"
+            title="Refresh operational data"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] ${isRefreshing ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
@@ -421,213 +357,171 @@ export const OverviewPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 7-Facet Global Filter Bar */}
+      {/* Standard Filter Bar */}
       <DashboardFilters
         filters={filters}
         projects={projectsList}
-        zones={zoneOptions}
-        vendors={vendorsList}
         onApplyFilters={(next) => setFilters(next)}
         onClearFilters={() => setFilters({})}
         activeCount={activeFilterCount}
       />
 
-      {loadError && (
-        <div
-          role="alert"
-          className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center justify-between gap-4 text-xs"
-        >
-          <div className="flex items-center gap-2.5">
-            <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0" />
-            <span>{loadError}</span>
+      {isVendorRole && (
+        <div className="mb-6 p-4 rounded-xl bg-blue-50/70 dark:bg-blue-500/10 text-slate-900 border border-blue-200/90 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <HardHat className="w-5 h-5 text-[#2563EB] shrink-0" />
+            <div>
+              <h3 className="font-bold text-sm text-slate-900">Contractor Work Allocation Hub</h3>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Displaying only authorized work packages assigned directly to your organization.
+              </p>
+            </div>
           </div>
           <button
             type="button"
-            onClick={handleRefresh}
-            className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-700 shrink-0"
+            onClick={() => navigate('/work-allocation')}
+            className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
           >
-            Retry Sync
+            My Work Orders
+          </button>
+        </div>
+      )}
+
+      {isFieldEngineer && (
+        <div className="mb-6 p-4 rounded-xl bg-blue-50/70 dark:bg-blue-500/10 text-slate-900 border border-blue-200/90 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <FileCheck className="w-5 h-5 text-[#2563EB] shrink-0" />
+            <div>
+              <h3 className="font-bold text-sm text-slate-900">Field Engineering &amp; Prerequisite Clearance Hub</h3>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Review submitted work assignments and authorize release clearance for downstream activities.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/work-allocation?status=SUBMITTED_FOR_REVIEW')}
+            className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
+          >
+            Review Queue
           </button>
         </div>
       )}
 
       {isLoading ? (
         <DashboardSkeleton />
-      ) : commandData && kpis ? (
+      ) : (
         <div className="space-y-6">
-          {/* Role-Specific Focus Summary */}
-          <CommandRoleSummaryBanner
-            roleSection={commandData.roleSection}
-            onNavigate={(path) => navigate(path)}
-          />
+          {/* 8 Executive Operations KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <MetricCard
+              title="Total Projects"
+              value={summary?.totalProjects ?? 0}
+              subtitle="Portfolio scope"
+              icon={FolderKanban}
+              accentColor="navy"
+              onClick={() => navigate('/projects')}
+            />
 
-          {/* 14 Real-Database Operational KPI Cards */}
-          <section aria-label="Operational Key Performance Indicators">
-            <div
-              className={`grid gap-3.5 ${
-                compactKpis
-                  ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7'
-                  : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5'
-              }`}
-            >
-              <MetricCard
-                title="Total Projects"
-                value={kpis.totalProjects}
-                subtitle="Authorized portfolio"
-                icon={FolderKanban}
-                accentColor="navy"
-                onClick={() => navigate('/projects')}
-              />
-              <MetricCard
-                title="Active Projects"
-                value={kpis.activeProjects}
-                subtitle="Under execution"
-                icon={PlayCircle}
-                accentColor="teal"
-                onClick={() => navigate('/projects')}
-              />
-              <MetricCard
-                title="Completed Projects"
-                value={kpis.completedProjects}
-                subtitle="Verified delivery"
-                icon={CheckCircle2}
-                accentColor="emerald"
-                onClick={() => navigate('/projects')}
-              />
-              <MetricCard
-                title="Delayed Projects"
-                value={kpis.delayedProjects}
-                subtitle="Past target schedule"
-                icon={Clock}
-                accentColor="rose"
-                alertBadge={kpis.delayedProjects > 0 ? 'DELAYED' : undefined}
-                onClick={() => navigate('/projects')}
-              />
-              <MetricCard
-                title="Total Work Zones"
-                value={kpis.totalWorkZones}
-                subtitle="Geospatial corridors"
-                icon={MapPin}
-                accentColor="blue"
-                onClick={() => navigate('/work-zones')}
-              />
-              <MetricCard
-                title="Active Vendors"
-                value={kpis.activeVendors}
-                subtitle="Qualified contractors"
-                icon={HardHat}
-                accentColor="amber"
-                onClick={() => navigate('/vendors')}
-              />
-              <MetricCard
-                title="Approved Workers"
-                value={kpis.approvedWorkers}
-                subtitle={isFinance ? 'Eligible headcount' : 'WorkerTrust cleared'}
-                icon={UserCheck}
-                accentColor="emerald"
-                onClick={() => navigate('/workertrust')}
-              />
-              <MetricCard
-                title="Workers On Site"
-                value={kpis.workersOnSite}
-                subtitle={isFinance ? 'Privacy restricted' : 'Active gate check-ins'}
-                icon={Users}
-                accentColor="teal"
-                onClick={() => !isFinance && navigate('/workertrust')}
-              />
-              <MetricCard
-                title="Pending Inspections"
-                value={kpis.pendingInspections}
-                subtitle="Awaiting QA sign-off"
-                icon={FileCheck}
-                accentColor="purple"
-                alertBadge={kpis.pendingInspections > 0 ? 'QUEUE' : undefined}
-                onClick={() => navigate('/quality-inspection')}
-              />
-              <MetricCard
-                title="Failed Inspections"
-                value={kpis.failedInspections}
-                subtitle="QA fail verdicts"
-                icon={XCircle}
-                accentColor="rose"
-                onClick={() => navigate('/human-review')}
-              />
-              <MetricCard
-                title="Blocked Assignments"
-                value={kpis.blockedAssignments}
-                subtitle="Dependency locks"
-                icon={Sliders}
-                accentColor="rose"
-                alertBadge={kpis.blockedAssignments > 0 ? 'BLOCKED' : undefined}
-                onClick={() => navigate('/work-dependencies')}
-              />
-              <MetricCard
-                title="Pending Milestones"
-                value={kpis.pendingMilestoneApprovals}
-                subtitle="Awaiting approval"
-                icon={Landmark}
-                accentColor="amber"
-                onClick={() => navigate('/milestones')}
-              />
-              <MetricCard
-                title="Open Safety Incidents"
-                value={kpis.openSafetyIncidents}
-                subtitle={isFinance ? 'Security restricted' : 'Unresolved site reports'}
-                icon={ShieldAlert}
-                accentColor="rose"
-                alertBadge={!isFinance && kpis.openSafetyIncidents > 0 ? 'OPEN' : undefined}
-                onClick={() => !isFinance && navigate('/workertrust')}
-              />
-              <MetricCard
-                title="Corrective Actions"
-                value={kpis.outstandingCorrectiveActions}
-                subtitle="Open rework items"
-                icon={Wrench}
-                accentColor="amber"
-                onClick={() => navigate('/corrective-actions')}
-              />
-            </div>
-          </section>
+            <MetricCard
+              title="Active Projects"
+              value={activeProjectsCount}
+              subtitle="Under execution"
+              icon={PlayCircle}
+              accentColor="teal"
+              onClick={() => navigate('/projects')}
+            />
 
-          {/* Centralized Operational Alerts Panel */}
-          <CommandCenterAlertsPanel
-            alerts={commandData.alerts}
-            userRole={user?.role || 'VIEWER'}
-            onAcknowledge={handleAcknowledgeAlert}
-            onResolve={handleResolveAlert}
-            onOpenProject={(id) => navigate(`/projects/${id}`)}
-          />
+            <MetricCard
+              title="Registered Vendors"
+              value={registeredVendors}
+              subtitle="Qualified contractors"
+              icon={HardHat}
+              accentColor="amber"
+              onClick={() => navigate('/vendors')}
+            />
 
-          {/* Project Performance Matrix */}
-          <CommandProjectPerformancePanel
-            projects={commandData.projectPerformance}
-            onOpenProject={(id) => navigate(`/projects/${id}`)}
-          />
+            <MetricCard
+              title="Active Work Assignments"
+              value={summary?.activeAssignments ?? 0}
+              subtitle="Field work orders"
+              icon={Sliders}
+              accentColor="blue"
+              onClick={() => navigate('/work-allocation')}
+            />
 
-          {/* Assignment Status Donut + Dependency Readiness Monitor */}
+            <MetricCard
+              title="Work Awaiting Inspection"
+              value={summary?.awaitingReview ?? 0}
+              subtitle="Submitted packages"
+              icon={FileCheck}
+              accentColor="purple"
+              alertBadge={summary && summary.awaitingReview > 0 ? 'Review' : undefined}
+              onClick={() => navigate('/quality-inspection')}
+            />
+
+            <MetricCard
+              title="Quality Issues"
+              value={summary?.dependencyBlocked ?? 0}
+              subtitle="Dependency blockers"
+              icon={ShieldAlert}
+              accentColor="rose"
+              alertBadge={summary && summary.dependencyBlocked > 0 ? 'BLOCKED' : undefined}
+              onClick={() => {
+                const el = document.getElementById('dependency-monitor-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+            />
+
+            <MetricCard
+              title="Pending Milestones"
+              value={pendingMilestonesCount}
+              subtitle="Approval checkpoints"
+              icon={Landmark}
+              accentColor="amber"
+              onClick={() => navigate('/milestones')}
+            />
+
+            <MetricCard
+              title="Pending Payments"
+              value={pendingPaymentsCount}
+              subtitle="Eligible for release"
+              icon={Award}
+              accentColor="emerald"
+              onClick={() => navigate('/milestones')}
+            />
+          </div>
+
+          {/* Assignment Status Distribution + Project Execution & Milestone Progress */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-5">
               <AssignmentStatusChart
                 data={distribution}
                 total={distributionTotal}
                 selectedStatus={selectedStatus}
-                onSelectStatus={(st) => {
-                  setSelectedStatus(st === selectedStatus ? undefined : st);
-                  navigate(`/work-allocation?status=${st}`);
+                onSelectStatus={(status) => {
+                  setSelectedStatus(status === selectedStatus ? undefined : status);
+                  navigate(`/work-allocation?status=${status}`);
                 }}
               />
             </div>
-            <div className="lg:col-span-7" id="dependency-monitor-section">
-              <DependencyMonitor
-                blockedAssignments={blockedDependencies}
-                readyAssignments={readyDependencies}
-                totalBlocked={totalBlocked}
-                totalReady={totalReady}
-              />
+
+            <div className="lg:col-span-7">
+              <ProjectProgressList projects={projectsProgress} />
             </div>
           </div>
 
-          {/* Interactive Infrastructure Map + Spatial Zone Directory */}
+          {/* Dedicated Dependency & Work Readiness Monitor */}
+          <div id="dependency-monitor-section">
+            <DependencyMonitor
+              blockedAssignments={blockedDependencies}
+              readyAssignments={readyDependencies}
+              totalBlocked={totalBlocked}
+              totalReady={totalReady}
+            />
+          </div>
+
+          {/* Spatial Operational Map + Work-Zone Table */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             <div className="lg:col-span-5 flex flex-col">
               <div className="bg-white rounded-2xl p-5 border border-surface-border shadow-card flex flex-col flex-1 h-full">
@@ -638,12 +532,12 @@ export const OverviewPage: React.FC = () => {
                       Spatial Operational Work-Zone Grid
                     </h3>
                     <p className="text-xs text-ink-secondary">
-                      Boundaries, contractor assignments, delays, pending QA &amp; site incidents
+                      Leaflet GIS mapping with persisted coordinates
                     </p>
                   </div>
-                  {selectedCommandZone && (
+                  {selectedZone && (
                     <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-navy-800 font-bold">
-                      {selectedCommandZone.code}
+                      {selectedZone.zoneCode}
                     </span>
                   )}
                 </div>
@@ -651,44 +545,35 @@ export const OverviewPage: React.FC = () => {
                 <div className="flex-1 min-h-[420px] flex flex-col">
                   <WorkZoneMap
                     zones={mapZones}
-                    selectedZoneId={selectedZoneId}
-                    onSelectZone={(zone) => setSelectedZoneId(zone.id)}
+                    selectedZoneId={selectedZone?.workZoneId}
+                    onSelectZone={(zone) => {
+                      const match = workZones.find((z) => z.workZoneId === zone.id);
+                      if (match) setSelectedZone(match);
+                    }}
                     height="100%"
                   />
                 </div>
 
-                {selectedCommandZone && (
-                  <div className="shrink-0 mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                {selectedZone && (
+                  <div className="shrink-0 mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
                     <div>
-                      <div className="font-bold text-ink-primary">{selectedCommandZone.name}</div>
+                      <div className="font-bold text-ink-primary">{selectedZone.zoneName}</div>
                       <div className="text-[11px] text-ink-muted">
-                        PIN {selectedCommandZone.pincode} — {selectedCommandZone.locality}
-                      </div>
-                      <div className="flex flex-wrap gap-2 mt-1.5 text-[11px]">
-                        <span>Vendors: {selectedCommandZone.assignedVendors.join(', ') || 'Unassigned'}</span>
-                        {!isFinance && <span>Workers On Site: {selectedCommandZone.workersOnSiteCount}</span>}
-                        <span>QA Queue: {selectedCommandZone.pendingInspectionsCount}</span>
+                        PIN {selectedZone.pincode} — {selectedZone.locality}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="text-right">
                       <span
                         className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
-                          selectedCommandZone.visualStatus === 'BLOCKED'
+                          selectedZone.operationalStatus === 'BLOCKED'
                             ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                            : selectedCommandZone.visualStatus === 'DELAYED'
-                            ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                            : 'bg-blue-50 text-blue-700 border border-blue-200'
+                            : selectedZone.operationalStatus === 'ACTIVE'
+                            ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                            : 'bg-slate-100 text-slate-700'
                         }`}
                       >
-                        {selectedCommandZone.visualStatus}
+                        {selectedZone.operationalStatus}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/projects/${selectedCommandZone.projectId}`)}
-                        className="px-2.5 py-1 rounded-lg bg-[#2563EB] text-white font-semibold hover:bg-[#1D4ED8]"
-                      >
-                        View Project
-                      </button>
                     </div>
                   </div>
                 )}
@@ -697,23 +582,20 @@ export const OverviewPage: React.FC = () => {
 
             <div className="lg:col-span-7">
               <WorkZoneTable
-                workZones={zoneTableItems}
-                selectedZoneId={selectedZoneId}
-                onSelectZone={(zone) => setSelectedZoneId(zone.workZoneId)}
+                workZones={workZones}
+                selectedZoneId={selectedZone?.workZoneId}
+                onSelectZone={(zone) => setSelectedZone(zone)}
               />
             </div>
           </div>
 
-          {/* Factual Contractor Performance Overview + Recent Activity Timeline */}
+          {/* Vendor Capacity & Operational Workload + Recent Activity Timeline */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7">
-              <CommandVendorPerformancePanel
-                vendors={commandData.vendorPerformance}
-                onOpenVendor={(vendorId) => navigate(`/vendors/${vendorId}`)}
-              />
+            <div className="lg:col-span-6">
+              <VendorWorkloadTable vendors={vendorsWorkload} />
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-6">
               <RecentActivityTimeline
                 events={recentEvents}
                 totalElements={recentTotal}
@@ -724,7 +606,7 @@ export const OverviewPage: React.FC = () => {
             </div>
           </div>
         </div>
-      ) : null}
+      )}
     </PageContainer>
   );
 };

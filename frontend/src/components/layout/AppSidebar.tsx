@@ -7,6 +7,7 @@ import {
   Sliders, 
   HardHat, 
   ShieldCheck, 
+  Radar,
   Camera, 
   Landmark, 
   BarChart3, 
@@ -67,9 +68,9 @@ const directNavItems: NavItemDef[] = [
   {
     label: 'Command Center',
     path: '/command-center',
-    icon: ShieldCheck,
-    iconColor: 'text-blue-600 dark:text-blue-400',
-    requiredPermission: 'WORK_ASSIGNMENT_ACCEPT',
+    icon: Radar,
+    iconColor: 'text-teal-600 dark:text-teal-400',
+    requiredPermission: 'VIEW_PROJECTS',
   },
   {
     label: 'Projects Portfolio',

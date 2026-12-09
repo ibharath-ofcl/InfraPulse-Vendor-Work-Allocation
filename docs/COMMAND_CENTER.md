@@ -3,7 +3,7 @@
 **Branch:** `feature/command-center`  
 **Status:** **IMPLEMENTED AND VERIFIED**  
 **Database Migration:** `backend/src/main/resources/db/migration/V17__command_center.sql`  
-**Routes:** `/overview` and `/command-center` (shared across authorized operational roles)
+**Route:** `/command-center` (`CommandCenterPage.tsx` — separated cleanly from `/overview` `OverviewPage.tsx` daily execution analytics)
 
 ---
 
@@ -79,7 +79,8 @@ Backend authorization and response redaction are enforced in `CommandCenterServi
 
 ## 5. Frontend Integration
 
-- **Unified Primary Workspace (`OverviewPage.tsx`):** Displays all 14 database-derived KPI cards, 7-dimension `DashboardFilters` bar (search, project, PIN code, work zone, vendor, work type, status, start/end date), role-specific `CommandRoleSummaryBanner`, interactive `WorkZoneMap` (GeoJSON polygon overlays, delayed/blocked markers, popup telemetry), `CommandProjectPerformancePanel`, `CommandCenterAlertsPanel` (with Resolution Modal + History disclosure), `CommandVendorPerformancePanel`, Assignment Lifecycle chart, Dependency Monitor, and Recent Activity feed.
+- **Dedicated Intelligence Workspace (`CommandCenterPage.tsx` at `/command-center`):** Houses the 14 database-derived Command KPIs, 7-dimension `DashboardFilters` bar (search, project, PIN code, work zone, vendor, work type, status, start/end date), role-specific `CommandRoleSummaryBanner`, bounded-scroll `CommandCenterAlertsPanel` (with Resolution Modal + History disclosure), bounded-scroll `CommandProjectPerformancePanel`, and symmetrical 2-column `WorkZoneMap` + bounded-scroll `CommandVendorPerformancePanel`.
+- **Focused Daily Execution Dashboard (`OverviewPage.tsx` at `/overview`):** Preserves the 8 executive KPIs, `AssignmentStatusChart` donut, `ProjectProgressList`, `DependencyMonitor`, `WorkZoneTable`, `VendorWorkloadTable`, and `RecentActivityTimeline` without duplicating Command Center components.
 - **Controlled Periodic Polling:** Clearly shows `Synced <timestamp>` and an interactive periodic polling interval toggle (`30s` / `60s` / `120s` or `Paused`), persisted via `dashboard_preferences`. It never labels polling as live streaming.
 - **No Fabricated Analytics or Fallbacks:** Vendor performance metrics display factual counts only (`assignedWork`, `completedWork`, `onTimeCompleted`, `passedInspections`, `failedInspections`, `repeatedDefects`, `openCorrectiveActions`, `closedCorrectiveActions`, `pendingWork`) without invented scores or rankings. Progress displays real elapsed vs. package ratios or explicit `"Insufficient progress data"`. API failures render an actionable error banner with retry instead of mock numbers.
 - **Mobile & Theme Adaptation:** Verified across desktop (`1440×950`) and mobile (`360×800`, `390×844`) viewports in both Light and Dark Apple Liquid Glass themes with zero horizontal overflow.

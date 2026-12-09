@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { OverviewPage } from '../pages/OverviewPage';
+import { CommandCenterPage } from '../pages/CommandCenterPage';
 import { ProjectsPage } from '../pages/ProjectsPage';
 import { ProjectDetailPage } from '../pages/ProjectDetailPage';
 import { WorkZonesPage } from '../pages/WorkZonesPage';
@@ -85,7 +86,7 @@ export const AppRoutes: React.FC = () => {
             path="command-center" 
             element={
               <RoleGuard allowedRoles={['PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER', 'FINANCE_OFFICER']}>
-                <OverviewPage />
+                <CommandCenterPage />
               </RoleGuard>
             } 
           />

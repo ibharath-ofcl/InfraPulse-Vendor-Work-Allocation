@@ -89,7 +89,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
 
   const getPageTitle = (path: string) => {
     switch (path) {
-      case '/overview': return 'Command Center';
+      case '/overview': return 'Operations Dashboard';
       case '/command-center': return 'Command Center';
       case '/projects': return 'Project Portfolio';
       case '/work-zones': return 'Geographical Work Zones';

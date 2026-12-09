@@ -33,7 +33,7 @@ export const CommandVendorPerformancePanel: React.FC<Props> = ({
           No contractor metrics match the current scope.
         </div>
       ) : (
-        <div className="overflow-x-auto overflow-y-auto max-h-[380px] custom-scrollbar">
+        <div className="overflow-x-auto overflow-y-auto max-h-[440px] custom-scrollbar">
           <table className="w-full text-left border-collapse text-xs">
             <thead className="sticky top-0 z-10 bg-slate-50">
               <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-600">

@@ -90,6 +90,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   const getPageTitle = (path: string) => {
     switch (path) {
       case '/overview': return 'Command Center';
+      case '/command-center': return 'Command Center';
       case '/projects': return 'Project Portfolio';
       case '/work-zones': return 'Geographical Work Zones';
       case '/work-allocation': return 'Vendor Work Allocation';
@@ -126,9 +127,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
 
   return (
     <header className="sticky top-0 z-40 w-full px-3 sm:px-5 lg:px-6 pt-3 bg-transparent pointer-events-none">
-      <div className="pointer-events-auto w-full min-h-[76px] liquid-glass-panel rounded-[22px] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 lg:gap-5">
+      <div className="pointer-events-auto w-full min-h-[68px] sm:min-h-[76px] liquid-glass-panel rounded-[22px] px-2.5 sm:px-5 py-2 flex items-center justify-between gap-2 sm:gap-3 lg:gap-5">
         {/* Left: Mobile Drawer Button & Crisp Institutional Brand Identity */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onOpenMobile}
@@ -162,7 +163,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
         {/* Right: Stacked Two-Row Utility / Welcome / Telemetry + Signature Red Pill Log Out */}
         <div className="flex flex-col items-end justify-center gap-1 shrink-0">
           {/* Top Row: Compact Controls + Welcome! Name + Rounded Red Log Out Pill */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Quick Search Trigger */}
             <button
               type="button"
@@ -343,7 +344,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
               title="Sign out of active operator session"
             >
               <LogOut className="w-3.5 h-3.5" />

@@ -37,6 +37,7 @@ import { UnauthorizedPage } from '../pages/UnauthorizedPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProtectedRoute } from '../auth/ProtectedRoute';
 import { PermissionGuard } from '../auth/PermissionGuard';
+import { RoleGuard } from '../auth/RoleGuard';
 import { useAuth } from '../auth/useAuth';
 
 export const AppRoutes: React.FC = () => {
@@ -71,13 +72,21 @@ export const AppRoutes: React.FC = () => {
         <Route element={<DashboardLayout />}>
           <Route index element={<Navigate to="/overview" replace />} />
 
-          {/* Overview */}
+          {/* Overview & Command Center */}
           <Route 
             path="overview" 
             element={
               <PermissionGuard requiredPermission="VIEW_OVERVIEW">
                 <OverviewPage />
               </PermissionGuard>
+            } 
+          />
+          <Route 
+            path="command-center" 
+            element={
+              <RoleGuard allowedRoles={['PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER', 'FINANCE_OFFICER']}>
+                <OverviewPage />
+              </RoleGuard>
             } 
           />
 

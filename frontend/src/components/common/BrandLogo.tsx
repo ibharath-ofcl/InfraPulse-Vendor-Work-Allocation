@@ -18,7 +18,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const iconDimensions = {
     xs: 'w-6 h-6',
     sm: 'w-8 h-8',
-    md: 'w-10 h-10',
+    md: 'w-8 h-8 sm:w-10 sm:h-10',
     lg: 'w-12 h-12',
     xl: 'w-16 h-16',
   }[size];
@@ -26,7 +26,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const titleSizes = {
     xs: 'text-xs',
     sm: 'text-sm',
-    md: 'text-base',
+    md: 'text-sm sm:text-base',
     lg: 'text-xl',
     xl: 'text-2xl',
   }[size];
@@ -34,7 +34,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const isDark = theme === 'dark';
 
   return (
-    <div className={`inline-flex items-center gap-3 ${className}`}>
+    <div className={`inline-flex items-center gap-2 sm:gap-3 ${className}`}>
       {/* Infrastructure Vector Shield & Pulse Emblem */}
       <div className={`${iconDimensions} relative shrink-0 flex items-center justify-center`}>
         <svg
@@ -106,7 +106,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           </div>
           {showTagline && (
             <span
-              className={`text-[11px] font-medium mt-0.5 ${
+              className={`hidden sm:block text-[11px] font-medium mt-0.5 ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}
             >

@@ -65,6 +65,13 @@ const directNavItems: NavItemDef[] = [
     requiredPermission: 'VIEW_OVERVIEW',
   },
   {
+    label: 'Command Center',
+    path: '/command-center',
+    icon: ShieldCheck,
+    iconColor: 'text-blue-600 dark:text-blue-400',
+    requiredPermission: 'WORK_ASSIGNMENT_ACCEPT',
+  },
+  {
     label: 'Projects Portfolio',
     path: '/projects',
     icon: FolderKanban,

@@ -126,7 +126,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
 
   return (
     <header className="sticky top-0 z-40 w-full px-3 sm:px-5 lg:px-6 pt-3 bg-transparent pointer-events-none">
-      <div className="pointer-events-auto w-full min-h-[76px] bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_rgba(15,23,42,0.06)] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 lg:gap-5">
+      <div className="pointer-events-auto w-full min-h-[76px] liquid-glass-panel rounded-[22px] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 lg:gap-5">
         {/* Left: Mobile Drawer Button & Crisp Institutional Brand Identity */}
         <div className="flex items-center gap-2.5 shrink-0">
           <button
@@ -149,7 +149,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
 
         {/* Center: Clean Solid Cobalt Command Banner */}
         <div className="hidden md:flex flex-1 min-w-0 justify-center">
-          <div className="w-full h-[52px] px-5 lg:px-8 rounded-xl bg-[#1D4ED8] border border-blue-500/40 flex flex-col items-center justify-center text-center">
+          <div className="w-full h-[52px] px-5 lg:px-8 rounded-2xl bg-[#1D4ED8]/[0.94] backdrop-blur-md border border-blue-400/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_14px_rgba(29,78,216,0.28)] flex flex-col items-center justify-center text-center">
             <span className="text-white font-bold text-sm lg:text-[15px] leading-tight truncate max-w-full">
               InfraPulse Management System
             </span>
@@ -167,7 +167,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
             <button
               type="button"
               onClick={() => setSearchModalOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1 text-[11px] text-slate-600 hover:text-[#2563EB] bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 rounded-lg transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1 text-[11px] text-slate-700 dark:text-slate-200 hover:text-[#2563EB] bg-white/55 dark:bg-white/10 hover:bg-white/80 dark:hover:bg-white/15 border border-white/65 dark:border-white/15 hover:border-blue-300 rounded-lg transition-colors"
               title="Quick Search (Cmd+K)"
               aria-label="Open global search"
             >
@@ -182,7 +182,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
               <button
                 type="button"
                 onClick={() => setProjectDropdownOpen(!projectDropdownOpen)}
-                className="flex items-center gap-1.5 px-2 py-1 text-[11.5px] text-slate-700 bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 rounded-lg transition-colors max-w-[145px] xl:max-w-[175px]"
+                className="flex items-center gap-1.5 px-2 py-1 text-[11.5px] text-slate-800 dark:text-slate-100 bg-white/55 dark:bg-white/10 hover:bg-white/80 dark:hover:bg-white/15 border border-white/65 dark:border-white/15 hover:border-blue-300 rounded-lg transition-colors max-w-[145px] xl:max-w-[175px]"
                 title="Filter by Project Scope"
               >
                 <Layers className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />

@@ -662,3 +662,90 @@ html.dark .hover\:text-purple-800:hover {
   .caption-4 { @apply text-xs font-medium leading-4; }
   .caption-5 { @apply text-xs font-normal leading-4; }
 }
+
+/* ============================================================================
+   Apple Liquid Glass Shell & Workspace Cards
+   Preserves clean architectural backdrop visibility with high-contrast legibility
+   ============================================================================ */
+.liquid-glass-panel {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(244, 248, 255, 0.66) 100%
+  );
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28),
+    0 12px 36px rgba(10, 26, 62, 0.14);
+}
+
+:where(html.dark) .liquid-glass-panel {
+  background: linear-gradient(
+    155deg,
+    rgba(15, 24, 46, 0.72) 0%,
+    rgba(9, 16, 33, 0.58) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 16px 44px rgba(0, 0, 0, 0.44);
+}
+
+.liquid-glass-workspace {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.80) 0%,
+    rgba(245, 249, 255, 0.36) 200px,
+    rgba(238, 245, 255, 0.16) 100%
+  );
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.68),
+    0 14px 44px rgba(10, 26, 62, 0.11);
+}
+
+/* Keep unwrapped top subtitles sharp against Light-mode cobalt backdrops */
+:where(html:not(.dark) .liquid-glass-workspace) p.text-slate-500,
+:where(html:not(.dark) .liquid-glass-workspace) p.text-slate-600 {
+  color: #334155;
+}
+
+:where(html.dark) .liquid-glass-workspace {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 16, 36, 0.62) 0%,
+    rgba(7, 14, 32, 0.34) 210px,
+    rgba(5, 11, 26, 0.22) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 48px rgba(0, 0, 0, 0.46);
+}
+
+/* Soft refractive Apple Liquid Glass cards inside the workspace while keeping form fields, menus & modals opaque */
+:where(.liquid-glass-workspace)
+  .bg-white:not(input):not(select):not(textarea):not(button):not(a):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not([role="tooltip"]):not(.leaflet-container):not(.leaflet-container *) {
+  background-color: rgba(255, 255, 255, 0.76);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 6px 24px rgba(15, 23, 42, 0.06);
+}
+
+:where(html.dark .liquid-glass-workspace)
+  .bg-white:not(input):not(select):not(textarea):not(button):not(a):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not([role="tooltip"]):not(.leaflet-container):not(.leaflet-container *) {
+  background-color: rgba(15, 23, 42, 0.68);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 8px 28px rgba(0, 0, 0, 0.32);
+}

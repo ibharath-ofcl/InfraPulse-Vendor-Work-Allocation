@@ -1,6 +1,10 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { DashboardLayout } from '../layouts/DashboardLayout';
+import { PublicVisionLayout } from '../layouts/PublicVisionLayout';
+import { PublicLandingPage } from '../pages/public/PublicLandingPage';
+import { PublicDirectoryPage } from '../pages/public/PublicDirectoryPage';
+import { PublicProjectDetailPage } from '../pages/public/PublicProjectDetailPage';
 import { OverviewPage } from '../pages/OverviewPage';
 import { CommandCenterPage } from '../pages/CommandCenterPage';
 import { ProjectsPage } from '../pages/ProjectsPage';
@@ -67,6 +71,13 @@ export const AppRoutes: React.FC = () => {
         } 
       />
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
+
+      {/* Public Transparency Mode (InfraPulse Public Vision - Unauthenticated Read-Only Portal) */}
+      <Route path="/public" element={<PublicVisionLayout />}>
+        <Route index element={<PublicLandingPage />} />
+        <Route path="projects" element={<PublicDirectoryPage />} />
+        <Route path="projects/:publicId" element={<PublicProjectDetailPage />} />
+      </Route>
 
       {/* Protected Routes */}
       <Route element={<ProtectedRoute />}>

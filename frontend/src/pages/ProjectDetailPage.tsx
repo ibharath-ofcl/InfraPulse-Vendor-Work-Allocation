@@ -36,6 +36,7 @@ import { workZoneService } from '../services/workZoneService';
 import { WorkZoneItem } from '../types/workZone';
 import { FALLBACK_WORK_ZONES } from '../data/fallbackWorkZones';
 import { CustomSelect } from '../components/common/CustomSelect';
+import { ProjectPublicVisionPanel } from '../components/publicvision/ProjectPublicVisionPanel';
 
 export const ProjectDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -653,6 +654,12 @@ export const ProjectDetailPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {canManage && project && (
+        <div className="mt-6">
+          <ProjectPublicVisionPanel projectId={project.id} canManage={canManage} />
+        </div>
+      )}
 
       {/* MODAL: Update Status */}
       <Modal

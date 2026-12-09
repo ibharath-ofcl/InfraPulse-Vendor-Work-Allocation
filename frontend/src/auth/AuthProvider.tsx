@@ -54,6 +54,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           }
         }
 
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/public')) {
+        setUser(null);
+        setPermissions([]);
+        return false;
+      }
+
       // Default seed operator
       setUser(DEFAULT_FIELD_OPERATOR);
       setPermissions(rolePermissionsMap.FIELD_ENGINEER);

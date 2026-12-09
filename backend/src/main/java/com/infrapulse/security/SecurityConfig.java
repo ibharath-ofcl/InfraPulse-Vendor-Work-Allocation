@@ -1,5 +1,6 @@
 package com.infrapulse.security;
 
+import com.infrapulse.modules.publicvision.filter.PublicRateLimitFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,15 +21,18 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final PublicRateLimitFilter publicRateLimitFilter;
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
     private final RestAccessDeniedHandler accessDeniedHandler;
 
     public SecurityConfig(
         JwtAuthenticationFilter jwtAuthenticationFilter,
+        PublicRateLimitFilter publicRateLimitFilter,
         RestAuthenticationEntryPoint authenticationEntryPoint,
         RestAccessDeniedHandler accessDeniedHandler
     ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.publicRateLimitFilter = publicRateLimitFilter;
         this.authenticationEntryPoint = authenticationEntryPoint;
         this.accessDeniedHandler = accessDeniedHandler;
     }
@@ -65,6 +69,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/auth/refresh").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
 
+                // InfraPulse Public Vision read-only public API endpoints (strictly rate-limited, no auth required)
+                .requestMatchers(HttpMethod.GET, "/api/public/v1/**").permitAll()
+
                 // Admin-only user management endpoints
                 .requestMatchers("/api/users/**").hasAuthority("MANAGE_USERS")
 
@@ -76,6 +83,7 @@ public class SecurityConfig {
 
                 .anyRequest().permitAll()
             )
+            .addFilterBefore(publicRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

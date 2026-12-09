@@ -29,6 +29,7 @@ import { ReportsPage } from '../pages/ReportsPage';
 import { AuditTrailPage } from '../pages/AuditTrailPage';
 import { WorkerTrustDashboardPage } from '../pages/workertrust/WorkerTrustDashboardPage';
 import { IntelligenceSuitePage } from '../pages/intelligence/IntelligenceSuitePage';
+import { NanoStudioPage } from '../pages/NanoStudioPage';
 import { UserManagementPage } from '../pages/UserManagementPage';
 import { ProfilePage } from '../pages/ProfilePage';
 import { LoginPage } from '../pages/LoginPage';
@@ -206,6 +207,12 @@ export const AppRoutes: React.FC = () => {
                 <IntelligenceSuitePage />
               </PermissionGuard>
             } 
+          />
+
+          {/* Nano Banana Visual Studio */}
+          <Route
+            path="nano-studio"
+            element={<NanoStudioPage />}
           />
 
           {/* Quality Inspection */}

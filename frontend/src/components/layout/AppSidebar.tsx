@@ -22,6 +22,7 @@ import {
   FileSpreadsheet,
   User,
   Cpu,
+  Image as ImageIcon,
   Compass,
   Award,
   FileText,
@@ -104,6 +105,12 @@ const directNavItems: NavItemDef[] = [
     icon: Cpu,
     iconColor: 'text-sky-600 dark:text-sky-400',
     requiredPermission: 'VIEW_PROJECTS',
+  },
+  {
+    label: 'Nano Visual Studio',
+    path: '/nano-studio',
+    icon: ImageIcon,
+    iconColor: 'text-violet-600 dark:text-violet-400',
   },
   {
     label: 'WorkerTrust Safety',

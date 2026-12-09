@@ -106,6 +106,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
       case '/reports': return 'Enterprise Reports Export';
       case '/audit-trail': return 'Compliance Audit Trail';
       case '/intelligence': return 'Intelligence Suite & Quality Gates';
+      case '/nano-studio': return 'Nano Visual Studio & Site Blueprints';
       case '/workertrust': return 'WorkerTrust Workforce & Site Safety';
       case '/users': return 'Platform User Management';
       case '/profile': return 'Operator Profile & Identity';
@@ -124,8 +125,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full px-3 sm:px-5 lg:px-6 pt-3 bg-[#F4F6FA]/90 backdrop-blur-md">
-      <div className="w-full min-h-[76px] bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_rgba(15,23,42,0.06)] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 lg:gap-5">
+    <header className="sticky top-0 z-40 w-full px-3 sm:px-5 lg:px-6 pt-3 bg-transparent pointer-events-none">
+      <div className="pointer-events-auto w-full min-h-[76px] bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_rgba(15,23,42,0.06)] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 lg:gap-5">
         {/* Left: Mobile Drawer Button & Crisp Institutional Brand Identity */}
         <div className="flex items-center gap-2.5 shrink-0">
           <button
@@ -408,6 +409,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                 >
                   <span className="font-semibold text-slate-800">Zone WZ-002 (PIN 560001) &mdash; Residency Rd</span>
                   <span className="text-[10px] text-rose-700 font-semibold bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">BLOCKED</span>
+                </div>
+                <div
+                  onClick={() => { setSearchModalOpen(false); navigate('/nano-studio'); }}
+                  className="p-2.5 rounded-xl hover:bg-blue-50/70 flex items-center justify-between cursor-pointer transition-colors"
+                >
+                  <span className="font-semibold text-slate-800">Nano Visual Studio — Site Remediation &amp; Blueprints</span>
+                  <span className="text-[10px] text-blue-700 font-semibold bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">Studio</span>
                 </div>
                 <div
                   onClick={() => { setSearchModalOpen(false); navigate('/vendors'); }}

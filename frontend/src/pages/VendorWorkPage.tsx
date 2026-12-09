@@ -11,7 +11,6 @@ import {
   Calendar,
   RotateCw,
   HardHat,
-  ChevronRight,
   Building2,
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
@@ -229,7 +228,7 @@ export const VendorWorkPage: React.FC = () => {
               : 'bg-surface-card text-ink-primary border-surface-border hover:border-blue-300'
           }`}
         >
-          <div className={`text-xs font-semibold uppercase tracking-wider ${statusFilter === 'ALL' ? 'text-blue-100' : 'text-ink-secondary'}`}>
+          <div className={`text-xs font-semibold ${statusFilter === 'ALL' ? 'text-blue-100' : 'text-ink-secondary'}`}>
             Total Orders
           </div>
           <div className="text-2xl font-bold mt-1">{metrics.total}</div>
@@ -244,7 +243,7 @@ export const VendorWorkPage: React.FC = () => {
               : 'bg-surface-card border-surface-border hover:border-amber-300'
           }`}
         >
-          <div className={`text-xs font-semibold uppercase tracking-wider ${statusFilter === 'PENDING' ? 'text-amber-100' : 'text-amber-700'}`}>
+          <div className={`text-xs font-semibold ${statusFilter === 'PENDING' ? 'text-amber-100' : 'text-amber-700'}`}>
             Pending Acceptance
           </div>
           <div className={`text-2xl font-bold mt-1 ${statusFilter === 'PENDING' ? 'text-white' : 'text-amber-600'}`}>
@@ -261,7 +260,7 @@ export const VendorWorkPage: React.FC = () => {
               : 'bg-surface-card border-surface-border hover:border-emerald-300'
           }`}
         >
-          <div className={`text-xs font-semibold uppercase tracking-wider ${statusFilter === 'ACCEPTED' ? 'text-emerald-100' : 'text-emerald-700'}`}>
+          <div className={`text-xs font-semibold ${statusFilter === 'ACCEPTED' ? 'text-emerald-100' : 'text-emerald-700'}`}>
             Accepted Work
           </div>
           <div className={`text-2xl font-bold mt-1 ${statusFilter === 'ACCEPTED' ? 'text-white' : 'text-emerald-600'}`}>
@@ -278,7 +277,7 @@ export const VendorWorkPage: React.FC = () => {
               : 'bg-surface-card border-surface-border hover:border-blue-300'
           }`}
         >
-          <div className={`text-xs font-semibold uppercase tracking-wider ${statusFilter === 'IN_PROGRESS' ? 'text-blue-100' : 'text-blue-700'}`}>
+          <div className={`text-xs font-semibold ${statusFilter === 'IN_PROGRESS' ? 'text-blue-100' : 'text-blue-700'}`}>
             In Progress
           </div>
           <div className={`text-2xl font-bold mt-1 ${statusFilter === 'IN_PROGRESS' ? 'text-white' : 'text-blue-600'}`}>
@@ -295,7 +294,7 @@ export const VendorWorkPage: React.FC = () => {
               : 'bg-surface-card border-surface-border hover:border-slate-300'
           }`}
         >
-          <div className={`text-xs font-semibold uppercase tracking-wider ${statusFilter === 'CLOSED' ? 'text-slate-200' : 'text-ink-secondary'}`}>
+          <div className={`text-xs font-semibold ${statusFilter === 'CLOSED' ? 'text-slate-200' : 'text-ink-secondary'}`}>
             Completed / Review
           </div>
           <div className={`text-2xl font-bold mt-1 ${statusFilter === 'CLOSED' ? 'text-white' : 'text-ink-primary'}`}>
@@ -425,7 +424,7 @@ export const VendorWorkPage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-ink-muted shrink-0" />
                     <span className="truncate font-mono text-xs text-ink-primary">
-                      PIN: {assignment.pincode} • {assignment.zoneName}
+                      PIN {assignment.pincode} — {assignment.zoneName}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -486,10 +485,9 @@ export const VendorWorkPage: React.FC = () => {
 
                 <Link
                   to={`/work-allocation/${assignment.id}`}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-50 hover:bg-slate-100 text-ink-primary border border-surface-border rounded-lg text-xs font-semibold transition-colors"
+                  className="w-full inline-flex items-center justify-center px-3 py-2 bg-slate-50 hover:bg-slate-100 text-ink-primary border border-surface-border rounded-lg text-xs font-semibold transition-colors"
                 >
-                  View Details & Instructions
-                  <ChevronRight className="w-4 h-4" />
+                  View Details &amp; Instructions
                 </Link>
               </div>
             </div>

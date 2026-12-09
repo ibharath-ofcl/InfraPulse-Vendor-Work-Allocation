@@ -183,8 +183,8 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
             <Wrench className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Vendor Remediation & Rework Portal
+            <h1 className="text-2xl font-bold text-slate-900">
+              Vendor Remediation &amp; Rework Portal
             </h1>
             <p className="text-sm text-slate-600 mt-0.5">
               Review engineer defect notices, implement field remediation, and upload photo evidence for inspector verification.

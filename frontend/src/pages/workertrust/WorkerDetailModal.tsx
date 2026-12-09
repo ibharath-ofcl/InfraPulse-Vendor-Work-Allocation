@@ -357,7 +357,7 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
       <div className="relative bg-surface-card text-ink-primary rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-surface-border">
         {/* Modal Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-[#1E3A8A] via-[#2563EB] to-[#1D4ED8] text-white flex items-center justify-between gap-3">
+        <div className="px-6 py-4 bg-[#1E3A8A] text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
             <WorkerPhotoAvatar
               workerId={worker.id}
@@ -372,11 +372,11 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
                   {worker.currentStatus.replace(/_/g, ' ')}
                 </span>
               </div>
-              <p className="text-xs text-blue-100/90 font-mono flex flex-wrap items-center gap-2 mt-0.5">
-                <span>{worker.workerCode}</span>
-                <span>•</span>
+              <p className="text-xs text-blue-100/90 flex flex-wrap items-center gap-2 mt-0.5">
+                <span className="font-mono">{worker.workerCode}</span>
+                <span>—</span>
                 <span>{worker.jobRole.replace(/_/g, ' ')}</span>
-                <span>•</span>
+                <span>—</span>
                 <span>{worker.vendorName}</span>
               </p>
             </div>
@@ -521,16 +521,16 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="p-4 rounded-xl border border-surface-border bg-surface-card">
-                      <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">Skills & Qualifications</span>
+                      <span className="text-xs font-semibold text-ink-muted">Skills &amp; Qualifications</span>
                       <p className="text-xs font-semibold text-ink-primary mt-1">
-                        {worker.experienceYears ?? 0} yrs experience • {worker.qualifications || 'Standard Trade Qualification'}
+                        {worker.experienceYears ?? 0} yrs experience — {worker.qualifications || 'Standard Trade Qualification'}
                       </p>
                       <p className="text-xs text-ink-secondary mt-1.5 leading-relaxed">
                         {worker.skillsExperience || 'General infrastructure execution & safety compliance.'}
                       </p>
                     </div>
                     <div className="p-4 rounded-xl border border-surface-border bg-surface-card">
-                      <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">Safety Training & Location</span>
+                      <span className="text-xs font-semibold text-ink-muted">Safety Training &amp; Location</span>
                       <p className="text-xs text-ink-primary font-medium mt-1">
                         {worker.safetyTrainingDetails || 'Mandatory onboarding safety briefing recorded.'}
                       </p>
@@ -544,7 +544,7 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
 
                   {!isFinance && (
                     <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10">
-                      <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                         <AlertTriangle className="w-3.5 h-3.5" />
                         Designated Emergency Contact
                       </span>
@@ -559,9 +559,9 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
                   {!isFinance && (
                     <div className="p-4 rounded-xl border border-surface-border bg-surface-hover/40 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-ink-primary uppercase tracking-wider flex items-center gap-2">
+                        <span className="text-xs font-bold text-ink-primary flex items-center gap-2">
                           <Shield className="w-4 h-4 text-blue-600" />
-                          Consented Identity Verification (Masked Storage • Manual Review)
+                          Consented Identity Verification (Masked Storage — Manual Review)
                         </span>
                         {canEditWorker && (
                           <button
@@ -628,7 +628,7 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
                             </div>
                           ))
                         ) : (
-                          <p className="text-xs text-ink-muted italic">No identity verification submissions recorded.</p>
+                          <p className="text-xs text-ink-muted">No identity verification submissions recorded.</p>
                         )}
                       </div>
                     </div>
@@ -676,9 +676,9 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-ink-primary truncate">{doc.originalFilename}</p>
                           <p className="text-[11px] text-ink-muted">
-                            {doc.documentType.replace(/_/g, ' ')} • {(doc.fileSize / 1024).toFixed(1)} KB • {new Date(doc.uploadedAt).toLocaleDateString()}
+                            {doc.documentType.replace(/_/g, ' ')} — {(doc.fileSize / 1024).toFixed(1)} KB — {new Date(doc.uploadedAt).toLocaleDateString()}
                           </p>
-                          {doc.reviewNotes && <p className="text-[11px] text-ink-secondary mt-0.5 italic">Notes: {doc.reviewNotes}</p>}
+                          {doc.reviewNotes && <p className="text-[11px] text-ink-secondary mt-0.5">Notes: {doc.reviewNotes}</p>}
                         </div>
                       </div>
 
@@ -771,15 +771,15 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
           {activeTab === 'badge' && !isFinance && (
             <div className="flex flex-col items-center justify-center py-4 gap-4">
               {worker.qrBadge && worker.qrBadge.isValid ? (
-                <div className="w-full max-w-sm bg-gradient-to-b from-[#0F172A] to-[#1E3A8A] text-white p-6 rounded-2xl shadow-xl border border-blue-400/30 text-center">
-                  <div className="text-[10px] font-mono tracking-widest text-blue-200 uppercase mb-4">
-                    INFRAPULSE WORKERTRUST CREDENTIAL
+                <div className="w-full max-w-sm bg-[#0F172A] text-white p-6 rounded-xl shadow-lg border border-blue-400/30 text-center">
+                  <div className="text-xs font-medium text-blue-200 mb-4">
+                    InfraPulse WorkerTrust Credential
                   </div>
                   <div className="flex flex-col items-center">
                     <WorkerPhotoAvatar workerId={worker.id} fullName={worker.fullName} photoReference={worker.photoReference} sizeClass="w-16 h-16 text-xl mb-3" />
                     <h3 className="text-lg font-bold text-white">{worker.fullName}</h3>
                     <p className="text-xs text-blue-200 font-mono">{worker.workerCode}</p>
-                    <span className="mt-1.5 px-2.5 py-0.5 bg-blue-500/25 text-blue-100 border border-blue-400/30 text-[11px] font-semibold rounded-full">
+                    <span className="mt-1.5 px-2.5 py-0.5 bg-blue-500/25 text-blue-100 border border-blue-400/30 text-[11px] font-semibold rounded-md">
                       {worker.jobRole.replace(/_/g, ' ')}
                     </span>
                   </div>
@@ -856,7 +856,7 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
                           <span className="font-bold text-ink-primary">{sa.projectName || 'Project Site'}</span>
                           <span className="text-ink-muted ml-2">Zone: {sa.workZoneName || 'General'}</span>
                           <p className="text-ink-secondary mt-0.5">
-                            In: {new Date(sa.entryTime).toLocaleString()} {sa.exitTime && `• Out: ${new Date(sa.exitTime).toLocaleString()}`}
+                            In: {new Date(sa.entryTime).toLocaleString()} {sa.exitTime && `— Out: ${new Date(sa.exitTime).toLocaleString()}`}
                           </p>
                           {sa.gpsLatitude != null && sa.gpsLongitude != null && (
                             <p className="text-[10px] font-mono text-blue-600 dark:text-blue-400 mt-0.5">
@@ -872,14 +872,14 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
                       </div>
                     ))
                   ) : (
-                    <p className="text-xs text-ink-muted italic">No recorded site gate entries.</p>
+                    <p className="text-xs text-ink-muted">No recorded site gate entries.</p>
                   )}
                 </div>
               </div>
 
               {!isFinance && (
                 <div>
-                  <h4 className="text-xs font-bold text-ink-muted uppercase tracking-wider mb-2">Safety Incidents & Suspensions</h4>
+                  <h4 className="text-xs font-semibold text-ink-muted mb-2">Safety Incidents &amp; Suspensions</h4>
                   <div className="space-y-2">
                     {worker.incidents?.length > 0 ? (
                       worker.incidents.map((inc) => (
@@ -896,7 +896,7 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
                         </div>
                       ))
                     ) : (
-                      <p className="text-xs text-ink-muted italic">Zero safety violations or incidents recorded.</p>
+                      <p className="text-xs text-ink-muted">Zero safety violations or incidents recorded.</p>
                     )}
                   </div>
                 </div>

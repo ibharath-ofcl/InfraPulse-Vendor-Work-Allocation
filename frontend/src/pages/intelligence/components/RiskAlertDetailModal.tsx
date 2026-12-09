@@ -155,11 +155,11 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
             {/* 6. Missing Data Notes */}
             {alert.missingDataNotes && (
               <div className="p-3 bg-slate-50 border border-surface-border rounded-xl">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-ink-secondary uppercase tracking-wider mb-1">
-                  <Info className="w-3 h-3 text-ink-muted" />
-                  6. Model Assumptions & Unmonitored Data Notes
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary mb-1">
+                  <Info className="w-3.5 h-3.5 text-ink-muted" />
+                  Model Assumptions &amp; Unmonitored Data Notes
                 </div>
-                <p className="text-[11px] text-ink-secondary italic">{alert.missingDataNotes}</p>
+                <p className="text-xs text-ink-secondary">{alert.missingDataNotes}</p>
               </div>
             )}
           </div>

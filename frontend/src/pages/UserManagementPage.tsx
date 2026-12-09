@@ -312,7 +312,7 @@ export const UserManagementPage: React.FC = () => {
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-ink-primary">{metrics.total}</span>
+            <span className="text-2xl font-bold text-ink-primary">{metrics.total}</span>
             <span className="text-[11px] font-medium text-emerald-600">Registered Accounts</span>
           </div>
         </div>
@@ -325,8 +325,8 @@ export const UserManagementPage: React.FC = () => {
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-emerald-700">{metrics.active}</span>
-            <span className="text-[11px] font-medium text-ink-muted">100% Operational</span>
+            <span className="text-2xl font-bold text-emerald-700">{metrics.active}</span>
+            <span className="text-[11px] font-medium text-ink-muted">Operational</span>
           </div>
         </div>
 
@@ -338,7 +338,7 @@ export const UserManagementPage: React.FC = () => {
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-ink-primary">{metrics.suspended}</span>
+            <span className="text-2xl font-bold text-ink-primary">{metrics.suspended}</span>
             <span className="text-[11px] font-medium text-ink-muted">{metrics.suspended === 0 ? 'Zero Violations' : 'Review Required'}</span>
           </div>
         </div>
@@ -351,7 +351,7 @@ export const UserManagementPage: React.FC = () => {
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-indigo-700">{metrics.uniqueRoles}</span>
+            <span className="text-2xl font-bold text-indigo-700">{metrics.uniqueRoles}</span>
             <span className="text-[11px] font-medium text-ink-muted">RBAC System Tiers</span>
           </div>
         </div>

@@ -21,6 +21,9 @@ import com.infrapulse.modules.project.repository.ProjectVendorRepository;
 import com.infrapulse.modules.vendor.entity.Vendor;
 import com.infrapulse.modules.vendor.enums.VendorStatus;
 import com.infrapulse.modules.vendor.repository.VendorRepository;
+import com.infrapulse.modules.workassignment.entity.WorkAssignment;
+import com.infrapulse.modules.workassignment.enums.AssignmentStatus;
+import com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository;
 import jakarta.persistence.criteria.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,6 +49,7 @@ public class ProjectService {
     private final ProjectVendorRepository projectVendorRepository;
     private final VendorRepository vendorRepository;
     private final UserRepository userRepository;
+    private final WorkAssignmentRepository workAssignmentRepository;
     private final AuditService auditService;
 
     public ProjectService(
@@ -54,6 +58,7 @@ public class ProjectService {
         ProjectVendorRepository projectVendorRepository,
         VendorRepository vendorRepository,
         UserRepository userRepository,
+        WorkAssignmentRepository workAssignmentRepository,
         AuditService auditService
     ) {
         this.projectRepository = projectRepository;
@@ -61,6 +66,7 @@ public class ProjectService {
         this.projectVendorRepository = projectVendorRepository;
         this.vendorRepository = vendorRepository;
         this.userRepository = userRepository;
+        this.workAssignmentRepository = workAssignmentRepository;
         this.auditService = auditService;
     }
 
@@ -535,7 +541,36 @@ public class ProjectService {
 
         long count = projectVendorRepository.findByProjectIdAndAssociationStatus(project.getId(), "ACTIVE").size();
         response.setAssociatedVendorsCount((int) count);
-        response.setProgressPercentage(0.0);
+        response.setProgressPercentage(computeProgressPercentage(project));
+    }
+
+    private double computeProgressPercentage(Project project) {
+        if (project.getStatus() == ProjectStatus.COMPLETED) {
+            return 100.0;
+        }
+
+        List<WorkAssignment> assignments = workAssignmentRepository.findByProjectId(project.getId());
+        List<WorkAssignment> activeScope = assignments.stream()
+            .filter(a -> a.getStatus() != AssignmentStatus.CANCELLED && a.getStatus() != AssignmentStatus.REJECTED)
+            .toList();
+
+        if (activeScope.isEmpty()) {
+            return 0.0;
+        }
+
+        double totalWeight = 0.0;
+        for (WorkAssignment assignment : activeScope) {
+            totalWeight += switch (assignment.getStatus()) {
+                case COMPLETED -> 100.0;
+                case SUBMITTED_FOR_REVIEW -> 85.0;
+                case IN_PROGRESS -> 50.0;
+                case ACCEPTED -> 15.0;
+                default -> 0.0;
+            };
+        }
+
+        double raw = totalWeight / activeScope.size();
+        return Math.round(raw * 10.0) / 10.0;
     }
 
     private ProjectVendorDto mapToProjectVendorDto(ProjectVendor pv) {

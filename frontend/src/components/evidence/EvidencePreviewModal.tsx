@@ -142,7 +142,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
                 </span>
               </h3>
               <p className="text-xs text-slate-400">
-                Assignment: {currentEvidence.assignmentCode} • {currentEvidence.workTypeDisplayName}
+                Assignment: {currentEvidence.assignmentCode} — {currentEvidence.workTypeDisplayName}
               </p>
             </div>
           </div>
@@ -219,7 +219,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
                 </button>
               )}
               {currentEvidence.description && (
-                <p className="text-xs text-slate-300 italic text-center max-w-md">
+                <p className="text-xs text-slate-300 text-center max-w-md">
                   "{currentEvidence.description}"
                 </p>
               )}
@@ -353,7 +353,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
                           ))}
                         </div>
                       ) : (
-                        <p className="text-[11px] text-slate-400 italic">No defects or target anomalies detected.</p>
+                        <p className="text-[11px] text-slate-400">No defects or target anomalies detected.</p>
                       )}
                     </div>
 
@@ -411,7 +411,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
                   )}
                 </p>
                 {currentEvidence.reviewNotes && (
-                  <p className="text-[11px] text-slate-400 italic">
+                  <p className="text-[11px] text-slate-400">
                     "{currentEvidence.reviewNotes}"
                   </p>
                 )}

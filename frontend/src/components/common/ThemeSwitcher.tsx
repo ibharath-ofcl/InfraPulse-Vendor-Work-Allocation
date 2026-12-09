@@ -33,7 +33,7 @@ const MODES: Array<{
     label: 'System Preference',
     shortLabel: 'Auto',
     icon: Monitor,
-    description: 'Automatically adapts in real time to your operating system appearance.',
+    description: 'Synchronizes automatically with your operating system appearance.',
   },
 ];
 
@@ -235,7 +235,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
       <div
         role="group"
         aria-label="Theme preference switcher"
-        className="hidden sm:inline-flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80 shadow-inner"
+        className="hidden sm:inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80"
       >
         {MODES.map((mode) => {
           const Icon = mode.icon;
@@ -253,10 +253,10 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
               aria-pressed={active}
               aria-label={titleText}
               title={titleText}
-              className={`relative inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10.5px] font-semibold transition-all duration-200 ${
+              className={`relative inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors duration-150 ${
                 active
                   ? mode.id === 'dark'
-                    ? 'bg-gradient-to-r from-[#1D5CE5] to-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.45)]'
+                    ? 'bg-[#2563EB] text-white shadow-xs'
                     : mode.id === 'light'
                     ? 'bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-300 shadow-xs ring-1 ring-slate-200/80 dark:ring-slate-600'
                     : 'bg-white dark:bg-slate-700 text-[#2563EB] dark:text-blue-300 shadow-xs ring-1 ring-slate-200/80 dark:ring-slate-600'

@@ -115,7 +115,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
       <PageContainer>
         <div className="py-24 text-center text-slate-400 text-xs">
           <RefreshCw className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-3" />
-          Loading real contractor KPI analytics and scoring weights...
+          Loading contractor KPI analytics and scoring weights...
         </div>
       </PageContainer>
     );
@@ -174,7 +174,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
                 {getTierBadge(performance.rankingTier)}
               </div>
               <p className="text-xs text-slate-500">
-                Vendor ID: <span className="font-mono">{performance.vendorId}</span> &bull; Scoring Version: v{performance.scoringConfigurationVersion}
+                Vendor ID: <span className="font-mono">{performance.vendorId}</span> — Scoring Version: v{performance.scoringConfigurationVersion}
               </p>
             </div>
           </div>
@@ -309,8 +309,8 @@ export const VendorPerformanceDetailPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {/* KPI 1 */}
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
-            <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">
-              KPI 1 &bull; Completion Rate
+            <div className="text-slate-500 text-xs font-semibold mb-1">
+              Completion Rate
             </div>
             <div className="text-xl font-bold text-slate-900">
               {performance.completionRate?.toFixed(1) ?? '0.0'}%
@@ -322,8 +322,8 @@ export const VendorPerformanceDetailPage: React.FC = () => {
 
           {/* KPI 2 */}
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
-            <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">
-              KPI 2 &bull; On-Time Delivery
+            <div className="text-slate-500 text-xs font-semibold mb-1">
+              On-Time Delivery
             </div>
             <div className="text-xl font-bold text-slate-900">
               {performance.onTimeRate?.toFixed(1) ?? '0.0'}%
@@ -335,8 +335,8 @@ export const VendorPerformanceDetailPage: React.FC = () => {
 
           {/* KPI 3 */}
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
-            <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">
-              KPI 3 &bull; Quality Pass Rate
+            <div className="text-slate-500 text-xs font-semibold mb-1">
+              Quality Pass Rate
             </div>
             <div className="text-xl font-bold text-blue-700">
               {performance.qualityPassRate?.toFixed(1) ?? '0.0'}%
@@ -348,8 +348,8 @@ export const VendorPerformanceDetailPage: React.FC = () => {
 
           {/* KPI 4 */}
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
-            <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">
-              KPI 4 &bull; Rework Rate
+            <div className="text-slate-500 text-xs font-semibold mb-1">
+              Rework Rate
             </div>
             <div className="text-xl font-bold text-rose-700">
               {performance.reworkRate?.toFixed(1) ?? '0.0'}%
@@ -361,8 +361,8 @@ export const VendorPerformanceDetailPage: React.FC = () => {
 
           {/* KPI 5 */}
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
-            <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">
-              KPI 5 &bull; Evidence Compliance
+            <div className="text-slate-500 text-xs font-semibold mb-1">
+              Evidence Compliance
             </div>
             <div className="text-xl font-bold text-blue-700">
               {performance.evidenceComplianceRate?.toFixed(1) ?? '0.0'}%
@@ -374,8 +374,8 @@ export const VendorPerformanceDetailPage: React.FC = () => {
 
           {/* KPI 6 */}
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
-            <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">
-              KPI 6 &bull; Avg Turnaround Time
+            <div className="text-slate-500 text-xs font-semibold mb-1">
+              Avg Turnaround Time
             </div>
             <div className="text-xl font-bold text-slate-900">
               {performance.avgInspectionTurnaroundHours?.toFixed(1) ?? '0.0'}h
@@ -387,8 +387,8 @@ export const VendorPerformanceDetailPage: React.FC = () => {
 
           {/* KPI 7 */}
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
-            <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">
-              KPI 7 &bull; Corrective Action Time
+            <div className="text-slate-500 text-xs font-semibold mb-1">
+              Corrective Action Time
             </div>
             <div className="text-xl font-bold text-slate-900">
               {performance.avgCorrectiveActionResolutionHours?.toFixed(1) ?? '0.0'}h
@@ -400,8 +400,8 @@ export const VendorPerformanceDetailPage: React.FC = () => {
 
           {/* KPI 8 */}
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
-            <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">
-              KPI 8 &bull; Overdue Assignments
+            <div className="text-slate-500 text-xs font-semibold mb-1">
+              Overdue Assignments
             </div>
             <div className="text-xl font-bold text-rose-700">
               {performance.overdueAssignmentsCount ?? 0}
@@ -413,8 +413,8 @@ export const VendorPerformanceDetailPage: React.FC = () => {
 
           {/* KPI 9 */}
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
-            <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">
-              KPI 9 &bull; Delay Magnitude
+            <div className="text-slate-500 text-xs font-semibold mb-1">
+              Delay Magnitude
             </div>
             <div className="text-xl font-bold text-slate-900">
               {performance.avgDelayDays?.toFixed(1) ?? '0.0'} days
@@ -426,8 +426,8 @@ export const VendorPerformanceDetailPage: React.FC = () => {
 
           {/* KPI 10 */}
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
-            <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">
-              KPI 10 &bull; Simulated Settlement
+            <div className="text-slate-500 text-xs font-semibold mb-1">
+              Simulated Settlement
             </div>
             <div className="text-xl font-bold text-emerald-700 font-mono">
               ₹{((performance.totalSimulatedSettled || 0) / 100000).toFixed(2)} L

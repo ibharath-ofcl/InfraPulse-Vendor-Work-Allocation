@@ -11,8 +11,7 @@ import {
   RefreshCw,
   Layers,
   Calendar,
-  Clock,
-  Sparkles
+  Clock
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
@@ -698,11 +697,10 @@ export const WorkAllocationPage: React.FC = () => {
     <PageContainer>
       <PageHeader
         title="PIN-Code-Based Work Allocation & Assignment Management"
-        subtitle="Centralized infrastructure package assignment engine with real database persistence, PIN-zone mapping, and vendor qualification validation."
+        subtitle="Centralized infrastructure package assignment engine with database persistence, PIN-zone mapping, and vendor qualification validation."
         badge={
-          <span className="px-3 py-1 text-[13px] font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-            Stage 05 Live Engine
+          <span className="px-3 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-md border border-blue-200">
+            Allocation Engine
           </span>
         }
       />
@@ -740,8 +738,8 @@ export const WorkAllocationPage: React.FC = () => {
                 Select project, PIN code, zone parcel, qualified vendor, and timeline
               </p>
             </div>
-            <span className="px-2.5 py-1 text-xs font-bold rounded-md bg-slate-100 text-ink-secondary border border-surface-border uppercase tracking-wider shrink-0">
-              RBAC Verified
+            <span className="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 text-ink-secondary border border-surface-border shrink-0">
+              Role-Verified
             </span>
           </div>
 
@@ -755,10 +753,9 @@ export const WorkAllocationPage: React.FC = () => {
           )}
 
           <form onSubmit={handleReviewSubmission} className="space-y-5 text-sm">
-            {/* Step 1: Master Project Selection */}
             <div>
               <label className="block text-sm font-semibold text-ink-primary mb-1.5">
-                Step 1 — Master Project <span className="text-rose-500">*</span>
+                Master Project <span className="text-rose-500">*</span>
               </label>
               <CustomSelect
                 value={formProjectId}
@@ -768,26 +765,24 @@ export const WorkAllocationPage: React.FC = () => {
                 options={projects.map((p) => ({
                   value: p.id,
                   label: `${p.projectName} (${p.projectCode})`,
-                  description: `${p.district}, ${p.state} • ${p.status}`,
+                  description: `${p.district}, ${p.state} — ${p.status}`,
                 }))}
                 className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-600"
               />
               {selectedProjectDetail && (
-                <div className="mt-1.5 flex flex-wrap items-center gap-2.5 text-[13px] text-ink-secondary">
+                <div className="mt-1.5 flex flex-wrap items-center gap-4 text-[13px] text-ink-secondary">
                   <span>Type: <strong className="text-ink-primary">{selectedProjectDetail.projectType}</strong></span>
-                  <span>•</span>
                   <span>Default PIN: <strong className="text-ink-primary">{selectedProjectDetail.primaryPincode}</strong></span>
-                  <span>•</span>
                   <span>Vendors: <strong className="text-ink-primary">{activeVendors.length} qualified</strong></span>
                 </div>
               )}
             </div>
 
-            {/* Step 2 & 3: PIN Code & Geographical Work Zone */}
+            {/* PIN Code & Geographical Work Zone */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold text-ink-primary mb-1.5">
-                  Step 2 — Postal PIN Code <span className="text-rose-500">*</span>
+                  Postal PIN Code <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <MapPin className="w-4 h-4 text-ink-secondary absolute left-3.5 top-3" />
@@ -808,7 +803,7 @@ export const WorkAllocationPage: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-semibold text-ink-primary mb-1.5">
-                  Step 3 — Specific Work Zone <span className="text-rose-500">*</span>
+                  Specific Work Zone <span className="text-rose-500">*</span>
                 </label>
                 <CustomSelect
                   value={formZoneId}
@@ -818,7 +813,7 @@ export const WorkAllocationPage: React.FC = () => {
                   options={matchingZones.map((z) => ({
                     value: z.id,
                     label: `${z.zoneName} (${z.zoneCode})`,
-                    description: `${z.locality} • Status: ${z.status}`,
+                    description: `${z.locality} — Status: ${z.status}`,
                   }))}
                   className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-600"
                 />
@@ -828,10 +823,10 @@ export const WorkAllocationPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Step 4: Infrastructure Work Type */}
+            {/* Infrastructure Work Type */}
             <div>
               <label className="block text-sm font-semibold text-ink-primary mb-1.5">
-                Step 4 — Infrastructure Work Type <span className="text-rose-500">*</span>
+                Infrastructure Work Type <span className="text-rose-500">*</span>
               </label>
               <CustomSelect
                 value={formWorkType}
@@ -846,10 +841,10 @@ export const WorkAllocationPage: React.FC = () => {
               />
             </div>
 
-            {/* Step 5: Contracted Eligible Vendor */}
+            {/* Contracted Eligible Vendor */}
             <div>
               <label className="block text-sm font-semibold text-ink-primary mb-1.5">
-                Step 5 — Contracted & Qualified Vendor <span className="text-rose-500">*</span>
+                Contracted &amp; Qualified Vendor <span className="text-rose-500">*</span>
               </label>
               <CustomSelect
                 value={formVendorId}
@@ -859,7 +854,7 @@ export const WorkAllocationPage: React.FC = () => {
                 options={activeVendors.map((v) => ({
                   value: v.vendorId,
                   label: `${v.companyName} (${v.vendorCode})`,
-                  description: `Contact: ${v.contactPerson}${v.serviceCategories?.length ? ` • ${v.serviceCategories.join(', ')}` : ''}`,
+                  description: `Contact: ${v.contactPerson}${v.serviceCategories?.length ? ` — ${v.serviceCategories.join(', ')}` : ''}`,
                 }))}
                 className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-surface-border rounded-lg text-ink-primary focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-600"
               />
@@ -871,12 +866,12 @@ export const WorkAllocationPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Step 6: Dates, Priority & Day Calculations */}
+            {/* Dates, Priority & Day Calculations */}
             <div className="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-ink-primary flex items-center gap-2 text-sm">
                   <Calendar className="w-4 h-4 text-blue-600" />
-                  Step 6 — Timeline, Schedule & Duration
+                  Timeline, Schedule &amp; Duration
                 </span>
                 <span className="text-[13px] text-ink-secondary">
                   Select dates to calculate calendar days automatically
@@ -966,7 +961,7 @@ export const WorkAllocationPage: React.FC = () => {
 
                 {calculatedDuration !== null ? (
                   <div className="px-3 py-1.5 rounded-md bg-blue-50 border border-blue-200 text-blue-800 text-[13px] font-semibold flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-blue-600" />
+                    <Clock className="w-4 h-4 text-blue-600" />
                     <span>Duration: <strong>{calculatedDuration} Calendar Days</strong></span>
                   </div>
                 ) : (
@@ -1135,7 +1130,7 @@ export const WorkAllocationPage: React.FC = () => {
                             {z.centerLatitude.toFixed(4)}, {z.centerLongitude.toFixed(4)}
                           </span>
                         ) : (
-                          <span className="italic text-xs text-ink-secondary">No GPS set</span>
+                          <span className="text-xs text-ink-secondary">No GPS set</span>
                         )}
                       </div>
                     </div>
@@ -1303,7 +1298,7 @@ export const WorkAllocationPage: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="bg-slate-50 border-b border-surface-border text-ink-secondary text-[11px] uppercase tracking-wider font-bold">
+              <thead className="bg-slate-50 border-b border-surface-border text-ink-secondary text-xs font-semibold">
                 <tr>
                   <th className="py-3 pl-4 pr-2.5 whitespace-nowrap">Assignment ID</th>
                   <th className="py-3 px-2.5">Project</th>
@@ -1353,9 +1348,8 @@ export const WorkAllocationPage: React.FC = () => {
                           {asn.plannedStartDate} → {asn.targetEndDate}
                         </div>
                         {duration !== null && (
-                          <div className="text-xs text-blue-700 font-mono flex items-center gap-1 mt-0.5">
-                            <span>{startDay?.dayName?.slice(0, 3)}</span>
-                            <span>•</span>
+                          <div className="text-xs text-blue-700 font-medium flex items-center gap-1.5 mt-0.5">
+                            <span>{startDay?.dayName?.slice(0, 3)},</span>
                             <span className="font-semibold">{duration} calendar days</span>
                           </div>
                         )}
@@ -1493,7 +1487,7 @@ export const WorkAllocationPage: React.FC = () => {
             </div>
 
             <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-[13px] text-blue-800 flex items-center gap-2.5">
-              <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
               <span>
                 Upon confirmation, this work assignment will be persisted in the active database and immediately reflected in the work allocation ledger.
               </span>

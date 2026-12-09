@@ -10,7 +10,6 @@ import {
   RefreshCw,
   Building,
   Shield,
-  ArrowRight,
   MapPin,
   Sliders,
   Landmark,
@@ -345,12 +344,11 @@ export const OverviewPage: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200/90">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-xl md:text-2xl font-black tracking-tight text-slate-900">
+            <h1 className="text-xl md:text-2xl font-bold text-slate-900">
               Infrastructure Operations Overview
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap shrink-0">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Live Operations Command
+            <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap shrink-0">
+              Operations Command
             </span>
           </div>
           <p className="text-xs text-[#718096] mt-1 font-medium">
@@ -390,8 +388,8 @@ export const OverviewPage: React.FC = () => {
             <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 shadow-xs">
               <Shield className="w-3.5 h-3.5 text-[#2563EB]" />
               <span className="font-semibold">{user.fullName}</span>
-              <span className="text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded-md bg-blue-50 text-[#1D4ED8] border border-blue-200">
-                {user.role}
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-[#1D4ED8] border border-blue-200">
+                {user.role.replace(/_/g, ' ')}
               </span>
             </div>
           )}
@@ -420,11 +418,9 @@ export const OverviewPage: React.FC = () => {
 
       {/* Role-Specific Alert Banner for Vendor */}
       {isVendorRole && (
-        <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-[#EFF6FF] via-white to-[#F0F9FF] text-slate-900 shadow-[0_2px_10px_rgba(37,99,235,0.06)] border border-blue-200/90 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-[0_2px_8px_rgba(37,99,235,0.28)] shrink-0">
-              <HardHat className="w-5 h-5" />
-            </div>
+        <div className="mb-6 p-4 rounded-xl bg-blue-50/70 dark:bg-blue-500/10 text-slate-900 border border-blue-200/90 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <HardHat className="w-5 h-5 text-[#2563EB] shrink-0" />
             <div>
               <h3 className="font-bold text-sm text-slate-900">Contractor Work Allocation Hub</h3>
               <p className="text-xs text-slate-600 mt-0.5">
@@ -435,21 +431,18 @@ export const OverviewPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/work-allocation')}
-            className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-[0_2px_8px_rgba(37,99,235,0.25)] whitespace-nowrap shrink-0"
+            className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
           >
-            <span>My Work Orders</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            My Work Orders
           </button>
         </div>
       )}
 
       {/* Role-Specific Alert Banner for Field Engineer */}
       {isFieldEngineer && (
-        <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-[#EFF6FF] via-white to-[#F0FDFA] text-slate-900 shadow-[0_2px_10px_rgba(37,99,235,0.06)] border border-blue-200/90 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-[0_2px_8px_rgba(37,99,235,0.28)] shrink-0">
-              <FileCheck className="w-5 h-5" />
-            </div>
+        <div className="mb-6 p-4 rounded-xl bg-blue-50/70 dark:bg-blue-500/10 text-slate-900 border border-blue-200/90 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <FileCheck className="w-5 h-5 text-[#2563EB] shrink-0" />
             <div>
               <h3 className="font-bold text-sm text-slate-900">Field Engineering &amp; Prerequisite Clearance Hub</h3>
               <p className="text-xs text-slate-600 mt-0.5">
@@ -460,10 +453,9 @@ export const OverviewPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/work-allocation?status=SUBMITTED_FOR_REVIEW')}
-            className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-[0_2px_8px_rgba(37,99,235,0.25)] whitespace-nowrap shrink-0"
+            className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
           >
-            <span>Review Queue</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            Review Queue
           </button>
         </div>
       )}
@@ -621,7 +613,7 @@ export const OverviewPage: React.FC = () => {
                     <div>
                       <div className="font-bold text-ink-primary">{selectedZone.zoneName}</div>
                       <div className="text-[11px] text-ink-muted">
-                        PIN: <strong>{selectedZone.pincode}</strong> • {selectedZone.locality}
+                        PIN {selectedZone.pincode} — {selectedZone.locality}
                       </div>
                     </div>
                     <div className="text-right">

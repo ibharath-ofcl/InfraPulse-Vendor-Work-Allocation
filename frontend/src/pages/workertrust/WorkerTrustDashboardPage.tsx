@@ -445,20 +445,18 @@ export const WorkerTrustDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6 w-full">
-      {/* Top Banner & Notification Center */}
-      <div className="bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#3B82F6] rounded-2xl shadow-[0_6px_20px_rgba(37,99,235,0.22)] p-6 text-white relative overflow-hidden border border-blue-400/30">
+      {/* Top Banner */}
+      <div className="bg-[#1E40AF] rounded-xl shadow-sm p-6 text-white relative overflow-hidden border border-blue-500/30">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-white/15 border border-white/25 text-white">
-                <Shield className="w-6 h-6" />
-              </div>
+              <Shield className="w-6 h-6 text-blue-100 shrink-0" />
               <div>
-                <span className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-blue-100 font-bold">
+                <p className="text-xs text-blue-100 font-medium">
                   InfraPulse Site Security &amp; Workforce Governance
-                </span>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                  InfraPulse WorkerTrust&trade;
+                </p>
+                <h1 className="text-2xl sm:text-3xl font-bold text-white">
+                  InfraPulse WorkerTrust
                 </h1>
               </div>
             </div>
@@ -493,7 +491,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
             {(isAdmin || isVendor) && (
               <button
                 onClick={() => setActiveTab('register')}
-                className="px-4 py-2 rounded-xl bg-white hover:bg-blue-50 text-xs font-bold text-[#1D4ED8] shadow-sm flex items-center gap-2 transition-all"
+                className="px-4 py-2 rounded-lg bg-white hover:bg-blue-50 text-xs font-bold text-[#1D4ED8] dark:bg-[#0F172A] dark:text-white dark:border dark:border-blue-300/40 dark:hover:bg-slate-800 shadow-sm flex items-center gap-2 transition-colors"
               >
                 <UserPlus className="w-4 h-4" />
                 Register Worker
@@ -510,7 +508,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
               <button onClick={() => setShowNotifDrawer(false)} className="text-[11px] underline">Close</button>
             </div>
             {notifications.length === 0 ? (
-              <p className="text-xs text-blue-100/75 italic">No notifications for your role yet.</p>
+              <p className="text-xs text-blue-100/80">No notifications for your role yet.</p>
             ) : (
               notifications.map((n) => (
                 <div key={n.id} className={`p-2.5 rounded-lg flex items-center justify-between gap-3 text-xs ${n.isRead ? 'bg-white/5 text-blue-100/75' : 'bg-white/15 text-white font-semibold'}`}>
@@ -574,44 +572,44 @@ export const WorkerTrustDashboardPage: React.FC = () => {
         <div className="space-y-6">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
             <div className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
-              <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">Registered</span>
+              <span className="text-xs font-semibold text-ink-muted">Registered</span>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-black text-ink-primary">{analytics.totalRegisteredWorkers}</span>
+                <span className="text-2xl font-bold text-ink-primary">{analytics.totalRegisteredWorkers}</span>
                 <Users className="w-4 h-4 text-blue-600" />
               </div>
             </div>
             <div className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
-              <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">Approved</span>
+              <span className="text-xs font-semibold text-ink-muted">Approved</span>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{analytics.approvedWorkers}</span>
+                <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{analytics.approvedWorkers}</span>
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
               </div>
             </div>
             <div className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
-              <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">Pending Queue</span>
+              <span className="text-xs font-semibold text-ink-muted">Pending Queue</span>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-black text-amber-600 dark:text-amber-400">{analytics.pendingVerification}</span>
+                <span className="text-2xl font-bold text-amber-600 dark:text-amber-400">{analytics.pendingVerification}</span>
                 <Clock className="w-4 h-4 text-amber-500" />
               </div>
             </div>
             <div className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
-              <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">On Site Now</span>
+              <span className="text-xs font-semibold text-ink-muted">On Site Now</span>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-black text-blue-600 dark:text-blue-400">{analytics.activeOnSiteWorkers}</span>
+                <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">{analytics.activeOnSiteWorkers}</span>
                 <Activity className="w-4 h-4 text-blue-500" />
               </div>
             </div>
             <div className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
-              <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">Suspended</span>
+              <span className="text-xs font-semibold text-ink-muted">Suspended</span>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-black text-red-600 dark:text-red-400">{analytics.suspendedWorkers}</span>
+                <span className="text-2xl font-bold text-red-600 dark:text-red-400">{analytics.suspendedWorkers}</span>
                 <XCircle className="w-4 h-4 text-red-500" />
               </div>
             </div>
             <div className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
-              <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">Cert Compliance</span>
+              <span className="text-xs font-semibold text-ink-muted">Cert Compliance</span>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-black text-blue-600 dark:text-blue-400">{analytics.certificationComplianceRate}%</span>
+                <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">{analytics.certificationComplianceRate}%</span>
                 <Award className="w-4 h-4 text-blue-500" />
               </div>
             </div>
@@ -770,7 +768,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
                             <p className="text-[11px] text-ink-muted">{w.activeProjectName}</p>
                           </div>
                         ) : (
-                          <span className="text-ink-muted italic">Unassigned</span>
+                          <span className="text-ink-muted">Unassigned</span>
                         )}
                       </td>
                       <td className="py-3.5 px-4">
@@ -786,7 +784,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className={`px-2.5 py-1 rounded-full font-bold text-[10px] uppercase ${
+                        <span className={`px-2.5 py-1 rounded-md font-bold text-[10px] uppercase ${
                           w.currentStatus === 'APPROVED' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300' :
                           w.currentStatus === 'ACTIVE_ON_SITE' ? 'bg-blue-500/15 text-blue-600 dark:text-blue-300' :
                           w.currentStatus === 'ASSIGNED' ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300' :
@@ -800,10 +798,9 @@ export const WorkerTrustDashboardPage: React.FC = () => {
                       <td className="py-3.5 px-4 text-right">
                         <button
                           onClick={() => handleOpenWorkerModal(w.id)}
-                          className="px-3 py-1.5 bg-surface-hover hover:bg-blue-500/15 text-ink-primary rounded-lg text-xs font-semibold inline-flex items-center gap-1 border border-surface-border"
+                          className="px-3 py-1.5 bg-surface-hover hover:bg-blue-500/15 text-ink-primary rounded-lg text-xs font-semibold inline-flex items-center border border-surface-border"
                         >
                           View Profile
-                          <ChevronRight className="w-3.5 h-3.5" />
                         </button>
                       </td>
                     </tr>
@@ -913,7 +910,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
               <div key={w.id} className="p-3.5 bg-surface-hover/40 rounded-xl border border-surface-border flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
                   <p className="font-bold text-ink-primary">{w.fullName} ({w.workerCode})</p>
-                  <p className="text-[11px] text-ink-muted">{w.jobRole.replace(/_/g, ' ')} &bull; {w.vendorName}</p>
+                  <p className="text-[11px] text-ink-muted">{w.jobRole.replace(/_/g, ' ')} — {w.vendorName}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="px-2 py-0.5 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold rounded">{w.activeCertificationsCount} Valid</span>

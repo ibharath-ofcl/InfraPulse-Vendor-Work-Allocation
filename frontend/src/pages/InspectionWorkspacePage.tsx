@@ -17,7 +17,7 @@ import {
   Camera,
   History,
   Layers,
-  Sparkles,
+  Cpu,
   ZoomIn,
   ZoomOut,
   RotateCcw,
@@ -437,12 +437,12 @@ export const InspectionWorkspacePage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
+            <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
               <span>Inspection Review:</span>
               <span className="font-mono text-[#1D4ED8]">{review.reviewCode}</span>
             </h1>
 
-            <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
+            <span className={`px-2.5 py-1 rounded-md text-xs font-bold border ${
               review.status === 'COMPLETED'
                 ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                 : review.status === 'ESCALATED'
@@ -705,7 +705,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
                       {f.detectedClasses && f.detectedClasses.length > 0 && (
                         <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                          <Sparkles className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                          <Cpu className="w-3.5 h-3.5 text-[#1D4ED8]" />
                           <span className="text-[11px] text-slate-500 font-medium">AI Detections:</span>
                           {f.detectedClasses.map((dc, i) => (
                             <span key={i} className="px-2 py-0.5 bg-slate-100 text-[#1D4ED8] border border-[#2563EB]/30 rounded font-mono text-[11px] font-semibold">
@@ -948,14 +948,14 @@ export const InspectionWorkspacePage: React.FC = () => {
 
                     {/* AI Model & Quality Verification Card */}
                     <div className="bg-white border border-slate-200/90 rounded-xl p-4 space-y-3 shadow-xs">
-                      <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                        <Sparkles className="w-3.5 h-3.5 text-cyan-600" />
-                        AI Quality & Inference
+                      <h4 className="text-xs font-bold text-slate-900 flex items-center gap-2">
+                        <Cpu className="w-3.5 h-3.5 text-cyan-600" />
+                        AI Quality &amp; Inference
                       </h4>
 
                       <div className="grid grid-cols-2 gap-2 text-center">
                         <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200">
-                          <div className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Clarity Score</div>
+                          <div className="text-xs text-slate-500 font-semibold">Clarity Score</div>
                           <div className="text-sm font-bold text-emerald-700 mt-0.5">
                             {currentEvidence.aiClarityScore ? `${currentEvidence.aiClarityScore.toFixed(1)} / 100` : 'Verified Clear'}
                           </div>
@@ -1099,7 +1099,7 @@ export const InspectionWorkspacePage: React.FC = () => {
                               <span>{m.verifiedByName}</span>
                             </div>
                           ) : (
-                            <span className="text-slate-400 italic">Unverified</span>
+                            <span className="text-slate-400">Unverified</span>
                           )}
                         </td>
                       </tr>

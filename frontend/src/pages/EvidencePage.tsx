@@ -19,7 +19,6 @@ import {
   FileCheck2,
   SlidersHorizontal,
   FilterX,
-  Sparkles,
   RefreshCw
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
@@ -371,10 +370,9 @@ export const EvidencePage: React.FC = () => {
     <PageContainer>
       <PageHeader
         title="Photographic Evidence Vault"
-        subtitle="Geotagged civil infrastructure field photography with real-time GPS geofencing, perceptual duplicate detection, and computer vision quality inspection."
+        subtitle="Geotagged civil infrastructure field photography with automated GPS geofencing, perceptual duplicate detection, and computer vision quality inspection."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-md border border-blue-200">
             {isFiltered ? `Showing ${filteredEvidence.length} of ${evidenceList.length} Photos` : `${evidenceList.length} Verified Media Files`}
           </span>
         }
@@ -754,11 +752,11 @@ export const EvidencePage: React.FC = () => {
               </button>
 
               <span className="text-xs font-mono text-slate-500 bg-slate-100 px-2 py-1 rounded border border-slate-200 font-semibold">
-                {activePreview.fileSize} • JPEG High-Res
+                {activePreview.fileSize} — JPEG High-Res
               </span>
             </div>
 
-            {/* Photo View with Real Municipal Camera HUD Watermark */}
+            {/* Municipal Camera HUD Watermark */}
             <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-950 relative shadow-inner">
               <img
                 src={activePreview.imageUrl}
@@ -772,11 +770,11 @@ export const EvidencePage: React.FC = () => {
                 {renderGeofenceBadge(activePreview.geofenceStatus, activePreview.gpsAccuracyMeters)}
               </div>
 
-              {/* Realistic Municipal Engineering Solocator Watermark HUD */}
+              {/* Engineering Watermark HUD */}
               {showWatermarkHud && (
-                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/95 via-slate-950/80 to-transparent p-3 text-white font-mono text-[10px] space-y-1">
+                <div className="absolute bottom-0 inset-x-0 bg-slate-950/90 p-3 text-white font-mono text-[10px] space-y-1 border-t border-white/10">
                   <div className="flex items-center justify-between border-b border-white/20 pb-1 text-blue-300 font-bold">
-                    <span>INFRAPULSE AI • FIELD ENGINEERING VERIFICATION HUD</span>
+                    <span>INFRAPULSE FIELD ENGINEERING VERIFICATION HUD</span>
                     <span>{activePreview.id}</span>
                   </div>
                   <div className="grid grid-cols-2 gap-x-2 text-[10px] text-slate-200 pt-0.5">
@@ -952,7 +950,7 @@ export const EvidencePage: React.FC = () => {
           isOpen={isCaptureModalOpen}
           onClose={() => setIsCaptureModalOpen(false)}
           title="Mobile Field Evidence Capture"
-          subtitle="Contractor execution portal with AI real/fake detection, GPS geofencing & orientation sensors"
+          subtitle="Contractor execution portal with AI authenticity detection, GPS geofencing & orientation sensors"
           maxWidth="lg"
           footer={
             <div className="flex justify-end gap-3 w-full">
@@ -986,10 +984,10 @@ export const EvidencePage: React.FC = () => {
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-slate-800 flex items-center gap-1.5 text-xs">
-                  <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Instant Test Presets (Real vs Fake / Duplicate Verification):</span>
+                  <Camera className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Sample Verification Presets (Authentic vs Tampered):</span>
                 </span>
-                <span className="text-[10px] text-slate-400">One-click simulation</span>
+                <span className="text-[10px] text-slate-400">Sample simulation</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {SAMPLE_PRESETS.map((preset) => (
@@ -1064,17 +1062,17 @@ export const EvidencePage: React.FC = () => {
               </div>
             </div>
 
-            {/* AI Real / Fake Authenticity Scanner Banner */}
+            {/* Authenticity Scanner Banner */}
             {isScanning && (
-              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-2 text-slate-700 animate-pulse">
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-2 text-slate-700">
                 <div className="flex items-center gap-2 font-bold text-blue-700">
                   <RefreshCw className="w-4 h-4 animate-spin text-blue-600" />
-                  <span>InfraPulse AI Real-Time Authenticity Scanner in Progress...</span>
+                  <span>InfraPulse Image Authenticity Scanner Running...</span>
                 </div>
                 <div className="space-y-1 text-[11px] text-slate-500 pl-6">
-                  <p>• Extracting CMOS sensor optical characteristics & EXIF metadata...</p>
-                  <p>• Calculating 64-bit block-average perceptual hash (pHash)...</p>
-                  <p>• Running civil terrain earth-tone spectrum analysis...</p>
+                  <p>1. Extracting CMOS sensor optical characteristics & EXIF metadata...</p>
+                  <p>2. Calculating 64-bit block-average perceptual hash (pHash)...</p>
+                  <p>3. Running civil terrain earth-tone spectrum analysis...</p>
                 </div>
               </div>
             )}

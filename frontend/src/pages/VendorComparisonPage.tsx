@@ -259,7 +259,7 @@ export const VendorComparisonPage: React.FC = () => {
                         {v.overallScore?.toFixed(1) ?? '0.0'}
                       </span>
                       {isWinner && (
-                        <span className="ml-1 text-[10px] text-blue-600 uppercase font-bold">&bull; Best</span>
+                        <span className="ml-1.5 text-[10px] text-blue-600 font-semibold">(Top)</span>
                       )}
                     </td>
                   );

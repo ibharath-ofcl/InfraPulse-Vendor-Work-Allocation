@@ -13,8 +13,7 @@ import {
   ShieldCheck,
   RefreshCw,
   Edit,
-  MapPin,
-  ChevronRight
+  MapPin
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
@@ -469,13 +468,9 @@ export const ProjectDetailPage: React.FC = () => {
                       </div>
                       <div className="flex flex-wrap items-center gap-3 text-[11px] text-ink-muted mt-1">
                         <span>Contact: <strong>{assoc.contactPerson}</strong> ({assoc.phoneNumber})</span>
-                        <span>•</span>
                         <span>Associated: {new Date(assoc.associatedAt).toLocaleDateString()}</span>
                         {assoc.notes && (
-                          <>
-                            <span>•</span>
-                            <span className="italic">"{assoc.notes}"</span>
-                          </>
+                          <span className="text-ink-secondary">Note: {assoc.notes}</span>
                         )}
                       </div>
                       <div className="flex flex-wrap gap-1 mt-2">
@@ -517,10 +512,9 @@ export const ProjectDetailPage: React.FC = () => {
               </div>
               <Link
                 to={`/work-zones?search=${project.projectCode}`}
-                className="px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors flex items-center gap-1"
+                className="px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
               >
-                <span>View on GIS Map</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                View on GIS Map
               </Link>
             </div>
 
@@ -614,14 +608,19 @@ export const ProjectDetailPage: React.FC = () => {
             </h3>
             <div className="space-y-2 text-xs">
               <div className="flex justify-between font-medium">
-                <span className="text-ink-secondary">Stage 4 State</span>
-                <span className="font-bold text-ink-primary">Database Persistent</span>
+                <span className="text-ink-secondary">Completion Progress</span>
+                <span className="font-bold text-ink-primary">{project.progressPercentage.toFixed(1)}%</span>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-2">
-                <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${project.progressPercentage}%` }} />
+              <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div
+                  className={`h-2 rounded-full transition-all duration-500 ${
+                    project.progressPercentage >= 100 ? 'bg-emerald-500' : 'bg-blue-600'
+                  }`}
+                  style={{ width: `${Math.min(100, Math.max(0, project.progressPercentage))}%` }}
+                />
               </div>
               <p className="text-[11px] text-ink-muted leading-relaxed mt-2 p-2.5 bg-slate-50 rounded border border-slate-200">
-                Corridor progress is registered at <strong className="text-ink-primary">0.0%</strong>. Work package parcel assignment, GIS PIN-code tracking, and sequential dependency verification will execute in <strong className="text-blue-700">Stage 5</strong>.
+                Corridor progress is registered at <strong className="text-ink-primary">{project.progressPercentage.toFixed(1)}%</strong> based on live Stage 5 work package execution and completion records.
               </p>
             </div>
           </div>
@@ -645,7 +644,7 @@ export const ProjectDetailPage: React.FC = () => {
                     </div>
                     <p className="text-ink-primary font-medium mt-1 text-[11px]">{event.summary}</p>
                     {event.reason && (
-                      <p className="text-ink-muted italic text-[10px] mt-0.5">Reason: {event.reason}</p>
+                      <p className="text-ink-muted text-[11px] mt-0.5">Reason: {event.reason}</p>
                     )}
                   </div>
                 ))}
@@ -772,7 +771,7 @@ export const ProjectDetailPage: React.FC = () => {
               >
                 {activeVendors.map((v) => (
                   <option key={v.id} value={v.id}>
-                    {v.companyName} ({v.vendorCode}) • {v.serviceCategories.join(', ')}
+                    {v.companyName} ({v.vendorCode}) — {v.serviceCategories.join(', ')}
                   </option>
                 ))}
               </CustomSelect>

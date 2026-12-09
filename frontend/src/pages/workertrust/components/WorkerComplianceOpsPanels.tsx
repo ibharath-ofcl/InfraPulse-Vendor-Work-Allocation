@@ -320,7 +320,7 @@ export const WorkerAssignmentsPanel: React.FC<AssignmentsPanelProps> = ({
             <div>
               <h4 className="font-bold text-ink-primary">{w.fullName} ({w.workerCode})</h4>
               <p className="text-ink-secondary mt-0.5">
-                <strong>Zone:</strong> {w.activeWorkZoneName} &bull; <strong>Project:</strong> {w.activeProjectName}
+                <strong>Zone:</strong> {w.activeWorkZoneName} — <strong>Project:</strong> {w.activeProjectName}
               </p>
               <p className="text-ink-muted font-mono text-[11px] mt-0.5">Contractor: {w.vendorName}</p>
             </div>
@@ -339,7 +339,7 @@ export const WorkerAssignmentsPanel: React.FC<AssignmentsPanelProps> = ({
           </div>
         ))}
         {workers.filter((w) => w.activeWorkZoneName).length === 0 && (
-          <p className="text-xs text-ink-muted italic text-center py-8">No workers currently allocated to active work zones.</p>
+          <p className="text-xs text-ink-muted text-center py-8">No workers currently allocated to active work zones.</p>
         )}
       </div>
     </div>
@@ -367,7 +367,7 @@ export const SuspendedWorkersPanel: React.FC<SuspendedWorkersPanelProps> = ({ wo
             </p>
           </div>
         </div>
-        <span className="px-3 py-1 rounded-full bg-red-500/20 text-red-700 dark:text-red-300 font-bold text-xs">
+        <span className="px-3 py-1 rounded-md bg-red-500/20 text-red-700 dark:text-red-300 font-bold text-xs">
           {suspended.length} Suspended
         </span>
       </div>
@@ -379,7 +379,7 @@ export const SuspendedWorkersPanel: React.FC<SuspendedWorkersPanelProps> = ({ wo
               <WorkerPhotoAvatar workerId={w.id} fullName={w.fullName} photoReference={w.photoReference} />
               <div>
                 <h4 className="text-sm font-bold text-ink-primary">{w.fullName}</h4>
-                <p className="text-xs font-mono text-ink-muted">{w.workerCode} &bull; {w.vendorName}</p>
+                <p className="text-xs font-mono text-ink-muted">{w.workerCode} — {w.vendorName}</p>
                 <span className="inline-block mt-1 px-2 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-300 text-[10px] font-bold">
                   SITE ACCESS BLOCKED
                 </span>

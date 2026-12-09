@@ -146,14 +146,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
           </button>
         </div>
 
-        {/* Center: Prominent Royal-Blue Gradient Rectangle Banner (Matching Reference Header Proportions) */}
+        {/* Center: Clean Solid Cobalt Command Banner */}
         <div className="hidden md:flex flex-1 min-w-0 justify-center">
-          <div className="w-full h-[54px] px-5 lg:px-8 rounded-xl bg-gradient-to-r from-[#1D5CE5] via-[#2563EB] to-[#3B82F6] shadow-[0_4px_14px_rgba(37,99,235,0.28)] border border-blue-400/35 flex flex-col items-center justify-center text-center">
-            <span className="text-white font-bold text-sm lg:text-[16px] tracking-tight leading-tight truncate max-w-full">
+          <div className="w-full h-[52px] px-5 lg:px-8 rounded-xl bg-[#1D4ED8] border border-blue-500/40 flex flex-col items-center justify-center text-center">
+            <span className="text-white font-bold text-sm lg:text-[15px] leading-tight truncate max-w-full">
               InfraPulse Management System
             </span>
-            <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-blue-100/95 mt-0.5 truncate max-w-full">
-              {getPageTitle(location.pathname)} &bull; Vendor &amp; QA Coordination
+            <span className="text-[11px] font-medium text-blue-100 mt-0.5 truncate max-w-full">
+              {getPageTitle(location.pathname)} — Vendor &amp; QA Coordination
             </span>
           </div>
         </div>
@@ -191,7 +191,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
 
               {projectDropdownOpen && (
                 <div className="absolute right-0 mt-1.5 w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 text-xs">
-                  <div className="px-3 py-1.5 mb-1.5 font-bold text-[10px] text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                  <div className="px-3 py-1.5 mb-1 font-semibold text-xs text-slate-500">
                     Select Project Scope
                   </div>
                   <div className="flex flex-col gap-1.5 max-h-80 overflow-y-auto custom-scrollbar">
@@ -220,7 +220,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                       >
                         <div className="min-w-0">
                           <p className="font-medium leading-snug">{proj.name}</p>
-                          <p className="text-[11px] text-slate-400 mt-0.5">{proj.pinCode} &bull; {proj.code}</p>
+                          <p className="text-[11px] text-slate-500 mt-0.5">PIN {proj.pinCode} — {proj.code}</p>
                         </div>
                         {selectedProjectId === proj.id && <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />}
                       </button>
@@ -255,8 +255,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                   </div>
                   <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
                     <div className="p-3 hover:bg-slate-50 transition-colors cursor-pointer">
-                      <p className="font-semibold text-rose-600 text-[11px] flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                      <p className="font-semibold text-rose-600 text-[11px]">
                         Sequential Dependency Conflict
                       </p>
                       <p className="text-slate-600 mt-0.5 text-[11px]">
@@ -265,8 +264,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                       <span className="text-[10px] text-slate-400 mt-1 block">12 mins ago</span>
                     </div>
                     <div className="p-3 hover:bg-slate-50 transition-colors cursor-pointer">
-                      <p className="font-semibold text-emerald-700 text-[11px] flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      <p className="font-semibold text-emerald-700 text-[11px]">
                         Field Evidence Verified
                       </p>
                       <p className="text-slate-600 mt-0.5 text-[11px]">
@@ -293,7 +291,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                     {user?.fullName || 'Platform Administrator'}
                   </strong>
                 </span>
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#2563EB] to-[#3B82F6] text-white font-bold text-xs flex items-center justify-center shadow-xs lg:hidden">
+                <div className="w-7 h-7 rounded-lg bg-[#2563EB] text-white font-bold text-xs flex items-center justify-center lg:hidden">
                   {user?.fullName?.charAt(0) || 'K'}
                 </div>
                 <ChevronDown className="w-3 h-3 text-slate-400 hidden lg:block" />
@@ -303,7 +301,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                 <div className="absolute right-0 mt-1.5 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs animate-fadeIn">
                   <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/70">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#2563EB] to-[#3B82F6] text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#2563EB] text-white font-bold text-xs flex items-center justify-center shrink-0">
                         {user?.fullName?.charAt(0) || 'K'}
                       </div>
                       <div className="min-w-0 flex-1 text-left">
@@ -341,11 +339,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
               )}
             </div>
 
-            {/* Prominent Reference-Style Rounded Pill Red Log Out Button */}
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] text-white text-xs font-bold shadow-[0_2px_8px_rgba(239,68,68,0.28)] transition-all active:scale-[0.98] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold transition-colors whitespace-nowrap"
               title="Sign out of active operator session"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -353,19 +350,18 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
             </button>
           </div>
 
-          {/* Bottom Row: Role • Active Status • Live Timestamp (Matching Reference Alignment) */}
-          <div className="hidden sm:flex items-center justify-end gap-2 text-[10.5px] text-slate-500 whitespace-nowrap pr-0.5">
-            <span className="font-mono font-bold text-[#2563EB]">
+          <div className="hidden sm:flex items-center justify-end gap-2.5 text-[11px] text-slate-500 whitespace-nowrap pr-0.5">
+            <span className="font-semibold text-[#2563EB]">
               {user?.role || 'PLATFORM_ADMIN'}
             </span>
-            <span className="text-slate-300">&bull;</span>
+            <span className="text-slate-300">|</span>
             <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <ShieldCheck className="w-3 h-3" />
               Session Active
             </span>
-            <span className="text-slate-300">&bull;</span>
+            <span className="text-slate-300">|</span>
             <span className="inline-flex items-center gap-1 font-medium text-slate-500">
-              <Clock className="w-2.5 h-2.5 text-slate-400" />
+              <Clock className="w-3 h-3 text-slate-400" />
               {formatLiveTimestamp(now)}
             </span>
           </div>

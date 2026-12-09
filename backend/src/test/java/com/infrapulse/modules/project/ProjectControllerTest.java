@@ -66,6 +66,9 @@ class ProjectControllerTest {
     private com.infrapulse.modules.workzone.repository.WorkZoneRepository workZoneRepository;
 
     @Autowired
+    private com.infrapulse.modules.vendor.repository.VendorRepository vendorRepository;
+
+    @Autowired
     private AuditEventRepository auditEventRepository;
 
     @Autowired
@@ -409,11 +412,72 @@ class ProjectControllerTest {
             .andExpect(jsonPath("$.data.auditTrail[0].eventType", is("PROJECT_UPDATED")));
     }
 
+    @Test
+    @DisplayName("Project progressPercentage reflects completed status and Stage 5 work assignments")
+    void getProject_ComputesLiveProgressPercentage() throws Exception {
+        Project completedProject = projectRepository.save(new Project(
+            null, "PRJ-COMP-1", "Completed Corridor", "Done",
+            ProjectType.ROAD_INFRASTRUCTURE, "Client", "Region", "State", "District",
+            "560001", LocalDate.now().minusMonths(4), LocalDate.now().minusDays(10),
+            new BigDecimal("1000000.00"), ProjectStatus.COMPLETED, pmUser1, adminUser
+        ));
+
+        Project activeProject = projectRepository.save(new Project(
+            null, "PRJ-PROG-1", "In Progress Corridor", "Active",
+            ProjectType.FIBER_OPTIC, "Client", "Region", "State", "District",
+            "560002", LocalDate.now().minusMonths(1), LocalDate.now().plusMonths(4),
+            new BigDecimal("2000000.00"), ProjectStatus.ACTIVE, pmUser1, adminUser
+        ));
+
+        var zone = workZoneRepository.save(new com.infrapulse.modules.workzone.entity.WorkZone(
+            UUID.randomUUID().toString(), "WZ-560002-001", activeProject, "Zone A", "Desc",
+            "560002", "Locality", "District", "State",
+            new BigDecimal("12.97"), new BigDecimal("77.59"),
+            com.infrapulse.modules.workzone.enums.ZoneStatus.ACTIVE, adminUser
+        ));
+
+        var vendor = vendorRepository.save(new com.infrapulse.modules.vendor.entity.Vendor(
+            UUID.randomUUID().toString(), "VND-TEST-PRG", "Progress Contractors", "Contact",
+            "prg@vendor.example", "+91 99999 11111", null, "Addr", "City", "District", "State",
+            "560002", "29AAAAA0000A1Z5", "CIN-TEST-PRG",
+            com.infrapulse.modules.vendor.enums.VendorStatus.ACTIVE,
+            java.util.Set.of(com.infrapulse.modules.vendor.enums.ServiceCategory.TRENCHING),
+            null, adminUser
+        ));
+
+        // 1 COMPLETED (100%) + 1 IN_PROGRESS (50%) => 75.0%
+        workAssignmentRepository.save(new com.infrapulse.modules.workassignment.entity.WorkAssignment(
+            UUID.randomUUID().toString(), "INF-WA-2026-990001", activeProject, zone, vendor,
+            com.infrapulse.modules.workassignment.enums.WorkType.TRENCHING, "Trenching", "Desc",
+            LocalDate.now().minusDays(10), LocalDate.now().minusDays(2),
+            com.infrapulse.modules.workassignment.enums.AssignmentPriority.HIGH,
+            com.infrapulse.modules.workassignment.enums.AssignmentStatus.COMPLETED, "Instr", adminUser
+        ));
+        workAssignmentRepository.save(new com.infrapulse.modules.workassignment.entity.WorkAssignment(
+            UUID.randomUUID().toString(), "INF-WA-2026-990002", activeProject, zone, vendor,
+            com.infrapulse.modules.workassignment.enums.WorkType.BACKFILLING, "Backfilling", "Desc",
+            LocalDate.now().minusDays(1), LocalDate.now().plusDays(10),
+            com.infrapulse.modules.workassignment.enums.AssignmentPriority.MEDIUM,
+            com.infrapulse.modules.workassignment.enums.AssignmentStatus.IN_PROGRESS, "Instr", adminUser
+        ));
+
+        mockMvc.perform(get("/api/v1/projects/" + completedProject.getId())
+                .header("Authorization", "Bearer " + adminToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.progressPercentage", is(100.0)));
+
+        mockMvc.perform(get("/api/v1/projects/" + activeProject.getId())
+                .header("Authorization", "Bearer " + adminToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.progressPercentage", is(75.0)));
+    }
+
     @org.junit.jupiter.api.AfterEach
     void tearDown() {
         workAssignmentRepository.deleteAll();
         workZoneRepository.deleteAll();
         projectVendorRepository.deleteAll();
+        vendorRepository.deleteAll();
         pmAssignmentRepository.deleteAll();
         projectRepository.deleteAll();
         auditEventRepository.deleteAll();

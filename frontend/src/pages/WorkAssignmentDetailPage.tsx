@@ -16,7 +16,6 @@ import {
   Camera,
   FileCheck2,
   Landmark,
-  Sparkles,
   Info,
   ShieldCheck,
   UserCheck
@@ -385,7 +384,7 @@ export const WorkAssignmentDetailPage: React.FC = () => {
                 </span>
               )}
             </div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{assignment.title}</h1>
+            <h1 className="text-2xl font-bold text-slate-900">{assignment.title}</h1>
             <p className="text-sm text-slate-500 mt-1 max-w-3xl">
               {assignment.description || 'No detailed scope description provided.'}
             </p>
@@ -408,7 +407,7 @@ export const WorkAssignmentDetailPage: React.FC = () => {
         <div className="lg:col-span-2 space-y-6">
           {/* Geographical & Project Coordinates */}
           <div className="bg-white rounded-xl border border-surface-border p-5 shadow-card">
-            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2 mb-4">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-4">
               <MapPin className="w-4 h-4 text-blue-600" />
               Project & Geographical Work Zone
             </h2>
@@ -438,7 +437,7 @@ export const WorkAssignmentDetailPage: React.FC = () => {
 
           {/* Schedule & Timing */}
           <div className="bg-white rounded-xl border border-surface-border p-5 shadow-card">
-            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2 mb-4">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-4">
               <Calendar className="w-4 h-4 text-blue-600" />
               Execution Schedule
             </h2>
@@ -469,7 +468,7 @@ export const WorkAssignmentDetailPage: React.FC = () => {
           {/* Work Instructions */}
           {assignment.instructions && (
             <div className="bg-white rounded-xl border border-surface-border p-5 shadow-card">
-              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2 mb-3">
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
                 <Info className="w-4 h-4 text-blue-600" />
                 Work Execution & Safety Instructions
               </h2>
@@ -482,7 +481,7 @@ export const WorkAssignmentDetailPage: React.FC = () => {
           {/* Rejection / Cancellation Notes */}
           {(assignment.cancellationReason || assignment.rejectionReason) && (
             <div className="bg-rose-50 border border-rose-200 rounded-xl p-5">
-              <h3 className="text-xs font-bold text-rose-800 uppercase tracking-wide flex items-center gap-2 mb-2">
+              <h3 className="text-xs font-bold text-rose-800 flex items-center gap-2 mb-2">
                 <AlertCircle className="w-4 h-4 text-rose-600" />
                 {assignment.cancellationReason ? 'Cancellation Justification' : 'Vendor Rejection Rationale'}
               </h3>
@@ -492,16 +491,16 @@ export const WorkAssignmentDetailPage: React.FC = () => {
             </div>
           )}
 
-          {/* Stage 6: Prerequisite Release & Work Dependency Governance */}
+          {/* Prerequisite Release & Work Dependency Governance */}
           <div className="bg-white rounded-xl border border-surface-border p-5 shadow-card">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-surface-border">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-blue-600" />
-                <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                <h2 className="text-sm font-bold text-slate-900">
                   Prerequisite Release & Dependency Governance
                 </h2>
               </div>
-              <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
+              <span className={`text-xs font-bold px-2.5 py-0.5 rounded-md border ${
                 assignment.releaseStatus === 'RELEASED'
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                   : assignment.releaseStatus === 'PENDING_RELEASE'
@@ -550,7 +549,7 @@ export const WorkAssignmentDetailPage: React.FC = () => {
                 {assignment.releaseNotes && (
                   <div className="mt-2.5 p-2.5 rounded bg-white border border-slate-200 text-xs text-slate-700">
                     <span className="font-semibold text-slate-900 block mb-0.5">Authorization Review Note:</span>
-                    <p className="italic text-slate-600">{assignment.releaseNotes}</p>
+                    <p className="text-slate-600">{assignment.releaseNotes}</p>
                   </div>
                 )}
               </div>
@@ -583,10 +582,10 @@ export const WorkAssignmentDetailPage: React.FC = () => {
           <div className="bg-white rounded-xl border border-surface-border p-5 shadow-card">
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-surface-border">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#2563EB]" />
-                <h3 className="font-bold text-sm text-slate-900">Upcoming Lifecycle Modules</h3>
+                <Layers className="w-4 h-4 text-[#2563EB]" />
+                <h3 className="font-bold text-sm text-slate-900">Lifecycle Modules</h3>
               </div>
-              <span className="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8] border border-blue-200">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-blue-50 text-[#1D4ED8] border border-blue-200">
                 Architectural Modules
               </span>
             </div>
@@ -647,8 +646,8 @@ export const WorkAssignmentDetailPage: React.FC = () => {
                   <Camera className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                    Photographic Field Evidence & Verification
+                  <h2 className="text-sm font-bold text-slate-900">
+                    Photographic Field Evidence &amp; Verification
                   </h2>
                   <p className="text-xs text-slate-500">
                     High-resolution site documentation with cryptographic SHA-256 integrity checks.
@@ -665,7 +664,7 @@ export const WorkAssignmentDetailPage: React.FC = () => {
 
             {/* Evidence Gallery Grid */}
             <div>
-              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">
+              <h3 className="text-xs font-bold text-slate-800 mb-3">
                 Submitted Photographic Records
               </h3>
               <EvidenceGallery
@@ -680,7 +679,7 @@ export const WorkAssignmentDetailPage: React.FC = () => {
         <div className="space-y-6">
           {/* Vendor Card */}
           <div className="bg-white rounded-xl border border-surface-border p-5 shadow-card">
-            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2 mb-4">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-4">
               <HardHat className="w-4 h-4 text-blue-600" />
               Assigned Vendor
             </h2>
@@ -711,7 +710,7 @@ export const WorkAssignmentDetailPage: React.FC = () => {
 
           {/* Activity Timeline (Real Events) */}
           <div className="bg-white rounded-xl border border-surface-border p-5 shadow-card">
-            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2 mb-4">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-4">
               <Clock className="w-4 h-4 text-blue-600" />
               Recorded Audit Events
             </h2>

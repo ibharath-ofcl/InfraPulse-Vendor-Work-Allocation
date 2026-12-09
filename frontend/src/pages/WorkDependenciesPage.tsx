@@ -171,9 +171,9 @@ export const WorkDependenciesPage: React.FC = () => {
         title="Infrastructure Work Dependency & Precedence Engine"
         subtitle="Manage configurable activity prerequisites and release requirements. Enforced at the backend database transaction level to prevent out-of-order execution."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-full border border-indigo-200 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-md border border-indigo-200 flex items-center gap-1.5">
             <GitFork className="w-3.5 h-3.5 text-indigo-600" />
-            Stage 06 Engine
+            Precedence Engine
           </span>
         }
         actions={
@@ -224,22 +224,22 @@ export const WorkDependenciesPage: React.FC = () => {
       {/* KPI Stats Overview */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="p-4 bg-white border border-surface-border rounded-xl shadow-sm">
-          <span className="text-xs font-semibold text-ink-secondary uppercase tracking-wider">Total Defined Rules</span>
+          <span className="text-xs font-semibold text-ink-secondary">Total Defined Rules</span>
           <p className="text-2xl font-bold text-ink-primary mt-1">{rules.length}</p>
           <span className="text-xs text-blue-600 font-medium">{projectSpecificCount} project-specific rules</span>
         </div>
         <div className="p-4 bg-white border border-surface-border rounded-xl shadow-sm">
-          <span className="text-xs font-semibold text-ink-secondary uppercase tracking-wider">Active Rules Enforced</span>
+          <span className="text-xs font-semibold text-ink-secondary">Active Rules Enforced</span>
           <p className="text-2xl font-bold text-emerald-600 mt-1">{activeCount}</p>
           <span className="text-xs text-ink-secondary font-medium">Blocking out-of-order work</span>
         </div>
         <div className="p-4 bg-white border border-surface-border rounded-xl shadow-sm">
-          <span className="text-xs font-semibold text-ink-secondary uppercase tracking-wider">Global Baseline Pipeline</span>
+          <span className="text-xs font-semibold text-ink-secondary">Global Baseline Pipeline</span>
           <p className="text-2xl font-bold text-indigo-600 mt-1">{globalCount}</p>
           <span className="text-xs text-ink-secondary font-medium">Applied across all projects</span>
         </div>
         <div className="p-4 bg-white border border-surface-border rounded-xl shadow-sm">
-          <span className="text-xs font-semibold text-ink-secondary uppercase tracking-wider">Prerequisite Release</span>
+          <span className="text-xs font-semibold text-ink-secondary">Prerequisite Release</span>
           <p className="text-2xl font-bold text-amber-600 mt-1">{releasePercentage}%</p>
           <span className="text-xs text-ink-secondary font-medium">Mandatory clearance check</span>
         </div>
@@ -261,7 +261,7 @@ export const WorkDependenciesPage: React.FC = () => {
               ...projects.map((p) => ({
                 value: p.id,
                 label: `${p.projectCode} — ${p.projectName}`,
-                description: `${p.district}, ${p.state} • ${p.status}`,
+                description: `${p.district}, ${p.state} — ${p.status}`,
               })),
             ]}
             className="px-3.5 py-2 bg-slate-50 border border-surface-border rounded-lg text-sm text-ink-primary min-w-[240px]"
@@ -302,7 +302,7 @@ export const WorkDependenciesPage: React.FC = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[13px]">
-            <thead className="bg-slate-50 text-ink-secondary uppercase tracking-wider text-xs font-bold border-b border-surface-border">
+            <thead className="bg-slate-50 text-ink-secondary text-xs font-semibold border-b border-surface-border">
               <tr>
                 <th className="py-3 px-3.5 whitespace-nowrap">Priority</th>
                 <th className="py-3 px-3.5">Predecessor (Prerequisite)</th>
@@ -411,13 +411,11 @@ export const WorkDependenciesPage: React.FC = () => {
                       </td>
                       <td className="py-3.5 px-3.5 whitespace-nowrap">
                         {rule.isActive ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             Active
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-ink-secondary border border-surface-border">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-ink-secondary border border-surface-border">
                             Inactive
                           </span>
                         )}

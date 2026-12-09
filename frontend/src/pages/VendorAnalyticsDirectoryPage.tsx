@@ -345,7 +345,7 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
                 <tr>
                   <td colSpan={11} className="py-12 text-center text-slate-400">
                     <RefreshCw className="w-5 h-5 animate-spin mx-auto text-blue-600 mb-2" />
-                    Calculating real database analytics metrics...
+                    Calculating database analytics metrics...
                   </td>
                 </tr>
               )}

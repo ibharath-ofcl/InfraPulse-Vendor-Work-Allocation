@@ -11,7 +11,6 @@ import {
   Lock, 
   Key, 
   Hash, 
-  ChevronRight,
   Copy,
   Check,
   Calendar,
@@ -230,7 +229,7 @@ export const AuditTrailPage: React.FC = () => {
               <button
                 onClick={handleVerifyChain}
                 disabled={verifyingChain}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg shadow-sm bg-gradient-to-r from-blue-600 to-emerald-600 text-white hover:from-blue-700 hover:to-emerald-700 transition"
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg shadow-sm bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition"
               >
                 <ShieldCheck className={`w-4 h-4 ${verifyingChain ? 'animate-spin' : ''}`} />
                 {verifyingChain ? 'Verifying Chain...' : 'Verify Cryptographic Integrity'}
@@ -458,8 +457,8 @@ export const AuditTrailPage: React.FC = () => {
                         minute: '2-digit',
                       })}
                     </td>
-                    <td className="py-3 px-4 text-right">
-                      <ChevronRight className="w-4 h-4 inline text-slate-400" />
+                    <td className="py-3 px-4 text-right text-xs font-medium text-blue-600">
+                      Inspect
                     </td>
                   </tr>
                 ))}
@@ -496,8 +495,8 @@ export const AuditTrailPage: React.FC = () => {
           <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200">
             <div className="flex justify-between items-start mb-4 pb-3 border-b border-slate-200">
               <div>
-                <span className="text-xs font-mono font-semibold text-blue-600 uppercase tracking-wider">
-                  {selectedEvent.eventCode} • Block Sequence #{selectedEvent.sequenceNumber}
+                <span className="text-xs font-mono font-semibold text-blue-600">
+                  {selectedEvent.eventCode} — Block Sequence #{selectedEvent.sequenceNumber}
                 </span>
                 <h3 className="text-lg font-bold text-slate-900 mt-1">{selectedEvent.eventType}</h3>
               </div>
@@ -631,7 +630,7 @@ export const AuditTrailPage: React.FC = () => {
               )}
               <div>
                 <h3 className="text-lg font-bold text-slate-900">Cryptographic Chain Verification</h3>
-                <span className="text-xs text-slate-500">Partition Scope: {integrityReport.chainScope} • Algorithm: SHA-256</span>
+                <span className="text-xs text-slate-500">Partition Scope: {integrityReport.chainScope} — Algorithm: SHA-256</span>
               </div>
             </div>
 

@@ -362,8 +362,8 @@ export const VendorsPage: React.FC = () => {
                   <span className="text-[11px]">
                     Active Corridors: <strong>{vendor.activeProjectsCount}</strong>
                   </span>
-                  <span className="text-blue-600 font-semibold group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 text-xs">
-                    Inspect Dossier <ChevronRight className="w-3.5 h-3.5" />
+                  <span className="text-blue-600 font-semibold text-xs">
+                    Inspect Dossier
                   </span>
                 </div>
               </div>

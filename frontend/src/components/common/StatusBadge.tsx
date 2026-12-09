@@ -87,7 +87,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   };
 
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border ${sizeClasses} ${bgClass} font-medium tracking-tight whitespace-nowrap`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-md border ${sizeClasses} ${bgClass} font-medium whitespace-nowrap`}>
       {showIcon && <Icon className={size === 'sm' ? 'w-3 h-3' : 'w-3.5 h-3.5'} />}
       <span>{formatText(status)}</span>
     </span>

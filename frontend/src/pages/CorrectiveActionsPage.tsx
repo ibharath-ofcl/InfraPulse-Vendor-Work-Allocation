@@ -257,8 +257,8 @@ export const CorrectiveActionsPage: React.FC = () => {
             <Wrench className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Corrective Action & Rework Ledger
+            <h1 className="text-2xl font-bold text-slate-900">
+              Corrective Action &amp; Rework Ledger
             </h1>
             <p className="text-sm text-slate-600 mt-0.5">
               Field Engineer and Project Manager oversight of civil defects, warning tape remediation, and vendor rework proof.

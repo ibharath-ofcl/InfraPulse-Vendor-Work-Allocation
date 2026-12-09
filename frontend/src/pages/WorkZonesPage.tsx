@@ -380,9 +380,9 @@ export const WorkZonesPage: React.FC = () => {
     <PageContainer>
       <PageHeader
         title="Geographical Work Zones"
-        subtitle="PIN-code mapped spatial sectors coordinating infrastructure work packages, real GIS boundaries, and contractor allocation."
+        subtitle="PIN-code mapped spatial sectors coordinating infrastructure work packages, GIS boundaries, and contractor allocation."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200">
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-md border border-blue-200">
             {isFiltered
               ? `Showing ${filteredZones.length} of ${allZones.length} Registered Zones`
               : `${allZones.length} Registered Zones`}
@@ -447,7 +447,7 @@ export const WorkZonesPage: React.FC = () => {
               <option value="ALL">All Projects ({allProjects.length})</option>
               {allProjects.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.projectCode ? `${p.projectCode} • ` : ''}{p.projectName}
+                  {p.projectCode ? `${p.projectCode} — ` : ''}{p.projectName}
                 </option>
               ))}
             </CustomSelect>
@@ -551,8 +551,7 @@ export const WorkZonesPage: React.FC = () => {
                   <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span> Blocked
                 </span>
               </div>
-              <div className="flex items-center gap-1 text-[10px] text-blue-700 font-mono font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
+              <div className="px-2.5 py-0.5 rounded text-xs text-blue-700 font-semibold bg-blue-50 border border-blue-200">
                 OpenStreetMap
               </div>
             </div>
@@ -651,7 +650,7 @@ export const WorkZonesPage: React.FC = () => {
         <div className="lg:col-span-5 space-y-3">
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
             <div className="flex items-center justify-between pb-3 border-b border-surface-border">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-blue-600" />
                 Zone Inventory ({filteredZones.length})
               </span>
@@ -721,8 +720,7 @@ export const WorkZonesPage: React.FC = () => {
                     <div className="text-[11px] text-slate-500 space-y-2 mt-2">
                       <div className="flex items-center justify-between">
                         <span>
-                          PIN: <strong className="text-slate-800 font-mono">{zone.pincode}</strong>{' '}
-                          • {zone.locality}
+                          PIN <strong className="text-slate-800 font-mono">{zone.pincode}</strong> — {zone.locality}
                         </span>
                         <span className="text-blue-700 font-semibold bg-blue-50/80 px-2 py-0.5 rounded text-[10px] border border-blue-100 shrink-0">
                           {zone.activeAssignmentsCount || 0} tasks

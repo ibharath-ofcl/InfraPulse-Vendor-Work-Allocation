@@ -53,7 +53,7 @@ export const Modal: React.FC<ModalProps> = ({
         {/* Modal Header */}
         <div className="flex items-start justify-between px-6 py-4 border-b border-surface-border">
           <div>
-            <h3 className="text-lg font-bold text-ink-primary tracking-tight">
+            <h3 className="text-lg font-bold text-ink-primary">
               {title}
             </h3>
             {subtitle && (

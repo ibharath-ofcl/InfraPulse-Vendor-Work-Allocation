@@ -469,7 +469,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
               className="overflow-y-auto custom-scrollbar flex flex-col gap-1.5"
             >
               {parsedOptions.length === 0 ? (
-                <div className="px-3.5 py-2.5 text-sm text-ink-secondary italic">
+                <div className="px-3.5 py-2.5 text-sm text-ink-secondary">
                   No options available
                 </div>
               ) : (

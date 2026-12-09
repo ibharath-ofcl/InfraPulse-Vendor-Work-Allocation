@@ -7,11 +7,9 @@ import {
   Mail,
   Eye,
   EyeOff,
-  ArrowRight,
   AlertCircle,
   Network,
   MapPin,
-  Cpu,
   ShieldCheck,
   Building,
   HardHat,
@@ -31,7 +29,7 @@ interface DemoRoleOption {
   email: string;
   password: string;
   icon: React.ComponentType<{ className?: string }>;
-  iconTileClass: string;
+  iconColorClass: string;
   spanClass: string;
 }
 
@@ -43,7 +41,7 @@ const DEMO_ROLES: DemoRoleOption[] = [
     email: 'admin@infrapulse.gov.in',
     password: 'Admin@InfraPulse2025!',
     icon: ShieldCheck,
-    iconTileClass: 'bg-blue-600 text-white',
+    iconColorClass: 'text-blue-600 dark:text-blue-400',
     spanClass: 'flex-1 basis-[138px]',
   },
   {
@@ -53,7 +51,7 @@ const DEMO_ROLES: DemoRoleOption[] = [
     email: 'pm@infrapulse.gov.in',
     password: 'Password123!',
     icon: Building,
-    iconTileClass: 'bg-indigo-600 text-white',
+    iconColorClass: 'text-indigo-600 dark:text-indigo-400',
     spanClass: 'flex-1 basis-[138px]',
   },
   {
@@ -63,7 +61,7 @@ const DEMO_ROLES: DemoRoleOption[] = [
     email: 'finance@infrapulse.gov.in',
     password: 'Password123!',
     icon: Landmark,
-    iconTileClass: 'bg-emerald-600 text-white',
+    iconColorClass: 'text-emerald-600 dark:text-emerald-400',
     spanClass: 'flex-1 basis-[138px]',
   },
   {
@@ -73,7 +71,7 @@ const DEMO_ROLES: DemoRoleOption[] = [
     email: 'field@infrapulse.gov.in',
     password: 'Password123!',
     icon: ScanEye,
-    iconTileClass: 'bg-sky-600 text-white',
+    iconColorClass: 'text-sky-600 dark:text-sky-400',
     spanClass: 'flex-1 basis-[210px]',
   },
   {
@@ -83,7 +81,7 @@ const DEMO_ROLES: DemoRoleOption[] = [
     email: 'vendor@infrapulse.gov.in',
     password: 'Password123!',
     icon: HardHat,
-    iconTileClass: 'bg-amber-500 text-white',
+    iconColorClass: 'text-amber-600 dark:text-amber-400',
     spanClass: 'flex-1 basis-[210px]',
   },
 ];
@@ -160,150 +158,94 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F4F6FA] text-slate-900 overflow-hidden">
-      {/* Left Showcase Column: Deep Royal-Blue & Sapphire Infrastructure Architecture */}
-      <div className="hidden lg:flex lg:w-[52%] bg-gradient-to-br from-[#0A1938] via-[#1542B5] to-[#2563EB] flex-col justify-between p-10 xl:p-14 relative overflow-hidden text-white border-r border-blue-800/60">
-        {/* Subtle Engineering Grid Overlay */}
-        <div className="absolute inset-0 blueprint-grid-dark opacity-30 pointer-events-none" />
+    <div className="min-h-screen flex bg-canvas text-ink-primary overflow-hidden">
+      {/* Left Architectural Panel */}
+      <div className="hidden lg:flex lg:w-[50%] bg-[#0F172A] flex-col justify-between p-10 xl:p-14 relative overflow-hidden text-white border-r border-slate-800">
+        <div className="absolute inset-0 blueprint-grid-dark opacity-25 pointer-events-none" />
 
-        {/* Soft Atmospheric Glows */}
-        <div className="absolute -top-24 -left-24 w-[420px] h-[420px] bg-sky-400/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-[-80px] -right-16 w-[460px] h-[460px] bg-indigo-400/20 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Top Bar: Brand Identity & Verified Session Tag */}
+        {/* Top Bar */}
         <div className="relative z-10 flex items-center justify-between gap-4">
           <BrandLogo size="lg" showText={true} showTagline={true} theme="dark" />
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-[11px] font-mono font-semibold text-blue-100">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>SHA-256 GOVERNANCE</span>
-          </div>
+          <span className="text-xs font-medium text-slate-300">
+            Cryptographic Audit Ledger
+          </span>
         </div>
 
-        {/* Center Hero Composition & Interactive Platform Showcase Card */}
-        <div className="relative z-10 space-y-7 max-w-xl my-auto py-8">
+        {/* Center Overview */}
+        <div className="relative z-10 space-y-8 max-w-xl my-auto py-8">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-white text-xs font-semibold backdrop-blur-xs">
-              <Cpu className="w-3.5 h-3.5 text-sky-200" />
-              <span>AI-Driven Civil Infrastructure Governance</span>
-            </div>
-
-            <h1 className="text-4xl xl:text-[44px] font-extrabold tracking-tight text-white leading-[1.12]">
-              Intelligent Infrastructure. <br />
-              <span className="text-amber-300">Connected Execution.</span> <br />
-              <span className="text-sky-200">Verified Quality.</span>
+            <h1 className="text-4xl xl:text-[42px] font-bold text-white leading-[1.18]">
+              Municipal Infrastructure Coordination &amp; Field Assurance
             </h1>
 
-            <p className="text-sm text-blue-100/90 leading-relaxed max-w-lg">
-              Centralized PIN-code contractor work allocation, sequential dependency enforcement,
-              geotagged AI vision evidence inspection, and cryptographic milestone authorization.
+            <p className="text-sm text-slate-300 leading-relaxed max-w-lg">
+              Centralized PIN-code contractor allocation, sequential prerequisite clearance,
+              geotagged evidence inspection, and verified milestone disbursement.
             </p>
           </div>
 
-          {/* Frosted Glass Command Capabilities Panel */}
-          <div className="rounded-2xl bg-white/[0.08] border border-white/20 backdrop-blur-md p-5 shadow-[0_20px_50px_rgba(6,18,52,0.35)] space-y-3.5">
-            <div className="flex items-center justify-between pb-2.5 border-b border-white/15 text-[11px] font-semibold uppercase tracking-wider text-blue-100">
-              <span>Integrated Control Modules</span>
-              <span className="font-mono text-sky-200">3-Engine Suite</span>
-            </div>
-
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-3.5 p-2.5 rounded-xl bg-white/[0.06] border border-white/10">
-                <div className="w-9 h-9 rounded-lg bg-sky-400/20 border border-sky-300/30 flex items-center justify-center shrink-0">
-                  <MapPin className="w-4 h-4 text-sky-200" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-white">Geographic Work-Zone &amp; PIN-Code Ledger</p>
-                  <p className="text-[11px] text-blue-100/80 truncate">Live spatial corridors pinned across municipal sectors</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3.5 p-2.5 rounded-xl bg-white/[0.06] border border-white/10">
-                <div className="w-9 h-9 rounded-lg bg-amber-400/20 border border-amber-300/30 flex items-center justify-center shrink-0">
-                  <Network className="w-4 h-4 text-amber-300" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-white">Sequential DAG Dependency Clearance</p>
-                  <p className="text-[11px] text-blue-100/80 truncate">Trenching &rarr; Cable Laying &rarr; Surface Restoration gates</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3.5 p-2.5 rounded-xl bg-white/[0.06] border border-white/10">
-                <div className="w-9 h-9 rounded-lg bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center shrink-0">
-                  <ScanEye className="w-4 h-4 text-emerald-300" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-white">Computer Vision QA &amp; Barricade Audit</p>
-                  <p className="text-[11px] text-blue-100/80 truncate">EXIF GPS verification, pHash tamper check &amp; rework tracking</p>
-                </div>
+          {/* Core Modules Summary */}
+          <div className="border-t border-slate-800 divide-y divide-slate-800/90">
+            <div className="flex items-start gap-3.5 py-3.5">
+              <MapPin className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-white">Geographic Work-Zone &amp; PIN-Code Ledger</p>
+                <p className="text-xs text-slate-400 mt-0.5">Spatial sector partitioning for municipal corridor contracts</p>
               </div>
             </div>
 
-            {/* Bottom Telemetry Metrics Strip */}
-            <div className="grid grid-cols-3 gap-2.5 pt-2">
-              <div className="rounded-xl bg-black/15 border border-white/10 px-3 py-2 text-center">
-                <p className="text-base font-extrabold text-white font-mono">8+</p>
-                <p className="text-[10px] text-blue-100/80 uppercase tracking-wider font-semibold">Corridors</p>
+            <div className="flex items-start gap-3.5 py-3.5">
+              <Network className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-white">Sequential Dependency Enforcement</p>
+                <p className="text-xs text-slate-400 mt-0.5">Trenching, conduit laying, and surface restoration gates</p>
               </div>
-              <div className="rounded-xl bg-black/15 border border-white/10 px-3 py-2 text-center">
-                <p className="text-base font-extrabold text-amber-300 font-mono">17</p>
-                <p className="text-[10px] text-blue-100/80 uppercase tracking-wider font-semibold">Geo-Zones</p>
-              </div>
-              <div className="rounded-xl bg-black/15 border border-white/10 px-3 py-2 text-center">
-                <p className="text-base font-extrabold text-emerald-300 font-mono">100%</p>
-                <p className="text-[10px] text-blue-100/80 uppercase tracking-wider font-semibold">Audited</p>
+            </div>
+
+            <div className="flex items-start gap-3.5 py-3.5">
+              <ScanEye className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-white">Inspection QA &amp; Site Worker Security</p>
+                <p className="text-xs text-slate-400 mt-0.5">EXIF GPS verification, tamper checks, and WorkerTrust QR entry logs</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Bottom Metadata */}
-        <div className="relative z-10 pt-5 border-t border-white/15 flex items-center justify-between text-[11px] text-blue-100/90">
-          <span>InfraPulse Management System &bull; Civic Works Command</span>
-          <span className="font-mono px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-amber-300 font-semibold">
-            v1.1.0 Release
-          </span>
+        <div className="relative z-10 pt-5 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <span>InfraPulse Management System — Civic Works Command</span>
+          <span className="text-slate-300 font-medium">Release 1.1.0</span>
         </div>
       </div>
 
-      {/* Right Column: Balanced Atmospheric Sign-In Workspace */}
-      <div className="w-full lg:w-[48%] flex flex-col justify-between p-6 sm:p-10 relative blueprint-grid">
-        {/* Top Utility Strip: Mobile Brand + Theme Switcher */}
+      {/* Right Column: Sign-In Workspace */}
+      <div className="w-full lg:w-[50%] flex flex-col justify-between p-6 sm:p-10 relative">
         <div className="flex items-center justify-between gap-3 relative z-20">
           <div className="lg:hidden">
             <BrandLogo size="sm" showText={true} showTagline={false} theme={resolvedTheme} />
           </div>
-          <div className="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs text-[11px] font-semibold text-slate-600">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Authorized Operator Access</span>
+          <div className="hidden lg:block text-xs font-medium text-ink-secondary">
+            Authorized Operator Portal
           </div>
           <ThemeSwitcher variant="pill" />
         </div>
 
-        {/* Center Portal Card */}
-        <div className="w-full max-w-[540px] mx-auto my-auto py-6 relative z-10">
-          {/* Top Accent Ribbon */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_14px_40px_-10px_rgba(15,23,42,0.12)] overflow-hidden">
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#1D5CE5] via-[#2563EB] to-[#38BDF8]" />
-
+        <div className="w-full max-w-[520px] mx-auto my-auto py-6 relative z-10">
+          <div className="bg-card rounded-xl border border-line border-t-4 border-t-[#2563EB] shadow-[0_12px_36px_-12px_rgba(15,23,42,0.12)] overflow-hidden">
             <div className="p-6 sm:p-8">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-[#1D4ED8] border border-blue-200 mb-2">
-                    <ShieldCheck className="w-3 h-3" />
-                    Operations Gateway
-                  </span>
-                  <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                    Sign In to InfraPulse
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                    Enter your departmental or contractor credentials to access infrastructure command workflows.
-                  </p>
-                </div>
+              <div>
+                <h2 className="text-2xl font-bold text-ink-primary">
+                  Sign In to InfraPulse
+                </h2>
+                <p className="text-xs text-ink-secondary mt-1.5 leading-relaxed">
+                  Enter your departmental or contractor credentials to open your assigned workspace.
+                </p>
               </div>
 
               {/* Error Banner */}
               {errorMessage && (
-                <div className="mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5 animate-fadeIn">
+                <div className="mt-4 p-3.5 rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2.5 animate-fadeIn">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold">Authentication Denied</p>
@@ -312,11 +254,11 @@ export const LoginPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Inline Password Recovery Guidance Banner */}
+              {/* Password Recovery Notice */}
               {recoveryNotice && (
-                <div className="mt-4 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs flex items-start justify-between gap-2 animate-fadeIn">
+                <div className="mt-4 p-3.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 text-blue-800 dark:text-blue-200 text-xs flex items-start justify-between gap-2 animate-fadeIn">
                   <div className="flex items-start gap-2">
-                    <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#2563EB]" />
+                    <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#2563EB] dark:text-blue-400" />
                     <p className="leading-relaxed">
                       Credential recovery is managed by your departmental <strong>Platform Administrator</strong>, or pick any demo role below.
                     </p>
@@ -336,12 +278,12 @@ export const LoginPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="email"
-                    className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5"
+                    className="block text-xs font-semibold text-ink-secondary mb-1.5"
                   >
                     Official Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="email"
                       name="email"
@@ -353,7 +295,7 @@ export const LoginPage: React.FC = () => {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="admin@infrapulse.gov.in"
                       required
-                      className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-colors font-medium"
+                      className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-canvas border border-line rounded-lg text-ink-primary placeholder-ink-muted focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-colors font-medium"
                     />
                   </div>
                 </div>
@@ -362,20 +304,20 @@ export const LoginPage: React.FC = () => {
                   <div className="flex items-center justify-between mb-1.5">
                     <label
                       htmlFor="password"
-                      className="block text-[11px] font-bold uppercase tracking-wider text-slate-600"
+                      className="block text-xs font-semibold text-ink-secondary"
                     >
                       Password
                     </label>
                     <button
                       type="button"
                       onClick={() => setRecoveryNotice((prev) => !prev)}
-                      className="text-[11px] text-[#2563EB] hover:underline font-semibold"
+                      className="text-[11px] text-[#2563EB] dark:text-blue-400 hover:underline font-semibold"
                     >
                       Forgot password?
                     </button>
                   </div>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="password"
                       name="password"
@@ -386,12 +328,12 @@ export const LoginPage: React.FC = () => {
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••••••"
                       required
-                      className="w-full pl-10 pr-10 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-colors font-medium"
+                      className="w-full pl-10 pr-10 py-2.5 text-xs bg-canvas border border-line rounded-lg text-ink-primary placeholder-ink-muted focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] transition-colors font-medium"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 rounded-md"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-primary p-1 rounded-md"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -402,7 +344,7 @@ export const LoginPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 px-4 bg-gradient-to-r from-[#1D5CE5] via-[#2563EB] to-[#3B82F6] hover:brightness-105 text-white font-bold text-xs rounded-xl transition-all shadow-[0_6px_18px_rgba(37,99,235,0.32)] flex items-center justify-center gap-2 disabled:opacity-50 touch-target active:scale-[0.99]"
+                  className="w-full py-2.5 px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 touch-target"
                 >
                   {loading ? (
                     <>
@@ -410,22 +352,19 @@ export const LoginPage: React.FC = () => {
                       <span>Verifying Credentials...</span>
                     </>
                   ) : (
-                    <>
-                      <span>Sign In to Platform</span>
-                      <ArrowRight className="w-4 h-4 text-blue-100" />
-                    </>
+                    <span>Sign In to Platform</span>
                   )}
                 </button>
               </form>
 
-              {/* Symmetric 3+2 Bento Grid: Quick Role Demo Selector */}
-              <div className="pt-5 mt-6 border-t border-slate-200">
+              {/* Quick Role Selector */}
+              <div className="pt-5 mt-6 border-t border-line">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
-                    Quick Role Demo Selector
+                  <span className="text-xs font-semibold text-ink-secondary">
+                    Role Access Presets
                   </span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] border border-blue-200">
-                    1-Click Auto-Fill
+                  <span className="text-[11px] text-ink-muted">
+                    Select a profile to fill credentials
                   </span>
                 </div>
 
@@ -439,23 +378,21 @@ export const LoginPage: React.FC = () => {
                         key={role.id}
                         type="button"
                         onClick={() => handleQuickFill(role)}
-                        className={`${role.spanClass} px-2.5 py-2 text-left rounded-xl border transition-all group flex items-center gap-2 ${
+                        className={`${role.spanClass} px-3 py-2 text-left rounded-lg border transition-colors group flex items-center gap-2.5 ${
                           isPicked
-                            ? 'bg-blue-50/80 border-[#2563EB] ring-2 ring-blue-500/20 shadow-xs'
-                            : 'bg-slate-50 hover:bg-blue-50/50 border-slate-200 hover:border-blue-300'
+                            ? 'bg-blue-50 dark:bg-blue-500/15 border-[#2563EB] text-ink-primary'
+                            : 'bg-canvas hover:bg-hover border-line hover:border-blue-400/70 text-ink-primary'
                         }`}
                       >
-                        <span className={`w-6 h-6 rounded-lg ${role.iconTileClass} flex items-center justify-center shrink-0 shadow-xs`}>
-                          <RoleIcon className="w-3.5 h-3.5" />
-                        </span>
+                        <RoleIcon className={`w-4 h-4 shrink-0 ${role.iconColorClass}`} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-1">
-                            <p className="text-[11px] font-bold text-slate-800 whitespace-nowrap group-hover:text-[#2563EB]">
+                            <p className="text-[11.5px] font-semibold text-ink-primary whitespace-nowrap group-hover:text-[#2563EB] dark:group-hover:text-blue-400">
                               {role.label}
                             </p>
-                            {isPicked && <Check className="w-3 h-3 text-[#2563EB] shrink-0" />}
+                            {isPicked && <Check className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 shrink-0" />}
                           </div>
-                          <p className="text-[10px] text-slate-500 whitespace-nowrap">
+                          <p className="text-[10.5px] text-ink-secondary whitespace-nowrap">
                             {role.shortTag}
                           </p>
                         </div>
@@ -468,9 +405,8 @@ export const LoginPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Subtle Right Column Footer */}
-        <div className="text-center text-[11px] text-slate-400 relative z-10">
-          Stateless JWT Session &bull; Encrypted RBAC Portal
+        <div className="text-center text-xs text-ink-muted relative z-10">
+          Stateless JWT Session — Role-Based Access Portal
         </div>
       </div>
     </div>

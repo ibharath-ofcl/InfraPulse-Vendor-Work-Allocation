@@ -26,8 +26,7 @@ import {
   History,
   FileSpreadsheet,
   CheckCircle2,
-  Lock,
-  ArrowRight
+  Lock
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
@@ -131,9 +130,8 @@ export const AnalyticsPage: React.FC = () => {
         title="Operational Analytics & Command Center"
         subtitle="Live cross-project telemetry, contractor delivery velocity, and cryptographic governance."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Live DB Telemetry
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-md border border-blue-200">
+            Database Telemetry
           </span>
         }
         actions={
@@ -426,9 +424,9 @@ export const AnalyticsPage: React.FC = () => {
           </div>
           <Link
             to="/analytics/vendors"
-            className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+            className="text-xs font-semibold text-blue-600 hover:text-blue-700"
           >
-            Inspect Vendor Scores <ArrowRight className="w-3.5 h-3.5" />
+            Inspect Vendor Scores
           </Link>
         </div>
 

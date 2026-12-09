@@ -329,9 +329,9 @@ export const WorkerRegistrationPanel: React.FC<WorkerRegistrationPanelProps> = (
 
         {/* Consent-Based Identity Verification */}
         <div className="p-4 rounded-xl border border-blue-500/30 bg-blue-500/5 space-y-3">
-          <div className="text-xs font-bold text-ink-primary uppercase tracking-wider flex items-center gap-1.5">
+          <div className="text-xs font-semibold text-ink-primary flex items-center gap-1.5">
             <Shield className="w-4 h-4 text-blue-600" />
-            Identity Verification (Masked Reference &bull; Manual Document Review)
+            Identity Verification (Masked Reference — Manual Document Review)
           </div>
           <p className="text-[11px] text-ink-secondary leading-relaxed">
             Purpose: Identity &amp; eligibility verification for worksite safety clearance. External UIDAI/PAN APIs are not invoked; uploaded proofs go to authorized manual review, and only masked last-4 references appear in responses.

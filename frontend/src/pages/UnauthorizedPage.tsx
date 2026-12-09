@@ -31,11 +31,11 @@ export const UnauthorizedPage: React.FC = () => {
         </div>
 
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
             <Lock className="w-3.5 h-3.5" />
             <span>HTTP 403 &mdash; Access Restricted</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink-primary">
+          <h1 className="text-2xl font-bold text-ink-primary">
             Insufficient Role Permissions
           </h1>
           <p className="text-xs text-ink-secondary leading-relaxed max-w-md mx-auto">

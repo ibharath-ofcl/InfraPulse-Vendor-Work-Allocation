@@ -19,7 +19,6 @@ import {
   CheckCircle2,
   Lock,
   Briefcase,
-  ArrowRight,
   Copy,
   Check,
   Building,
@@ -27,7 +26,6 @@ import {
   Landmark,
   Pencil,
   RotateCcw,
-  Sparkles,
   Search,
   X,
   Save,
@@ -472,22 +470,19 @@ export const ProfilePage: React.FC = () => {
         }
       />
 
-      {/* Real-time Platform Replication Live Beacon Banner */}
-      <div className="rounded-xl border border-blue-200/90 bg-gradient-to-r from-blue-50/80 via-slate-50 to-indigo-50/50 p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      {/* Platform Synchronization Info Banner */}
+      <div className="rounded-xl border border-blue-200/90 bg-blue-50/70 dark:bg-blue-500/10 p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div className="flex items-start md:items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[#2563EB] shrink-0 mt-0.5 md:mt-0">
-            <Sparkles className="w-4 h-4" />
-          </div>
+          <ShieldCheck className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5 md:mt-0" />
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-900">Real-Time Platform Replication Active</span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                LIVE SYNC
+              <span className="text-xs font-bold text-slate-900">Session Identity Synchronization</span>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                Active
               </span>
             </div>
             <p className="text-[11px] text-[#556987] mt-0.5">
-              Identity modifications and role switches immediately propagate to Top Navbar, App Sidebar RBAC navigation, and append SHA-256 hash-chained compliance audit records.
+              Identity modifications and role switches propagate to Top Navbar, App Sidebar navigation, and append SHA-256 hash-chained compliance audit records.
             </p>
           </div>
         </div>
@@ -547,7 +542,7 @@ export const ProfilePage: React.FC = () => {
             {/* Identity Header */}
             <div className="flex items-start justify-between gap-4 pb-6 border-b border-slate-200/90">
               <div className="flex items-start gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#2563EB] to-[#3B82F6] text-white border border-blue-300/40 flex items-center justify-center text-2xl font-black shadow-md shrink-0">
+                <div className="w-16 h-16 rounded-xl bg-[#2563EB] text-white border border-blue-300/40 flex items-center justify-center text-2xl font-bold shadow-sm shrink-0">
                   {user?.fullName?.charAt(0) || 'K'}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -756,10 +751,10 @@ export const ProfilePage: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-[10.5px] font-mono font-bold bg-blue-50 text-[#1D4ED8] border border-blue-200">
+              <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-[#1D4ED8] border border-blue-200">
                 {preference === 'system'
-                  ? `AUTO • ${resolvedTheme.toUpperCase()}`
-                  : `PINNED • ${resolvedTheme.toUpperCase()}`}
+                  ? `Auto — ${resolvedTheme === 'dark' ? 'Dark' : 'Light'}`
+                  : `Pinned — ${resolvedTheme === 'dark' ? 'Dark' : 'Light'}`}
               </span>
             </div>
 
@@ -784,7 +779,7 @@ export const ProfilePage: React.FC = () => {
 
             {/* Quick Workflow Navigation Shortcuts */}
             <div className="pt-2">
-              <p className="text-[10px] font-bold text-[#718096] uppercase tracking-wider mb-2">
+              <p className="text-xs font-semibold text-[#718096] mb-2">
                 Primary Authorized Workspaces
               </p>
               <div className="flex flex-wrap gap-2">
@@ -793,10 +788,9 @@ export const ProfilePage: React.FC = () => {
                     key={sc.path}
                     type="button"
                     onClick={() => navigate(sc.path)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-[#2563EB] text-slate-900 hover:text-white border border-slate-200/90 text-xs font-semibold transition-all group"
+                    className="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-[#2563EB] text-slate-900 hover:text-white border border-slate-200/90 text-xs font-semibold transition-all"
                   >
-                    <span>{sc.label}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#2563EB] group-hover:translate-x-0.5 transition-transform" />
+                    {sc.label}
                   </button>
                 ))}
               </div>
@@ -903,10 +897,9 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/audit-trail')}
-                className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-1"
+                className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
               >
-                <span>View Full Ledger</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                View Full Ledger
               </button>
             </div>
 

@@ -5,7 +5,6 @@ import {
   ShieldAlert,
   CheckCircle2,
   AlertTriangle,
-  ArrowRight,
   ExternalLink,
   Lock,
   Unlock,
@@ -38,7 +37,7 @@ export const DependencyMonitor: React.FC<DependencyMonitorProps> = ({
             Dependency & Work Readiness Monitor
           </h3>
           <p className="text-xs text-ink-secondary">
-            Stage 06 Engine: Real-time prerequisite validation and structural clearance tracking
+            Prerequisite validation and structural clearance tracking
           </p>
         </div>
 
@@ -247,11 +246,10 @@ export const DependencyMonitor: React.FC<DependencyMonitorProps> = ({
                             e.stopPropagation();
                             navigate(`/work-allocation/${item.assignmentId || item.assignmentCode}`);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200 text-[10px] transition-colors"
+                          className="inline-flex items-center px-2.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200 text-[10px] transition-colors"
                           title="Inspect ready work assignment details"
                         >
                           <span>{item.action}</span>
-                          <ArrowRight className="w-3 h-3 shrink-0" />
                         </button>
                       </td>
                     </tr>

@@ -7,7 +7,6 @@ import {
   Repeat,
   CheckCircle,
   XCircle,
-  Sparkles,
 } from 'lucide-react';
 import { intelligenceService } from '../../../services/intelligenceService';
 import { InfrastructureDefect, DefectRecurrenceCandidate, DefectStatus } from '../../../types/intelligence';
@@ -174,9 +173,9 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
           {/* Module B: Recurrence Similarity Matches */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-secondary flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-                Spatial & Visual Recurrence Engine Candidates
+              <h4 className="text-xs font-semibold text-ink-secondary flex items-center gap-1.5">
+                <Repeat className="w-3.5 h-3.5 text-purple-600" />
+                Spatial &amp; Visual Recurrence Candidates
               </h4>
               <span className="text-[11px] text-ink-muted">
                 {candidates.length} candidate(s) evaluated
@@ -215,7 +214,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
                           <Clock className="w-3 h-3 text-ink-muted" />
                           {cand.temporalDistanceDays ? `${cand.temporalDistanceDays}d prior` : 'Same phase'}
                         </span>
-                        <span className="text-ink-muted italic truncate max-w-xs">{cand.comparisonBasis}</span>
+                        <span className="text-ink-muted truncate max-w-xs">{cand.comparisonBasis}</span>
                       </div>
                     </div>
 

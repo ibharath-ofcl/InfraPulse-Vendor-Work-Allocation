@@ -268,10 +268,10 @@ export const GateTerminalPanel: React.FC<GateTerminalPanelProps> = ({
                   <button onClick={() => onInspectWorker(p.workerId)} className="font-bold text-ink-primary hover:text-blue-600 text-left">
                     {p.workerName}
                   </button>
-                  <p className="text-[11px] text-ink-muted font-mono">{p.workerCode} &bull; {p.workerRole} &bull; {p.vendorName}</p>
+                  <p className="text-[11px] text-ink-muted font-mono">{p.workerCode} — {p.workerRole} — {p.vendorName}</p>
                   <p className="text-[11px] text-blue-600 dark:text-blue-400 mt-0.5">
                     Checked In: {new Date(p.entryTime).toLocaleTimeString()} ({p.workZoneName || 'General Zone'})
-                    {p.gpsLatitude != null && ` • GPS (${p.locationSource || 'DEVICE_REPORTED'})`}
+                    {p.gpsLatitude != null && ` — GPS (${p.locationSource || 'DEVICE_REPORTED'})`}
                   </p>
                 </div>
               </div>
@@ -303,14 +303,12 @@ interface EmergencyHeadcountProps {
 
 export const EmergencyHeadcountPanel: React.FC<EmergencyHeadcountProps> = ({ headcount }) => (
   <div className="space-y-6">
-    <div className="bg-gradient-to-r from-red-600 to-rose-700 text-white p-6 rounded-2xl shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div className="bg-[#DC2626] text-white p-6 rounded-xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
       <div className="flex items-center gap-3">
-        <div className="p-3 bg-white/20 rounded-xl">
-          <AlertTriangle className="w-7 h-7 text-white" />
-        </div>
+        <AlertTriangle className="w-7 h-7 text-white shrink-0" />
         <div>
-          <span className="text-[11px] font-mono uppercase tracking-widest text-red-100">Emergency Muster Roll Protocol</span>
-          <h2 className="text-xl sm:text-2xl font-black">Live Emergency Workforce Headcount</h2>
+          <p className="text-xs text-red-100 font-medium">Emergency Muster Roll Protocol</p>
+          <h2 className="text-xl sm:text-2xl font-bold">Emergency Workforce Headcount</h2>
           <p className="text-xs text-red-100 mt-0.5">Verified against active check-ins across worksite zones.</p>
         </div>
       </div>
@@ -545,7 +543,7 @@ export const SafetyIncidentsPanel: React.FC<SafetyIncidentsPanelProps> = ({
                   <span className="font-bold text-red-600 dark:text-red-300 font-mono text-sm">{inc.incidentReference}</span>
                   <span className="ml-2 font-bold text-ink-primary">{inc.incidentType.replace(/_/g, ' ')}</span>
                   <p className="text-ink-muted text-[11px]">
-                    {inc.projectName || 'General Site'} {inc.workerName && `• Worker: ${inc.workerName} (${inc.workerCode})`} &bull; Reported by {inc.reportedByName} &bull; {new Date(inc.reportedAt).toLocaleString()}
+                    {inc.projectName || 'General Site'} {inc.workerName && `— Worker: ${inc.workerName} (${inc.workerCode})`} — Reported by {inc.reportedByName} — {new Date(inc.reportedAt).toLocaleString()}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -576,7 +574,7 @@ export const SafetyIncidentsPanel: React.FC<SafetyIncidentsPanelProps> = ({
             </div>
           ))}
           {incidents.length === 0 && (
-            <p className="text-xs text-ink-muted italic text-center py-8">Zero safety incidents recorded.</p>
+            <p className="text-xs text-ink-muted text-center py-8">Zero safety incidents recorded.</p>
           )}
         </div>
       </div>

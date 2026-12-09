@@ -48,14 +48,8 @@ export const MobileBottomNav: React.FC = () => {
             >
               {({ isActive }) => (
                 <>
-                  <div className={`p-1.5 rounded-lg transition-colors ${
-                    isActive 
-                      ? 'bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.3)]' 
-                      : 'text-slate-500'
-                  }`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <span className={`text-[10px] tracking-tight mt-0.5 ${
+                  <Icon className={`w-5 h-5 ${isActive ? 'text-[#2563EB]' : 'text-slate-500'}`} />
+                  <span className={`text-[11px] mt-0.5 ${
                     isActive ? 'font-bold text-[#2563EB]' : 'font-medium text-slate-500'
                   }`}>
                     {item.label}

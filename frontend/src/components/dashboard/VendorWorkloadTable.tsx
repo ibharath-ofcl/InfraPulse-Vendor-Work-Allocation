@@ -28,7 +28,7 @@ export const VendorWorkloadTable: React.FC<VendorWorkloadTableProps> = ({ vendor
         <div>
           <h3 className="font-bold text-sm text-ink-primary flex items-center gap-2">
             <HardHat className="w-4 h-4 text-amber-600" />
-            Vendor Capacity & Real-Time Operational Workload
+            Vendor Capacity &amp; Operational Workload
           </h3>
           <p className="text-xs text-ink-secondary">
             Factual operational metrics derived from persisted work assignments

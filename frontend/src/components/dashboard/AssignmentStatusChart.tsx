@@ -69,7 +69,7 @@ export const AssignmentStatusChart: React.FC<AssignmentStatusChartProps> = ({
             Assignment Lifecycle Status Distribution
           </h3>
           <p className="text-xs text-ink-secondary">
-            Real-time breakdown of {total} total infrastructure assignments
+            Status breakdown of {total} infrastructure assignments
           </p>
         </div>
         <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 whitespace-nowrap shrink-0">
@@ -137,7 +137,7 @@ export const AssignmentStatusChart: React.FC<AssignmentStatusChartProps> = ({
             <span className="text-2xl font-bold font-mono text-ink-primary leading-none">
               {total}
             </span>
-            <span className="text-[10px] uppercase font-bold text-ink-muted tracking-wider mt-0.5">
+            <span className="text-xs font-medium text-ink-muted mt-0.5">
               Assignments
             </span>
           </div>

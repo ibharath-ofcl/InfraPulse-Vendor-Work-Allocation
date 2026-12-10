@@ -126,8 +126,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full px-3 sm:px-5 lg:px-6 pt-3 bg-transparent pointer-events-none">
-      <div className="pointer-events-auto w-full min-h-[68px] sm:min-h-[76px] liquid-glass-panel rounded-[22px] px-2.5 sm:px-5 py-2 flex items-center justify-between gap-2 sm:gap-3 lg:gap-5">
+    <header className="sticky top-0 z-40 w-full px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 bg-transparent pointer-events-none">
+      <div className="pointer-events-auto w-full min-h-[82px] sm:min-h-[96px] liquid-glass-panel rounded-[24px] px-3 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-4 lg:gap-6">
         {/* Left: Mobile Drawer Button & Crisp Institutional Brand Identity */}
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <button
@@ -150,18 +150,18 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
 
         {/* Center: Clean Solid Cobalt Command Banner */}
         <div className="hidden md:flex flex-1 min-w-0 justify-center">
-          <div className="w-full h-[52px] px-5 lg:px-8 rounded-2xl bg-[#1D4ED8]/[0.94] backdrop-blur-md border border-blue-400/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_14px_rgba(29,78,216,0.28)] flex flex-col items-center justify-center text-center">
-            <span className="text-white font-bold text-sm lg:text-[15px] leading-tight truncate max-w-full">
+          <div className="w-full h-[58px] sm:h-[64px] px-5 lg:px-8 rounded-2xl bg-[#1D4ED8]/[0.94] backdrop-blur-md border border-blue-400/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_14px_rgba(29,78,216,0.28)] flex flex-col items-center justify-center text-center">
+            <span className="text-white font-bold text-sm lg:text-base leading-tight truncate max-w-full">
               InfraPulse Management System
             </span>
-            <span className="text-[11px] font-medium text-blue-100 mt-0.5 truncate max-w-full">
+            <span className="text-xs font-medium text-blue-100 mt-1 truncate max-w-full">
               {getPageTitle(location.pathname)} — Vendor &amp; QA Coordination
             </span>
           </div>
         </div>
 
         {/* Right: Stacked Two-Row Utility / Welcome / Telemetry + Signature Red Pill Log Out */}
-        <div className="flex flex-col items-end justify-center gap-1 shrink-0">
+        <div className="flex flex-col items-end justify-center gap-2 shrink-0">
           {/* Top Row: Compact Controls + Welcome! Name + Rounded Red Log Out Pill */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Quick Search Trigger */}
@@ -284,12 +284,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
               <button
                 type="button"
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-slate-50 transition-colors text-xs whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-slate-50 dark:hover:bg-white/10 transition-colors text-xs whitespace-nowrap"
                 aria-label="Operator menu"
               >
-                <span className="hidden lg:inline text-slate-600">
+                <span className="hidden lg:inline text-slate-600 dark:text-slate-300">
                   Welcome!{' '}
-                  <strong className="font-bold text-slate-900">
+                  <strong className="font-bold text-slate-900 dark:text-white">
                     {user?.fullName || 'Platform Administrator'}
                   </strong>
                 </span>
@@ -344,7 +344,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 shadow-sm"
               title="Sign out of active operator session"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -352,17 +352,17 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
             </button>
           </div>
 
-          <div className="hidden sm:flex items-center justify-end gap-2.5 text-[11px] text-slate-500 whitespace-nowrap pr-0.5">
-            <span className="font-semibold text-[#2563EB]">
+          <div className="hidden sm:flex items-center justify-end gap-2.5 text-[11px] text-slate-500 dark:text-slate-300 whitespace-nowrap pr-0.5">
+            <span className="font-semibold text-[#2563EB] dark:text-blue-400">
               {user?.role || 'PLATFORM_ADMIN'}
             </span>
-            <span className="text-slate-300">|</span>
-            <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
+            <span className="text-slate-300 dark:text-slate-600">|</span>
+            <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
               <ShieldCheck className="w-3 h-3" />
               Session Active
             </span>
-            <span className="text-slate-300">|</span>
-            <span className="inline-flex items-center gap-1 font-medium text-slate-500">
+            <span className="text-slate-300 dark:text-slate-600">|</span>
+            <span className="inline-flex items-center gap-1 font-medium text-slate-500 dark:text-slate-300">
               <Clock className="w-3 h-3 text-slate-400" />
               {formatLiveTimestamp(now)}
             </span>

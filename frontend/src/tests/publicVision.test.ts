@@ -6,6 +6,7 @@ import {
   formatPublicCategory,
   formatPublicStatus,
 } from '../components/publicvision/PublicVisionBadges';
+import { resolveInitialStage } from '../components/publicvision/InteractiveInfra3DViewer';
 
 vi.mock('../services/api', () => ({
   publicApiClient: {
@@ -132,5 +133,15 @@ describe('InfraPulse Public Vision Client Isolation & Contracts', () => {
     expect(formatMediaTypeLabel('ACTUAL_SITE_PHOTO')).toBe('Actual site photograph');
     expect(formatMediaTypeLabel('AI_GENERATED_VISUALIZATION')).toBe('AI illustrative visualization');
     expect(formatMediaTypeLabel('APPROVED_ENGINEERING_RENDER')).toBe('Approved engineering render');
+  });
+
+  it('maps construction status and DB work-package progress accurately to 3D corridor stages', () => {
+    expect(resolveInitialStage('PLANNED', 0)).toBe(1);
+    expect(resolveInitialStage('NOT_STARTED', null)).toBe(1);
+    expect(resolveInitialStage('IN_PROGRESS', 33.3)).toBe(2);
+    expect(resolveInitialStage('IN_PROGRESS', 50)).toBe(3);
+    expect(resolveInitialStage('IN_PROGRESS', 80)).toBe(4);
+    expect(resolveInitialStage('COMPLETED', 100)).toBe(5);
+    expect(resolveInitialStage('IN_PROGRESS', 96)).toBe(5);
   });
 });

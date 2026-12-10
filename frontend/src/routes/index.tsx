@@ -5,6 +5,7 @@ import { PublicVisionLayout } from '../layouts/PublicVisionLayout';
 import { PublicLandingPage } from '../pages/public/PublicLandingPage';
 import { PublicDirectoryPage } from '../pages/public/PublicDirectoryPage';
 import { PublicProjectDetailPage } from '../pages/public/PublicProjectDetailPage';
+import { PublicProject3DPage } from '../pages/public/PublicProject3DPage';
 import { OverviewPage } from '../pages/OverviewPage';
 import { CommandCenterPage } from '../pages/CommandCenterPage';
 import { ProjectsPage } from '../pages/ProjectsPage';
@@ -77,6 +78,7 @@ export const AppRoutes: React.FC = () => {
         <Route index element={<PublicLandingPage />} />
         <Route path="projects" element={<PublicDirectoryPage />} />
         <Route path="projects/:publicId" element={<PublicProjectDetailPage />} />
+        <Route path="projects/:publicId/3d" element={<PublicProject3DPage />} />
       </Route>
 
       {/* Protected Routes */}

@@ -29,6 +29,7 @@ import {
   formatPublicCategory,
   formatSafeDate,
 } from '../../components/publicvision/PublicVisionBadges';
+import { InteractiveInfra3DViewer } from '../../components/publicvision/InteractiveInfra3DViewer';
 import { MapZoneData, WorkZoneMap } from '../../components/maps/WorkZoneMap';
 
 const MEDIA_FILTERS: Array<{ id: 'ALL' | PublicMediaType; label: string }> = [
@@ -201,88 +202,149 @@ export const PublicProjectDetailPage: React.FC = () => {
         )}
       </div>
 
-      {/* 1. Project Overview */}
+      {/* 1. Project Overview & Lead Visual */}
       <section className="rounded-3xl liquid-glass-panel p-6 sm:p-8 space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-white/90 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700">
-                {detail.publicId}
-              </span>
-              <span className="text-xs font-semibold text-[#1F3FAC] dark:text-blue-400">
-                {formatPublicCategory(detail.category)}
-              </span>
-              <PublicStatusBadge status={detail.status} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          <div className="lg:col-span-7 flex flex-col justify-between gap-5">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-white/90 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700">
+                  {detail.publicId}
+                </span>
+                <span className="text-xs sm:text-sm font-semibold text-[#1F3FAC] dark:text-blue-400">
+                  {formatPublicCategory(detail.category)}
+                </span>
+                <PublicStatusBadge status={detail.status} />
+              </div>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900 dark:text-white leading-tight">
+                {detail.title}
+              </h1>
+              {detail.summary && (
+                <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+                  {detail.summary}
+                </p>
+              )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white leading-tight">
-              {detail.title}
-            </h1>
-            {detail.summary && (
-              <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                {detail.summary}
-              </p>
-            )}
-          </div>
 
-          <div className="flex flex-wrap gap-2.5 shrink-0">
-            {detail.hasApproved3dModel && models.length > 0 && (
+            <div className="flex flex-wrap gap-3">
               <Link
                 to={`/public/projects/${detail.publicId}/3d`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1F3FAC] text-white text-xs font-semibold hover:bg-[#2563EB]"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1F3FAC] text-white text-sm font-semibold hover:bg-[#2563EB] transition-colors shadow-sm"
               >
                 <Box className="w-4 h-4" />
-                <span>Explore 3D Model</span>
+                <span>Full-Screen 3D Explorer</span>
               </Link>
+              <a
+                href="#corridor-3d-explorer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-sm font-semibold hover:bg-white dark:hover:bg-slate-700 transition-colors"
+              >
+                <span>Jump to 3D Layers</span>
+              </a>
+              <a
+                href="#project-corridor-map"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-sm font-semibold hover:bg-white dark:hover:bg-slate-700 transition-colors"
+              >
+                <MapPin className="w-4 h-4" />
+                <span>View Zone Map</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Unobstructed Lead Corridor Visual */}
+          <div className="lg:col-span-5">
+            {media.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setLightboxItem(media[0])}
+                className="group relative w-full h-64 sm:h-72 lg:h-full min-h-[250px] rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-900 border border-white/75 dark:border-white/12 shadow-md block text-left"
+              >
+                <img
+                  src={media[0].contentUrl}
+                  alt={media[0].title}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent flex items-center justify-between gap-2 text-xs text-white">
+                  <span className="font-medium truncate">{media[0].title}</span>
+                  <span className="px-2 py-0.5 rounded bg-white/20 backdrop-blur-sm shrink-0">Click to enlarge</span>
+                </div>
+              </button>
+            ) : (
+              <div className="w-full h-64 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center text-sm text-slate-500">
+                Visual gallery updating
+              </div>
             )}
-            <a
-              href="#project-corridor-map"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/85 dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-xs font-semibold hover:bg-white dark:hover:bg-slate-700"
-            >
-              <MapPin className="w-4 h-4" />
-              <span>View Zone Map</span>
-            </a>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-slate-200/70 dark:border-slate-800">
-          <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800">
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-slate-200/70 dark:border-slate-800">
+          <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800">
+            <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5" />
               <span>Public Authority</span>
             </p>
-            <p className="text-xs font-semibold text-slate-900 dark:text-white mt-1">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white mt-1">
               {detail.publicAuthority || 'Disclosed Infrastructure Desk'}
             </p>
           </div>
-          <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800">
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800">
+            <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5" />
               <span>Corridor Location</span>
             </p>
-            <p className="text-xs font-semibold text-slate-900 dark:text-white mt-1">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white mt-1">
               {[detail.cityLocality, detail.state].filter(Boolean).join(', ')}
               {detail.primaryPincode ? ` (${detail.primaryPincode})` : ''}
             </p>
           </div>
-          <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800">
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800">
+            <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5" />
               <span>Schedule Window</span>
             </p>
-            <p className="text-xs font-semibold text-slate-900 dark:text-white mt-1">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white mt-1">
               {formatSafeDate(detail.startDate)} to {formatSafeDate(detail.targetCompletionDate)}
             </p>
           </div>
-          <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800">
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800">
+            <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5" />
               <span>Latest Published Update</span>
             </p>
-            <p className="text-xs font-semibold text-slate-900 dark:text-white mt-1">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white mt-1">
               {formatSafeDate(detail.lastVerifiedUpdate)}
             </p>
           </div>
         </div>
+      </section>
+
+      {/* Embedded Interactive 3D Construction Demonstration */}
+      <section id="corridor-3d-explorer" className="space-y-3 scroll-mt-24">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white">
+              Interactive 3D Construction View
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+              Explore subterranean utilities, protective encasements, and road surface layers step by step
+            </p>
+          </div>
+          <Link
+            to={`/public/projects/${detail.publicId}/3d`}
+            className="text-sm font-semibold text-[#1F3FAC] dark:text-blue-400 hover:underline"
+          >
+            Open Dedicated Full-Screen 3D Page
+          </Link>
+        </div>
+
+        <InteractiveInfra3DViewer
+          projectPublicId={detail.publicId}
+          projectTitle={detail.title}
+          category={detail.category}
+          status={detail.status}
+          progressPercent={progress.overallProgressPercent}
+          measurementBasis={progress.measurementBasis}
+          heightClass="h-[380px] sm:h-[450px]"
+        />
       </section>
 
       {/* 2. Project Progress & Verified Milestones */}
@@ -464,32 +526,30 @@ export const PublicProjectDetailPage: React.FC = () => {
                 key={item.mediaCode}
                 type="button"
                 onClick={() => setLightboxItem(item)}
-                className="text-left rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 overflow-hidden hover:shadow-lg transition-all flex flex-col"
+                className="group text-left rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 overflow-hidden hover:shadow-lg transition-all flex flex-col"
               >
-                <div className="relative h-48 w-full bg-slate-200 dark:bg-slate-800">
+                <div className="h-56 w-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                   <img
                     src={item.contentUrl}
                     alt={item.title}
                     loading="lazy"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute bottom-2.5 left-2.5 right-2.5">
-                    <MediaProvenanceBadge
-                      mediaType={item.mediaType}
-                      demonstration={item.demonstration}
-                    />
-                  </div>
                 </div>
-                <div className="p-4 space-y-1.5 flex-1">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="p-4 sm:p-5 space-y-2.5 flex-1 flex flex-col">
+                  <MediaProvenanceBadge
+                    mediaType={item.mediaType}
+                    demonstration={item.demonstration}
+                  />
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                     {item.title}
                   </h3>
                   {item.caption && (
-                    <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2">
                       {item.caption}
                     </p>
                   )}
-                  <p className="text-[11px] font-medium text-amber-800 dark:text-amber-300 pt-1">
+                  <p className="text-xs font-medium text-amber-800 dark:text-amber-300 pt-1 mt-auto">
                     {item.disclosureText}
                   </p>
                 </div>
@@ -553,39 +613,48 @@ export const PublicProjectDetailPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. Explore Further & Next-Phase Hooks */}
+      {/* 5. Explore Further */}
       <section className="rounded-3xl liquid-glass-panel p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800 space-y-2">
+        <Link
+          to={`/public/projects/${detail.publicId}/3d`}
+          className="p-5 rounded-2xl bg-white/85 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800 space-y-2 hover:shadow-md transition-all block"
+        >
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
             <Box className="w-4 h-4 text-[#1F3FAC] dark:text-blue-400" />
-            <span>3D Infrastructure Experience</span>
+            <span>Full-Screen 3D Experience</span>
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-300">
-            {detail.hasApproved3dModel
-              ? 'An approved interactive 3D engineering model is published for this project.'
-              : 'Interactive 3D corridor inspection becomes available once an approved BIM/glTF model is published (Module 3).'}
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            {models.length > 0
+              ? 'Open the dedicated 3D construction layer view with step-by-step staging and exploded layer inspection.'
+              : 'Launch the illustrative 3D construction demonstration to orbit trench depth, utilities, and road surface layers.'}
           </p>
-        </div>
+        </Link>
 
-        <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800 space-y-2">
+        <a
+          href="#project-corridor-map"
+          className="p-5 rounded-2xl bg-white/85 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800 space-y-2 hover:shadow-md transition-all block"
+        >
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>Project Story & Multilingual Mode</span>
+            <span>Verified Corridor Zone Map</span>
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-300">
-            Guided citizen storytelling and regional language translations arrive in Module 4 alongside separated expenditure disclosure controls.
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            Review geofenced street boundaries, active work-zone pins, and milestone completion records.
           </p>
-        </div>
+        </a>
 
-        <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800 space-y-2">
+        <Link
+          to="/public/projects"
+          className="p-5 rounded-2xl bg-white/85 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800 space-y-2 hover:shadow-md transition-all block"
+        >
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
             <MessageSquarePlus className="w-4 h-4 text-[#1F3FAC] dark:text-blue-400" />
-            <span>Report a Local Civic Issue</span>
+            <span>Compare Other City Corridors</span>
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-300">
-            Citizen Connect two-way issue submission and verified complaint tracking launch in Module 5.
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            Browse all published infrastructure initiatives across India filtered by city, PIN code, and completion status.
           </p>
-        </div>
+        </Link>
       </section>
 
       {/* Lightbox Modal */}

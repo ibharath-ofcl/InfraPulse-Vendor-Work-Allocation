@@ -42,7 +42,7 @@ export const PublicVisionLayout: React.FC = () => {
 
       {/* Top Glass Header */}
       <header className="sticky top-0 z-40 px-3 sm:px-6 pt-3">
-        <div className="max-w-7xl mx-auto rounded-2xl liquid-glass-panel px-4 py-3 flex items-center justify-between gap-3">
+        <div className="max-w-[1440px] mx-auto rounded-2xl liquid-glass-panel px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link to="/public" className="flex items-center gap-2.5 min-w-0">
               <BrandLogo
@@ -69,12 +69,18 @@ export const PublicVisionLayout: React.FC = () => {
             <NavLink to="/public/projects" className={navLinkClass}>
               Project Directory
             </NavLink>
-            <a
-              href="/public#citizen-connect"
+            <Link
+              to="/public#interactive-3d"
               className="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10 transition-colors whitespace-nowrap"
             >
-              Citizen Connect
-            </a>
+              3D Showcase
+            </Link>
+            <Link
+              to="/public#citizen-connect"
+              className="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10 transition-colors whitespace-nowrap"
+            >
+              Map & Connect
+            </Link>
           </nav>
 
           {/* Actions */}
@@ -104,7 +110,7 @@ export const PublicVisionLayout: React.FC = () => {
 
         {/* Mobile Dropdown Navigation */}
         {mobileMenuOpen && (
-          <div className="max-w-7xl mx-auto mt-2 rounded-2xl liquid-glass-panel p-3 md:hidden space-y-2">
+          <div className="max-w-[1440px] mx-auto mt-2 rounded-2xl liquid-glass-panel p-3 md:hidden space-y-2">
             <div className="flex flex-col gap-1">
               <NavLink
                 to="/public"
@@ -121,13 +127,20 @@ export const PublicVisionLayout: React.FC = () => {
               >
                 Project Directory
               </NavLink>
-              <a
-                href="/public#citizen-connect"
+              <Link
+                to="/public#interactive-3d"
                 onClick={() => setMobileMenuOpen(false)}
                 className="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10"
               >
-                Citizen Connect
-              </a>
+                3D Showcase
+              </Link>
+              <Link
+                to="/public#citizen-connect"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10"
+              >
+                Map & Connect
+              </Link>
             </div>
             <div className="pt-2 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
               <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Theme</span>
@@ -138,13 +151,13 @@ export const PublicVisionLayout: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-6 sm:py-8">
         <Outlet />
       </main>
 
       {/* Public Transparency Footer */}
       <footer className="mt-12 px-3 sm:px-6 pb-6">
-        <div className="max-w-7xl mx-auto rounded-2xl liquid-glass-panel px-5 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-300">
+        <div className="max-w-[1440px] mx-auto rounded-2xl liquid-glass-panel px-5 sm:px-6 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-300">
           <div className="space-y-1">
             <p className="font-semibold text-slate-900 dark:text-white">
               InfraPulse Public Vision — Citizen Infrastructure Transparency Portal

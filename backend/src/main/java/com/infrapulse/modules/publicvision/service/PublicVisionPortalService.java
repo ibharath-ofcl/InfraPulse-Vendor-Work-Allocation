@@ -22,6 +22,7 @@ import com.infrapulse.modules.publicvision.repository.PublicMilestoneDisclosureR
 import com.infrapulse.modules.publicvision.repository.PublicProjectProfileRepository;
 import com.infrapulse.modules.publicvision.repository.PublicProjectTimelineEventRepository;
 import com.infrapulse.modules.workassignment.entity.WorkAssignment;
+import com.infrapulse.modules.workassignment.enums.AssignmentStatus;
 import com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository;
 import com.infrapulse.modules.workzone.entity.WorkZone;
 import com.infrapulse.modules.workzone.enums.ZoneStatus;
@@ -528,12 +529,34 @@ public class PublicVisionPortalService {
             progressPct = Math.round(((completed * 100.0) / total) * 10.0) / 10.0;
             progressAvailable = true;
             measurementBasis = completed + " of " + total + " published milestones verified";
-        } else if (totalZones > 0 && PublicVisionStatusMapper.resolveProjectStatus(profile) == PublicProjectStatus.COMPLETED) {
-            progressPct = 100.0;
-            progressAvailable = true;
-            measurementBasis = "Completed project verified across " + totalZones + " project work zones";
         } else {
-            measurementBasis = "Milestone progress pending public disclosure";
+            List<WorkAssignment> activePackages = workAssignmentRepository.findByProjectId(project.getId())
+                .stream()
+                .filter(a -> a.getStatus() != AssignmentStatus.CANCELLED)
+                .toList();
+
+            if (!activePackages.isEmpty()) {
+                long donePkgs = activePackages.stream()
+                    .filter(a -> a.getStatus() == AssignmentStatus.COMPLETED)
+                    .count();
+                String currentActivity = activePackages.stream()
+                    .filter(a -> a.getStatus() == AssignmentStatus.IN_PROGRESS
+                        || a.getStatus() == AssignmentStatus.SUBMITTED_FOR_REVIEW)
+                    .findFirst()
+                    .map(a -> formatWorkTypeStage(a.getWorkType() != null ? a.getWorkType().name() : null))
+                    .orElse(null);
+
+                progressPct = Math.round(((donePkgs * 100.0) / activePackages.size()) * 10.0) / 10.0;
+                progressAvailable = true;
+                measurementBasis = donePkgs + " of " + activePackages.size() + " verified work packages completed"
+                    + (currentActivity != null ? " — " + currentActivity : "");
+            } else if (totalZones > 0 && PublicVisionStatusMapper.resolveProjectStatus(profile) == PublicProjectStatus.COMPLETED) {
+                progressPct = 100.0;
+                progressAvailable = true;
+                measurementBasis = "Completed project verified across " + totalZones + " project work zones";
+            } else {
+                measurementBasis = "Awaiting work package execution";
+            }
         }
 
         Instant lastInspectionAt = findLatestInspectionUpdate(project.getId());
@@ -673,5 +696,19 @@ public class PublicVisionPortalService {
 
     private boolean hasText(String val) {
         return val != null && !val.isBlank();
+    }
+
+    private String formatWorkTypeStage(String workType) {
+        if (workType == null || workType.isBlank()) {
+            return null;
+        }
+        return switch (workType) {
+            case "TRENCHING" -> "Excavation & trenching underway";
+            case "UNDERGROUND_CABLE_INSTALLATION" -> "Conduit & cable laying underway";
+            case "BACKFILLING" -> "Compaction & backfill underway";
+            case "ROAD_RESURFACING" -> "Carriageway resurfacing underway";
+            case "FINAL_INSPECTION" -> "Final QA inspection stage";
+            default -> workType.replace('_', ' ').toLowerCase() + " underway";
+        };
     }
 }

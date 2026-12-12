@@ -697,6 +697,22 @@ html.dark .hover\:text-purple-800:hover {
 }
 
 .liquid-glass-workspace {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, calc(var(--glass-border-alpha-light, 0.72) * 0.72));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.68),
+    0 14px 44px rgba(10, 26, 62, 0.11);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.liquid-glass-workspace::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
   background: linear-gradient(
     180deg,
     rgba(255, 255, 255, var(--glass-workspace-top-light, 0.68)) 0%,
@@ -705,11 +721,11 @@ html.dark .hover\:text-purple-800:hover {
   );
   -webkit-backdrop-filter: blur(calc(var(--glass-blur, 18px) * 0.55));
   backdrop-filter: blur(calc(var(--glass-blur, 18px) * 0.55));
-  border: 1px solid rgba(255, 255, 255, calc(var(--glass-border-alpha-light, 0.72) * 0.72));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.68),
-    0 14px 44px rgba(10, 26, 62, 0.11);
   transition: background 220ms ease, backdrop-filter 220ms ease, -webkit-backdrop-filter 220ms ease;
+}
+
+.infrapulse-workspace-scroller {
+  scrollbar-gutter: stable;
 }
 
 /* Keep unwrapped top subtitles & muted labels ultra-sharp against Clear Light glass */
@@ -723,16 +739,19 @@ html.dark .hover\:text-purple-800:hover {
 }
 
 :where(html.dark) .liquid-glass-workspace {
+  border: 1px solid rgba(255, 255, 255, calc(var(--glass-border-alpha-dark, 0.18) * 0.85));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 48px rgba(0, 0, 0, 0.46);
+}
+
+:where(html.dark) .liquid-glass-workspace::before {
   background: linear-gradient(
     180deg,
     rgba(8, 16, 36, var(--glass-workspace-top-dark, 0.58)) 0%,
     rgba(7, 14, 32, calc(var(--glass-workspace-top-dark, 0.58) * 0.65)) 210px,
     rgba(5, 11, 26, var(--glass-workspace-bot-dark, 0.26)) 100%
   );
-  border: 1px solid rgba(255, 255, 255, calc(var(--glass-border-alpha-dark, 0.18) * 0.85));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 16px 48px rgba(0, 0, 0, 0.46);
 }
 
 /* Refractive Apple Liquid Glass cards inside workspace while keeping form controls & modals opaque */

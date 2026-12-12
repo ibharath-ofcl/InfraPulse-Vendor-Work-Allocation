@@ -18,6 +18,7 @@ import { WorkTypeDependencyItem, WorkTypeEnum, CreateDependencyPayload } from '.
 import { ProjectResponse } from '../types/project';
 import { useAuth } from '../auth/useAuth';
 import { CustomSelect } from '../components/common/CustomSelect';
+import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
 
 const WORK_TYPES: Array<{ code: WorkTypeEnum; label: string }> = [
   { code: 'TRENCHING', label: 'Trenching' },
@@ -35,8 +36,10 @@ function getWorkTypeLabel(code: WorkTypeEnum, backendLabel?: string): string {
 export const WorkDependenciesPage: React.FC = () => {
   const { user } = useAuth();
   const isAdmin = user?.role === 'PLATFORM_ADMIN';
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const initialRules = getRouteCache<WorkTypeDependencyItem[]>(cacheScope, 'work-deps:ALL:ALL');
 
-  const [rules, setRules] = useState<WorkTypeDependencyItem[]>([]);
+  const [rules, setRules] = useState<WorkTypeDependencyItem[]>(initialRules ?? []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
@@ -72,8 +75,10 @@ export const WorkDependenciesPage: React.FC = () => {
 
   // 2. Fetch dependency rules from backend
   const fetchRules = useCallback(async () => {
+    const cacheKey = `work-deps:${selectedProjectFilter}:${statusFilter}`;
+    const hasCached = Boolean(getRouteCache(cacheScope, cacheKey));
     try {
-      setLoading(true);
+      if (!hasCached) setLoading(true);
       setError(null);
       const params: { projectId?: string; isActive?: boolean } = {};
       if (selectedProjectFilter !== 'ALL') {
@@ -86,13 +91,17 @@ export const WorkDependenciesPage: React.FC = () => {
       }
 
       const res = await workDependencyService.getAllRules({ ...params, size: 50 });
-      setRules(res.content || []);
+      const loaded = res.content || [];
+      setRules(loaded);
+      setRouteCache(cacheScope, cacheKey, loaded);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to load dependency rules from backend');
+      if (!hasCached) {
+        setError(err.response?.data?.message || 'Failed to load dependency rules from backend');
+      }
     } finally {
       setLoading(false);
     }
-  }, [selectedProjectFilter, statusFilter]);
+  }, [selectedProjectFilter, statusFilter, cacheScope]);
 
   useEffect(() => {
     fetchRules();

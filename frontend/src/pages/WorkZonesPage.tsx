@@ -28,17 +28,32 @@ import { useAuth } from '../auth/useAuth';
 import { FALLBACK_WORK_ZONES } from '../data/fallbackWorkZones';
 import { FALLBACK_PROJECTS } from '../data/fallbackProjects';
 import { CustomSelect } from '../components/common/CustomSelect';
+import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
+
+interface CachedWorkZonesMaster {
+  zones: WorkZoneItem[];
+  assignments: WorkAssignmentItem[];
+  projects: ProjectResponse[];
+}
 
 export const WorkZonesPage: React.FC = () => {
   const { user, hasPermission } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialProjectId = searchParams.get('projectId') || searchParams.get('project') || 'ALL';
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const initialMaster = getRouteCache<CachedWorkZonesMaster>(cacheScope, 'work-zones:master');
   
   // Master Data State
-  const [allZones, setAllZones] = useState<WorkZoneItem[]>(FALLBACK_WORK_ZONES);
-  const [allAssignments, setAllAssignments] = useState<WorkAssignmentItem[]>([]);
-  const [allProjects, setAllProjects] = useState<ProjectResponse[]>(FALLBACK_PROJECTS);
-  const [loading, setLoading] = useState(true);
+  const [allZones, setAllZones] = useState<WorkZoneItem[]>(
+    initialMaster?.zones?.length ? initialMaster.zones : FALLBACK_WORK_ZONES
+  );
+  const [allAssignments, setAllAssignments] = useState<WorkAssignmentItem[]>(
+    initialMaster?.assignments ?? []
+  );
+  const [allProjects, setAllProjects] = useState<ProjectResponse[]>(
+    initialMaster?.projects?.length ? initialMaster.projects : FALLBACK_PROJECTS
+  );
+  const [loading, setLoading] = useState(!initialMaster);
   const [error, setError] = useState<string | null>(null);
 
   // Search & Filter State
@@ -46,7 +61,9 @@ export const WorkZonesPage: React.FC = () => {
   const [pinFilter, setPinFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<ZoneStatus | 'ALL'>('ALL');
   const [projectFilter, setProjectFilter] = useState<string>(initialProjectId);
-  const [selectedZone, setSelectedZone] = useState<WorkZoneItem | null>(null);
+  const [selectedZone, setSelectedZone] = useState<WorkZoneItem | null>(
+    initialMaster?.zones?.[0] ?? null
+  );
 
   // Creation modal state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -71,8 +88,9 @@ export const WorkZonesPage: React.FC = () => {
 
   // Load master dataset from backend (Decoupled from search/selection to prevent tile unmounts)
   const fetchMasterData = useCallback(async () => {
+    const hasCached = Boolean(getRouteCache<CachedWorkZonesMaster>(cacheScope, 'work-zones:master'));
     try {
-      setLoading(true);
+      if (!hasCached) setLoading(true);
       setError(null);
 
       const [zonesRes, assignmentsRes, projectsRes] = await Promise.all([
@@ -89,10 +107,16 @@ export const WorkZonesPage: React.FC = () => {
         projectsRes && projectsRes.content && projectsRes.content.length > 0
           ? projectsRes.content
           : FALLBACK_PROJECTS;
+      const loadedAssignments = assignmentsRes.content || [];
 
       setAllZones(loadedZones);
-      setAllAssignments(assignmentsRes.content || []);
+      setAllAssignments(loadedAssignments);
       setAllProjects(loadedProjects);
+      setRouteCache<CachedWorkZonesMaster>(cacheScope, 'work-zones:master', {
+        zones: loadedZones,
+        assignments: loadedAssignments,
+        projects: loadedProjects,
+      });
 
       // Retain or initialize selected zone
       if (loadedZones.length > 0) {
@@ -114,7 +138,7 @@ export const WorkZonesPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [cacheScope]);
 
   useEffect(() => {
     fetchMasterData();

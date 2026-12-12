@@ -39,33 +39,63 @@ import { WaiverModal } from './components/WaiverModal';
 import { DefectDetailModal } from './components/DefectDetailModal';
 import { RiskAlertDetailModal } from './components/RiskAlertDetailModal';
 import { CustomSelect } from '../../components/common/CustomSelect';
+import { useAuth } from '../../auth/useAuth';
+import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../../utils/routeDataCache';
+
+interface CachedIntelligenceOverview {
+  contracts: ProjectContract[];
+  requirements: ContractRequirement[];
+  complianceSummary: ContractComplianceSummary | null;
+  defects: InfrastructureDefect[];
+  vendorScorecard: VendorDefectScorecard | null;
+  riskAssessment: ProjectRiskAssessment | null;
+  riskAlerts: ProjectRiskAlert[];
+}
 
 export const IntelligenceSuitePage: React.FC = () => {
-  const [projects, setProjects] = useState<any[]>([]);
-  const [selectedProjectId, setSelectedProjectId] = useState<string>('');
-  const [selectedProjectName, setSelectedProjectName] = useState<string>('');
+  const { user } = useAuth();
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const cachedProjects = getRouteCache<any[]>(cacheScope, 'intelligence:projects');
+  const firstCachedProjId = cachedProjects?.[0]?.id || '';
+  const initialIntel = firstCachedProjId
+    ? getRouteCache<CachedIntelligenceOverview>(cacheScope, `intelligence:overview:${firstCachedProjId}`)
+    : null;
+
+  const [projects, setProjects] = useState<any[]>(cachedProjects ?? []);
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(firstCachedProjId);
+  const [selectedProjectName, setSelectedProjectName] = useState<string>(
+    cachedProjects?.[0]?.projectName || cachedProjects?.[0]?.name || ''
+  );
   const [activeTab, setActiveTab] = useState<'overview' | 'contracts' | 'defects' | 'risk'>('overview');
   const [inspectedMetric, setInspectedMetric] = useState<'compliance' | 'defects' | 'recurrence' | 'risk' | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialIntel);
 
   // Overview Data
   const [, setOverview] = useState<any>(null);
 
   // Contracts Data
-  const [contracts, setContracts] = useState<ProjectContract[]>([]);
-  const [requirements, setRequirements] = useState<ContractRequirement[]>([]);
-  const [selectedRequirement, setSelectedRequirement] = useState<ContractRequirement | null>(null);
+  const [contracts, setContracts] = useState<ProjectContract[]>(initialIntel?.contracts ?? []);
+  const [requirements, setRequirements] = useState<ContractRequirement[]>(initialIntel?.requirements ?? []);
+  const [selectedRequirement, setSelectedRequirement] = useState<ContractRequirement | null>(
+    initialIntel?.requirements?.[0] ?? null
+  );
   const [requirementEvidence, setRequirementEvidence] = useState<RequirementEvidenceLink[]>([]);
-  const [complianceSummary, setComplianceSummary] = useState<ContractComplianceSummary | null>(null);
+  const [complianceSummary, setComplianceSummary] = useState<ContractComplianceSummary | null>(
+    initialIntel?.complianceSummary ?? null
+  );
 
   // Defects Data
-  const [defects, setDefects] = useState<InfrastructureDefect[]>([]);
+  const [defects, setDefects] = useState<InfrastructureDefect[]>(initialIntel?.defects ?? []);
   const [selectedDefect, setSelectedDefect] = useState<InfrastructureDefect | null>(null);
-  const [vendorScorecard, setVendorScorecard] = useState<VendorDefectScorecard | null>(null);
+  const [vendorScorecard, setVendorScorecard] = useState<VendorDefectScorecard | null>(
+    initialIntel?.vendorScorecard ?? null
+  );
 
   // Risk Data
-  const [riskAssessment, setRiskAssessment] = useState<ProjectRiskAssessment | null>(null);
-  const [riskAlerts, setRiskAlerts] = useState<ProjectRiskAlert[]>([]);
+  const [riskAssessment, setRiskAssessment] = useState<ProjectRiskAssessment | null>(
+    initialIntel?.riskAssessment ?? null
+  );
+  const [riskAlerts, setRiskAlerts] = useState<ProjectRiskAlert[]>(initialIntel?.riskAlerts ?? []);
   const [selectedAlert, setSelectedAlert] = useState<ProjectRiskAlert | null>(null);
   const [, setRiskSummary] = useState<any>(null);
 
@@ -110,7 +140,8 @@ export const IntelligenceSuitePage: React.FC = () => {
         ? res.data
         : mockProjects;
       setProjects(list);
-      if (list.length > 0) {
+      setRouteCache(cacheScope, 'intelligence:projects', list);
+      if (list.length > 0 && !selectedProjectId) {
         setSelectedProjectId(list[0].id);
         setSelectedProjectName(list[0].projectName || list[0].name || 'Project');
       }
@@ -125,7 +156,16 @@ export const IntelligenceSuitePage: React.FC = () => {
   };
 
   const loadProjectIntelligence = async (projId: string) => {
-    setLoading(true);
+    const cacheKey = `intelligence:overview:${projId}`;
+    const hasCached = Boolean(getRouteCache<CachedIntelligenceOverview>(cacheScope, cacheKey));
+    if (!hasCached) setLoading(true);
+    let nextContracts = contracts;
+    let nextRequirements = requirements;
+    let nextCompliance = complianceSummary;
+    let nextDefects = defects;
+    let nextScorecard = vendorScorecard;
+    let nextRiskAssessment = riskAssessment;
+    let nextRiskAlerts = riskAlerts;
     try {
       // Always load overview & summary
       const [ov, comp, rskDash] = await Promise.allSettled([
@@ -135,7 +175,10 @@ export const IntelligenceSuitePage: React.FC = () => {
       ]);
 
       if (ov.status === 'fulfilled') setOverview(ov.value);
-      if (comp.status === 'fulfilled') setComplianceSummary(comp.value);
+      if (comp.status === 'fulfilled') {
+        nextCompliance = comp.value;
+        setComplianceSummary(comp.value);
+      }
       if (rskDash.status === 'fulfilled') setRiskSummary(rskDash.value);
 
       if (activeTab === 'contracts' || activeTab === 'overview') {
@@ -167,6 +210,8 @@ export const IntelligenceSuitePage: React.FC = () => {
 
         const finalContracts = Array.from(contractMap.values());
         const finalReqs = Array.from(reqMap.values());
+        nextContracts = finalContracts;
+        nextRequirements = finalReqs;
 
         setContracts(finalContracts);
         setRequirements(finalReqs);
@@ -182,10 +227,12 @@ export const IntelligenceSuitePage: React.FC = () => {
 
       if (activeTab === 'defects' || activeTab === 'overview') {
         const defRes = await intelligenceService.searchDefects({ projectId: projId, size: 30 });
-        setDefects(defRes.content || []);
+        nextDefects = defRes.content || [];
+        setDefects(nextDefects);
         if (defRes.content && defRes.content.length > 0 && defRes.content[0].vendorId) {
           try {
             const sc = await intelligenceService.getVendorDefectScorecard(defRes.content[0].vendorId);
+            nextScorecard = sc;
             setVendorScorecard(sc);
           } catch (e) {
             // Scorecard optional
@@ -198,8 +245,22 @@ export const IntelligenceSuitePage: React.FC = () => {
           intelligenceService.getLatestRiskAssessment(projId),
           intelligenceService.searchRiskAlerts({ projectId: projId, size: 30 }),
         ]);
+        nextRiskAssessment = assess;
+        nextRiskAlerts = alertsRes.content || [];
         setRiskAssessment(assess);
-        setRiskAlerts(alertsRes.content || []);
+        setRiskAlerts(nextRiskAlerts);
+      }
+
+      if (activeTab === 'overview') {
+        setRouteCache<CachedIntelligenceOverview>(cacheScope, cacheKey, {
+          contracts: nextContracts,
+          requirements: nextRequirements,
+          complianceSummary: nextCompliance,
+          defects: nextDefects,
+          vendorScorecard: nextScorecard,
+          riskAssessment: nextRiskAssessment,
+          riskAlerts: nextRiskAlerts,
+        });
       }
     } catch (e) {
       console.error('Failed to load intelligence suite data', e);

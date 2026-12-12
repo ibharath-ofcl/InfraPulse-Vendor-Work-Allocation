@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { 
   LayoutDashboard, 
   FolderKanban, 
@@ -36,6 +36,7 @@ import { Permission } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
 import { APPLE_EASE, APPLE_SPRING } from '../common/MotionPrimitives';
 import { useTheme } from '../../context/ThemeContext';
+import { buildAuthCacheScope, prefetchSidebarRoute } from '../../utils/routeDataCache';
 
 interface AppSidebarProps {
   collapsed: boolean;
@@ -202,6 +203,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   const { resolvedTheme } = useTheme();
   const location = useLocation();
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
 
   // Auto-open the category containing the currently active route
   useEffect(() => {
@@ -272,6 +274,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         </div>
 
         {/* Clean Navigation Rows */}
+        <LayoutGroup id={isMobileDrawer ? 'mobile-sidebar-nav' : 'desktop-sidebar-nav'}>
         <nav
           aria-label="Primary Sidebar Navigation"
           className="flex-1 overflow-y-auto p-2 space-y-0.5 sidebar-scrollbar-light"
@@ -283,6 +286,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 key={item.path}
                 to={item.path}
                 onClick={onCloseMobile}
+                onMouseEnter={() => prefetchSidebarRoute(item.path, cacheScope)}
+                onFocus={() => prefetchSidebarRoute(item.path, cacheScope)}
                 title={isMini ? item.label : undefined}
                 className={({ isActive }) => `
                   relative group flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors duration-150
@@ -332,6 +337,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                       <NavLink
                         key={sub.path}
                         to={sub.path}
+                        onMouseEnter={() => prefetchSidebarRoute(sub.path, cacheScope)}
+                        onFocus={() => prefetchSidebarRoute(sub.path, cacheScope)}
                         title={sub.label}
                         className={({ isActive }) => `
                           flex items-center justify-center px-1.5 py-2 rounded-lg transition-colors
@@ -391,6 +398,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                                 key={sub.path}
                                 to={sub.path}
                                 onClick={onCloseMobile}
+                                onMouseEnter={() => prefetchSidebarRoute(sub.path, cacheScope)}
+                                onFocus={() => prefetchSidebarRoute(sub.path, cacheScope)}
                                 className={({ isActive }) => `
                                   relative group flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] transition-colors
                                   ${isActive
@@ -436,6 +445,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             </div>
           )}
         </nav>
+        </LayoutGroup>
 
         {/* Bottom Operator Link */}
         {user && !isMini && (
@@ -468,7 +478,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     <>
       {/* Desktop Floating Rounded Apple Liquid Glass Sidebar Card */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 sticky top-[128px] max-h-[calc(100vh-144px)] rounded-[22px] liquid-glass-panel overflow-hidden transition-all duration-300 ${
+        className={`hidden lg:flex flex-col shrink-0 h-full rounded-[22px] liquid-glass-panel overflow-hidden transition-[width] duration-300 ${
           collapsed ? 'w-[76px]' : 'w-[258px]'
         }`}
       >

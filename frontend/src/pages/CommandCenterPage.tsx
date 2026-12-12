@@ -24,22 +24,32 @@ import { projectService } from '../services/projectService';
 import { vendorService } from '../services/vendorService';
 import { CommandCenterOverviewResponse } from '../types/commandCenter';
 import { DashboardFilterParams } from '../types/dashboard';
+import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
 
 type MapLayerFilter = 'STATUS' | 'BLOCKED' | 'DELAYED' | 'ACTIVE_SITE';
 
 export const CommandCenterPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const initialCachedCommand = getRouteCache<CommandCenterOverviewResponse>(
+    cacheScope,
+    'command-center:ALL'
+  );
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!initialCachedCommand);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [filters, setFilters] = useState<DashboardFilterParams>({});
   const [projectsList, setProjectsList] = useState<{ id: string; code: string; name: string }[]>([]);
   const [vendorsList, setVendorsList] = useState<{ id: string; code: string; name: string }[]>([]);
 
-  const [commandData, setCommandData] = useState<CommandCenterOverviewResponse | null>(null);
-  const [selectedZoneId, setSelectedZoneId] = useState<string | undefined>(undefined);
+  const [commandData, setCommandData] = useState<CommandCenterOverviewResponse | null>(
+    initialCachedCommand
+  );
+  const [selectedZoneId, setSelectedZoneId] = useState<string | undefined>(
+    initialCachedCommand?.mapZones?.[0]?.id
+  );
   const [mapLayer, setMapLayer] = useState<MapLayerFilter>('STATUS');
 
   const [autoRefreshEnabled, setAutoRefreshEnabled] = useState(true);
@@ -70,6 +80,10 @@ export const CommandCenterPage: React.FC = () => {
       try {
         const overviewRes = await commandCenterService.getOverview(currentFilters);
         setCommandData(overviewRes);
+        const cacheKey = `command-center:${currentFilters.projectId || 'ALL'}`;
+        if (Object.values(currentFilters).filter((v) => v !== undefined && v !== '' && v !== 'ALL').length <= 1) {
+          setRouteCache(cacheScope, cacheKey, overviewRes);
+        }
 
         if (!prefsLoaded && overviewRes.preferences) {
           setAutoRefreshEnabled(overviewRes.preferences.autoRefreshEnabled);
@@ -100,12 +114,17 @@ export const CommandCenterPage: React.FC = () => {
         if (showLoading) setIsLoading(false);
       }
     },
-    [prefsLoaded]
+    [prefsLoaded, cacheScope]
   );
 
   useEffect(() => {
-    loadCommandCenterData(filters, true);
-  }, [loadCommandCenterData, filters]);
+    const cacheKey = `command-center:${filters.projectId || 'ALL'}`;
+    const cached = getRouteCache<CommandCenterOverviewResponse>(cacheScope, cacheKey);
+    if (cached) {
+      setCommandData(cached);
+    }
+    loadCommandCenterData(filters, !cached);
+  }, [loadCommandCenterData, filters, cacheScope]);
 
   // Controlled periodic polling — explicitly labeled as periodic refresh, never fake live streaming
   useEffect(() => {

@@ -38,6 +38,14 @@ import {
 } from '../data/fallbackProjects';
 import { recordAuditEvent } from '../data/mockAuditEvents';
 import { CustomSelect } from '../components/common/CustomSelect';
+import { scrollWorkspaceToTop } from '../components/common/MotionPrimitives';
+import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
+
+interface CachedProjectsPage {
+  content: ProjectResponse[];
+  totalElements: number;
+  totalPages: number;
+}
 
 // Helper to extract day name and formatted display date from YYYY-MM-DD
 function getDayDetails(dateStr: string) {
@@ -68,17 +76,19 @@ function getDurationDays(startStr: string, endStr: string): number | null {
 export const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const initialCached = getRouteCache<CachedProjectsPage>(cacheScope, 'projects:ALL:ALL::0');
 
-  const [projects, setProjects] = useState<ProjectResponse[]>([]);
-  const [totalElements, setTotalElements] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
+  const [projects, setProjects] = useState<ProjectResponse[]>(initialCached?.content ?? []);
+  const [totalElements, setTotalElements] = useState(initialCached?.totalElements ?? 0);
+  const [totalPages, setTotalPages] = useState(initialCached?.totalPages ?? 0);
   const [page, setPage] = useState(0);
   const pageSize = 8;
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialCached);
   const [error, setError] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<{ code: string; message: string } | null>(null);
 
@@ -128,8 +138,10 @@ export const ProjectsPage: React.FC = () => {
   }, [search, statusFilter, typeFilter, page, pageSize]);
 
   const fetchProjects = useCallback(async () => {
+    const cacheKey = `projects:${statusFilter}:${typeFilter}:${search.trim()}:${page}`;
+    const hasCached = Boolean(getRouteCache<CachedProjectsPage>(cacheScope, cacheKey));
     try {
-      setLoading(true);
+      if (!hasCached) setLoading(true);
       setError(null);
       let list: ProjectResponse[] = [];
 
@@ -149,9 +161,15 @@ export const ProjectsPage: React.FC = () => {
           const serverCodes = new Set(list.map(p => p.projectCode));
           const unsynced = stored.filter(s => !serverIds.has(s.id) && !serverCodes.has(s.projectCode));
           const merged = [...unsynced, ...list];
+          const computedPages = Math.max(1, Math.ceil(merged.length / pageSize));
           setProjects(merged);
           setTotalElements(merged.length);
-          setTotalPages(Math.max(1, Math.ceil(merged.length / pageSize)));
+          setTotalPages(computedPages);
+          setRouteCache<CachedProjectsPage>(cacheScope, cacheKey, {
+            content: merged,
+            totalElements: merged.length,
+            totalPages: computedPages,
+          });
           return;
         }
       } catch (err: unknown) {
@@ -162,7 +180,7 @@ export const ProjectsPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter, typeFilter, page, pageSize, applyFallbackFilter]);
+  }, [search, statusFilter, typeFilter, page, pageSize, applyFallbackFilter, cacheScope]);
 
   useEffect(() => {
     fetchProjects();
@@ -338,7 +356,7 @@ export const ProjectsPage: React.FC = () => {
       await fetchProjects();
 
       // Scroll to top to see newly created card
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollWorkspaceToTop('smooth');
 
       setTimeout(() => setSuccessToast(null), 8000);
     } catch (err: unknown) {

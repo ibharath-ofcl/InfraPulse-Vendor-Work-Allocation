@@ -99,6 +99,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   }, []);
 
   const getPageTitle = (path: string) => {
+    if (path.startsWith('/projects/')) return 'Project Command Workspace';
+    if (path.startsWith('/vendors/')) return 'Contractor Intelligence';
+    if (path.startsWith('/work-allocation/') || path.startsWith('/work-assignments/')) {
+      return 'Work Order Lifecycle';
+    }
+    if (path.startsWith('/human-review/')) return 'Quality Inspection Workspace';
+    if (path.startsWith('/analytics/')) return 'Performance Analytics';
     switch (path) {
       case '/overview': return 'Operations Dashboard';
       case '/command-center': return 'Command Center';

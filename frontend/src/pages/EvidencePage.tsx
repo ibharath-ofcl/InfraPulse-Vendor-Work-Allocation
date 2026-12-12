@@ -31,6 +31,7 @@ import { recordAuditEvent } from '../data/mockAuditEvents';
 import { EvidenceItem, EvidenceStageCategory, GeofenceStatus } from '../types';
 import { analyzeImageAuthenticity, AuthenticityScanResult } from '../utils/imageAuthenticity';
 import { CustomSelect } from '../components/common/CustomSelect';
+import { scrollWorkspaceToTop } from '../components/common/MotionPrimitives';
 
 // Sample demonstration presets for instant real vs fake testing
 const SAMPLE_PRESETS = [
@@ -303,7 +304,7 @@ export const EvidencePage: React.FC = () => {
       );
 
       // Scroll smoothly to top
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollWorkspaceToTop('smooth');
 
       setTimeout(() => setSuccessToast(null), 8000);
     }, 600);

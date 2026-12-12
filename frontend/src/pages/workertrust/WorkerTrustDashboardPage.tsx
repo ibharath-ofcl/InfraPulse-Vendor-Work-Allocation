@@ -72,6 +72,15 @@ import {
   MotionStaggerCard,
   MotionStaggerGrid,
 } from '../../components/common/MotionPrimitives';
+import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../../utils/routeDataCache';
+
+interface CachedWorkerTrustOverview {
+  analytics: WorkforceAnalyticsResponse | null;
+  workers: WorkerSummaryResponse[];
+  headcount: EmergencyHeadcountResponse | null;
+  incidents: WorkerIncidentDto[];
+  attendanceLogs: WorkerSiteAccessDto[];
+}
 
 type WorkerTrustTab =
   | 'overview'
@@ -92,6 +101,9 @@ type WorkerTrustTab =
 
 export const WorkerTrustDashboardPage: React.FC = () => {
   const { user } = useAuth();
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const initialWt = getRouteCache<CachedWorkerTrustOverview>(cacheScope, 'workertrust:overview');
+
   const [activeTab, setActiveTab] = useState<WorkerTrustTab>('overview');
 
   const [loading, setLoading] = useState(false);
@@ -104,8 +116,10 @@ export const WorkerTrustDashboardPage: React.FC = () => {
   const [showNotifDrawer, setShowNotifDrawer] = useState(false);
 
   // Analytics & Directory
-  const [analytics, setAnalytics] = useState<WorkforceAnalyticsResponse | null>(null);
-  const [workers, setWorkers] = useState<WorkerSummaryResponse[]>([]);
+  const [analytics, setAnalytics] = useState<WorkforceAnalyticsResponse | null>(
+    initialWt?.analytics ?? null
+  );
+  const [workers, setWorkers] = useState<WorkerSummaryResponse[]>(initialWt?.workers ?? []);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<WorkerStatus | 'ALL'>('ALL');
   const [dirPage, setDirPage] = useState(0);
@@ -126,8 +140,10 @@ export const WorkerTrustDashboardPage: React.FC = () => {
   const [scanning, setScanning] = useState(false);
 
   // Headcount & Incidents
-  const [headcount, setHeadcount] = useState<EmergencyHeadcountResponse | null>(null);
-  const [incidents, setIncidents] = useState<WorkerIncidentDto[]>([]);
+  const [headcount, setHeadcount] = useState<EmergencyHeadcountResponse | null>(
+    initialWt?.headcount ?? null
+  );
+  const [incidents, setIncidents] = useState<WorkerIncidentDto[]>(initialWt?.incidents ?? []);
 
   // Certifications State
   const [newCertWorkerId, setNewCertWorkerId] = useState('');
@@ -147,7 +163,9 @@ export const WorkerTrustDashboardPage: React.FC = () => {
   const [submittingAssign, setSubmittingAssign] = useState(false);
 
   // Attendance History
-  const [attendanceLogs, setAttendanceLogs] = useState<WorkerSiteAccessDto[]>([]);
+  const [attendanceLogs, setAttendanceLogs] = useState<WorkerSiteAccessDto[]>(
+    initialWt?.attendanceLogs ?? []
+  );
 
   const isVendor = user?.role === 'VENDOR';
   const isPM = user?.role === 'PROJECT_MANAGER';
@@ -217,7 +235,10 @@ export const WorkerTrustDashboardPage: React.FC = () => {
   }, []);
 
   const refreshData = useCallback(async () => {
-    setLoading(true);
+    const hasOverviewCache =
+      activeTab === 'overview' &&
+      Boolean(getRouteCache<CachedWorkerTrustOverview>(cacheScope, 'workertrust:overview'));
+    if (!hasOverviewCache) setLoading(true);
     setErrorMsg(null);
     try {
       refreshNotifications();
@@ -229,11 +250,21 @@ export const WorkerTrustDashboardPage: React.FC = () => {
           workertrustService.listIncidents({ page: 0, size: 5 }).catch(() => null),
           workertrustService.getAttendanceHistory(undefined, 0, 6).catch(() => null),
         ]);
+        const nextWorkers = workersRes?.content || [];
+        const nextIncidents = incidentsRes?.content || [];
+        const nextAttendance = attendanceRes?.content || [];
         setAnalytics(data);
-        if (workersRes) setWorkers(workersRes.content || []);
+        if (workersRes) setWorkers(nextWorkers);
         if (headcountRes) setHeadcount(headcountRes);
-        if (incidentsRes) setIncidents(incidentsRes.content || []);
-        if (attendanceRes) setAttendanceLogs(attendanceRes.content || []);
+        if (incidentsRes) setIncidents(nextIncidents);
+        if (attendanceRes) setAttendanceLogs(nextAttendance);
+        setRouteCache<CachedWorkerTrustOverview>(cacheScope, 'workertrust:overview', {
+          analytics: data,
+          workers: nextWorkers,
+          headcount: headcountRes,
+          incidents: nextIncidents,
+          attendanceLogs: nextAttendance,
+        });
       } else if (
         activeTab === 'directory' ||
         activeTab === 'identity' ||
@@ -281,7 +312,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, statusFilter, searchQuery, dirPage, selectedScanProject, refreshNotifications]);
+  }, [activeTab, statusFilter, searchQuery, dirPage, selectedScanProject, refreshNotifications, cacheScope]);
 
   useEffect(() => {
     refreshData();

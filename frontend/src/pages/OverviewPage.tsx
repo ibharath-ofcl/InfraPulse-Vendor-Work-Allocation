@@ -51,34 +51,107 @@ import {
   DashboardFilterParams,
 } from '../types/dashboard';
 import { CustomSelect } from '../components/common/CustomSelect';
+import {
+  buildAuthCacheScope,
+  getRouteCache,
+  setRouteCache,
+} from '../utils/routeDataCache';
+
+interface CachedOverviewResolved {
+  summary: DashboardSummary;
+  distribution: AssignmentDistributionItem[];
+  distributionTotal: number;
+  projectsProgress: ProjectProgressItem[];
+  workZones: WorkZoneOverviewItem[];
+  blockedDependencies: BlockedDependencyItem[];
+  readyDependencies: ReadyDependencyItem[];
+  totalBlocked: number;
+  totalReady: number;
+  vendorsWorkload: VendorWorkloadItem[];
+  recentEvents: RecentActivityItem[];
+  recentTotal: number;
+  hasMoreEvents: boolean;
+  registeredVendors: number;
+}
 
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const initialCached = getRouteCache<CachedOverviewResolved>(cacheScope, 'overview:resolved:ALL');
+  const initialRaw = !initialCached
+    ? getRouteCache<{
+        summary?: DashboardSummary;
+        dist?: { distribution: AssignmentDistributionItem[]; total: number };
+        progress?: { projects: ProjectProgressItem[] };
+        zones?: { workZones: WorkZoneOverviewItem[] };
+        deps?: {
+          blockedAssignments: BlockedDependencyItem[];
+          readyAssignments: ReadyDependencyItem[];
+          totalBlocked: number;
+          totalReady: number;
+        };
+        workload?: { vendors: VendorWorkloadItem[] };
+        activity?: { events: RecentActivityItem[]; totalElements: number; page: number; totalPages: number };
+        vendorsCount?: number;
+      }>(cacheScope, 'overview:ALL')
+    : null;
+  const hasSeedData = Boolean(initialCached || initialRaw?.summary);
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!hasSeedData);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [filters, setFilters] = useState<DashboardFilterParams>({});
   const [projectsList, setProjectsList] = useState<{ id: string; code: string; name: string }[]>([]);
 
-  const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const [distribution, setDistribution] = useState<AssignmentDistributionItem[]>([]);
-  const [distributionTotal, setDistributionTotal] = useState(0);
+  const [summary, setSummary] = useState<DashboardSummary | null>(
+    initialCached?.summary ?? initialRaw?.summary ?? null
+  );
+  const [distribution, setDistribution] = useState<AssignmentDistributionItem[]>(
+    initialCached?.distribution ?? initialRaw?.dist?.distribution ?? []
+  );
+  const [distributionTotal, setDistributionTotal] = useState(
+    initialCached?.distributionTotal ?? initialRaw?.dist?.total ?? 0
+  );
   const [selectedStatus, setSelectedStatus] = useState<string | undefined>(undefined);
-  const [projectsProgress, setProjectsProgress] = useState<ProjectProgressItem[]>([]);
-  const [workZones, setWorkZones] = useState<WorkZoneOverviewItem[]>([]);
-  const [selectedZone, setSelectedZone] = useState<WorkZoneOverviewItem | undefined>(undefined);
-  const [blockedDependencies, setBlockedDependencies] = useState<BlockedDependencyItem[]>([]);
-  const [readyDependencies, setReadyDependencies] = useState<ReadyDependencyItem[]>([]);
-  const [totalBlocked, setTotalBlocked] = useState(0);
-  const [totalReady, setTotalReady] = useState(0);
-  const [vendorsWorkload, setVendorsWorkload] = useState<VendorWorkloadItem[]>([]);
-  const [recentEvents, setRecentEvents] = useState<RecentActivityItem[]>([]);
-  const [recentTotal, setRecentTotal] = useState(0);
+  const [projectsProgress, setProjectsProgress] = useState<ProjectProgressItem[]>(
+    initialCached?.projectsProgress ?? initialRaw?.progress?.projects ?? []
+  );
+  const [workZones, setWorkZones] = useState<WorkZoneOverviewItem[]>(
+    initialCached?.workZones ?? initialRaw?.zones?.workZones ?? []
+  );
+  const [selectedZone, setSelectedZone] = useState<WorkZoneOverviewItem | undefined>(
+    initialCached?.workZones?.[0] ?? initialRaw?.zones?.workZones?.[0]
+  );
+  const [blockedDependencies, setBlockedDependencies] = useState<BlockedDependencyItem[]>(
+    initialCached?.blockedDependencies ?? initialRaw?.deps?.blockedAssignments ?? []
+  );
+  const [readyDependencies, setReadyDependencies] = useState<ReadyDependencyItem[]>(
+    initialCached?.readyDependencies ?? initialRaw?.deps?.readyAssignments ?? []
+  );
+  const [totalBlocked, setTotalBlocked] = useState(
+    initialCached?.totalBlocked ?? initialRaw?.deps?.totalBlocked ?? 0
+  );
+  const [totalReady, setTotalReady] = useState(
+    initialCached?.totalReady ?? initialRaw?.deps?.totalReady ?? 0
+  );
+  const [vendorsWorkload, setVendorsWorkload] = useState<VendorWorkloadItem[]>(
+    initialCached?.vendorsWorkload ?? initialRaw?.workload?.vendors ?? []
+  );
+  const [recentEvents, setRecentEvents] = useState<RecentActivityItem[]>(
+    initialCached?.recentEvents ?? initialRaw?.activity?.events ?? []
+  );
+  const [recentTotal, setRecentTotal] = useState(
+    initialCached?.recentTotal ?? initialRaw?.activity?.totalElements ?? 0
+  );
   const [activityPage, setActivityPage] = useState(0);
-  const [hasMoreEvents, setHasMoreEvents] = useState(false);
+  const [hasMoreEvents, setHasMoreEvents] = useState(
+    initialCached?.hasMoreEvents ??
+      (initialRaw?.activity ? initialRaw.activity.page + 1 < initialRaw.activity.totalPages : false)
+  );
   const [isLoadingMoreActivity, setIsLoadingMoreActivity] = useState(false);
-  const [registeredVendors, setRegisteredVendors] = useState<number>(3);
+  const [registeredVendors, setRegisteredVendors] = useState<number>(
+    initialCached?.registeredVendors ?? initialRaw?.vendorsCount ?? 3
+  );
 
   useEffect(() => {
     projectService.getProjects({ size: 100 })
@@ -142,38 +215,45 @@ export const OverviewPage: React.FC = () => {
         ? FALLBACK_READY_DEPENDENCIES.filter(d => d.projectId === selectedProj || d.projectCode === selectedProj)
         : FALLBACK_READY_DEPENDENCIES;
 
-      if (summaryData && summaryData.totalProjects > 0) {
-        setSummary(summaryData);
-      } else if (selectedProj) {
-        const matchingProj = FALLBACK_PROJECTS.find(p => p.id === selectedProj || p.projectCode === selectedProj);
-        setSummary({
-          totalProjects: 1,
-          activeAssignments: matchingProj?.status === 'ACTIVE' ? 3 : 1,
-          pendingAcceptance: 1,
-          inProgress: matchingProj?.status === 'ACTIVE' ? 2 : 0,
-          awaitingReview: 1,
-          dependencyBlocked: selectedProj === 'PRJ-CHE-101' ? 1 : 0,
-          readyForNextStage: 1,
-          completedAssignments: matchingProj?.status === 'COMPLETED' ? 4 : 2,
-          totalAssignments: 4,
-        });
-      } else {
-        setSummary(FALLBACK_DASHBOARD_SUMMARY);
-      }
+      const resolvedSummary: DashboardSummary =
+        summaryData && summaryData.totalProjects > 0
+          ? summaryData
+          : selectedProj
+            ? (() => {
+                const matchingProj = FALLBACK_PROJECTS.find(
+                  (p) => p.id === selectedProj || p.projectCode === selectedProj
+                );
+                return {
+                  totalProjects: 1,
+                  activeAssignments: matchingProj?.status === 'ACTIVE' ? 3 : 1,
+                  pendingAcceptance: 1,
+                  inProgress: matchingProj?.status === 'ACTIVE' ? 2 : 0,
+                  awaitingReview: 1,
+                  dependencyBlocked: selectedProj === 'PRJ-CHE-101' ? 1 : 0,
+                  readyForNextStage: 1,
+                  completedAssignments: matchingProj?.status === 'COMPLETED' ? 4 : 2,
+                  totalAssignments: 4,
+                };
+              })()
+            : FALLBACK_DASHBOARD_SUMMARY;
+      setSummary(resolvedSummary);
 
-      if (distData && distData.distribution && distData.distribution.length > 0) {
-        setDistribution(distData.distribution);
-        setDistributionTotal(distData.total || 0);
-      } else {
-        setDistribution(FALLBACK_DISTRIBUTION);
-        setDistributionTotal(FALLBACK_DASHBOARD_SUMMARY.totalAssignments);
-      }
+      const resolvedDist =
+        distData && distData.distribution && distData.distribution.length > 0
+          ? distData.distribution
+          : FALLBACK_DISTRIBUTION;
+      const resolvedDistTotal =
+        distData && distData.distribution && distData.distribution.length > 0
+          ? distData.total || 0
+          : FALLBACK_DASHBOARD_SUMMARY.totalAssignments;
+      setDistribution(resolvedDist);
+      setDistributionTotal(resolvedDistTotal);
 
-      setProjectsProgress(
+      const resolvedProgress =
         progressData && progressData.projects && progressData.projects.length > 0
           ? progressData.projects
-          : filteredFallbackProgress
-      );
+          : filteredFallbackProgress;
+      setProjectsProgress(resolvedProgress);
 
       const resolvedZones =
         zonesData && zonesData.workZones && zonesData.workZones.length > 0
@@ -182,46 +262,67 @@ export const OverviewPage: React.FC = () => {
       setWorkZones(resolvedZones);
       setSelectedZone(resolvedZones.length > 0 ? resolvedZones[0] : undefined);
 
-      setBlockedDependencies(
+      const resolvedBlocked =
         depData && depData.blockedAssignments && depData.blockedAssignments.length > 0
           ? depData.blockedAssignments
-          : filteredFallbackBlocked
-      );
-      setReadyDependencies(
+          : filteredFallbackBlocked;
+      const resolvedReady =
         depData && depData.readyAssignments && depData.readyAssignments.length > 0
           ? depData.readyAssignments
-          : filteredFallbackReady
-      );
-      setTotalBlocked(
+          : filteredFallbackReady;
+      const resolvedTotalBlocked =
         depData?.totalBlocked && depData.totalBlocked > 0
           ? depData.totalBlocked
-          : filteredFallbackBlocked.length
-      );
-      setTotalReady(
+          : filteredFallbackBlocked.length;
+      const resolvedTotalReady =
         depData?.totalReady && depData.totalReady > 0
           ? depData.totalReady
-          : filteredFallbackReady.length
-      );
+          : filteredFallbackReady.length;
+      setBlockedDependencies(resolvedBlocked);
+      setReadyDependencies(resolvedReady);
+      setTotalBlocked(resolvedTotalBlocked);
+      setTotalReady(resolvedTotalReady);
 
-      setVendorsWorkload(
+      const resolvedWorkload =
         workloadData && workloadData.vendors && workloadData.vendors.length > 0
           ? workloadData.vendors
-          : FALLBACK_VENDORS_WORKLOAD
-      );
+          : FALLBACK_VENDORS_WORKLOAD;
+      setVendorsWorkload(resolvedWorkload);
 
-      setRecentEvents(
+      const resolvedRecent =
         activityData && activityData.events && activityData.events.length > 0
           ? activityData.events
-          : FALLBACK_RECENT_ACTIVITY
-      );
-      setRecentTotal(
+          : FALLBACK_RECENT_ACTIVITY;
+      const resolvedRecentTotal =
         activityData?.totalElements && activityData.totalElements > 0
           ? activityData.totalElements
-          : FALLBACK_RECENT_ACTIVITY.length
-      );
+          : FALLBACK_RECENT_ACTIVITY.length;
+      const resolvedHasMore = activityData ? activityData.page + 1 < activityData.totalPages : false;
+      const resolvedVendorsCount = vendorsData?.totalElements || workloadData?.vendors?.length || 3;
+      setRecentEvents(resolvedRecent);
+      setRecentTotal(resolvedRecentTotal);
       setActivityPage(0);
-      setHasMoreEvents(activityData ? activityData.page + 1 < activityData.totalPages : false);
-      setRegisteredVendors(vendorsData?.totalElements || workloadData?.vendors?.length || 3);
+      setHasMoreEvents(resolvedHasMore);
+      setRegisteredVendors(resolvedVendorsCount);
+
+      if (Object.keys(currentFilters).length === 0) {
+        setRouteCache<CachedOverviewResolved>(cacheScope, 'overview:resolved:ALL', {
+          summary: resolvedSummary,
+          distribution: resolvedDist,
+          distributionTotal: resolvedDistTotal,
+          projectsProgress: resolvedProgress,
+          workZones: resolvedZones,
+          blockedDependencies: resolvedBlocked,
+          readyDependencies: resolvedReady,
+          totalBlocked: resolvedTotalBlocked,
+          totalReady: resolvedTotalReady,
+          vendorsWorkload: resolvedWorkload,
+          recentEvents: resolvedRecent,
+          recentTotal: resolvedRecentTotal,
+          hasMoreEvents: resolvedHasMore,
+          registeredVendors: resolvedVendorsCount,
+        });
+      }
     } catch {
       setSummary(FALLBACK_DASHBOARD_SUMMARY);
       setDistribution(FALLBACK_DISTRIBUTION);
@@ -240,11 +341,15 @@ export const OverviewPage: React.FC = () => {
     } finally {
       if (showLoading) setIsLoading(false);
     }
-  }, []);
+  }, [cacheScope]);
 
   useEffect(() => {
-    loadDashboardData(filters, true);
-  }, [loadDashboardData, filters]);
+    const hasFilter = Object.values(filters).some((v) => v !== undefined && v !== '' && v !== 'ALL');
+    const cached = !hasFilter
+      ? getRouteCache(cacheScope, 'overview:resolved:ALL') || getRouteCache(cacheScope, 'overview:ALL')
+      : null;
+    loadDashboardData(filters, !cached);
+  }, [loadDashboardData, filters, cacheScope]);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);

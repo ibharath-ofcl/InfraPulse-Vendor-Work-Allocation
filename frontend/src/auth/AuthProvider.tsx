@@ -4,6 +4,7 @@ import { AuthTransitionState } from './authTypes';
 import { AuthUser, Permission, UserRole } from '../types';
 import { authService, LoginPayload, rolePermissionsMap } from '../services/authService';
 import { setInMemoryToken } from '../services/api';
+import { clearRouteDataCache } from '../utils/routeDataCache';
 
 const waitMs = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
@@ -167,6 +168,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setUser(null);
       setPermissions([]);
       setInMemoryToken(null);
+      clearRouteDataCache();
       await waitMs(fast ? 20 : 260);
       setAuthTransition(null);
     }
@@ -252,6 +254,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       lastLoginAt: new Date().toISOString(),
     };
 
+    clearRouteDataCache();
     setUser(newUser);
     setPermissions(perms);
 

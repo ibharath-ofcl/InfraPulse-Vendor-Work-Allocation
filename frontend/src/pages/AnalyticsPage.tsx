@@ -31,10 +31,18 @@ import {
 import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
 import { analyticsService } from '../services/analyticsService';
-import { 
-  OperationalDashboardSummary, 
-  ScoringConfiguration 
+import {
+  OperationalDashboardSummary,
+  ScoringConfiguration,
 } from '../types/analytics';
+import { useAuth } from '../auth/useAuth';
+import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
+
+interface CachedAnalyticsData {
+  dashData: OperationalDashboardSummary;
+  configs: ScoringConfiguration[];
+  activeConf: ScoringConfiguration | null;
+}
 
 const STATUS_COLORS: Record<string, string> = {
   ASSIGNED: '#3B82F6',
@@ -46,10 +54,18 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export const AnalyticsPage: React.FC = () => {
-  const [loading, setLoading] = useState(true);
-  const [dashboard, setDashboard] = useState<OperationalDashboardSummary | null>(null);
-  const [, setScoringConfigs] = useState<ScoringConfiguration[]>([]);
-  const [activeConfig, setActiveConfig] = useState<ScoringConfiguration | null>(null);
+  const { user } = useAuth();
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const initialAnalytics = getRouteCache<CachedAnalyticsData>(cacheScope, 'analytics:dashboard');
+
+  const [loading, setLoading] = useState(!initialAnalytics);
+  const [dashboard, setDashboard] = useState<OperationalDashboardSummary | null>(
+    initialAnalytics?.dashData ?? null
+  );
+  const [, setScoringConfigs] = useState<ScoringConfiguration[]>(initialAnalytics?.configs ?? []);
+  const [activeConfig, setActiveConfig] = useState<ScoringConfiguration | null>(
+    initialAnalytics?.activeConf ?? null
+  );
   const [showConfigModal, setShowConfigModal] = useState(false);
   const [newConfigName, setNewConfigName] = useState('');
   const [newQualityWeight, setNewQualityWeight] = useState(30);
@@ -60,7 +76,8 @@ export const AnalyticsPage: React.FC = () => {
   const [configSaving, setConfigSaving] = useState(false);
 
   const loadDashboard = useCallback(async () => {
-    setLoading(true);
+    const hasCached = Boolean(getRouteCache<CachedAnalyticsData>(cacheScope, 'analytics:dashboard'));
+    if (!hasCached) setLoading(true);
     try {
       const [dashData, configs, activeConf] = await Promise.all([
         analyticsService.getOperationalDashboard(),
@@ -70,12 +87,17 @@ export const AnalyticsPage: React.FC = () => {
       setDashboard(dashData);
       setScoringConfigs(configs);
       setActiveConfig(activeConf);
+      setRouteCache<CachedAnalyticsData>(cacheScope, 'analytics:dashboard', {
+        dashData,
+        configs,
+        activeConf,
+      });
     } catch (err) {
       console.error('Failed to load operational analytics dashboard:', err);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [cacheScope]);
 
   useEffect(() => {
     loadDashboard();

@@ -6,6 +6,7 @@ import { PublicLandingPage } from '../pages/public/PublicLandingPage';
 import { PublicDirectoryPage } from '../pages/public/PublicDirectoryPage';
 import { PublicProjectDetailPage } from '../pages/public/PublicProjectDetailPage';
 import { PublicProject3DPage } from '../pages/public/PublicProject3DPage';
+import { PublicSettingsPage } from '../pages/public/PublicSettingsPage';
 import { OverviewPage } from '../pages/OverviewPage';
 import { CommandCenterPage } from '../pages/CommandCenterPage';
 import { ProjectsPage } from '../pages/ProjectsPage';
@@ -38,6 +39,7 @@ import { IntelligenceSuitePage } from '../pages/intelligence/IntelligenceSuitePa
 import { NanoStudioPage } from '../pages/NanoStudioPage';
 import { UserManagementPage } from '../pages/UserManagementPage';
 import { ProfilePage } from '../pages/ProfilePage';
+import { SettingsPage } from '../pages/SettingsPage';
 import { LoginPage } from '../pages/LoginPage';
 import { UnauthorizedPage } from '../pages/UnauthorizedPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
@@ -79,6 +81,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="projects" element={<PublicDirectoryPage />} />
         <Route path="projects/:publicId" element={<PublicProjectDetailPage />} />
         <Route path="projects/:publicId/3d" element={<PublicProject3DPage />} />
+        <Route path="settings" element={<PublicSettingsPage />} />
       </Route>
 
       {/* Protected Routes */}
@@ -384,8 +387,9 @@ export const AppRoutes: React.FC = () => {
             } 
           />
 
-          {/* Operator Profile */}
+          {/* Operator Profile & Website Settings */}
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="settings" element={<SettingsPage />} />
 
           {/* 404 Fallback */}
           <Route path="*" element={<NotFoundPage />} />

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Eye } from 'lucide-react';
+import { Eye, Settings } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
 import { UserRole } from '../types';
 import { BrandLogo } from '../components/common/BrandLogo';
@@ -121,6 +121,72 @@ const DEMO_ROLES: DemoRoleOption[] = [
     iconColorClass: 'text-amber-600 dark:text-amber-400',
   },
 ];
+
+const LoginSettingsPopover: React.FC = () => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((p) => !p)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label="Open Display Settings"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/10 border border-slate-200/90 dark:border-white/15 text-xs font-semibold text-slate-700 dark:text-slate-100 hover:bg-white dark:hover:bg-white/15 transition-colors shadow-xs"
+      >
+        <Settings className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400" />
+        <span>Settings</span>
+      </button>
+
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Portal Display Settings"
+          className="absolute right-0 mt-2 w-[min(90vw,540px)] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/15 shadow-2xl p-4 sm:p-5 z-50 space-y-3"
+        >
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Portal Appearance &amp; Glass Settings
+              </h3>
+              <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                Choose display theme and Clear to Tinted Liquid Glass style
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              Done
+            </button>
+          </div>
+          <ThemeSwitcher variant="cards" />
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
@@ -338,7 +404,7 @@ export const LoginPage: React.FC = () => {
             <span className="caption-4 text-slate-600 dark:text-slate-300">
               Authorized operator portal
             </span>
-            <ThemeSwitcher variant="pill" />
+            <LoginSettingsPopover />
           </div>
 
           {/* Centered Sign In Block */}

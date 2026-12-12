@@ -837,3 +837,19 @@ html.dark .hover\:text-purple-800:hover {
   border: 1px solid rgba(15, 23, 42, 0.12);
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
 }
+
+/* Reduced motion & compact workspace density from Website Settings */
+:where(html[data-reduce-motion="true"]) *,
+:where(html[data-reduce-motion="true"]) *::before,
+:where(html[data-reduce-motion="true"]) *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:where(html[data-density="compact"]) table th,
+:where(html[data-density="compact"]) table td {
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+}

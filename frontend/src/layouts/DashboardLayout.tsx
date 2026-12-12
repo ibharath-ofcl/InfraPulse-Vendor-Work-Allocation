@@ -3,10 +3,12 @@ import { Outlet } from 'react-router-dom';
 import { AppSidebar } from '../components/layout/AppSidebar';
 import { TopNavbar } from '../components/layout/TopNavbar';
 import { MobileBottomNav } from '../components/layout/MobileBottomNav';
+import { useTheme } from '../context/ThemeContext';
 import infrapulseBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
 
 export const DashboardLayout: React.FC = () => {
-  const [collapsed, setCollapsed] = useState(false);
+  const { siteSettings } = useTheme();
+  const [collapsed, setCollapsed] = useState(() => siteSettings.sidebarDefaultCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (

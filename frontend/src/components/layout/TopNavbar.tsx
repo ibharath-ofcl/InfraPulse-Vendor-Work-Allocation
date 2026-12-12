@@ -10,36 +10,45 @@ import {
   LogOut,
   Check,
   Layers,
-  Clock
+  Clock,
+  Settings
 } from 'lucide-react';
 import { mockProjects } from '../../data/mockProjects';
 import { useAuth } from '../../auth/useAuth';
 import { BrandLogo } from '../common/BrandLogo';
-import { ThemeSwitcher } from '../common/ThemeSwitcher';
-import { useTheme } from '../../context/ThemeContext';
+import { useTheme, WebsiteSettings } from '../../context/ThemeContext';
 
 interface TopNavbarProps {
   onOpenMobile: () => void;
   collapsed?: boolean;
 }
 
-const formatLiveTimestamp = (date: Date): string => {
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = date.toLocaleString('en-US', { month: 'short' });
-  const year = date.getFullYear();
+const formatLiveTimestamp = (
+  date: Date,
+  timeFormat: WebsiteSettings['timeFormat'],
+  timezone: WebsiteSettings['timezone']
+): string => {
+  const isUtc = timezone === 'UTC';
+  const day = String(isUtc ? date.getUTCDate() : date.getDate()).padStart(2, '0');
+  const month = date.toLocaleString('en-US', {
+    month: 'short',
+    timeZone: isUtc ? 'UTC' : undefined,
+  });
+  const year = isUtc ? date.getUTCFullYear() : date.getFullYear();
   const time = date.toLocaleString('en-US', {
     hour: '2-digit',
     minute: '2-digit',
-    hour12: true,
+    hour12: timeFormat !== '24h',
+    timeZone: isUtc ? 'UTC' : undefined,
   });
-  return `${day}-${month}-${year} ${time}`;
+  return `${day}-${month}-${year} ${time}${isUtc ? ' UTC' : ''}`;
 };
 
 export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme, siteSettings } = useTheme();
 
   const [selectedProjectId, setSelectedProjectId] = useState<string>('ALL');
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
@@ -111,6 +120,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
       case '/workertrust': return 'WorkerTrust Workforce & Site Safety';
       case '/users': return 'Platform User Management';
       case '/profile': return 'Operator Profile & Identity';
+      case '/settings': return 'Website Settings & Preferences';
       default: return 'Operations Command Center';
     }
   };
@@ -154,9 +164,11 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
             <span className="text-white font-bold text-sm lg:text-base leading-tight truncate max-w-full">
               InfraPulse Management System
             </span>
-            <span className="text-xs font-medium text-blue-100 mt-1 truncate max-w-full">
-              {getPageTitle(location.pathname)} — Vendor &amp; QA Coordination
-            </span>
+            {siteSettings.showHeaderSubtitle && (
+              <span className="text-xs font-medium text-blue-100 mt-1 truncate max-w-full">
+                {getPageTitle(location.pathname)} — Vendor &amp; QA Coordination
+              </span>
+            )}
           </div>
         </div>
 
@@ -232,19 +244,34 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
               )}
             </div>
 
-            {/* Theme Switcher (Light / Dark / System) */}
-            <ThemeSwitcher variant="pill" />
+            {/* Separate Website Settings Center Button */}
+            <button
+              type="button"
+              onClick={() => navigate('/settings')}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
+                location.pathname === '/settings'
+                  ? 'bg-[#1D4ED8] text-white border-blue-400 shadow-xs'
+                  : 'text-slate-700 dark:text-slate-100 hover:text-[#2563EB] bg-white/55 dark:bg-white/10 hover:bg-white/80 dark:hover:bg-white/15 border-white/65 dark:border-white/15 hover:border-blue-300'
+              }`}
+              aria-label="Open Website Settings"
+              title="Website Settings (Theme, Liquid Glass, Density & Regional)"
+            >
+              <Settings className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden xl:inline">Settings</span>
+            </button>
 
             {/* Operational Alerts Dropdown */}
             <div className="relative" ref={notifRef}>
               <button
                 type="button"
                 onClick={() => setNotificationOpen(!notificationOpen)}
-                className="relative p-1.5 rounded-lg text-slate-600 hover:text-[#2563EB] bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 transition-colors"
+                className="relative p-1.5 rounded-lg text-slate-600 dark:text-slate-200 hover:text-[#2563EB] bg-slate-50 dark:bg-slate-800 hover:bg-blue-50/70 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 hover:border-blue-200 transition-colors"
                 aria-label="Operational Notifications"
               >
                 <Bell className="w-3.5 h-3.5" />
-                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500 ring-2 ring-white" />
+                {siteSettings.enableOperationalAlerts && (
+                  <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />
+                )}
               </button>
 
               {notificationOpen && (
@@ -330,6 +357,17 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                     </button>
                     <button
                       type="button"
+                      onClick={() => {
+                        setProfileDropdownOpen(false);
+                        navigate('/settings');
+                      }}
+                      className="w-full px-4 py-2 text-left text-xs text-slate-700 hover:text-[#2563EB] hover:bg-blue-50/50 flex items-center gap-2.5 transition-colors"
+                    >
+                      <Settings className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <span>Website Settings</span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={handleSignOut}
                       className="w-full px-4 py-2 text-left text-xs text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors"
                     >
@@ -364,7 +402,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
             <span className="text-slate-300 dark:text-slate-600">|</span>
             <span className="inline-flex items-center gap-1 font-medium text-slate-500 dark:text-slate-300">
               <Clock className="w-3 h-3 text-slate-400" />
-              {formatLiveTimestamp(now)}
+              {formatLiveTimestamp(now, siteSettings.timeFormat, siteSettings.timezone)}
             </span>
           </div>
         </div>

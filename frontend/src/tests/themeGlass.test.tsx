@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   ThemeProvider,
@@ -9,6 +10,7 @@ import {
   resolveGlassMode,
 } from '../context/ThemeContext';
 import { LiquidGlassControl } from '../components/common/LiquidGlassControl';
+import { WebsiteSettingsPanel } from '../components/settings/WebsiteSettingsPanel';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -168,5 +170,75 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
       doneBtn?.click();
     });
     expect(host.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('switches categories, updates density/motion/clock preferences, and resets WebsiteSettingsPanel cleanly', () => {
+    const host = renderControl(
+      <MemoryRouter>
+        <ThemeProvider>
+          <WebsiteSettingsPanel mode="internal" />
+        </ThemeProvider>
+      </MemoryRouter>
+    );
+
+    const workspaceNav = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Workspace & Layout')
+    );
+    expect(workspaceNav).toBeTruthy();
+    act(() => {
+      workspaceNav?.click();
+    });
+
+    const compactBtn = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Compact Operations View')
+    );
+    act(() => {
+      compactBtn?.click();
+    });
+    expect(document.documentElement.getAttribute('data-density')).toBe('compact');
+
+    const motionSwitch = Array.from(host.querySelectorAll('button[role="switch"]')).find((b) =>
+      b.getAttribute('aria-label')?.includes('Reduce Motion')
+    ) as HTMLButtonElement | undefined;
+    expect(motionSwitch).toBeTruthy();
+    act(() => {
+      motionSwitch?.click();
+    });
+    expect(document.documentElement.getAttribute('data-reduce-motion')).toBe('true');
+
+    const regionalNav = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Regional, Clock & Units')
+    );
+    act(() => {
+      regionalNav?.click();
+    });
+    const clock24 = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('24-hour')
+    );
+    act(() => {
+      clock24?.click();
+    });
+    expect(localStorage.getItem('infrapulse-site-settings')).toContain('"timeFormat":"24h"');
+
+    const systemNav = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Preferences & Reset')
+    );
+    act(() => {
+      systemNav?.click();
+    });
+    const resetTrigger = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Reset to Defaults')
+    );
+    act(() => {
+      resetTrigger?.click();
+    });
+    const confirmBtn = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Confirm Reset')
+    );
+    act(() => {
+      confirmBtn?.click();
+    });
+    expect(document.documentElement.getAttribute('data-density')).toBe('comfortable');
+    expect(document.documentElement.getAttribute('data-reduce-motion')).toBe('false');
   });
 });

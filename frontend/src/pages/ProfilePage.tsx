@@ -6,7 +6,6 @@ import { StatusBadge } from '../components/common/StatusBadge';
 import { useAuth } from '../auth/useAuth';
 import { UserRole, UserStatus } from '../types';
 import { recordAuditEvent, getAllMergedAuditEvents } from '../data/mockAuditEvents';
-import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
 import { useTheme } from '../context/ThemeContext';
 import { 
   User, 
@@ -32,7 +31,8 @@ import {
   MapPin,
   Shield,
   Layers,
-  Palette
+  Palette,
+  Settings
 } from 'lucide-react';
 import { CustomSelect } from '../components/common/CustomSelect';
 
@@ -140,7 +140,7 @@ const PERMISSION_DESCRIPTIONS: Record<string, { label: string; desc: string; cat
 
 export const ProfilePage: React.FC = () => {
   const { user, permissions, logout, updateUser, switchRole } = useAuth();
-  const { preference, resolvedTheme } = useTheme();
+  const { preference, resolvedTheme, glassMode, glassTint } = useTheme();
   const navigate = useNavigate();
 
   // Component state
@@ -737,28 +737,51 @@ export const ProfilePage: React.FC = () => {
 
         {/* Right Column: Appearance, Operational Mandate, Permissions & Audit Activity (7 Columns) */}
         <div className="lg:col-span-7 space-y-6">
-          {/* Interactive Interface Theme & Appearance Preferences Card */}
+          {/* Linked Website Settings Summary Card */}
           <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/90">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/90">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-lg bg-[#2563EB]/10 border border-[#2563EB]/30 flex items-center justify-center text-[#2563EB]">
                   <Palette className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">Appearance &amp; Display Theme</h3>
+                  <h3 className="text-sm font-bold text-slate-900">Website Settings &amp; Appearance</h3>
                   <p className="text-xs text-[#718096]">
-                    Switch between Light, Dark, or OS System preference (saved automatically for your session)
+                    Theme mode, Apple Liquid Glass clarity, density, and regional preferences are configured in Website Settings
                   </p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-[#1D4ED8] border border-blue-200">
-                {preference === 'system'
-                  ? `Auto — ${resolvedTheme === 'dark' ? 'Dark' : 'Light'}`
-                  : `Pinned — ${resolvedTheme === 'dark' ? 'Dark' : 'Light'}`}
-              </span>
+              <button
+                type="button"
+                onClick={() => navigate('/settings')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors shadow-xs"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>Open Website Settings</span>
+              </button>
             </div>
 
-            <ThemeSwitcher variant="cards" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700">
+                <span className="text-[#718096] block">Active Display Theme</span>
+                <span className="font-bold text-slate-900 dark:text-white mt-1 block capitalize">
+                  {preference === 'system' ? `Auto (${resolvedTheme})` : `${resolvedTheme} Mode`}
+                </span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700">
+                <span className="text-[#718096] block">Liquid Glass Clarity</span>
+                <span className="font-bold text-[#1D4ED8] dark:text-blue-400 mt-1 block capitalize">
+                  {glassMode} ({glassTint}%)
+                </span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[#718096] block">Customize Sections</span>
+                  <span className="font-semibold text-slate-900 dark:text-white mt-1 block">Layout, Clocks &amp; Alerts</span>
+                </div>
+                <Settings className="w-4 h-4 text-[#2563EB]" />
+              </div>
+            </div>
           </div>
 
           {/* Operational Mandate Card */}

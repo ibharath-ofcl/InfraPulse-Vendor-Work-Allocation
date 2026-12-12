@@ -27,7 +27,8 @@ import {
   Compass,
   Award,
   FileText,
-  HelpCircle
+  HelpCircle,
+  Settings
 } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { Permission } from '../../types';
@@ -184,6 +185,7 @@ const collapsibleCategories: CollapsibleCategoryDef[] = [
     iconColor: 'text-emerald-600 dark:text-emerald-400',
     items: [
       { label: 'Operator Profile', path: '/profile', icon: User, iconColor: 'text-emerald-600 dark:text-emerald-400' },
+      { label: 'Website Settings', path: '/settings', icon: Settings, iconColor: 'text-blue-600 dark:text-blue-400' },
     ],
   },
 ];

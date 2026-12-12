@@ -3,10 +3,39 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 export type GlassMode = 'clear' | 'balanced' | 'tinted';
+export type InterfaceDensity = 'comfortable' | 'compact';
+export type TimeFormatPreference = '12h' | '24h';
+export type TimezonePreference = 'LOCAL' | 'UTC';
+export type DistanceUnit = 'metric' | 'imperial';
+
+export interface WebsiteSettings {
+  density: InterfaceDensity;
+  reduceMotion: boolean;
+  sidebarDefaultCollapsed: boolean;
+  showHeaderSubtitle: boolean;
+  timeFormat: TimeFormatPreference;
+  timezone: TimezonePreference;
+  distanceUnit: DistanceUnit;
+  enableOperationalAlerts: boolean;
+  enableWorkerTrustBadges: boolean;
+}
 
 export const DEFAULT_GLASS_TINT = 42;
+export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
+  density: 'comfortable',
+  reduceMotion: false,
+  sidebarDefaultCollapsed: false,
+  showHeaderSubtitle: true,
+  timeFormat: '12h',
+  timezone: 'LOCAL',
+  distanceUnit: 'metric',
+  enableOperationalAlerts: true,
+  enableWorkerTrustBadges: true,
+};
+
 const STORAGE_KEY = 'color-scheme';
 const GLASS_STORAGE_KEY = 'liquid-glass-tint';
+const SETTINGS_STORAGE_KEY = 'infrapulse-site-settings';
 
 export const clampGlassTint = (value: number): number => {
   if (!Number.isFinite(value)) return DEFAULT_GLASS_TINT;
@@ -59,6 +88,12 @@ interface ThemeContextValue {
   glassMode: GlassMode;
   /** Update Liquid Glass clarity / tint percentage (0-100) */
   setGlassTint: (next: number) => void;
+  /** Extensible persisted website configuration preferences */
+  siteSettings: WebsiteSettings;
+  /** Merge updates into website preferences */
+  updateSiteSettings: (patch: Partial<WebsiteSettings>) => void;
+  /** Restore theme, glass clarity, and all website preferences back to defaults */
+  resetAllSettings: () => void;
 }
 
 const getSystemTheme = (): ResolvedTheme => {
@@ -89,7 +124,40 @@ const readStoredGlassTint = (): number => {
   return DEFAULT_GLASS_TINT;
 };
 
-const applyThemeToDom = (preference: ThemePreference, resolved: ResolvedTheme, glassTint: number) => {
+const sanitizeWebsiteSettings = (raw: unknown): WebsiteSettings => {
+  if (!raw || typeof raw !== 'object') return DEFAULT_WEBSITE_SETTINGS;
+  const obj = raw as Partial<WebsiteSettings>;
+  return {
+    density: obj.density === 'compact' ? 'compact' : 'comfortable',
+    reduceMotion: Boolean(obj.reduceMotion),
+    sidebarDefaultCollapsed: Boolean(obj.sidebarDefaultCollapsed),
+    showHeaderSubtitle: obj.showHeaderSubtitle !== false,
+    timeFormat: obj.timeFormat === '24h' ? '24h' : '12h',
+    timezone: obj.timezone === 'UTC' ? 'UTC' : 'LOCAL',
+    distanceUnit: obj.distanceUnit === 'imperial' ? 'imperial' : 'metric',
+    enableOperationalAlerts: obj.enableOperationalAlerts !== false,
+    enableWorkerTrustBadges: obj.enableWorkerTrustBadges !== false,
+  };
+};
+
+const readStoredWebsiteSettings = (): WebsiteSettings => {
+  try {
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (raw) {
+      return sanitizeWebsiteSettings(JSON.parse(raw));
+    }
+  } catch {
+    // Fallback cleanly to defaults
+  }
+  return DEFAULT_WEBSITE_SETTINGS;
+};
+
+const applyThemeToDom = (
+  preference: ThemePreference,
+  resolved: ResolvedTheme,
+  glassTint: number,
+  siteSettings: WebsiteSettings
+) => {
   if (typeof document === 'undefined') return;
 
   const meta = document.querySelector('meta[name="color-scheme"]');
@@ -102,6 +170,8 @@ const applyThemeToDom = (preference: ThemePreference, resolved: ResolvedTheme, g
   root.setAttribute('data-theme', resolved);
   root.setAttribute('data-theme-preference', preference);
   root.setAttribute('data-glass-mode', resolveGlassMode(glassTint));
+  root.setAttribute('data-density', siteSettings.density);
+  root.setAttribute('data-reduce-motion', String(siteSettings.reduceMotion));
 
   const tokens = computeGlassCssTokens(glassTint);
   for (const [key, val] of Object.entries(tokens)) {
@@ -115,14 +185,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [preference, setPreference] = useState<ThemePreference>(() => readStoredPreference());
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() => getSystemTheme());
   const [glassTint, setGlassTintState] = useState<number>(() => readStoredGlassTint());
+  const [siteSettings, setSiteSettings] = useState<WebsiteSettings>(() => readStoredWebsiteSettings());
 
   const resolvedTheme: ResolvedTheme = preference === 'system' ? systemTheme : preference;
   const glassMode: GlassMode = resolveGlassMode(glassTint);
 
   // Sync DOM attributes, CSS glass properties & <meta name="color-scheme">
   useEffect(() => {
-    applyThemeToDom(preference, resolvedTheme, glassTint);
-  }, [preference, resolvedTheme, glassTint]);
+    applyThemeToDom(preference, resolvedTheme, glassTint, siteSettings);
+  }, [preference, resolvedTheme, glassTint, siteSettings]);
 
   // Watch OS system color-scheme changes
   useEffect(() => {
@@ -149,6 +220,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const parsed = Number(e.newValue);
         if (Number.isFinite(parsed)) {
           setGlassTintState(clampGlassTint(parsed));
+        }
+      } else if (e.key === SETTINGS_STORAGE_KEY) {
+        try {
+          setSiteSettings(e.newValue ? sanitizeWebsiteSettings(JSON.parse(e.newValue)) : DEFAULT_WEBSITE_SETTINGS);
+        } catch {
+          setSiteSettings(DEFAULT_WEBSITE_SETTINGS);
         }
       }
     };
@@ -188,6 +265,31 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, []);
 
+  const updateSiteSettings = useCallback((patch: Partial<WebsiteSettings>) => {
+    setSiteSettings((prev) => {
+      const next = sanitizeWebsiteSettings({ ...prev, ...patch });
+      try {
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Proceed even if storage persistence is blocked
+      }
+      return next;
+    });
+  }, []);
+
+  const resetAllSettings = useCallback(() => {
+    setPreference('system');
+    setGlassTintState(DEFAULT_GLASS_TINT);
+    setSiteSettings(DEFAULT_WEBSITE_SETTINGS);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(GLASS_STORAGE_KEY);
+      localStorage.removeItem(SETTINGS_STORAGE_KEY);
+    } catch {
+      // Proceed cleanly
+    }
+  }, []);
+
   return (
     <ThemeContext.Provider
       value={{
@@ -199,6 +301,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         glassTint,
         glassMode,
         setGlassTint,
+        siteSettings,
+        updateSiteSettings,
+        resetAllSettings,
       }}
     >
       {children}

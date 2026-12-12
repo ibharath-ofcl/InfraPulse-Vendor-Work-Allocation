@@ -331,7 +331,7 @@ export const LoginPage: React.FC = () => {
         {/* Right Column: Translucent Apple Liquid Glass Sign In Surface */}
         <main
           id="login-form"
-          className="w-full lg:w-1/2 bg-gradient-to-br from-white/[0.86] via-[#F5F9FF]/[0.78] to-[#EBF2FD]/[0.74] dark:from-[#0F1932]/[0.82] dark:via-[#0B142A]/[0.76] dark:to-[#080F22]/[0.72] backdrop-blur-2xl backdrop-saturate-[185%] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] flex flex-col justify-between p-6 sm:p-10 lg:p-12 order-1 lg:order-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="w-full lg:w-1/2 liquid-glass-login-surface flex flex-col justify-between p-6 sm:p-10 lg:p-12 order-1 lg:order-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
         >
           {/* Top Utility Row */}
           <div className="flex items-center justify-between gap-4">

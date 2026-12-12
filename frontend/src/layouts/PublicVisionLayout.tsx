@@ -29,15 +29,9 @@ export const PublicVisionLayout: React.FC = () => {
         <img
           src={liquidBackdrop}
           alt=""
-          className="w-full h-full object-cover scale-105 opacity-25 dark:opacity-20"
+          className="w-full h-full object-cover scale-105 opacity-35 dark:opacity-30"
         />
-        <div
-          className={`absolute inset-0 ${
-            resolvedTheme === 'dark'
-              ? 'bg-gradient-to-b from-slate-950/92 via-slate-950/88 to-[#070d1f]/95'
-              : 'bg-gradient-to-b from-[#eef4ff]/90 via-[#f6f9ff]/88 to-[#edf2fb]/95'
-          }`}
-        />
+        <div className="absolute inset-0 liquid-glass-backdrop-glaze" />
       </div>
 
       {/* Top Glass Header */}

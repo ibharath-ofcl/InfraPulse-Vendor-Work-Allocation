@@ -24,8 +24,8 @@ export const DashboardLayout: React.FC = () => {
           className="h-full w-full object-cover object-center transition-all duration-500 ease-out brightness-[1.08] contrast-[0.95] saturate-[1.04] dark:brightness-[0.80] dark:contrast-[1.06] dark:saturate-[1.12]"
         />
 
-        {/* Theme-Adaptive Atmospheric Glaze: airy dawn-azure in Light mode, deep twilight-cobalt in Dark mode */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#DCE8F8]/26 via-[#E8F0FB]/16 to-[#EEF3FB]/34 dark:from-[#040B1B]/52 dark:via-[#061128]/38 dark:to-[#040A18]/60 transition-colors duration-300" />
+        {/* Theme-Adaptive & Clarity-Adaptive Atmospheric Glaze */}
+        <div className="absolute inset-0 liquid-glass-backdrop-glaze" />
       </div>
 
       {/* Foreground Floating Liquid Glass Application Shell */}

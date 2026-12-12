@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sun, Moon, Monitor, Check } from 'lucide-react';
 import { useTheme, ThemePreference } from '../../context/ThemeContext';
+import { LiquidGlassControl } from './LiquidGlassControl';
 
 interface ThemeSwitcherProps {
   variant?: 'pill' | 'cards';
@@ -45,7 +46,8 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
 
   if (variant === 'cards') {
     return (
-      <div className={`grid grid-cols-1 sm:grid-cols-3 gap-3.5 ${className}`} role="radiogroup" aria-label="Appearance Theme Preference">
+      <div className={`space-y-4 ${className}`}>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5" role="radiogroup" aria-label="Appearance Theme Preference">
         {MODES.map((mode) => {
           const Icon = mode.icon;
           const isSelected = preference === mode.id;
@@ -209,13 +211,15 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
             </button>
           );
         })}
+        </div>
+        <LiquidGlassControl variant="panel" />
       </div>
     );
   }
 
-  // Default: Compact Sleek Segmented Pill for TopNavbar
+  // Default: Compact Sleek Segmented Pill + Live Liquid Glass Clear/Tinted Popover
   return (
-    <div className={`inline-flex items-center ${className}`}>
+    <div className={`inline-flex items-center gap-1.5 ${className}`}>
       {/* Mobile / Narrow Single-Tap Smart Switch */}
       <button
         type="button"
@@ -279,6 +283,9 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
           );
         })}
       </div>
+
+      {/* Live Liquid Glass Clear <-> Tinted Adjustment Popover */}
+      <LiquidGlassControl variant="popover" />
     </div>
   );
 };

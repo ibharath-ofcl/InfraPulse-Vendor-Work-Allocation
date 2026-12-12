@@ -324,7 +324,12 @@ export const LoginPage: React.FC = () => {
       </a>
 
       {/* Floating Apple Liquid Glass Split Portal Container */}
-      <div className="relative z-10 w-full max-w-[1160px] rounded-[28px] overflow-hidden border border-white/60 dark:border-white/15 shadow-[0_24px_70px_rgba(8,24,64,0.28)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.62)] flex flex-col lg:flex-row">
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.36, ease: APPLE_EASE }}
+        className="relative z-10 w-full max-w-[1160px] rounded-[28px] overflow-hidden border border-white/60 dark:border-white/15 shadow-[0_24px_70px_rgba(8,24,64,0.28)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.62)] flex flex-col lg:flex-row"
+      >
         {/* Left Column: Translucent Cobalt Liquid Glass Architectural Showcase */}
         <aside className="lg:w-1/2 bg-gradient-to-br from-[#183896]/[0.86] via-[#1C3FA8]/[0.82] to-[#122B78]/[0.88] dark:from-[#0E1E52]/[0.84] dark:via-[#112666]/[0.78] dark:to-[#09153D]/[0.88] backdrop-blur-2xl backdrop-saturate-[185%] border-b lg:border-b-0 lg:border-r border-white/25 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] text-white flex flex-col justify-between p-6 sm:p-10 lg:p-12 order-2 lg:order-1">
           <div className="flex items-center justify-between gap-4">
@@ -545,18 +550,20 @@ export const LoginPage: React.FC = () => {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="w-full sm:w-64 py-2 px-4 rounded-full bg-[#1F3FAC]/90 text-white button-sm flex items-center justify-center gap-3 animate-pulse"
+                    className="w-full sm:w-64 py-2.5 px-4 rounded-full bg-[#1F3FAC] text-white button-sm flex items-center justify-center gap-2.5 shadow-[0_8px_24px_rgba(31,63,172,0.32)]"
                   >
-                    <span className="h-2 w-20 rounded bg-white/40" />
-                    <span>Signing in</span>
+                    <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                    <span>Verifying access</span>
                   </div>
                 ) : (
-                  <button
+                  <motion.button
                     type="submit"
-                    className="w-full sm:w-64 py-2.5 px-4 bg-[#1F3FAC]/[0.96] hover:bg-[#2563EB] active:scale-[0.98] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(31,63,172,0.32)] text-white button-sm rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1F3FAC] touch-target"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="w-full sm:w-64 py-2.5 px-4 bg-[#1F3FAC]/[0.96] hover:bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(31,63,172,0.32)] text-white button-sm rounded-full transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1F3FAC] touch-target"
                   >
                     Sign in to platform
-                  </button>
+                  </motion.button>
                 )}
               </div>
             </form>
@@ -666,7 +673,7 @@ export const LoginPage: React.FC = () => {
             </div>
           </footer>
         </main>
-      </div>
+      </motion.div>
     </div>
   );
 };

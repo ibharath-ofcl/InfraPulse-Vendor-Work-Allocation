@@ -1,11 +1,18 @@
 import { AuthUser, Permission, UserRole } from '../types';
 import { LoginPayload } from '../services/authService';
 
+export interface AuthTransitionState {
+  phase: 'SIGNING_IN' | 'SIGNING_OUT';
+  fullName: string;
+  role: UserRole | string;
+}
+
 export interface AuthContextType {
   user: AuthUser | null;
   permissions: Permission[];
   isAuthenticated: boolean;
   isLoading: boolean;
+  authTransition: AuthTransitionState | null;
   login: (credentials: LoginPayload) => Promise<AuthUser>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<boolean>;

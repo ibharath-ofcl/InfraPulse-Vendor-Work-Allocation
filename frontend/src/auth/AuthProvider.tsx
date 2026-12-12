@@ -1,8 +1,17 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { AuthContext } from './AuthContext';
+import { AuthTransitionState } from './authTypes';
 import { AuthUser, Permission, UserRole } from '../types';
 import { authService, LoginPayload, rolePermissionsMap } from '../services/authService';
 import { setInMemoryToken } from '../services/api';
+
+const waitMs = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+const isReducedMotion = (): boolean => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  if (document.documentElement.getAttribute('data-reduce-motion') === 'true') return true;
+  return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+};
 
 interface AuthProviderProps {
   children: React.ReactNode;
@@ -24,6 +33,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [authTransition, setAuthTransition] = useState<AuthTransitionState | null>(null);
+  const transitionTimerRef = useRef<number | null>(null);
+
+  const clearTransitionTimer = useCallback(() => {
+    if (transitionTimerRef.current !== null && typeof window !== 'undefined') {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearTransitionTimer, [clearTransitionTimer]);
 
   // Silently restore session via HttpOnly refresh cookie or localStorage fallback
   const restoreSession = useCallback(async () => {
@@ -86,27 +106,56 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, [restoreSession]);
 
   const login = async (credentials: LoginPayload): Promise<AuthUser> => {
-    setIsLoading(true);
-    try {
-      const authData = await authService.login(credentials);
-      setUser(authData.user);
-      const role = authData.user?.role as UserRole;
-      const mergedPerms = Array.from(new Set([...(authData.permissions || []), ...(rolePermissionsMap[role] || [])]));
-      setPermissions(mergedPerms);
-      if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.setItem('infrapulse_operator_profile', JSON.stringify({
+    clearTransitionTimer();
+    const authData = await authService.login(credentials);
+    const fast = isReducedMotion();
+
+    setAuthTransition({
+      phase: 'SIGNING_IN',
+      fullName: authData.user.fullName,
+      role: authData.user.role,
+    });
+
+    await waitMs(fast ? 20 : 280);
+
+    setUser(authData.user);
+    const role = authData.user?.role as UserRole;
+    const mergedPerms = Array.from(
+      new Set([...(authData.permissions || []), ...(rolePermissionsMap[role] || [])])
+    );
+    setPermissions(mergedPerms);
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(
+        'infrapulse_operator_profile',
+        JSON.stringify({
           user: authData.user,
           permissions: mergedPerms,
-        }));
-      }
-      return authData.user;
-    } finally {
-      setIsLoading(false);
+        })
+      );
     }
+
+    if (typeof window !== 'undefined') {
+      transitionTimerRef.current = window.setTimeout(() => {
+        setAuthTransition(null);
+      }, fast ? 40 : 720);
+    }
+    return authData.user;
   };
 
   const logout = async (): Promise<void> => {
-    setIsLoading(true);
+    clearTransitionTimer();
+    const fast = isReducedMotion();
+    const departingName = user?.fullName || 'Operator';
+    const departingRole = user?.role || 'OPERATOR';
+
+    setAuthTransition({
+      phase: 'SIGNING_OUT',
+      fullName: departingName,
+      role: departingRole,
+    });
+
+    await waitMs(fast ? 20 : 540);
+
     try {
       await authService.logout();
     } catch {
@@ -118,7 +167,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setUser(null);
       setPermissions([]);
       setInMemoryToken(null);
-      setIsLoading(false);
+      await waitMs(fast ? 20 : 260);
+      setAuthTransition(null);
     }
   };
 
@@ -229,6 +279,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         permissions,
         isAuthenticated: !!user,
         isLoading,
+        authTransition,
         login,
         logout,
         refreshSession: restoreSession,

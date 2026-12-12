@@ -214,8 +214,18 @@ export const WorkerTrustDashboardPage: React.FC = () => {
     try {
       refreshNotifications();
       if (activeTab === 'overview') {
-        const data = await workertrustService.getAnalytics();
+        const [data, workersRes, headcountRes, incidentsRes, attendanceRes] = await Promise.all([
+          workertrustService.getAnalytics(),
+          workertrustService.listWorkers({ page: 0, size: 8 }).catch(() => null),
+          workertrustService.getEmergencyHeadcount().catch(() => null),
+          workertrustService.listIncidents({ page: 0, size: 5 }).catch(() => null),
+          workertrustService.getAttendanceHistory(undefined, 0, 6).catch(() => null),
+        ]);
         setAnalytics(data);
+        if (workersRes) setWorkers(workersRes.content || []);
+        if (headcountRes) setHeadcount(headcountRes);
+        if (incidentsRes) setIncidents(incidentsRes.content || []);
+        if (attendanceRes) setAttendanceLogs(attendanceRes.content || []);
       } else if (
         activeTab === 'directory' ||
         activeTab === 'identity' ||
@@ -639,39 +649,355 @@ export const WorkerTrustDashboardPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-surface-card p-5 rounded-2xl border border-surface-border shadow-card">
-              <h3 className="text-sm font-bold text-ink-primary mb-4 flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-blue-600" />
-                Workforce by Contractor
-              </h3>
-              <div className="space-y-2.5">
-                {Object.entries(analytics.workersByVendor || {}).map(([vName, count]) => (
-                  <div key={vName} className="p-3 bg-surface-hover/50 rounded-xl flex items-center justify-between text-xs">
-                    <span className="font-semibold text-ink-primary">{vName}</span>
-                    <span className="px-2.5 py-0.5 bg-blue-500/15 text-blue-600 dark:text-blue-300 font-bold rounded-full">{count} workers</span>
-                  </div>
-                ))}
+            <div className="bg-surface-card p-5 rounded-2xl border border-surface-border shadow-card flex flex-col justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-bold text-ink-primary mb-3 flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-blue-600" />
+                  Workforce by Contractor &amp; Project
+                </h3>
+                <div className="space-y-2">
+                  {Object.entries(analytics.workersByVendor || {}).map(([vName, count]) => (
+                    <div key={vName} className="p-2.5 bg-surface-hover/50 rounded-xl flex items-center justify-between text-xs">
+                      <span className="font-semibold text-ink-primary truncate pr-2">{vName}</span>
+                      <span className="px-2.5 py-0.5 bg-blue-500/15 text-blue-600 dark:text-blue-300 font-bold rounded-full shrink-0">{count} workers</span>
+                    </div>
+                  ))}
+                  {Object.entries(analytics.workersByProject || {}).length > 0 && (
+                    <div className="pt-2 border-t border-surface-border space-y-1.5">
+                      <p className="text-[11px] font-semibold text-ink-muted">Assigned by Project</p>
+                      {Object.entries(analytics.workersByProject || {}).map(([projName, count]) => (
+                        <div key={projName} className="flex items-center justify-between text-xs py-1">
+                          <span className="text-ink-secondary truncate pr-2">{projName}</span>
+                          <span className="font-bold text-ink-primary shrink-0">{count}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-surface-border text-xs">
+                <div className="p-2.5 rounded-xl bg-surface-hover/40">
+                  <span className="text-[11px] text-ink-muted block">Active Assignments</span>
+                  <span className="text-base font-bold text-ink-primary">{analytics.activeAssignmentsCount}</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-surface-hover/40">
+                  <span className="text-[11px] text-ink-muted block">Open Incidents</span>
+                  <span className={`text-base font-bold ${analytics.openSafetyIncidents > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                    {analytics.openSafetyIncidents}
+                  </span>
+                </div>
               </div>
             </div>
 
-            <div className="bg-surface-card p-5 rounded-2xl border border-surface-border shadow-card">
-              <h3 className="text-sm font-bold text-ink-primary mb-4 flex items-center gap-2">
-                <Clock className="w-4 h-4 text-blue-600" />
-                7-Day Attendance Activity
-              </h3>
-              <div className="h-44 flex items-end justify-between gap-2 pt-6">
-                {(analytics.dailyAttendanceTrend || []).map((day) => {
-                  const maxCount = Math.max(...analytics.dailyAttendanceTrend.map((d) => d.count), 5);
-                  const heightPct = Math.max(Math.round((day.count / maxCount) * 100), 12);
-                  return (
-                    <div key={day.date} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                      <span className="text-[10px] font-bold text-ink-secondary">{day.count}</span>
-                      <div className="w-full bg-[#2563EB] hover:bg-[#3B82F6] rounded-t-lg transition-all" style={{ height: `${heightPct}%` }} title={`${day.date}: ${day.count}`} />
-                      <span className="text-[9px] font-mono text-ink-muted truncate w-full text-center">{day.date.substring(5)}</span>
-                    </div>
-                  );
-                })}
+            <div className="bg-surface-card p-5 rounded-2xl border border-surface-border shadow-card flex flex-col justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-bold text-ink-primary mb-4 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-blue-600" />
+                  7-Day Attendance Activity
+                </h3>
+                <div className="h-40 flex items-end justify-between gap-2 pt-4">
+                  {(analytics.dailyAttendanceTrend || []).map((day) => {
+                    const maxCount = Math.max(...analytics.dailyAttendanceTrend.map((d) => d.count), 5);
+                    const heightPct = Math.max(Math.round((day.count / maxCount) * 100), 12);
+                    return (
+                      <div key={day.date} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                        <span className="text-[10px] font-bold text-ink-secondary">{day.count}</span>
+                        <div className="w-full bg-[#2563EB] hover:bg-[#3B82F6] rounded-t-lg transition-all" style={{ height: `${heightPct}%` }} title={`${day.date}: ${day.count}`} />
+                        <span className="text-[9px] font-mono text-ink-muted truncate w-full text-center">{day.date.substring(5)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-surface-border text-xs">
+                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                  <span className="text-[11px] text-amber-700 dark:text-amber-300 block">Expiring (&lt;30d)</span>
+                  <span className="text-base font-bold text-amber-700 dark:text-amber-300">{analytics.expiringWithin30DaysCertificationsCount}</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
+                  <span className="text-[11px] text-rose-700 dark:text-rose-300 block">Expired Certs</span>
+                  <span className="text-base font-bold text-rose-700 dark:text-rose-300">{analytics.expiredCertificationsCount}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Actionable Operations Grid: Registered Roster + Live Site Presence & Incidents */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            {/* Workforce Roster & Quick Review Table (7 cols) */}
+            <div className="xl:col-span-7 bg-surface-card rounded-2xl border border-surface-border shadow-card overflow-hidden flex flex-col">
+              <div className="p-4 sm:p-5 border-b border-surface-border flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-bold text-ink-primary flex items-center gap-2">
+                    <Users className="w-4 h-4 text-blue-600" />
+                    Registered Workforce &amp; Verification Status
+                  </h3>
+                  <p className="text-xs text-ink-muted mt-0.5">
+                    Click any worker to inspect DPDP consent, documents, QR credential, or approval actions
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {(isAdmin || isPM) && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('verification')}
+                      className="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-xs font-semibold hover:bg-amber-500/25 transition-colors"
+                    >
+                      Approval Queue
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('directory')}
+                    className="px-3 py-1.5 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#1D4ED8] transition-colors"
+                  >
+                    Full Directory
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto flex-1">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-surface-hover/60 text-ink-muted font-semibold border-b border-surface-border">
+                    <tr>
+                      <th className="py-3 px-4">Worker</th>
+                      <th className="py-3 px-4">Contractor &amp; Role</th>
+                      <th className="py-3 px-4">ID Check</th>
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4 text-right">Profile</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-surface-border">
+                    {workers.slice(0, 6).map((w) => (
+                      <tr key={w.id} className="hover:bg-surface-hover/40 transition-colors">
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-2.5">
+                            <WorkerPhotoAvatar
+                              workerId={w.id}
+                              photoReference={w.photoReference}
+                              fullName={w.fullName}
+                              sizeClass="w-8 h-8 text-xs"
+                            />
+                            <div className="min-w-0">
+                              <p className="font-bold text-ink-primary truncate">{w.fullName}</p>
+                              <p className="text-[11px] font-mono text-ink-muted">{w.workerCode}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <p className="font-semibold text-ink-primary truncate">{w.jobRole}</p>
+                          <p className="text-[11px] text-ink-muted truncate">{w.vendorName}</p>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className={`px-2 py-0.5 rounded font-semibold text-[11px] ${
+                            w.identityVerificationStatus === 'VERIFIED'
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                              : w.identityVerificationStatus === 'REJECTED'
+                              ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                              : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                          }`}>
+                            {(w.identityVerificationStatus || 'NOT_SUBMITTED').replace(/_/g, ' ')}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className={`px-2 py-0.5 rounded font-semibold text-[11px] ${
+                            w.isSuspended
+                              ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                              : w.isCurrentlyOnSite
+                              ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
+                              : w.currentStatus === 'APPROVED' || w.currentStatus === 'ASSIGNED'
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-slate-500/15 text-slate-700 dark:text-slate-300'
+                          }`}>
+                            {w.currentStatus.replace(/_/g, ' ')}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenWorkerModal(w.id)}
+                            className="px-2.5 py-1 rounded-lg bg-surface-hover hover:bg-[#2563EB] hover:text-white text-ink-primary text-xs font-semibold transition-colors"
+                          >
+                            Inspect
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                    {workers.length === 0 && (
+                      <tr>
+                        <td colSpan={5} className="py-8 text-center text-ink-muted">
+                          No registered workers found yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Right Stack: Active Site Roll Call + Safety Incidents (5 cols) */}
+            <div className="xl:col-span-5 space-y-6 flex flex-col">
+              {/* On Site Now */}
+              <div className="bg-surface-card p-5 rounded-2xl border border-surface-border shadow-card space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-ink-primary flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    Active Site Presence ({headcount?.totalCheckedIn ?? analytics.activeOnSiteWorkers})
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab(isAdmin || isPM || isField ? 'site-access' : 'emergency-headcount')}
+                    className="text-xs font-semibold text-[#2563EB] dark:text-blue-400 hover:underline"
+                  >
+                    Gate Terminal
+                  </button>
+                </div>
+
+                {headcount && headcount.activePersonnel.length > 0 ? (
+                  <div className="space-y-2.5">
+                    {headcount.activePersonnel.slice(0, 4).map((person) => (
+                      <div
+                        key={person.id}
+                        className="p-3 rounded-xl bg-surface-hover/50 border border-surface-border flex items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-bold text-ink-primary truncate">
+                            {person.workerName} <span className="font-mono text-ink-muted font-normal">({person.workerCode})</span>
+                          </p>
+                          <p className="text-[11px] text-ink-muted truncate mt-0.5">
+                            {person.projectName || 'Active Site'} / {person.workZoneName || 'General Zone'}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold text-[11px] block">
+                            Checked In
+                          </span>
+                          <span className="text-[10px] text-ink-muted mt-0.5 block">
+                            {new Date(person.entryTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-4 rounded-xl bg-surface-hover/40 text-xs text-ink-muted">
+                    No workers currently checked in at active gates.
+                  </div>
+                )}
+              </div>
+
+              {/* Site Safety & Incidents Snapshot */}
+              <div className="bg-surface-card p-5 rounded-2xl border border-surface-border shadow-card space-y-3.5 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-ink-primary flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    Recent Site Safety Incidents ({incidents.length})
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('safety')}
+                    className="text-xs font-semibold text-[#2563EB] dark:text-blue-400 hover:underline"
+                  >
+                    Manage Incidents
+                  </button>
+                </div>
+
+                {incidents.length > 0 ? (
+                  <div className="space-y-2.5">
+                    {incidents.slice(0, 3).map((inc) => (
+                      <div
+                        key={inc.id}
+                        className="p-3 rounded-xl bg-surface-hover/50 border border-surface-border space-y-1 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-bold text-ink-primary">{inc.incidentReference}</span>
+                          <span className={`px-2 py-0.5 rounded font-semibold text-[10px] ${
+                            inc.severity === 'CRITICAL' || inc.severity === 'HIGH'
+                              ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                              : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                          }`}>
+                            {inc.severity} | {inc.incidentStatus}
+                          </span>
+                        </div>
+                        <p className="text-ink-secondary line-clamp-2">{inc.description}</p>
+                        <p className="text-[11px] text-ink-muted">
+                          {inc.projectName || 'Corridor Site'} ({inc.workZoneName || 'General'})
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-4 rounded-xl bg-surface-hover/40 text-xs text-ink-muted">
+                    No active safety incidents recorded across authorized sites.
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Strip: Recent Gate Check-In & Access Events */}
+          <div className="bg-surface-card rounded-2xl border border-surface-border shadow-card overflow-hidden">
+            <div className="p-4 sm:p-5 border-b border-surface-border flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <QrCode className="w-4 h-4 text-blue-600" />
+                <h3 className="text-sm font-bold text-ink-primary">Recent Gate Access &amp; Attendance Events</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('attendance')}
+                className="text-xs font-semibold text-[#2563EB] dark:text-blue-400 hover:underline"
+              >
+                Full Attendance Ledger
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-surface-hover/60 text-ink-muted font-semibold border-b border-surface-border">
+                  <tr>
+                    <th className="py-2.5 px-4">Worker</th>
+                    <th className="py-2.5 px-4">Project &amp; Work Zone</th>
+                    <th className="py-2.5 px-4">Gate Decision</th>
+                    <th className="py-2.5 px-4">Recorded At</th>
+                    <th className="py-2.5 px-4">Duty Officer</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-surface-border">
+                  {attendanceLogs.slice(0, 5).map((log) => (
+                    <tr key={log.id} className="hover:bg-surface-hover/40">
+                      <td className="py-2.5 px-4 font-semibold text-ink-primary">
+                        {log.workerName} <span className="font-mono text-ink-muted font-normal">({log.workerCode})</span>
+                      </td>
+                      <td className="py-2.5 px-4 text-ink-secondary">
+                        {log.projectName || 'Site'} / {log.workZoneName || 'General'}
+                      </td>
+                      <td className="py-2.5 px-4">
+                        <span className={`px-2 py-0.5 rounded font-semibold text-[11px] ${
+                          log.accessStatus === 'ALLOW_ENTRY'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                        }`}>
+                          {log.accessStatus.replace(/_/g, ' ')}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-4 font-mono text-ink-muted">
+                        {new Date(log.entryTime).toLocaleString()}
+                      </td>
+                      <td className="py-2.5 px-4 text-ink-muted">
+                        {log.recordingOfficerName || 'Gate Officer'}
+                      </td>
+                    </tr>
+                  ))}
+                  {attendanceLogs.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="py-6 text-center text-ink-muted">
+                        No gate check-in events recorded yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

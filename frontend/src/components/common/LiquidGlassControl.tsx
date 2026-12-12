@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { Layers, MoreHorizontal, Search, Share } from 'lucide-react';
 import { useTheme, GlassMode } from '../../context/ThemeContext';
 import { APPLE_SPRING, AnimatedDropdown } from './MotionPrimitives';
@@ -184,32 +184,34 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
         </div>
 
         {/* Crisp Clickable Presets with spring pill */}
-        <div className="grid grid-cols-3 gap-2">
-          {PRESETS.map((preset) => {
-            const active = glassMode === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => setGlassTint(preset.value)}
-                className={`relative py-1.5 px-2.5 rounded-xl text-xs font-semibold border transition-colors ${
-                  active
-                    ? 'text-white border-transparent'
-                    : 'bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="glass-preset-pill"
-                    transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-xs z-0"
-                  />
-                )}
-                <span className="relative z-10">{preset.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <LayoutGroup id={`glass-presets-${compact ? 'popover' : 'panel'}`}>
+          <div className="grid grid-cols-3 gap-2">
+            {PRESETS.map((preset) => {
+              const active = glassMode === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setGlassTint(preset.value)}
+                  className={`relative py-1.5 px-2.5 rounded-xl text-xs font-semibold border transition-colors ${
+                    active
+                      ? 'text-white border-transparent'
+                      : 'bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="glass-preset-pill"
+                      transition={APPLE_SPRING}
+                      className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-xs z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{preset.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
       </div>
     </div>
   );

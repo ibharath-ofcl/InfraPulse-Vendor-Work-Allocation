@@ -12,6 +12,13 @@ import {
 } from '../context/ThemeContext';
 import { LiquidGlassControl } from '../components/common/LiquidGlassControl';
 import { WebsiteSettingsPanel } from '../components/settings/WebsiteSettingsPanel';
+import { CommandRoleSummaryBanner } from '../components/commandcenter/CommandRoleSummaryBanner';
+import {
+  formatDistanceFromKm,
+  formatRadiusFromMeters,
+  formatSiteTimeOnly,
+  formatSiteTimestamp,
+} from '../utils/settingsFormatters';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -248,5 +255,109 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     });
     expect(document.documentElement.getAttribute('data-density')).toBe('comfortable');
     expect(document.documentElement.getAttribute('data-reduce-motion')).toBe('false');
+    expect(host.textContent).toContain('All Website Settings restored to factory defaults');
+  });
+
+  it('wires alerts, WorkerTrust badges, sidebar default, UTC 24h clock, and Imperial units across live views', () => {
+    const sampleDate = new Date('2026-12-12T00:05:00.000Z');
+    expect(formatSiteTimeOnly(sampleDate, '24h', 'UTC')).toBe('00:05:00 UTC');
+    expect(formatSiteTimestamp(sampleDate, '24h', 'UTC')).toBe('12-Dec-2026 00:05 UTC');
+    expect(formatDistanceFromKm(10, 'metric')).toBe('10.0 km');
+    expect(formatDistanceFromKm(10, 'imperial')).toBe('6.2 mi');
+    expect(formatRadiusFromMeters(250, 'metric')).toBe('250 m');
+    expect(formatRadiusFromMeters(250, 'imperial')).toBe('820 ft');
+
+    const roleSection = {
+      role: 'PLATFORM_ADMIN',
+      focusTitle: 'Global Oversight',
+      focusDescription: 'Full oversight',
+      pendingManagerApprovals: 3,
+      securityAuditAlertsCount: 2,
+      suspendedWorkersCount: 1,
+      vendorAvailableWorkers: 0,
+      vendorAssignedWorkers: 0,
+      fieldEvidenceSubmittedCount: 0,
+      milestonesAwaitingFinancialReview: 0,
+      pendingPaymentRequestsCount: 0,
+      approvedPaymentAuthorizations: 0,
+      authorizedExpenditureTotal: 0,
+      disbursedExpenditureTotal: 0,
+    };
+
+    const host = renderControl(
+      <MotionConfig reducedMotion="always">
+        <MemoryRouter>
+          <ThemeProvider>
+            <WebsiteSettingsPanel mode="internal" />
+            <CommandRoleSummaryBanner roleSection={roleSection} onNavigate={() => {}} />
+          </ThemeProvider>
+        </MemoryRouter>
+      </MotionConfig>
+    );
+
+    // WorkerTrust & Operational alert badges initially visible
+    expect(host.textContent).toContain('Pending Approvals: 3');
+    expect(host.textContent).toContain('Security / Safety Open: 2');
+    expect(host.textContent).toContain('Suspended Workers: 1');
+
+    // Toggle sidebar default & subtitle in Workspace & Layout
+    const workspaceNav = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Workspace & Layout')
+    );
+    act(() => {
+      workspaceNav?.click();
+    });
+    const sidebarSwitch = Array.from(host.querySelectorAll('button[role="switch"]')).find((b) =>
+      b.getAttribute('aria-label')?.includes('Collapse Navigation Sidebar')
+    ) as HTMLButtonElement | undefined;
+    act(() => {
+      sidebarSwitch?.click();
+    });
+    expect(localStorage.getItem('infrapulse-site-settings')).toContain('"sidebarDefaultCollapsed":true');
+
+    // Disable Operational Alert Indicators & WorkerTrust Badges in Alerts & Telemetry
+    const alertsNav = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Alerts & Telemetry')
+    );
+    act(() => {
+      alertsNav?.click();
+    });
+    const opAlertsSwitch = Array.from(host.querySelectorAll('button[role="switch"]')).find((b) =>
+      b.getAttribute('aria-label')?.includes('Operational Alert Indicators')
+    ) as HTMLButtonElement | undefined;
+    const wtBadgesSwitch = Array.from(host.querySelectorAll('button[role="switch"]')).find((b) =>
+      b.getAttribute('aria-label')?.includes('WorkerTrust Safety')
+    ) as HTMLButtonElement | undefined;
+
+    act(() => {
+      opAlertsSwitch?.click();
+      wtBadgesSwitch?.click();
+    });
+
+    expect(host.textContent).not.toContain('Pending Approvals: 3');
+    expect(host.textContent).not.toContain('Security / Safety Open: 2');
+    expect(host.textContent).not.toContain('Suspended Workers: 1');
+
+    // Switch to Imperial units & UTC in Regional, Clock & Units and verify live preview updates
+    const regionalNav = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Regional, Clock & Units')
+    );
+    act(() => {
+      regionalNav?.click();
+    });
+    const utcBtn = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Coordinated (UTC)')
+    );
+    const imperialBtn = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Imperial (mi / ft)')
+    );
+    act(() => {
+      utcBtn?.click();
+      imperialBtn?.click();
+    });
+    expect(localStorage.getItem('infrapulse-site-settings')).toContain('"timezone":"UTC"');
+    expect(localStorage.getItem('infrapulse-site-settings')).toContain('"distanceUnit":"imperial"');
+    expect(host.textContent).toContain('820 ft');
+    expect(host.textContent).toContain('UTC');
   });
 });

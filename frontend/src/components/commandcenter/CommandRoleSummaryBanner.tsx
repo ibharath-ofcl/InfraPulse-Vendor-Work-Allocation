@@ -1,6 +1,7 @@
 import React from 'react';
 import { Shield, Landmark, HardHat, FileCheck, Briefcase } from 'lucide-react';
 import { CommandRoleSection } from '../../types/commandCenter';
+import { useTheme } from '../../context/ThemeContext';
 
 interface Props {
   roleSection: CommandRoleSection;
@@ -18,6 +19,7 @@ export const CommandRoleSummaryBanner: React.FC<Props> = ({
   roleSection,
   onNavigate,
 }) => {
+  const { siteSettings } = useTheme();
   const { role, focusTitle, focusDescription } = roleSection;
 
   const renderRoleMetrics = () => {
@@ -25,15 +27,21 @@ export const CommandRoleSummaryBanner: React.FC<Props> = ({
       case 'PLATFORM_ADMIN':
         return (
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold border border-slate-200">
-              Pending Approvals: {roleSection.pendingManagerApprovals}
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold border border-rose-200">
-              Security / Safety Open: {roleSection.securityAuditAlertsCount}
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-semibold border border-amber-200">
-              Suspended Workers: {roleSection.suspendedWorkersCount}
-            </span>
+            {siteSettings.enableOperationalAlerts && (
+              <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold border border-slate-200">
+                Pending Approvals: {roleSection.pendingManagerApprovals}
+              </span>
+            )}
+            {siteSettings.enableWorkerTrustBadges && (
+              <>
+                <span className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold border border-rose-200">
+                  Security / Safety Open: {roleSection.securityAuditAlertsCount}
+                </span>
+                <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-semibold border border-amber-200">
+                  Suspended Workers: {roleSection.suspendedWorkersCount}
+                </span>
+              </>
+            )}
             <button
               type="button"
               onClick={() => onNavigate('/audit-trail')}
@@ -47,9 +55,11 @@ export const CommandRoleSummaryBanner: React.FC<Props> = ({
       case 'PROJECT_MANAGER':
         return (
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-semibold border border-amber-200">
-              Pending Approvals: {roleSection.pendingManagerApprovals}
-            </span>
+            {siteSettings.enableOperationalAlerts && (
+              <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-semibold border border-amber-200">
+                Pending Approvals: {roleSection.pendingManagerApprovals}
+              </span>
+            )}
             <button
               type="button"
               onClick={() => onNavigate('/work-allocation')}

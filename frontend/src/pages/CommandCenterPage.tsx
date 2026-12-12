@@ -19,6 +19,8 @@ import { CommandProjectPerformancePanel } from '../components/commandcenter/Comm
 import { CommandCenterAlertsPanel } from '../components/commandcenter/CommandCenterAlertsPanel';
 import { CommandVendorPerformancePanel } from '../components/commandcenter/CommandVendorPerformancePanel';
 import { useAuth } from '../auth/useAuth';
+import { useTheme } from '../context/ThemeContext';
+import { formatRadiusFromMeters, formatSiteTimeOnly } from '../utils/settingsFormatters';
 import { commandCenterService } from '../services/commandCenterService';
 import { projectService } from '../services/projectService';
 import { vendorService } from '../services/vendorService';
@@ -31,6 +33,7 @@ type MapLayerFilter = 'STATUS' | 'BLOCKED' | 'DELAYED' | 'ACTIVE_SITE';
 export const CommandCenterPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
+  const { siteSettings } = useTheme();
   const cacheScope = buildAuthCacheScope(user?.id, user?.role);
   const initialCachedCommand = getRouteCache<CommandCenterOverviewResponse>(
     cacheScope,
@@ -291,7 +294,12 @@ export const CommandCenterPage: React.FC = () => {
             <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-[11px] text-slate-700 font-medium">
               <Clock className="w-3.5 h-3.5 text-[#2563EB]" />
               <span>
-                Synced {new Date(commandData.syncMetadata.evaluatedAt).toLocaleTimeString()}
+                Synced{' '}
+                {formatSiteTimeOnly(
+                  commandData.syncMetadata.evaluatedAt,
+                  siteSettings.timeFormat,
+                  siteSettings.timezone
+                )}
               </span>
               <button
                 type="button"
@@ -436,7 +444,12 @@ export const CommandCenterPage: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      {!isFinance && (
+                      {selectedCommandZone.geofenceRadiusMeters ? (
+                        <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold">
+                          Geofence: {formatRadiusFromMeters(selectedCommandZone.geofenceRadiusMeters, siteSettings.distanceUnit)}
+                        </span>
+                      ) : null}
+                      {!isFinance && siteSettings.enableWorkerTrustBadges && (
                         <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
                           On Site: {selectedCommandZone.workersOnSiteCount}
                         </span>

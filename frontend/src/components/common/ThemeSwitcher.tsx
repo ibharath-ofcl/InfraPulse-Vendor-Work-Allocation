@@ -194,18 +194,18 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
                         : 'text-slate-500'
                     }`}
                   />
-                  <span className="text-xs font-bold text-slate-900 truncate">
+                  <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
                     {mode.label}
                   </span>
                 </div>
                 {isSystem && (
-                  <span className="text-[9.5px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                  <span className="text-[9.5px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
                     {systemTheme === 'dark' ? 'OS Dark' : 'OS Light'}
                   </span>
                 )}
               </div>
 
-              <p className="text-[10.5px] text-slate-500 mt-1 leading-relaxed">
+              <p className="text-[10.5px] text-slate-500 dark:text-slate-300 mt-1 leading-relaxed">
                 {mode.description}
               </p>
             </button>

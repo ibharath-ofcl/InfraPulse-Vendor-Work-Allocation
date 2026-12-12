@@ -18,33 +18,13 @@ import { mockProjects } from '../../data/mockProjects';
 import { useAuth } from '../../auth/useAuth';
 import { BrandLogo } from '../common/BrandLogo';
 import { AnimatedDropdown, AnimatedModalShell, APPLE_EASE } from '../common/MotionPrimitives';
-import { useTheme, WebsiteSettings } from '../../context/ThemeContext';
+import { useTheme } from '../../context/ThemeContext';
+import { formatSiteTimestamp } from '../../utils/settingsFormatters';
 
 interface TopNavbarProps {
   onOpenMobile: () => void;
   collapsed?: boolean;
 }
-
-const formatLiveTimestamp = (
-  date: Date,
-  timeFormat: WebsiteSettings['timeFormat'],
-  timezone: WebsiteSettings['timezone']
-): string => {
-  const isUtc = timezone === 'UTC';
-  const day = String(isUtc ? date.getUTCDate() : date.getDate()).padStart(2, '0');
-  const month = date.toLocaleString('en-US', {
-    month: 'short',
-    timeZone: isUtc ? 'UTC' : undefined,
-  });
-  const year = isUtc ? date.getUTCFullYear() : date.getFullYear();
-  const time = date.toLocaleString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: timeFormat !== '24h',
-    timeZone: isUtc ? 'UTC' : undefined,
-  });
-  return `${day}-${month}-${year} ${time}${isUtc ? ' UTC' : ''}`;
-};
 
 export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   const location = useLocation();
@@ -65,7 +45,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30000);
+    const timer = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(timer);
   }, []);
 
@@ -285,8 +265,17 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
               <button
                 type="button"
                 onClick={() => setNotificationOpen(!notificationOpen)}
-                className="relative p-1.5 rounded-lg text-slate-600 dark:text-slate-200 hover:text-[#2563EB] bg-slate-50 dark:bg-slate-800 hover:bg-blue-50/70 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 hover:border-blue-200 transition-colors"
+                className={`relative p-1.5 rounded-lg border transition-colors ${
+                  siteSettings.enableOperationalAlerts
+                    ? 'text-slate-600 dark:text-slate-200 hover:text-[#2563EB] bg-slate-50 dark:bg-slate-800 hover:bg-blue-50/70 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700 hover:border-blue-200'
+                    : 'text-slate-400 dark:text-slate-500 bg-slate-100/70 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700/60'
+                }`}
                 aria-label="Operational Notifications"
+                title={
+                  siteSettings.enableOperationalAlerts
+                    ? 'Operational Notifications'
+                    : 'Operational Alert Indicators Paused (configure in Settings)'
+                }
               >
                 <Bell className="w-3.5 h-3.5" />
                 {siteSettings.enableOperationalAlerts && (
@@ -299,30 +288,68 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                   <AnimatedDropdown className="absolute right-0 mt-1.5 w-80 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50 text-xs">
                   <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/70">
                     <span className="font-bold text-slate-900 dark:text-white">Operational Alerts</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">
-                      2 Pending
-                    </span>
+                    {siteSettings.enableOperationalAlerts ? (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">
+                        2 Pending
+                      </span>
+                    ) : (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700">
+                        Indicators Paused
+                      </span>
+                    )}
                   </div>
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto">
-                    <div className="p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-                      <p className="font-semibold text-rose-600 text-[11px]">
-                        Sequential Dependency Conflict
-                      </p>
-                      <p className="text-slate-600 dark:text-slate-300 mt-0.5 text-[11px]">
-                        Road Resurfacing blocked in WZ-002: Trenching requires prior QA sign-off.
-                      </p>
-                      <span className="text-[10px] text-slate-400 mt-1 block">12 mins ago</span>
+                  {siteSettings.enableOperationalAlerts ? (
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotificationOpen(false);
+                          navigate('/work-dependencies');
+                        }}
+                        className="w-full text-left p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                      >
+                        <p className="font-semibold text-rose-600 text-[11px]">
+                          Sequential Dependency Conflict
+                        </p>
+                        <p className="text-slate-600 dark:text-slate-300 mt-0.5 text-[11px]">
+                          Road Resurfacing blocked in WZ-002: Trenching requires prior QA sign-off.
+                        </p>
+                        <span className="text-[10px] text-slate-400 mt-1 block">Open DAG Dependencies</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotificationOpen(false);
+                          navigate('/evidence');
+                        }}
+                        className="w-full text-left p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                      >
+                        <p className="font-semibold text-emerald-700 text-[11px]">
+                          Field Evidence Verified
+                        </p>
+                        <p className="text-slate-600 dark:text-slate-300 mt-0.5 text-[11px]">
+                          Apex Infra submitted 3 Trenching depth photos for PIN 560001.
+                        </p>
+                        <span className="text-[10px] text-slate-400 mt-1 block">Inspect Evidence Vault</span>
+                      </button>
                     </div>
-                    <div className="p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-                      <p className="font-semibold text-emerald-700 text-[11px]">
-                        Field Evidence Verified
+                  ) : (
+                    <div className="p-4 text-center space-y-2">
+                      <p className="text-slate-600 dark:text-slate-300 text-[11px]">
+                        Operational alert badges are paused in Website Settings.
                       </p>
-                      <p className="text-slate-600 dark:text-slate-300 mt-0.5 text-[11px]">
-                        Apex Infra submitted 3 Trenching depth photos for PIN 560001.
-                      </p>
-                      <span className="text-[10px] text-slate-400 mt-1 block">42 mins ago</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotificationOpen(false);
+                          navigate('/settings');
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-[#1F3FAC] text-white font-semibold text-[11px]"
+                      >
+                        Configure Alerts in Settings
+                      </button>
                     </div>
-                  </div>
+                  )}
                   </AnimatedDropdown>
                 )}
               </AnimatePresence>
@@ -426,7 +453,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
             <span className="text-slate-300 dark:text-slate-600">|</span>
             <span className="inline-flex items-center gap-1 font-medium text-slate-500 dark:text-slate-300">
               <Clock className="w-3 h-3 text-slate-400" />
-              {formatLiveTimestamp(now, siteSettings.timeFormat, siteSettings.timezone)}
+              {formatSiteTimestamp(now, siteSettings.timeFormat, siteSettings.timezone)}
             </span>
           </div>
         </div>

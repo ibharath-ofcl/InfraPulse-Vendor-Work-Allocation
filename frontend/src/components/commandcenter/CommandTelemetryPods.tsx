@@ -1,6 +1,7 @@
 import React from 'react';
 import { FolderKanban, ShieldCheck, ShieldAlert, Landmark } from 'lucide-react';
 import { CommandCenterKpis, CommandRoleSection } from '../../types/commandCenter';
+import { useTheme } from '../../context/ThemeContext';
 
 interface Props {
   kpis: CommandCenterKpis;
@@ -22,6 +23,9 @@ export const CommandTelemetryPods: React.FC<Props> = ({
   isFinance,
   onNavigate,
 }) => {
+  const { siteSettings } = useTheme();
+  const showSafetyHighlight = siteSettings.enableWorkerTrustBadges;
+  const showAlertHighlight = siteSettings.enableOperationalAlerts;
   const totalProjSafe = Math.max(1, kpis.totalProjects);
   const activePct = Math.round((kpis.activeProjects / totalProjSafe) * 100);
   const completedPct = Math.round((kpis.completedProjects / totalProjSafe) * 100);
@@ -131,7 +135,13 @@ export const CommandTelemetryPods: React.FC<Props> = ({
             className="text-left px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80"
           >
             <span className="block text-slate-500">Incidents</span>
-            <span className={`font-bold ${!isFinance && kpis.openSafetyIncidents > 0 ? 'text-rose-700' : 'text-slate-700'}`}>
+            <span
+              className={`font-bold ${
+                showSafetyHighlight && !isFinance && kpis.openSafetyIncidents > 0
+                  ? 'text-rose-700'
+                  : 'text-slate-700'
+              }`}
+            >
               {isFinance ? 'Restricted' : kpis.openSafetyIncidents}
             </span>
           </button>
@@ -175,7 +185,11 @@ export const CommandTelemetryPods: React.FC<Props> = ({
             className="text-left px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80"
           >
             <span className="block text-slate-500">Blocked</span>
-            <span className={`font-bold ${kpis.blockedAssignments > 0 ? 'text-rose-700' : 'text-slate-700'}`}>
+            <span
+              className={`font-bold ${
+                showAlertHighlight && kpis.blockedAssignments > 0 ? 'text-rose-700' : 'text-slate-700'
+              }`}
+            >
               {kpis.blockedAssignments}
             </span>
           </button>

@@ -51,6 +51,7 @@ import {
   DashboardFilterParams,
 } from '../types/dashboard';
 import { CustomSelect } from '../components/common/CustomSelect';
+import { useTheme } from '../context/ThemeContext';
 import {
   buildAuthCacheScope,
   getRouteCache,
@@ -77,6 +78,7 @@ interface CachedOverviewResolved {
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { siteSettings } = useTheme();
   const cacheScope = buildAuthCacheScope(user?.id, user?.role);
   const initialCached = getRouteCache<CachedOverviewResolved>(cacheScope, 'overview:resolved:ALL');
   const initialRaw = !initialCached
@@ -541,7 +543,11 @@ export const OverviewPage: React.FC = () => {
               subtitle="Submitted packages"
               icon={FileCheck}
               accentColor="purple"
-              alertBadge={summary && summary.awaitingReview > 0 ? 'Review' : undefined}
+              alertBadge={
+                siteSettings.enableOperationalAlerts && summary && summary.awaitingReview > 0
+                  ? 'Review'
+                  : undefined
+              }
               onClick={() => navigate('/quality-inspection')}
             />
 
@@ -551,7 +557,11 @@ export const OverviewPage: React.FC = () => {
               subtitle="Dependency blockers"
               icon={ShieldAlert}
               accentColor="rose"
-              alertBadge={summary && summary.dependencyBlocked > 0 ? 'BLOCKED' : undefined}
+              alertBadge={
+                siteSettings.enableOperationalAlerts && summary && summary.dependencyBlocked > 0
+                  ? 'BLOCKED'
+                  : undefined
+              }
               onClick={() => {
                 const el = document.getElementById('dependency-monitor-section');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });

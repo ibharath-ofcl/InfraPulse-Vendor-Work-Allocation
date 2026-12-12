@@ -14,6 +14,11 @@ export const DashboardLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(() => siteSettings.sidebarDefaultCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Immediately reflect Sidebar Default preference when toggled or reset inside Website Settings
+  useEffect(() => {
+    setCollapsed(siteSettings.sidebarDefaultCollapsed);
+  }, [siteSettings.sidebarDefaultCollapsed]);
+
   const cacheScope = buildAuthCacheScope(user?.id, user?.role);
 
   useEffect(() => {

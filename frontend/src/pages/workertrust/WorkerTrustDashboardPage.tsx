@@ -46,6 +46,7 @@ import { ProjectResponse } from '../../types/project';
 import { WorkZoneItem } from '../../types/workZone';
 import { VendorResponse } from '../../types/vendor';
 import { useAuth } from '../../auth/useAuth';
+import { useTheme } from '../../context/ThemeContext';
 import { WorkerDetailModal } from './WorkerDetailModal';
 import { WorkerPhotoAvatar } from './components/WorkerPhotoAvatar';
 import { WorkerRegistrationPanel } from './components/WorkerRegistrationPanel';
@@ -101,6 +102,7 @@ type WorkerTrustTab =
 
 export const WorkerTrustDashboardPage: React.FC = () => {
   const { user } = useAuth();
+  const { siteSettings } = useTheme();
   const cacheScope = buildAuthCacheScope(user?.id, user?.role);
   const initialWt = getRouteCache<CachedWorkerTrustOverview>(cacheScope, 'workertrust:overview');
 
@@ -521,7 +523,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
             >
               <Bell className="w-3.5 h-3.5" />
               Alerts
-              {unreadCount > 0 && (
+              {siteSettings.enableWorkerTrustBadges && unreadCount > 0 && (
                 <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-950 font-black text-[10px]">
                   {unreadCount}
                 </span>

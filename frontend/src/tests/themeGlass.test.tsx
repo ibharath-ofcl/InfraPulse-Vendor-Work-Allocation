@@ -96,9 +96,13 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     expect(Number(clearTokens['--glass-card-alpha-light'])).toBeLessThan(
       Number(tintedTokens['--glass-card-alpha-light'])
     );
+    expect(Number(clearTokens['--glass-card-alpha-light'])).toBeGreaterThanOrEqual(0.64);
+    expect(Number(clearTokens['--glass-panel-alpha-light'])).toBeGreaterThanOrEqual(0.5);
     expect(Number(clearTokens['--glass-panel-alpha-dark'])).toBeLessThan(
       Number(tintedTokens['--glass-panel-alpha-dark'])
     );
+    expect(clearTokens['--glass-clearness']).toBe('1.000');
+    expect(tintedTokens['--glass-clearness']).toBe('0.000');
     expect(parseInt(clearTokens['--glass-blur'], 10)).toBe(12);
     expect(parseInt(tintedTokens['--glass-blur'], 10)).toBe(34);
   });

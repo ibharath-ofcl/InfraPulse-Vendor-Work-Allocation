@@ -52,22 +52,24 @@ export const resolveGlassMode = (tint: number): GlassMode => {
 export const computeGlassCssTokens = (tint: number): Record<string, string> => {
   const clamped = clampGlassTint(tint);
   const t = clamped / 100;
+  const clearness = 1 - t;
   return {
     '--glass-tint': t.toFixed(3),
-    '--glass-panel-alpha-light': (0.28 + t * 0.64).toFixed(3),
-    '--glass-panel-alpha-dark': (0.24 + t * 0.66).toFixed(3),
-    '--glass-workspace-top-light': (0.14 + t * 0.72).toFixed(3),
-    '--glass-workspace-bot-light': (0.05 + t * 0.71).toFixed(3),
-    '--glass-workspace-top-dark': (0.14 + t * 0.68).toFixed(3),
-    '--glass-workspace-bot-dark': (0.05 + t * 0.67).toFixed(3),
-    '--glass-card-alpha-light': (0.46 + t * 0.46).toFixed(3),
-    '--glass-card-alpha-dark': (0.36 + t * 0.50).toFixed(3),
+    '--glass-clearness': clearness.toFixed(3),
+    '--glass-panel-alpha-light': (0.52 + t * 0.42).toFixed(3),
+    '--glass-panel-alpha-dark': (0.50 + t * 0.42).toFixed(3),
+    '--glass-workspace-top-light': (0.42 + t * 0.48).toFixed(3),
+    '--glass-workspace-bot-light': (0.16 + t * 0.62).toFixed(3),
+    '--glass-workspace-top-dark': (0.42 + t * 0.46).toFixed(3),
+    '--glass-workspace-bot-dark': (0.18 + t * 0.58).toFixed(3),
+    '--glass-card-alpha-light': (0.68 + t * 0.28).toFixed(3),
+    '--glass-card-alpha-dark': (0.62 + t * 0.28).toFixed(3),
     '--glass-blur': `${Math.round(12 + t * 22)}px`,
-    '--glass-panel-blur': `${Math.round(16 + t * 20)}px`,
-    '--glass-border-alpha-light': (0.86 - t * 0.16).toFixed(3),
-    '--glass-border-alpha-dark': (0.26 - t * 0.08).toFixed(3),
-    '--glass-glaze-alpha-light': (0.08 + t * 0.34).toFixed(3),
-    '--glass-glaze-alpha-dark': (0.28 + t * 0.40).toFixed(3),
+    '--glass-panel-blur': `${Math.round(18 + t * 18)}px`,
+    '--glass-border-alpha-light': (0.90 - t * 0.16).toFixed(3),
+    '--glass-border-alpha-dark': (0.28 - t * 0.08).toFixed(3),
+    '--glass-glaze-alpha-light': (0.18 + t * 0.28).toFixed(3),
+    '--glass-glaze-alpha-dark': (0.36 + t * 0.34).toFixed(3),
   };
 };
 
@@ -170,6 +172,7 @@ const applyThemeToDom = (
   root.setAttribute('data-theme', resolved);
   root.setAttribute('data-theme-preference', preference);
   root.setAttribute('data-glass-mode', resolveGlassMode(glassTint));
+  root.setAttribute('data-glass-tint', String(clampGlassTint(glassTint)));
   root.setAttribute('data-density', siteSettings.density);
   root.setAttribute('data-reduce-motion', String(siteSettings.reduceMotion));
 

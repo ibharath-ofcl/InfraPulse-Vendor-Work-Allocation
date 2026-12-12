@@ -107,7 +107,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           {showTagline && (
             <span
               className={`hidden sm:block text-[11px] font-medium mt-0.5 ${
-                isDark ? 'text-slate-400' : 'text-slate-500'
+                isDark ? 'text-slate-300' : 'text-slate-700'
               }`}
             >
               Infrastructure Operations

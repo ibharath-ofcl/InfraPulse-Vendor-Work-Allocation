@@ -141,7 +141,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
           <button
             type="button"
             onClick={() => navigate('/overview')}
-            className="flex items-center text-left focus:outline-none group"
+            className="flex items-center text-left focus:outline-none group liquid-glass-pill-scrim px-2.5 py-1.5 rounded-2xl transition-colors"
           >
             <BrandLogo size="md" showText={true} showTagline={true} theme={resolvedTheme} />
           </button>
@@ -360,10 +360,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
               <button
                 type="button"
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-slate-50 dark:hover:bg-white/10 transition-colors text-xs whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl liquid-glass-pill-scrim hover:bg-white/90 dark:hover:bg-slate-800/80 transition-colors text-xs whitespace-nowrap"
                 aria-label="Operator menu"
               >
-                <span className="hidden lg:inline text-slate-600 dark:text-slate-300">
+                <span className="hidden lg:inline text-slate-700 dark:text-slate-200 font-medium">
                   Welcome!{' '}
                   <strong className="font-bold text-slate-900 dark:text-white">
                     {user?.fullName || 'Platform Administrator'}
@@ -372,7 +372,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                 <div className="w-7 h-7 rounded-lg bg-[#2563EB] text-white font-bold text-xs flex items-center justify-center lg:hidden">
                   {user?.fullName?.charAt(0) || 'K'}
                 </div>
-                <ChevronDown className="w-3 h-3 text-slate-400 hidden lg:block" />
+                <ChevronDown className="w-3 h-3 text-slate-600 dark:text-slate-300 hidden lg:block" />
               </button>
 
               <AnimatePresence>
@@ -441,18 +441,18 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
             </button>
           </div>
 
-          <div className="hidden sm:flex items-center justify-end gap-2.5 text-[11px] text-slate-500 dark:text-slate-300 whitespace-nowrap pr-0.5">
-            <span className="font-semibold text-[#2563EB] dark:text-blue-400">
+          <div className="hidden sm:flex items-center justify-end gap-2.5 text-[11px] text-slate-700 dark:text-slate-200 whitespace-nowrap liquid-glass-pill-scrim px-3 py-1 rounded-full">
+            <span className="font-semibold text-[#1E40AF] dark:text-blue-300">
               {user?.role || 'PLATFORM_ADMIN'}
             </span>
-            <span className="text-slate-300 dark:text-slate-600">|</span>
-            <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
+            <span className="text-slate-400 dark:text-slate-500">|</span>
+            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-semibold">
               <ShieldCheck className="w-3 h-3" />
               Session Active
             </span>
-            <span className="text-slate-300 dark:text-slate-600">|</span>
-            <span className="inline-flex items-center gap-1 font-medium text-slate-500 dark:text-slate-300">
-              <Clock className="w-3 h-3 text-slate-400" />
+            <span className="text-slate-400 dark:text-slate-500">|</span>
+            <span className="inline-flex items-center gap-1 font-medium text-slate-800 dark:text-slate-200">
+              <Clock className="w-3 h-3 text-slate-600 dark:text-slate-300" />
               {formatSiteTimestamp(now, siteSettings.timeFormat, siteSettings.timezone)}
             </span>
           </div>

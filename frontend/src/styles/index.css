@@ -728,14 +728,150 @@ html.dark .hover\:text-purple-800:hover {
   scrollbar-gutter: stable;
 }
 
-/* Keep unwrapped top subtitles & muted labels ultra-sharp against Clear Light glass */
+/* Keep unwrapped top subtitles & muted labels ultra-sharp against Clear & Balanced Light glass */
 :where(html:not(.dark) .liquid-glass-workspace) p.text-slate-500,
-:where(html:not(.dark) .liquid-glass-workspace) p.text-slate-600 {
+:where(html:not(.dark) .liquid-glass-workspace) p.text-slate-600,
+:where(html:not(.dark) .liquid-glass-workspace) p.text-\[\#718096\],
+:where(html:not(.dark) .liquid-glass-workspace) .text-ink-secondary,
+:where(html:not(.dark) .liquid-glass-panel) p.text-slate-500,
+:where(html:not(.dark) .liquid-glass-panel) p.text-slate-600 {
+  color: #1E293B;
+}
+
+/* Adaptive Contrast Engine for Clear (0-22%) and Balanced (23-71%) Light Glass
+   Uses :where(...) zero-specificity wrappers so explicit component utility overrides (like text-white on cobalt banners) always stay intact. */
+:where(
+  html[data-glass-mode="clear"]:not(.dark) .liquid-glass-panel,
+  html[data-glass-mode="clear"]:not(.dark) .liquid-glass-workspace,
+  html[data-glass-mode="clear"]:not(.dark) .liquid-glass-login-surface
+) {
+  --ink-primary-rgb: 7 14 26;
+  --ink-secondary-rgb: 15 23 42;
+  --ink-muted-rgb: 30 41 59;
+  color: #070E1A;
+}
+
+:where(
+  html[data-glass-mode="clear"]:not(.dark) :is(.liquid-glass-panel, .liquid-glass-workspace, .liquid-glass-login-surface)
+    :is(h1, h2, h3, .text-slate-900, .text-slate-800, .text-ink-primary):not(.text-white):not(.text-blue-100)
+) {
+  color: #070E1A;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58);
+}
+
+:where(
+  html[data-glass-mode="clear"]:not(.dark) :is(.liquid-glass-panel, .liquid-glass-workspace, .liquid-glass-login-surface)
+    :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-\[\#718096\], .text-\[\#556987\], .text-ink-secondary, .text-ink-muted):not(.text-white):not(.text-blue-100)
+) {
+  color: #1E293B;
+}
+
+:where(
+  html[data-glass-mode="clear"]:not(.dark) :is(.liquid-glass-panel, .liquid-glass-workspace)
+    :is(.text-\[\#2563EB\], .text-\[\#1D4ED8\], .text-blue-600, .text-blue-700)
+) {
+  color: #1E40AF;
+}
+
+:where(
+  html[data-glass-mode="clear"]:not(.dark) :is(.liquid-glass-panel, .liquid-glass-workspace)
+    :is(.text-emerald-600, .text-emerald-700, .text-green-700)
+) {
+  color: #047857;
+}
+
+:where(
+  html[data-glass-mode="clear"]:not(.dark) :is(.liquid-glass-panel, .liquid-glass-workspace)
+    :is(.recharts-text, .recharts-legend-item-text)
+) {
+  fill: #0F172A !important;
+  color: #0F172A !important;
+}
+
+:where(
+  html[data-glass-mode="balanced"]:not(.dark) :is(.liquid-glass-panel, .liquid-glass-workspace)
+    :is(.text-slate-500, .text-slate-400, .text-\[\#718096\], .text-ink-muted)
+) {
   color: #334155;
 }
-:where(html[data-glass-mode="clear"]:not(.dark) .liquid-glass-workspace) .text-ink-muted,
-:where(html[data-glass-mode="clear"]:not(.dark) .liquid-glass-workspace) .text-ink-secondary {
-  color: #1E293B;
+
+/* Adaptive Contrast Engine for Clear & Balanced Dark Glass */
+:where(
+  html.dark[data-glass-mode="clear"] .liquid-glass-panel,
+  html.dark[data-glass-mode="clear"] .liquid-glass-workspace,
+  html.dark[data-glass-mode="clear"] .liquid-glass-login-surface
+) {
+  --ink-primary-rgb: 255 255 255;
+  --ink-secondary-rgb: 226 232 240;
+  --ink-muted-rgb: 203 213 225;
+  color: #FFFFFF;
+}
+
+:where(
+  html.dark[data-glass-mode="clear"] :is(.liquid-glass-panel, .liquid-glass-workspace, .liquid-glass-login-surface)
+    :is(h1, h2, h3, .text-slate-900, .text-slate-800, .text-white, .text-ink-primary)
+) {
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(2, 6, 23, 0.72);
+}
+
+:where(
+  html.dark[data-glass-mode="clear"] :is(.liquid-glass-panel, .liquid-glass-workspace, .liquid-glass-login-surface)
+    :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-\[\#718096\], .text-\[\#556987\], .text-ink-secondary, .text-ink-muted)
+) {
+  color: #E2E8F0;
+}
+
+:where(
+  html.dark[data-glass-mode="clear"] :is(.liquid-glass-panel, .liquid-glass-workspace)
+    :is(.text-\[\#2563EB\], .text-\[\#1D4ED8\], .text-blue-400, .text-blue-600)
+) {
+  color: #93C5FD;
+}
+
+:where(
+  html.dark[data-glass-mode="clear"] :is(.liquid-glass-panel, .liquid-glass-workspace)
+    :is(.text-emerald-600, .text-emerald-400)
+) {
+  color: #6EE7B7;
+}
+
+:where(
+  html.dark[data-glass-mode="balanced"] :is(.liquid-glass-panel, .liquid-glass-workspace)
+    :is(.text-slate-500, .text-slate-400, .text-\[\#718096\], .text-ink-muted)
+) {
+  color: #CBD5E1;
+}
+
+/* Adaptive Micro-Glass Protective Scrims (auto-strengthen when slider approaches Clear) */
+.liquid-glass-pill-scrim {
+  background-color: rgba(255, 255, 255, calc(0.46 + 0.36 * var(--glass-clearness, 0)));
+  -webkit-backdrop-filter: blur(16px) saturate(185%);
+  backdrop-filter: blur(16px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, calc(0.55 + 0.28 * var(--glass-clearness, 0)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+:where(html.dark) .liquid-glass-pill-scrim {
+  background-color: rgba(9, 17, 36, calc(0.52 + 0.32 * var(--glass-clearness, 0)));
+  border-color: rgba(255, 255, 255, calc(0.14 + 0.14 * var(--glass-clearness, 0)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 14px rgba(0, 0, 0, 0.34);
+}
+
+.liquid-glass-header-band {
+  background: rgba(255, 255, 255, calc(0.28 + 0.44 * var(--glass-clearness, 0)));
+  -webkit-backdrop-filter: blur(14px) saturate(175%);
+  backdrop-filter: blur(14px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, calc(0.42 + 0.34 * var(--glass-clearness, 0)));
+  border-radius: 18px;
+  padding: 1rem 1.25rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+:where(html.dark) .liquid-glass-header-band {
+  background: rgba(9, 17, 36, calc(0.32 + 0.42 * var(--glass-clearness, 0)));
+  border-color: rgba(255, 255, 255, calc(0.10 + 0.14 * var(--glass-clearness, 0)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 :where(html.dark) .liquid-glass-workspace {

@@ -262,7 +262,7 @@ export const CommandCenterPage: React.FC = () => {
   return (
     <PageContainer>
       {/* Tactical Command Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-200/90">
+      <div className="liquid-glass-header-band flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <Radar className="w-5 h-5 text-[#2563EB]" />
@@ -273,7 +273,7 @@ export const CommandCenterPage: React.FC = () => {
               Operations Intelligence
             </span>
           </div>
-          <p className="text-xs text-[#718096] mt-1 font-medium">
+          <p className="text-xs text-ink-secondary mt-1 font-medium">
             Incident &amp; escalation triage, WorkerTrust safety posture, geospatial corridor boundaries, and contractor QA standing.
           </p>
         </div>

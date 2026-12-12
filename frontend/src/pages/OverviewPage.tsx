@@ -388,7 +388,7 @@ export const OverviewPage: React.FC = () => {
   return (
     <PageContainer>
       {/* Operations Dashboard Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200/90">
+      <div className="liquid-glass-header-band flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-xl md:text-2xl font-bold text-slate-900">
@@ -398,7 +398,7 @@ export const OverviewPage: React.FC = () => {
               Daily Execution
             </span>
           </div>
-          <p className="text-xs text-[#718096] mt-1 font-medium">
+          <p className="text-xs text-ink-secondary mt-1 font-medium">
             Monitor assignments, prerequisite readiness, spatial work zones, contractor capacity, and activity logs.
           </p>
         </div>

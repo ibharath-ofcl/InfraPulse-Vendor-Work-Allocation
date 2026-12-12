@@ -2,6 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Box, Calendar, Layers, MapPin, ShieldCheck } from 'lucide-react';
 import {
+  LiquidSpotlightCard,
+  MotionProgressFill,
+} from '../common/MotionPrimitives';
+import {
   PublicMediaType,
   PublicProjectCard as PublicProjectCardModel,
   PublicProjectStatus,
@@ -143,8 +147,19 @@ export const MediaProvenanceBadge: React.FC<{
 export const PublicProjectCard: React.FC<{ project: PublicProjectCardModel }> = ({ project }) => {
   const hasProgress = project.publishedProgressPercent !== null && project.publishedProgressPercent !== undefined;
 
+  const progressPercent = hasProgress
+    ? Math.min(100, Math.max(project.publishedProgressPercent! > 0 ? 5 : 0, project.publishedProgressPercent!))
+    : 0;
+
   return (
-    <article className="group rounded-3xl bg-white/85 dark:bg-slate-900/80 border border-white/85 dark:border-white/12 shadow-[0_14px_36px_rgba(15,23,42,0.08)] dark:shadow-[0_18px_44px_rgba(0,0,0,0.42)] backdrop-blur-xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_48px_rgba(31,63,172,0.14)]">
+    <LiquidSpotlightCard
+      hoverEffect="lift"
+      spotlightTone="adaptive"
+      spotlightSize={340}
+      className="group rounded-3xl bg-white/85 dark:bg-slate-900/80 border border-white/85 dark:border-white/12 hover:border-[#1F3FAC]/35 dark:hover:border-blue-400/35 shadow-[0_14px_36px_rgba(15,23,42,0.08)] dark:shadow-[0_18px_44px_rgba(0,0,0,0.42)] hover:shadow-[0_22px_48px_rgba(31,63,172,0.16)] backdrop-blur-xl h-full"
+      contentClassName="relative z-10 h-full flex flex-col"
+    >
+      <article className="h-full flex flex-col">
       {/* Unobstructed full-bleed project visual */}
       <Link to={`/public/projects/${project.publicId}`} className="relative h-56 sm:h-60 bg-slate-100 dark:bg-slate-800 overflow-hidden block">
         {project.heroImageUrl ? (
@@ -202,17 +217,15 @@ export const PublicProjectCard: React.FC<{ project: PublicProjectCardModel }> = 
             </span>
           </div>
           <div className="w-full h-2.5 rounded-full bg-slate-200/85 dark:bg-slate-800 overflow-hidden">
-            <div
-              className={`h-full rounded-full transition-all duration-500 ${
+            <MotionProgressFill
+              percent={progressPercent}
+              className={
                 project.status === 'COMPLETED'
                   ? 'bg-emerald-500'
                   : project.status === 'DELAYED'
                   ? 'bg-rose-500'
                   : 'bg-[#1F3FAC] dark:bg-blue-500'
-              }`}
-              style={{
-                width: `${hasProgress ? Math.min(100, Math.max(project.publishedProgressPercent! > 0 ? 5 : 0, project.publishedProgressPercent!)) : 0}%`,
-              }}
+              }
             />
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
@@ -263,6 +276,7 @@ export const PublicProjectCard: React.FC<{ project: PublicProjectCardModel }> = 
           </Link>
         </div>
       </div>
-    </article>
+      </article>
+    </LiquidSpotlightCard>
   );
 };

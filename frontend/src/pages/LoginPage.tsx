@@ -6,7 +6,14 @@ import { useAuth } from '../auth/useAuth';
 import { UserRole } from '../types';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
-import { APPLE_EASE, AnimatedDropdown } from '../components/common/MotionPrimitives';
+import {
+  APPLE_EASE,
+  APPLE_SNAPPY_SPRING,
+  APPLE_SPRING,
+  AnimatedDropdown,
+  LiquidSpotlightButton,
+  LiquidSpotlightCard,
+} from '../components/common/MotionPrimitives';
 import { useTheme } from '../context/ThemeContext';
 import heroIllustration from '../assets/login-hero-illustration.jpg';
 import heroDependencyClearance from '../assets/hero-dependency-clearance.jpg';
@@ -148,17 +155,20 @@ const LoginSettingsPopover: React.FC = () => {
 
   return (
     <div className="relative" ref={ref}>
-      <button
+      <motion.button
         type="button"
         onClick={() => setOpen((p) => !p)}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label="Open Display Settings"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/10 border border-slate-200/90 dark:border-white/15 text-xs font-semibold text-slate-700 dark:text-slate-100 hover:bg-white dark:hover:bg-white/15 transition-colors shadow-xs"
+        whileHover={{ y: -1.5, scale: 1.03 }}
+        whileTap={{ scale: 0.97 }}
+        transition={APPLE_SPRING}
+        className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/10 border border-slate-200/90 dark:border-white/15 text-xs font-semibold text-slate-700 dark:text-slate-100 hover:bg-white dark:hover:bg-white/15 hover:shadow-md transition-colors shadow-xs"
       >
-        <Settings className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400" />
+        <Settings className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400 transition-transform duration-300 group-hover:rotate-45" />
         <span>Settings</span>
-      </button>
+      </motion.button>
 
       <AnimatePresence>
         {open && (
@@ -331,94 +341,130 @@ export const LoginPage: React.FC = () => {
         className="relative z-10 w-full max-w-[1160px] rounded-[28px] overflow-hidden border border-white/60 dark:border-white/15 shadow-[0_24px_70px_rgba(8,24,64,0.28)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.62)] flex flex-col lg:flex-row"
       >
         {/* Left Column: Translucent Cobalt Liquid Glass Architectural Showcase */}
-        <aside className="lg:w-1/2 bg-gradient-to-br from-[#183896]/[0.86] via-[#1C3FA8]/[0.82] to-[#122B78]/[0.88] dark:from-[#0E1E52]/[0.84] dark:via-[#112666]/[0.78] dark:to-[#09153D]/[0.88] backdrop-blur-2xl backdrop-saturate-[185%] border-b lg:border-b-0 lg:border-r border-white/25 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] text-white flex flex-col justify-between p-6 sm:p-10 lg:p-12 order-2 lg:order-1">
-          <div className="flex items-center justify-between gap-4">
-            <BrandLogo size="md" showText={true} showTagline={false} theme="dark" />
-            <span className="caption-4 text-blue-100 px-2.5 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-md">
-              Release 1.1.0
-            </span>
-          </div>
-
-          {/* Centered Bespoke Infrastructure Artwork + Rotating Feature Showcase */}
-          <div
-            className="my-auto py-8 flex flex-col items-center text-center"
-            onMouseEnter={() => setCarouselPaused(true)}
-            onMouseLeave={() => setCarouselPaused(false)}
+        <aside className="lg:w-1/2 order-2 lg:order-1 flex">
+          <LiquidSpotlightCard
+            hoverEffect="glow-only"
+            spotlightTone="cobalt"
+            spotlightSize={520}
+            rimGlow={false}
+            className="w-full h-full bg-gradient-to-br from-[#183896]/[0.86] via-[#1C3FA8]/[0.82] to-[#122B78]/[0.88] dark:from-[#0E1E52]/[0.84] dark:via-[#112666]/[0.78] dark:to-[#09153D]/[0.88] backdrop-blur-2xl backdrop-saturate-[185%] border-b lg:border-b-0 lg:border-r border-white/25 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] text-white"
+            contentClassName="relative z-10 h-full flex flex-col justify-between p-6 sm:p-10 lg:p-12"
           >
-            <button
-              type="button"
-              onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
-              aria-label={`Advance project showcase (${currentSlide.title})`}
-              className="relative w-full max-w-[390px] aspect-square rounded-2xl bg-[#1F3FAC] border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_14px_36px_rgba(6,16,52,0.38)] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
-            >
-              {HERO_SLIDES.map((slide, idx) => (
-                <img
-                  key={slide.title}
-                  src={slide.image}
-                  alt={slide.alt}
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  className={`absolute inset-0 w-full h-full object-cover select-none transition-opacity duration-700 ease-out motion-reduce:transition-none ${
-                    idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-                  }`}
-                />
-              ))}
-            </button>
-
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={activeSlide}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.28, ease: APPLE_EASE }}
-                className="mt-6 max-w-[460px] min-h-[84px] space-y-2"
+            <div className="flex items-center justify-between gap-4">
+              <BrandLogo size="md" showText={true} showTagline={false} theme="dark" />
+              <motion.span
+                whileHover={{ scale: 1.05 }}
+                transition={APPLE_SPRING}
+                className="caption-4 text-blue-100 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-colors"
               >
-                <h1 className="heading-5 text-white text-balance">
-                  {currentSlide.title}
-                </h1>
-                <p className="body-6 text-blue-100/95 text-pretty">
-                  {currentSlide.description}
-                </p>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Interactive Slide Dots Indicator */}
-            <div
-              className="mt-6 flex items-center justify-center gap-2"
-              role="tablist"
-              aria-label="Platform overview slides"
-            >
-              {HERO_SLIDES.map((slide, idx) => {
-                const isSelected = idx === activeSlide;
-                return (
-                  <button
-                    key={slide.title}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    aria-label={`Show slide ${idx + 1}: ${slide.title}`}
-                    onClick={() => setActiveSlide(idx)}
-                    className={`h-2 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] ${
-                      isSelected ? 'w-7 bg-[#FFFFFF]' : 'w-2 bg-[#FFFFFF]/45 hover:bg-[#FFFFFF]/80'
-                    }`}
-                  />
-                );
-              })}
+                Release 1.1.0
+              </motion.span>
             </div>
-          </div>
 
-          <div className="flex items-center justify-between gap-4 caption-5 text-blue-100/90">
-            <span>InfraPulse civic operations command</span>
-            <span>Geospatial verification portal</span>
-          </div>
+            {/* Centered Bespoke Infrastructure Artwork + Rotating Feature Showcase */}
+            <div
+              className="my-auto py-8 flex flex-col items-center text-center"
+              onMouseEnter={() => setCarouselPaused(true)}
+              onMouseLeave={() => setCarouselPaused(false)}
+            >
+              <LiquidSpotlightCard
+                hoverEffect="tilt"
+                spotlightTone="cobalt"
+                spotlightSize={340}
+                className="group w-full max-w-[390px] aspect-square rounded-2xl bg-[#1F3FAC] border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_36px_rgba(6,16,52,0.38)] hover:shadow-[0_24px_48px_rgba(6,16,52,0.52)]"
+                contentClassName="relative z-10 w-full h-full"
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+                  aria-label={`Advance project showcase (${currentSlide.title})`}
+                  className="relative w-full h-full overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                >
+                  {HERO_SLIDES.map((slide, idx) => (
+                    <img
+                      key={slide.title}
+                      src={slide.image}
+                      alt={slide.alt}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      className={`absolute inset-0 w-full h-full object-cover select-none transition-all duration-700 ease-out motion-reduce:transition-none group-hover:scale-[1.035] ${
+                        idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                      }`}
+                    />
+                  ))}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-tr from-transparent via-white/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  />
+                </button>
+              </LiquidSpotlightCard>
+
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeSlide}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.28, ease: APPLE_EASE }}
+                  className="mt-6 max-w-[460px] min-h-[84px] space-y-2"
+                >
+                  <h1 className="heading-5 text-white text-balance">
+                    {currentSlide.title}
+                  </h1>
+                  <p className="body-6 text-blue-100/95 text-pretty">
+                    {currentSlide.description}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Interactive Slide Dots Indicator */}
+              <div
+                className="mt-6 flex items-center justify-center gap-2"
+                role="tablist"
+                aria-label="Platform overview slides"
+              >
+                {HERO_SLIDES.map((slide, idx) => {
+                  const isSelected = idx === activeSlide;
+                  return (
+                    <motion.button
+                      key={slide.title}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      aria-label={`Show slide ${idx + 1}: ${slide.title}`}
+                      onClick={() => setActiveSlide(idx)}
+                      whileHover={{ scale: 1.25 }}
+                      whileTap={{ scale: 0.92 }}
+                      transition={APPLE_SNAPPY_SPRING}
+                      className={`h-2 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] ${
+                        isSelected ? 'w-7 bg-[#FFFFFF]' : 'w-2 bg-[#FFFFFF]/45 hover:bg-[#FFFFFF]/80'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 caption-5 text-blue-100/90">
+              <span>InfraPulse civic operations command</span>
+              <span>Geospatial verification portal</span>
+            </div>
+          </LiquidSpotlightCard>
         </aside>
 
         {/* Right Column: Translucent Apple Liquid Glass Sign In Surface */}
         <main
           id="login-form"
-          className="w-full lg:w-1/2 liquid-glass-login-surface flex flex-col justify-between p-6 sm:p-10 lg:p-12 order-1 lg:order-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="w-full lg:w-1/2 order-1 lg:order-2 flex"
         >
+          <LiquidSpotlightCard
+            hoverEffect="glow-only"
+            spotlightTone="adaptive"
+            spotlightSize={500}
+            rimGlow={false}
+            className="w-full h-full liquid-glass-login-surface transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            contentClassName="relative z-10 h-full flex flex-col justify-between p-6 sm:p-10 lg:p-12"
+          >
           {/* Top Utility Row */}
           <div className="flex items-center justify-between gap-4">
             <span className="caption-4 text-slate-600 dark:text-slate-300">
@@ -556,21 +602,29 @@ export const LoginPage: React.FC = () => {
                     <span>Verifying access</span>
                   </div>
                 ) : (
-                  <motion.button
+                  <LiquidSpotlightButton
                     type="submit"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="w-full sm:w-64 py-2.5 px-4 bg-[#1F3FAC]/[0.96] hover:bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(31,63,172,0.32)] text-white button-sm rounded-full transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1F3FAC] touch-target"
+                    hoverEffect="soft"
+                    spotlightTone="cobalt"
+                    spotlightSize={240}
+                    className="w-full sm:w-64 py-2.5 px-4 bg-[#1F3FAC]/[0.96] hover:bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(31,63,172,0.32)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_12px_28px_rgba(37,99,235,0.44)] text-white button-sm rounded-full transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1F3FAC] touch-target"
+                    contentClassName="relative z-10 w-full flex items-center justify-center"
                   >
                     Sign in to platform
-                  </motion.button>
+                  </LiquidSpotlightButton>
                 )}
               </div>
             </form>
 
             {/* Subtle Divider + Translucent Liquid Glass Public Entry + Role Presets */}
             <div className="space-y-4 pt-2">
-              <div className="p-4 rounded-2xl bg-blue-50/75 dark:bg-blue-950/35 border border-blue-200/80 dark:border-blue-400/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-none flex items-center justify-between gap-4">
+              <LiquidSpotlightCard
+                hoverEffect="soft"
+                spotlightTone="adaptive"
+                spotlightSize={300}
+                className="group p-4 rounded-2xl bg-blue-50/75 dark:bg-blue-950/35 hover:bg-blue-50/95 dark:hover:bg-blue-950/55 border border-blue-200/80 dark:border-blue-400/25 hover:border-[#1F3FAC]/45 dark:hover:border-blue-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-none hover:shadow-[0_12px_28px_rgba(31,63,172,0.14)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-colors"
+                contentClassName="relative z-10 flex items-center justify-between gap-4"
+              >
                 <div className="min-w-0">
                   <p className="caption-3 text-slate-900 dark:text-white">
                     InfraPulse Public Vision
@@ -582,12 +636,12 @@ export const LoginPage: React.FC = () => {
                 <Link
                   to="/public"
                   data-testid="explore-public-projects-link"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 dark:bg-slate-900 border border-[#1F3FAC]/30 dark:border-blue-400/40 text-xs font-semibold text-[#1F3FAC] dark:text-blue-300 hover:bg-[#1F3FAC] hover:text-white dark:hover:bg-blue-500 dark:hover:text-white transition-colors shrink-0 shadow-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 dark:bg-slate-900 border border-[#1F3FAC]/30 dark:border-blue-400/40 text-xs font-semibold text-[#1F3FAC] dark:text-blue-300 hover:bg-[#1F3FAC] hover:text-white dark:hover:bg-blue-500 dark:hover:text-white hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 shrink-0 shadow-sm"
                 >
                   <Eye className="w-3.5 h-3.5 shrink-0" />
                   <span>Explore Public Projects</span>
                 </Link>
-              </div>
+              </LiquidSpotlightCard>
 
               <div className="flex items-center gap-3 caption-5 text-slate-500 dark:text-slate-400">
                 <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/12" />
@@ -602,33 +656,51 @@ export const LoginPage: React.FC = () => {
                   const isFullRow = idx === DEMO_ROLES.length - 1;
 
                   return (
-                    <button
+                    <LiquidSpotlightButton
                       key={role.id}
                       type="button"
                       onClick={() => handleQuickFill(role)}
-                      className={`${
+                      ariaPressed={isPicked}
+                      hoverEffect="lift"
+                      spotlightTone="adaptive"
+                      spotlightSize={220}
+                      className={`group ${
                         isFullRow ? 'sm:col-span-2' : ''
-                      } p-3 text-left rounded-xl border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                      } p-3 text-left rounded-xl border transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                         isPicked
-                          ? 'bg-white/95 dark:bg-blue-500/20 border-[#1F3FAC] dark:border-blue-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_14px_rgba(31,63,172,0.12)] text-slate-900 dark:text-white'
-                          : 'bg-white/65 dark:bg-white/[0.06] hover:bg-white/90 dark:hover:bg-white/[0.12] border-white/75 dark:border-white/12 text-slate-900 dark:text-white'
+                          ? 'bg-white/95 dark:bg-blue-500/20 border-[#1F3FAC] dark:border-blue-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_20px_rgba(31,63,172,0.16)] text-slate-900 dark:text-white'
+                          : 'bg-white/65 dark:bg-white/[0.06] hover:bg-white/95 dark:hover:bg-white/[0.12] hover:border-blue-300/80 dark:hover:border-blue-400/35 border-white/75 dark:border-white/12 hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)] dark:hover:shadow-[0_12px_26px_rgba(0,0,0,0.36)] text-slate-900 dark:text-white'
                       }`}
+                      contentClassName="relative z-10 w-full flex items-center gap-3"
                     >
-                      <RoleIcon className={`w-4 h-4 shrink-0 ${role.iconColorClass}`} />
+                      <motion.span
+                        whileHover={{ rotate: -6, scale: 1.15 }}
+                        transition={APPLE_SPRING}
+                        className="shrink-0"
+                      >
+                        <RoleIcon className={`w-4 h-4 ${role.iconColorClass}`} />
+                      </motion.span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
                           <p className="caption-3 text-slate-900 dark:text-white truncate">
                             {role.label}
                           </p>
                           {isPicked && (
-                            <PhCheck className="w-4 h-4 text-[#1F3FAC] dark:text-blue-400 shrink-0" />
+                            <motion.span
+                              initial={{ scale: 0.5, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              transition={APPLE_SPRING}
+                              className="shrink-0"
+                            >
+                              <PhCheck className="w-4 h-4 text-[#1F3FAC] dark:text-blue-400" />
+                            </motion.span>
                           )}
                         </div>
                         <p className="caption-5 text-slate-600 dark:text-slate-300 truncate">
                           {role.shortTag}
                         </p>
                       </div>
-                    </button>
+                    </LiquidSpotlightButton>
                   );
                 })}
               </div>
@@ -672,6 +744,7 @@ export const LoginPage: React.FC = () => {
               </div>
             </div>
           </footer>
+          </LiquidSpotlightCard>
         </main>
       </motion.div>
     </div>

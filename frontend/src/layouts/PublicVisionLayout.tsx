@@ -7,19 +7,16 @@ import {
   APPLE_EASE,
   APPLE_SPRING,
   AnimatedRouteOutlet,
-  useLiquidGlassSpotlight,
 } from '../components/common/MotionPrimitives';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../auth/useAuth';
 import liquidBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
 
 export const PublicVisionLayout: React.FC = () => {
-  const { resolvedTheme, siteSettings } = useTheme();
+  const { resolvedTheme } = useTheme();
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useLiquidGlassSpotlight(siteSettings.reduceMotion);
 
   const isOverviewActive = location.pathname === '/public' && !location.hash;
   const isDirectoryActive = location.pathname.startsWith('/public/projects') && !location.pathname.endsWith('/3d');

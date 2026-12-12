@@ -1,11 +1,16 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { Activity } from 'lucide-react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthContext } from '../auth/AuthContext';
+import { AuthContextType } from '../auth/authTypes';
 import { ThemeProvider } from '../context/ThemeContext';
 import {
+  LiquidSpotlightButton,
+  LiquidSpotlightCard,
   MotionProgressFill,
   MotionRevealSection,
   RouteNavigationEffects,
@@ -13,6 +18,7 @@ import {
 import { MetricCard } from '../components/dashboard/MetricCard';
 import { FilterBar } from '../components/common/FilterBar';
 import { Modal } from '../components/common/Modal';
+import { LoginPage } from '../pages/LoginPage';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -203,5 +209,116 @@ describe('InfraPulse Motion System & Optical Primitives', () => {
       );
     });
     expect(container?.querySelector('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('supports tilt and cobalt modes on LiquidSpotlightCard and disables overlays under reduceMotion', () => {
+    act(() => {
+      root?.render(
+        <MotionConfig reducedMotion="never">
+          <ThemeProvider>
+            <LiquidSpotlightCard
+              hoverEffect="tilt"
+              spotlightTone="cobalt"
+              spotlightSize={340}
+              rimGlow={true}
+              className="spotlight-test-card"
+            >
+              <span>Showcase Panel</span>
+            </LiquidSpotlightCard>
+          </ThemeProvider>
+        </MotionConfig>
+      );
+    });
+
+    const card = container?.querySelector('.spotlight-test-card') as HTMLElement | null;
+    expect(card).not.toBeNull();
+    expect(card?.querySelectorAll('[aria-hidden="true"]').length).toBe(2);
+
+    localStorage.setItem('infrapulse-site-settings', JSON.stringify({ reduceMotion: true }));
+    act(() => {
+      root?.render(
+        <ThemeProvider>
+          <LiquidSpotlightCard hoverEffect="tilt" className="spotlight-reduced-card">
+            <span>Reduced Showcase</span>
+          </LiquidSpotlightCard>
+        </ThemeProvider>
+      );
+    });
+    const reduced = container?.querySelector('.spotlight-reduced-card') as HTMLElement | null;
+    expect(reduced?.querySelectorAll('[aria-hidden="true"]').length).toBe(0);
+  });
+
+  it('supports LiquidSpotlightButton click and aria-pressed accessibility state', () => {
+    const onSelect = vi.fn();
+    act(() => {
+      root?.render(
+        <MotionConfig reducedMotion="always">
+          <ThemeProvider>
+            <LiquidSpotlightButton
+              onClick={onSelect}
+              ariaPressed={true}
+              ariaLabel="Platform preset button"
+              hoverEffect="lift"
+              spotlightTone="adaptive"
+            >
+              <span>Selected Role</span>
+            </LiquidSpotlightButton>
+          </ThemeProvider>
+        </MotionConfig>
+      );
+    });
+
+    const btn = container?.querySelector('button[aria-label="Platform preset button"]') as HTMLButtonElement | null;
+    expect(btn).not.toBeNull();
+    expect(btn?.getAttribute('aria-pressed')).toBe('true');
+    act(() => {
+      btn?.click();
+    });
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders Lockscreen with interactive spotlight preset tiles and tilt showcase', () => {
+    const mockAuth: AuthContextType = {
+      user: null,
+      permissions: [],
+      isAuthenticated: false,
+      isLoading: false,
+      authTransition: null,
+      login: vi.fn(),
+      logout: vi.fn(),
+      refreshSession: vi.fn(),
+      hasPermission: () => false,
+      updateUser: vi.fn(),
+      switchRole: vi.fn(),
+    };
+
+    act(() => {
+      root?.render(
+        <MotionConfig reducedMotion="never">
+          <ThemeProvider>
+            <AuthContext.Provider value={mockAuth}>
+              <MemoryRouter>
+                <LoginPage />
+              </MemoryRouter>
+            </AuthContext.Provider>
+          </ThemeProvider>
+        </MotionConfig>
+      );
+    });
+
+    const showcaseBtn = container?.querySelector('button[aria-label^="Advance project showcase"]') as HTMLButtonElement | null;
+    expect(showcaseBtn).not.toBeNull();
+
+    const presetButtons = Array.from(container?.querySelectorAll('button[aria-pressed]') ?? []) as HTMLButtonElement[];
+    expect(presetButtons.length).toBe(5);
+    expect(presetButtons[0]?.getAttribute('aria-pressed')).toBe('false');
+
+    act(() => {
+      presetButtons[0]?.click();
+    });
+
+    expect(presetButtons[0]?.getAttribute('aria-pressed')).toBe('true');
+    const emailInput = container?.querySelector('#email') as HTMLInputElement | null;
+    expect(emailInput?.value).toBe('admin@infrapulse.gov.in');
   });
 });

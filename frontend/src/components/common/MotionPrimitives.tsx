@@ -6,6 +6,8 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
+  useSpring,
+  useTransform,
   Variants,
 } from 'framer-motion';
 import { useTheme } from '../../context/ThemeContext';
@@ -380,46 +382,314 @@ export const MotionProgressFill: React.FC<{
   );
 };
 
-/**
- * Interactive Liquid Glass card container with real pointer-reactive radial sheen.
- */
-export const LiquidSpotlightCard: React.FC<{
+export type OpticalHoverEffect = 'lift' | 'tilt' | 'soft' | 'glow-only' | 'none';
+export type OpticalSpotlightTone = 'adaptive' | 'cobalt' | 'emerald' | 'amber' | 'neutral';
+
+interface SpotlightPaletteEntry {
+  surfaceLight: string;
+  surfaceDark: string;
+  rimLight: string;
+  rimDark: string;
+}
+
+const SPOTLIGHT_PALETTES: Record<OpticalSpotlightTone, SpotlightPaletteEntry> = {
+  adaptive: {
+    surfaceLight: 'rgba(37, 99, 235, 0.11)',
+    surfaceDark: 'rgba(96, 165, 250, 0.16)',
+    rimLight: 'rgba(37, 99, 235, 0.45)',
+    rimDark: 'rgba(147, 197, 253, 0.55)',
+  },
+  cobalt: {
+    surfaceLight: 'rgba(147, 197, 253, 0.20)',
+    surfaceDark: 'rgba(96, 165, 250, 0.22)',
+    rimLight: 'rgba(255, 255, 255, 0.52)',
+    rimDark: 'rgba(191, 219, 254, 0.48)',
+  },
+  emerald: {
+    surfaceLight: 'rgba(16, 185, 129, 0.12)',
+    surfaceDark: 'rgba(52, 211, 153, 0.16)',
+    rimLight: 'rgba(16, 185, 129, 0.45)',
+    rimDark: 'rgba(110, 231, 183, 0.50)',
+  },
+  amber: {
+    surfaceLight: 'rgba(245, 158, 11, 0.13)',
+    surfaceDark: 'rgba(251, 191, 36, 0.17)',
+    rimLight: 'rgba(245, 158, 11, 0.48)',
+    rimDark: 'rgba(253, 230, 138, 0.48)',
+  },
+  neutral: {
+    surfaceLight: 'rgba(255, 255, 255, 0.28)',
+    surfaceDark: 'rgba(255, 255, 255, 0.12)',
+    rimLight: 'rgba(255, 255, 255, 0.72)',
+    rimDark: 'rgba(255, 255, 255, 0.34)',
+  },
+};
+
+const HOVER_MOTION_PRESETS: Record<
+  OpticalHoverEffect,
+  {
+    whileHover?: { y?: number; scale?: number };
+    whileTap?: { scale?: number };
+  }
+> = {
+  lift: {
+    whileHover: { y: -4, scale: 1.01 },
+    whileTap: { scale: 0.985 },
+  },
+  tilt: {
+    whileHover: { y: -4, scale: 1.016 },
+    whileTap: { scale: 0.985 },
+  },
+  soft: {
+    whileHover: { y: -2.5, scale: 1.012 },
+    whileTap: { scale: 0.985 },
+  },
+  'glow-only': {},
+  none: {},
+};
+
+const RIM_MASK_STYLE: React.CSSProperties = {
+  padding: '1px',
+  WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+  WebkitMaskComposite: 'xor',
+  maskComposite: 'exclude',
+};
+
+function useOpticalSurfaceHover({
+  hoverEffect,
+  spotlightTone,
+  spotlightSize,
+  disabled,
+}: {
+  hoverEffect: OpticalHoverEffect;
+  spotlightTone: OpticalSpotlightTone;
+  spotlightSize: number;
+  disabled?: boolean;
+}) {
+  const { siteSettings, resolvedTheme } = useTheme();
+  const motionDisabled = siteSettings.reduceMotion || Boolean(disabled);
+  const [hovered, setHovered] = useState(false);
+
+  const mouseX = useMotionValue(-spotlightSize);
+  const mouseY = useMotionValue(-spotlightSize);
+  const normX = useMotionValue(0);
+  const normY = useMotionValue(0);
+
+  const smoothNormX = useSpring(normX, { stiffness: 260, damping: 24, mass: 0.6 });
+  const smoothNormY = useSpring(normY, { stiffness: 260, damping: 24, mass: 0.6 });
+  const rotateY = useTransform(smoothNormX, [-0.5, 0.5], [-4.2, 4.2]);
+  const rotateX = useTransform(smoothNormY, [-0.5, 0.5], [4.2, -4.2]);
+
+  const palette = SPOTLIGHT_PALETTES[spotlightTone];
+  const isDark = resolvedTheme === 'dark';
+  const surfaceColor = isDark ? palette.surfaceDark : palette.surfaceLight;
+  const rimColor = isDark ? palette.rimDark : palette.rimLight;
+  const rimSize = Math.round(spotlightSize * 0.72);
+
+  const surfaceSpotlight = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${mouseX}px ${mouseY}px, ${surfaceColor}, transparent 74%)`;
+  const rimSpotlight = useMotionTemplate`radial-gradient(${rimSize}px circle at ${mouseX}px ${mouseY}px, ${rimColor}, transparent 68%)`;
+
+  const updatePointer = (e: React.MouseEvent<HTMLElement>) => {
+    if (motionDisabled) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const localX = e.clientX - rect.left;
+    const localY = e.clientY - rect.top;
+    mouseX.set(localX);
+    mouseY.set(localY);
+    if (hoverEffect === 'tilt' && rect.width > 0 && rect.height > 0) {
+      normX.set(Math.max(-0.5, Math.min(0.5, localX / rect.width - 0.5)));
+      normY.set(Math.max(-0.5, Math.min(0.5, localY / rect.height - 0.5)));
+    }
+  };
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
+    if (motionDisabled) return;
+    setHovered(true);
+    updatePointer(e);
+  };
+
+  const handleMouseLeave = () => {
+    setHovered(false);
+    normX.set(0);
+    normY.set(0);
+  };
+
+  const preset = motionDisabled ? {} : HOVER_MOTION_PRESETS[hoverEffect];
+  const tiltStyle =
+    !motionDisabled && hoverEffect === 'tilt'
+      ? { rotateX, rotateY, transformPerspective: 960 }
+      : undefined;
+
+  return {
+    motionDisabled,
+    hovered,
+    tiltStyle,
+    surfaceSpotlight,
+    rimSpotlight,
+    preset,
+    handlers: {
+      onMouseEnter: handleMouseEnter,
+      onMouseMove: updatePointer,
+      onMouseLeave: handleMouseLeave,
+    },
+  };
+}
+
+const OpticalGlowOverlays: React.FC<{
+  motionDisabled: boolean;
+  hovered: boolean;
+  rimGlow: boolean;
+  surfaceSpotlight: ReturnType<typeof useMotionTemplate>;
+  rimSpotlight: ReturnType<typeof useMotionTemplate>;
+}> = ({ motionDisabled, hovered, rimGlow, surfaceSpotlight, rimSpotlight }) => {
+  if (motionDisabled) return null;
+  return (
+    <>
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-300"
+        style={{
+          background: surfaceSpotlight,
+          opacity: hovered ? 1 : 0,
+        }}
+      />
+      {rimGlow && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 rounded-[inherit] transition-opacity duration-300"
+          style={{
+            ...RIM_MASK_STYLE,
+            background: rimSpotlight,
+            opacity: hovered ? 1 : 0,
+          }}
+        />
+      )}
+    </>
+  );
+};
+
+export interface LiquidSpotlightCardProps {
   children: React.ReactNode;
   className?: string;
+  contentClassName?: string;
   onClick?: () => void;
-}> = ({ children, className = '', onClick }) => {
-  const { siteSettings, resolvedTheme } = useTheme();
-  const mouseX = useMotionValue(-180);
-  const mouseY = useMotionValue(-180);
-  const spotlight = useMotionTemplate`radial-gradient(240px circle at ${mouseX}px ${mouseY}px, ${
-    resolvedTheme === 'dark' ? 'rgba(96, 165, 250, 0.14)' : 'rgba(37, 99, 235, 0.09)'
-  }, transparent 75%)`;
+  hoverEffect?: OpticalHoverEffect;
+  spotlightTone?: OpticalSpotlightTone;
+  spotlightSize?: number;
+  rimGlow?: boolean;
+  style?: React.CSSProperties;
+}
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (siteSettings.reduceMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set(e.clientX - rect.left);
-    mouseY.set(e.clientY - rect.top);
-  };
+/**
+ * Interactive Liquid Glass card container with pointer-reactive radial sheen,
+ * beveled specular border glow, and optional 3D optical tilt.
+ */
+export const LiquidSpotlightCard: React.FC<LiquidSpotlightCardProps> = ({
+  children,
+  className = '',
+  contentClassName = 'relative z-10 h-full',
+  onClick,
+  hoverEffect = 'lift',
+  spotlightTone = 'adaptive',
+  spotlightSize = 260,
+  rimGlow = true,
+  style,
+}) => {
+  const optical = useOpticalSurfaceHover({
+    hoverEffect,
+    spotlightTone,
+    spotlightSize,
+  });
 
   return (
     <motion.div
       onClick={onClick}
-      onMouseMove={handleMouseMove}
-      whileHover={siteSettings.reduceMotion ? undefined : { y: -4, scale: 1.01 }}
-      whileTap={onClick && !siteSettings.reduceMotion ? { scale: 0.985 } : undefined}
+      onMouseEnter={optical.handlers.onMouseEnter}
+      onMouseMove={optical.handlers.onMouseMove}
+      onMouseLeave={optical.handlers.onMouseLeave}
+      whileHover={optical.preset.whileHover}
+      whileTap={onClick ? optical.preset.whileTap : undefined}
       transition={APPLE_SPRING}
+      style={{ ...optical.tiltStyle, ...style }}
       className={`relative overflow-hidden ${className}`}
     >
-      {!siteSettings.reduceMotion && (
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-          style={{ background: spotlight }}
-        />
-      )}
-      <div className="relative z-10 h-full">{children}</div>
+      <OpticalGlowOverlays
+        motionDisabled={optical.motionDisabled}
+        hovered={optical.hovered}
+        rimGlow={rimGlow}
+        surfaceSpotlight={optical.surfaceSpotlight}
+        rimSpotlight={optical.rimSpotlight}
+      />
+      <div className={contentClassName}>{children}</div>
     </motion.div>
+  );
+};
+
+export interface LiquidSpotlightButtonProps {
+  children: React.ReactNode;
+  type?: 'button' | 'submit' | 'reset';
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
+  disabled?: boolean;
+  ariaLabel?: string;
+  ariaPressed?: boolean;
+  className?: string;
+  contentClassName?: string;
+  hoverEffect?: OpticalHoverEffect;
+  spotlightTone?: OpticalSpotlightTone;
+  spotlightSize?: number;
+  rimGlow?: boolean;
+}
+
+/**
+ * Interactive semantic button carrying the same optical Liquid Glass spotlight
+ * sheen, specular rim glow, and tactile spring feedback as LiquidSpotlightCard.
+ */
+export const LiquidSpotlightButton: React.FC<LiquidSpotlightButtonProps> = ({
+  children,
+  type = 'button',
+  onClick,
+  disabled = false,
+  ariaLabel,
+  ariaPressed,
+  className = '',
+  contentClassName = 'relative z-10 w-full flex items-center gap-3',
+  hoverEffect = 'lift',
+  spotlightTone = 'adaptive',
+  spotlightSize = 220,
+  rimGlow = true,
+}) => {
+  const optical = useOpticalSurfaceHover({
+    hoverEffect,
+    spotlightTone,
+    spotlightSize,
+    disabled,
+  });
+
+  return (
+    <motion.button
+      type={type}
+      disabled={disabled}
+      onClick={onClick}
+      aria-label={ariaLabel}
+      aria-pressed={ariaPressed}
+      onMouseEnter={optical.handlers.onMouseEnter}
+      onMouseMove={optical.handlers.onMouseMove}
+      onMouseLeave={optical.handlers.onMouseLeave}
+      whileHover={optical.preset.whileHover}
+      whileTap={optical.preset.whileTap}
+      transition={APPLE_SPRING}
+      style={optical.tiltStyle}
+      className={`relative overflow-hidden ${className}`}
+    >
+      <OpticalGlowOverlays
+        motionDisabled={optical.motionDisabled}
+        hovered={optical.hovered}
+        rimGlow={rimGlow}
+        surfaceSpotlight={optical.surfaceSpotlight}
+        rimSpotlight={optical.rimSpotlight}
+      />
+      <span className={contentClassName}>{children}</span>
+    </motion.button>
   );
 };
 

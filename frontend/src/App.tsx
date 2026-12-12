@@ -5,9 +5,12 @@ import { AppRoutes } from './routes';
 import { AuthProvider } from './auth/AuthProvider';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { AuthTransitionOverlay } from './components/auth/AuthTransitionOverlay';
+import { useLiquidGlassSpotlight } from './components/common/MotionPrimitives';
 
 const MotionConfiguredApp: React.FC = () => {
   const { siteSettings } = useTheme();
+  useLiquidGlassSpotlight(siteSettings.reduceMotion);
+
   return (
     <MotionConfig reducedMotion={siteSettings.reduceMotion ? 'always' : 'user'}>
       <BrowserRouter>

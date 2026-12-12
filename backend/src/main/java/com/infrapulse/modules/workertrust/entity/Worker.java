@@ -50,6 +50,24 @@ public class Worker {
     @Column(name = "emergency_contact_phone", length = 50)
     private String emergencyContactPhone;
 
+    @Column(name = "address_summary", length = 500)
+    private String addressSummary;
+
+    @Column(name = "experience_years")
+    private Integer experienceYears = 0;
+
+    @Column(name = "qualifications", columnDefinition = "TEXT")
+    private String qualifications;
+
+    @Column(name = "safety_training_details", columnDefinition = "TEXT")
+    private String safetyTrainingDetails;
+
+    @Column(name = "archived", nullable = false)
+    private boolean archived = false;
+
+    @Column(name = "archived_at")
+    private Instant archivedAt;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by")
     private User createdBy;
@@ -129,6 +147,24 @@ public class Worker {
 
     public String getEmergencyContactPhone() { return emergencyContactPhone; }
     public void setEmergencyContactPhone(String emergencyContactPhone) { this.emergencyContactPhone = emergencyContactPhone; }
+
+    public String getAddressSummary() { return addressSummary; }
+    public void setAddressSummary(String addressSummary) { this.addressSummary = addressSummary; }
+
+    public Integer getExperienceYears() { return experienceYears; }
+    public void setExperienceYears(Integer experienceYears) { this.experienceYears = experienceYears; }
+
+    public String getQualifications() { return qualifications; }
+    public void setQualifications(String qualifications) { this.qualifications = qualifications; }
+
+    public String getSafetyTrainingDetails() { return safetyTrainingDetails; }
+    public void setSafetyTrainingDetails(String safetyTrainingDetails) { this.safetyTrainingDetails = safetyTrainingDetails; }
+
+    public boolean isArchived() { return archived; }
+    public void setArchived(boolean archived) { this.archived = archived; }
+
+    public Instant getArchivedAt() { return archivedAt; }
+    public void setArchivedAt(Instant archivedAt) { this.archivedAt = archivedAt; }
 
     public User getCreatedBy() { return createdBy; }
     public void setCreatedBy(User createdBy) { this.createdBy = createdBy; }

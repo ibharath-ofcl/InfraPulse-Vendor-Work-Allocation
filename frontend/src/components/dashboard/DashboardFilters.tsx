@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Search,
   Filter,
@@ -9,10 +9,19 @@ import {
   Briefcase,
   Layers,
   ChevronDown,
+  HardHat,
+  Compass,
 } from 'lucide-react';
 import { DashboardFilterParams } from '../../types/dashboard';
+import { CustomSelect } from '../common/CustomSelect';
 
 interface ProjectOption {
+  id: string;
+  code: string;
+  name: string;
+}
+
+interface FilterEntityOption {
   id: string;
   code: string;
   name: string;
@@ -21,6 +30,8 @@ interface ProjectOption {
 interface DashboardFiltersProps {
   filters: DashboardFilterParams;
   projects: ProjectOption[];
+  zones?: FilterEntityOption[];
+  vendors?: FilterEntityOption[];
   onApplyFilters: (filters: DashboardFilterParams) => void;
   onClearFilters: () => void;
   activeCount: number;
@@ -47,12 +58,18 @@ const STATUSES = [
 export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
   filters,
   projects,
+  zones = [],
+  vendors = [],
   onApplyFilters,
   onClearFilters,
   activeCount,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [localFilters, setLocalFilters] = useState<DashboardFilterParams>(filters);
+
+  useEffect(() => {
+    setLocalFilters(filters);
+  }, [filters]);
 
   const handleChange = (key: keyof DashboardFilterParams, value: string) => {
     setLocalFilters((prev) => ({
@@ -91,7 +108,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
           {/* Quick Project Select */}
           <div className="hidden sm:flex items-center gap-1.5 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 text-xs text-ink-primary">
             <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <select
+            <CustomSelect
               value={localFilters.projectId || 'ALL'}
               onChange={(e) => {
                 handleChange('projectId', e.target.value);
@@ -105,7 +122,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
                   {p.code} - {p.name}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
         </div>
 
@@ -151,9 +168,9 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
         </div>
       </form>
 
-      {/* Expanded Multi-Faceted Filter Panel */}
+      {/* Expanded 7-Facet Operational Filter Panel */}
       {isOpen && (
-        <div className="p-4 border-t border-slate-100 bg-slate-50/60 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        <div className="p-4 border-t border-slate-100 bg-slate-50/60 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
           {/* PIN Code */}
           <div>
             <label className="block text-[11px] font-semibold text-ink-secondary mb-1 flex items-center gap-1">
@@ -169,13 +186,53 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
             />
           </div>
 
+          {/* Work Zone */}
+          <div>
+            <label className="block text-[11px] font-semibold text-ink-secondary mb-1 flex items-center gap-1">
+              <Compass className="w-3 h-3 text-slate-400" />
+              Work Zone
+            </label>
+            <CustomSelect
+              value={localFilters.workZoneId || 'ALL'}
+              onChange={(e) => handleChange('workZoneId', e.target.value)}
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500 cursor-pointer"
+            >
+              <option value="ALL">All Work Zones</option>
+              {zones.map((z) => (
+                <option key={z.id} value={z.id}>
+                  {z.code} - {z.name}
+                </option>
+              ))}
+            </CustomSelect>
+          </div>
+
+          {/* Vendor / Contractor */}
+          <div>
+            <label className="block text-[11px] font-semibold text-ink-secondary mb-1 flex items-center gap-1">
+              <HardHat className="w-3 h-3 text-slate-400" />
+              Contractor / Vendor
+            </label>
+            <CustomSelect
+              value={localFilters.vendorId || 'ALL'}
+              onChange={(e) => handleChange('vendorId', e.target.value)}
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500 cursor-pointer"
+            >
+              <option value="ALL">All Contractors</option>
+              {vendors.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.code} - {v.name}
+                </option>
+              ))}
+            </CustomSelect>
+          </div>
+
           {/* Work Type */}
           <div>
             <label className="block text-[11px] font-semibold text-ink-secondary mb-1 flex items-center gap-1">
               <Briefcase className="w-3 h-3 text-slate-400" />
               Work Type Category
             </label>
-            <select
+            <CustomSelect
               value={localFilters.workType || 'ALL'}
               onChange={(e) => handleChange('workType', e.target.value)}
               className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500 cursor-pointer"
@@ -186,16 +243,16 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
                   {wt.label}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           {/* Status */}
           <div>
             <label className="block text-[11px] font-semibold text-ink-secondary mb-1 flex items-center gap-1">
               <Layers className="w-3 h-3 text-slate-400" />
-              Assignment Status
+              Lifecycle Status
             </label>
-            <select
+            <CustomSelect
               value={localFilters.status || 'ALL'}
               onChange={(e) => handleChange('status', e.target.value)}
               className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500 cursor-pointer"
@@ -206,47 +263,35 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
                   {st.label}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
-          {/* Date Range Selection */}
-          <div>
-            <label className="block text-[11px] font-semibold text-ink-secondary mb-1 flex items-center gap-1">
-              <Calendar className="w-3 h-3 text-slate-400" />
-              Time Horizon
-            </label>
-            <select
-              value={localFilters.dateRange || 'ALL'}
-              onChange={(e) => {
-                const range = e.target.value;
-                let start: string | undefined = undefined;
-                const now = new Date();
-
-                if (range === 'TODAY') {
-                  start = now.toISOString().split('T')[0];
-                } else if (range === '7_DAYS') {
-                  const d = new Date();
-                  d.setDate(d.getDate() - 7);
-                  start = d.toISOString().split('T')[0];
-                } else if (range === '30_DAYS') {
-                  const d = new Date();
-                  d.setDate(d.getDate() - 30);
-                  start = d.toISOString().split('T')[0];
-                }
-
-                setLocalFilters((prev) => ({
-                  ...prev,
-                  dateRange: range === 'ALL' ? undefined : range,
-                  startDate: start,
-                }));
-              }}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500 cursor-pointer"
-            >
-              <option value="ALL">All Recorded Dates</option>
-              <option value="TODAY">Today Only</option>
-              <option value="7_DAYS">Last 7 Days</option>
-              <option value="30_DAYS">Last 30 Days</option>
-            </select>
+          {/* Custom Date Range */}
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[11px] font-semibold text-ink-secondary mb-1 flex items-center gap-1">
+                <Calendar className="w-3 h-3 text-slate-400" />
+                From Date
+              </label>
+              <input
+                type="date"
+                value={localFilters.startDate || ''}
+                onChange={(e) => handleChange('startDate', e.target.value)}
+                className="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-ink-secondary mb-1 flex items-center gap-1">
+                <Calendar className="w-3 h-3 text-slate-400" />
+                To Date
+              </label>
+              <input
+                type="date"
+                value={localFilters.endDate || ''}
+                onChange={(e) => handleChange('endDate', e.target.value)}
+                className="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-blue-500"
+              />
+            </div>
           </div>
         </div>
       )}

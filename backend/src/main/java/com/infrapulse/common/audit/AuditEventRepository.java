@@ -22,6 +22,8 @@ public interface AuditEventRepository extends JpaRepository<AuditEvent, String>,
 
     Page<AuditEvent> findByEntityTypeOrderByCreatedAtDesc(String entityType, Pageable pageable);
 
+    Page<AuditEvent> findByEntityTypeInOrderByCreatedAtDesc(Collection<String> entityTypes, Pageable pageable);
+
     Page<AuditEvent> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
     @Query("SELECT e FROM AuditEvent e WHERE e.entityId IN :entityIds ORDER BY e.createdAt DESC")

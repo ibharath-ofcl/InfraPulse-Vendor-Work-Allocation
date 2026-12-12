@@ -7,9 +7,8 @@ import {
   Upload,
   Ruler,
   RefreshCw,
-  Sparkles,
+  Cpu,
   Repeat,
-  ChevronRight,
   Check,
   Building2,
   Users,
@@ -39,33 +38,64 @@ import { RecordMeasurementModal } from './components/RecordMeasurementModal';
 import { WaiverModal } from './components/WaiverModal';
 import { DefectDetailModal } from './components/DefectDetailModal';
 import { RiskAlertDetailModal } from './components/RiskAlertDetailModal';
+import { CustomSelect } from '../../components/common/CustomSelect';
+import { useAuth } from '../../auth/useAuth';
+import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../../utils/routeDataCache';
+
+interface CachedIntelligenceOverview {
+  contracts: ProjectContract[];
+  requirements: ContractRequirement[];
+  complianceSummary: ContractComplianceSummary | null;
+  defects: InfrastructureDefect[];
+  vendorScorecard: VendorDefectScorecard | null;
+  riskAssessment: ProjectRiskAssessment | null;
+  riskAlerts: ProjectRiskAlert[];
+}
 
 export const IntelligenceSuitePage: React.FC = () => {
-  const [projects, setProjects] = useState<any[]>([]);
-  const [selectedProjectId, setSelectedProjectId] = useState<string>('');
-  const [selectedProjectName, setSelectedProjectName] = useState<string>('');
+  const { user } = useAuth();
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const cachedProjects = getRouteCache<any[]>(cacheScope, 'intelligence:projects');
+  const firstCachedProjId = cachedProjects?.[0]?.id || '';
+  const initialIntel = firstCachedProjId
+    ? getRouteCache<CachedIntelligenceOverview>(cacheScope, `intelligence:overview:${firstCachedProjId}`)
+    : null;
+
+  const [projects, setProjects] = useState<any[]>(cachedProjects ?? []);
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(firstCachedProjId);
+  const [selectedProjectName, setSelectedProjectName] = useState<string>(
+    cachedProjects?.[0]?.projectName || cachedProjects?.[0]?.name || ''
+  );
   const [activeTab, setActiveTab] = useState<'overview' | 'contracts' | 'defects' | 'risk'>('overview');
   const [inspectedMetric, setInspectedMetric] = useState<'compliance' | 'defects' | 'recurrence' | 'risk' | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialIntel);
 
   // Overview Data
   const [, setOverview] = useState<any>(null);
 
   // Contracts Data
-  const [contracts, setContracts] = useState<ProjectContract[]>([]);
-  const [requirements, setRequirements] = useState<ContractRequirement[]>([]);
-  const [selectedRequirement, setSelectedRequirement] = useState<ContractRequirement | null>(null);
+  const [contracts, setContracts] = useState<ProjectContract[]>(initialIntel?.contracts ?? []);
+  const [requirements, setRequirements] = useState<ContractRequirement[]>(initialIntel?.requirements ?? []);
+  const [selectedRequirement, setSelectedRequirement] = useState<ContractRequirement | null>(
+    initialIntel?.requirements?.[0] ?? null
+  );
   const [requirementEvidence, setRequirementEvidence] = useState<RequirementEvidenceLink[]>([]);
-  const [complianceSummary, setComplianceSummary] = useState<ContractComplianceSummary | null>(null);
+  const [complianceSummary, setComplianceSummary] = useState<ContractComplianceSummary | null>(
+    initialIntel?.complianceSummary ?? null
+  );
 
   // Defects Data
-  const [defects, setDefects] = useState<InfrastructureDefect[]>([]);
+  const [defects, setDefects] = useState<InfrastructureDefect[]>(initialIntel?.defects ?? []);
   const [selectedDefect, setSelectedDefect] = useState<InfrastructureDefect | null>(null);
-  const [vendorScorecard, setVendorScorecard] = useState<VendorDefectScorecard | null>(null);
+  const [vendorScorecard, setVendorScorecard] = useState<VendorDefectScorecard | null>(
+    initialIntel?.vendorScorecard ?? null
+  );
 
   // Risk Data
-  const [riskAssessment, setRiskAssessment] = useState<ProjectRiskAssessment | null>(null);
-  const [riskAlerts, setRiskAlerts] = useState<ProjectRiskAlert[]>([]);
+  const [riskAssessment, setRiskAssessment] = useState<ProjectRiskAssessment | null>(
+    initialIntel?.riskAssessment ?? null
+  );
+  const [riskAlerts, setRiskAlerts] = useState<ProjectRiskAlert[]>(initialIntel?.riskAlerts ?? []);
   const [selectedAlert, setSelectedAlert] = useState<ProjectRiskAlert | null>(null);
   const [, setRiskSummary] = useState<any>(null);
 
@@ -110,7 +140,8 @@ export const IntelligenceSuitePage: React.FC = () => {
         ? res.data
         : mockProjects;
       setProjects(list);
-      if (list.length > 0) {
+      setRouteCache(cacheScope, 'intelligence:projects', list);
+      if (list.length > 0 && !selectedProjectId) {
         setSelectedProjectId(list[0].id);
         setSelectedProjectName(list[0].projectName || list[0].name || 'Project');
       }
@@ -125,7 +156,16 @@ export const IntelligenceSuitePage: React.FC = () => {
   };
 
   const loadProjectIntelligence = async (projId: string) => {
-    setLoading(true);
+    const cacheKey = `intelligence:overview:${projId}`;
+    const hasCached = Boolean(getRouteCache<CachedIntelligenceOverview>(cacheScope, cacheKey));
+    if (!hasCached) setLoading(true);
+    let nextContracts = contracts;
+    let nextRequirements = requirements;
+    let nextCompliance = complianceSummary;
+    let nextDefects = defects;
+    let nextScorecard = vendorScorecard;
+    let nextRiskAssessment = riskAssessment;
+    let nextRiskAlerts = riskAlerts;
     try {
       // Always load overview & summary
       const [ov, comp, rskDash] = await Promise.allSettled([
@@ -135,7 +175,10 @@ export const IntelligenceSuitePage: React.FC = () => {
       ]);
 
       if (ov.status === 'fulfilled') setOverview(ov.value);
-      if (comp.status === 'fulfilled') setComplianceSummary(comp.value);
+      if (comp.status === 'fulfilled') {
+        nextCompliance = comp.value;
+        setComplianceSummary(comp.value);
+      }
       if (rskDash.status === 'fulfilled') setRiskSummary(rskDash.value);
 
       if (activeTab === 'contracts' || activeTab === 'overview') {
@@ -167,6 +210,8 @@ export const IntelligenceSuitePage: React.FC = () => {
 
         const finalContracts = Array.from(contractMap.values());
         const finalReqs = Array.from(reqMap.values());
+        nextContracts = finalContracts;
+        nextRequirements = finalReqs;
 
         setContracts(finalContracts);
         setRequirements(finalReqs);
@@ -182,10 +227,12 @@ export const IntelligenceSuitePage: React.FC = () => {
 
       if (activeTab === 'defects' || activeTab === 'overview') {
         const defRes = await intelligenceService.searchDefects({ projectId: projId, size: 30 });
-        setDefects(defRes.content || []);
+        nextDefects = defRes.content || [];
+        setDefects(nextDefects);
         if (defRes.content && defRes.content.length > 0 && defRes.content[0].vendorId) {
           try {
             const sc = await intelligenceService.getVendorDefectScorecard(defRes.content[0].vendorId);
+            nextScorecard = sc;
             setVendorScorecard(sc);
           } catch (e) {
             // Scorecard optional
@@ -198,8 +245,22 @@ export const IntelligenceSuitePage: React.FC = () => {
           intelligenceService.getLatestRiskAssessment(projId),
           intelligenceService.searchRiskAlerts({ projectId: projId, size: 30 }),
         ]);
+        nextRiskAssessment = assess;
+        nextRiskAlerts = alertsRes.content || [];
         setRiskAssessment(assess);
-        setRiskAlerts(alertsRes.content || []);
+        setRiskAlerts(nextRiskAlerts);
+      }
+
+      if (activeTab === 'overview') {
+        setRouteCache<CachedIntelligenceOverview>(cacheScope, cacheKey, {
+          contracts: nextContracts,
+          requirements: nextRequirements,
+          complianceSummary: nextCompliance,
+          defects: nextDefects,
+          vendorScorecard: nextScorecard,
+          riskAssessment: nextRiskAssessment,
+          riskAlerts: nextRiskAlerts,
+        });
       }
     } catch (e) {
       console.error('Failed to load intelligence suite data', e);
@@ -277,18 +338,11 @@ export const IntelligenceSuitePage: React.FC = () => {
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white border border-surface-border p-5 sm:p-6 rounded-2xl shadow-card">
         <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-[#2563EB] rounded-xl text-white shadow-[0_2px_8px_rgba(37,99,235,0.28)] shrink-0">
-              <Sparkles className="w-6 h-6" />
-            </div>
+            <Cpu className="w-6 h-6 text-[#2563EB] shrink-0" />
             <div className="min-w-0">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">InfraPulse Intelligence Suite</h1>
-                <span className="px-2.5 py-0.5 text-[10px] uppercase font-bold tracking-wide bg-blue-50 text-[#1D4ED8] border border-blue-200 rounded-full shadow-2xs whitespace-nowrap shrink-0">
-                  Triple-Engine AI
-                </span>
-              </div>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900">InfraPulse Intelligence Suite</h1>
               <p className="text-xs text-slate-600 mt-0.5 font-medium">
-                Connected Contract Extraction + Computer Vision Defect Recurrence + Predictive Risk Engine
+                Connected Contract Extraction, Computer Vision Defect Recurrence &amp; Predictive Risk
               </p>
             </div>
           </div>
@@ -298,7 +352,7 @@ export const IntelligenceSuitePage: React.FC = () => {
           {/* Project Selector */}
           <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-w-[220px] max-w-[300px] shadow-2xs">
             <Building2 className="w-4 h-4 text-[#2563EB] shrink-0" />
-            <select
+            <CustomSelect
               value={selectedProjectId}
               onChange={(e) => {
                 const p = projects.find((x) => x.id === e.target.value);
@@ -312,7 +366,7 @@ export const IntelligenceSuitePage: React.FC = () => {
                   {p.projectName || p.name}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           <button
@@ -337,7 +391,7 @@ export const IntelligenceSuitePage: React.FC = () => {
       {/* Navigation Sub-Tabs */}
       <div className="bg-white border border-surface-border rounded-xl p-1.5 flex flex-wrap gap-1.5 shadow-card">
         {[
-          { id: 'overview', label: 'Suite Overview', icon: Sparkles },
+          { id: 'overview', label: 'Suite Overview', icon: Cpu },
           { id: 'contracts', label: 'Module A: Contract Intelligence', icon: FileText, count: requirements.length },
           { id: 'defects', label: 'Module B: Defect Intelligence', icon: AlertTriangle, count: defects.length },
           { id: 'risk', label: 'Module C: Predictive Risk', icon: TrendingUp, count: riskAlerts.filter(a => a.alertStatus === 'ACTIVE').length },
@@ -391,7 +445,7 @@ export const IntelligenceSuitePage: React.FC = () => {
               </div>
               <div className="w-full">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  <span className="text-2xl sm:text-3xl font-bold text-slate-900">
                     {requirements.length > 0
                       ? `${(Math.round((requirements.filter(r => r.approvalStatus === 'APPROVED').length / requirements.length) * 100 * 10) / 10).toFixed(1)}%`
                       : (complianceSummary ? `${complianceSummary.overallCompliancePercentage.toFixed(1)}%` : '85.0%')}
@@ -404,7 +458,7 @@ export const IntelligenceSuitePage: React.FC = () => {
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-3">
                   <div
-                    className="bg-gradient-to-r from-blue-500 to-emerald-500 h-full rounded-full transition-all duration-500"
+                    className="bg-[#2563EB] h-full rounded-full transition-all duration-500"
                     style={{
                       width: `${requirements.length > 0
                         ? Math.round((requirements.filter(r => r.approvalStatus === 'APPROVED').length / requirements.length) * 100)
@@ -433,7 +487,7 @@ export const IntelligenceSuitePage: React.FC = () => {
               </div>
               <div className="w-full">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{defects.length}</span>
+                  <span className="text-2xl sm:text-3xl font-bold text-slate-900">{defects.length}</span>
                   <span className="text-[11px] text-amber-700 font-bold px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200">
                     {defects.filter((d) => d.status !== 'RESOLVED').length} Unresolved
                   </span>
@@ -462,7 +516,7 @@ export const IntelligenceSuitePage: React.FC = () => {
               </div>
               <div className="w-full">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  <span className="text-2xl sm:text-3xl font-bold text-slate-900">
                     {defects.length > 0
                       ? `${((defects.filter((d) => d.recurring).length * 100) / defects.length).toFixed(1)}%`
                       : '0.0%'}
@@ -493,10 +547,10 @@ export const IntelligenceSuitePage: React.FC = () => {
               </div>
               <div className="w-full">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  <span className="text-2xl sm:text-3xl font-bold text-slate-900">
                     {riskAssessment ? riskAssessment.overallScore : 35.0} / 100
                   </span>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold ${riskBadge(riskAssessment?.overallRiskLevel || 'LOW')}`}>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-md border font-bold ${riskBadge(riskAssessment?.overallRiskLevel || 'LOW')}`}>
                     {riskAssessment?.overallRiskLevel || 'LOW'}
                   </span>
                 </div>
@@ -531,10 +585,9 @@ export const IntelligenceSuitePage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setActiveTab('contracts')}
-                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-colors"
                       >
-                        <span>Open Module A: Contracts</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        Open Module A: Contracts
                       </button>
                       <button
                         type="button"
@@ -636,10 +689,9 @@ export const IntelligenceSuitePage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setActiveTab('defects')}
-                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-colors"
                       >
-                        <span>Open Module B: Defects</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        Open Module B: Defects
                       </button>
                       <button
                         type="button"
@@ -699,9 +751,9 @@ export const IntelligenceSuitePage: React.FC = () => {
                           <div className="min-w-0">
                             <span className="font-mono font-bold text-[#2563EB]">{d.defectCode}</span>
                             <p className="font-semibold text-slate-900 mt-0.5 truncate">{d.description}</p>
-                            <p className="text-[10.5px] text-slate-500 mt-0.5">{d.workZoneName || 'Corridor Zone'} &bull; {d.category}</p>
+                            <p className="text-[11px] text-slate-500 mt-0.5">{d.workZoneName || 'Corridor Zone'} — {d.category}</p>
                           </div>
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${riskBadge(d.severity)}`}>
+                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 border ${riskBadge(d.severity)}`}>
                             {d.severity}
                           </span>
                         </button>
@@ -729,10 +781,9 @@ export const IntelligenceSuitePage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setActiveTab('defects')}
-                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-colors"
                       >
-                        <span>Inspect Clusters in Module B</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        Inspect Clusters in Module B
                       </button>
                       <button
                         type="button"
@@ -796,10 +847,9 @@ export const IntelligenceSuitePage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setActiveTab('risk')}
-                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-colors"
                       >
-                        <span>Open Module C: Risk</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        Open Module C: Risk
                       </button>
                       <button
                         type="button"
@@ -830,11 +880,13 @@ export const IntelligenceSuitePage: React.FC = () => {
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                    <div className="text-slate-600">
-                      <strong className="text-slate-900">Risk Gate Thresholds:</strong>{' '}
-                      <span className="font-mono">0–39 LOW</span> (Clear) &bull;{' '}
-                      <span className="font-mono">40–69 MEDIUM</span> (Monitored) &bull;{' '}
-                      <span className="font-mono">70–100 HIGH/CRITICAL</span> (Payout Lock Active)
+                    <div className="text-slate-600 flex flex-wrap items-center gap-2">
+                      <strong className="text-slate-900">Risk Gate Thresholds:</strong>
+                      <span>0–39 LOW (Clear)</span>
+                      <span className="text-slate-400">|</span>
+                      <span>40–69 MEDIUM (Monitored)</span>
+                      <span className="text-slate-400">|</span>
+                      <span>70–100 HIGH/CRITICAL (Payout Lock Active)</span>
                     </div>
                     <button
                       type="button"
@@ -851,12 +903,10 @@ export const IntelligenceSuitePage: React.FC = () => {
           )}
 
           {/* Connected Flow Banner */}
-          <div className="p-5 sm:p-6 bg-gradient-to-r from-blue-50/80 via-slate-50 to-blue-50/50 border border-blue-200/80 rounded-2xl shadow-card flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="p-5 sm:p-6 bg-blue-50/70 dark:bg-blue-500/10 border border-blue-200/80 rounded-xl shadow-card flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="space-y-1.5 max-w-3xl">
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2.5">
-                <div className="p-1.5 rounded-lg bg-blue-100 text-blue-700 border border-blue-200">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-blue-700 shrink-0" />
                 Cross-Module Quality & Milestone Payment Gate
               </h3>
               <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed font-medium">
@@ -865,10 +915,9 @@ export const IntelligenceSuitePage: React.FC = () => {
             </div>
             <button
               onClick={() => setActiveTab('risk')}
-              className="px-4 py-2 bg-white hover:bg-slate-50 text-blue-900 border border-blue-200 rounded-xl text-xs font-bold transition shrink-0 flex items-center gap-1.5 shadow-xs hover:shadow-sm cursor-pointer self-start md:self-center"
+              className="px-4 py-2 bg-white hover:bg-slate-50 text-blue-900 border border-blue-200 rounded-lg text-xs font-bold transition shrink-0 shadow-xs cursor-pointer self-start md:self-center"
             >
-              <span>Inspect Risk Alerts</span>
-              <ChevronRight className="w-4 h-4" />
+              Inspect Risk Alerts
             </button>
           </div>
 
@@ -1086,7 +1135,7 @@ export const IntelligenceSuitePage: React.FC = () => {
                         loadRequirementEvidence(req.id);
                       }}
                       className={`hover:bg-slate-50/70 cursor-pointer transition ${
-                        selectedRequirement?.id === req.id ? 'bg-blue-50/60 border-l-4 border-blue-600' : ''
+                        selectedRequirement?.id === req.id ? 'bg-blue-50/80 ring-1 ring-inset ring-blue-300' : ''
                       }`}
                     >
                       <td className="py-2.5 px-3 font-mono font-bold text-blue-700">
@@ -1184,7 +1233,7 @@ export const IntelligenceSuitePage: React.FC = () => {
                           <span className="text-ink-secondary">Physical Measurement: </span>
                           <span className="font-mono font-bold text-ink-primary">{link.measuredValue} {link.measurementUnit}</span>
                           {link.physicalMeasurementTool && (
-                            <span className="text-ink-secondary italic"> via {link.physicalMeasurementTool}</span>
+                            <span className="text-ink-secondary"> via {link.physicalMeasurementTool}</span>
                           )}
                         </div>
                       )}
@@ -1469,12 +1518,9 @@ export const IntelligenceSuitePage: React.FC = () => {
 
                   <p className="text-ink-primary font-medium leading-relaxed">{a.problemStatement}</p>
 
-                  <div className="p-3 bg-blue-50/70 rounded-lg border border-blue-200 text-[11px] text-blue-900 flex items-center justify-between font-medium">
-                    <div>
-                      <span className="text-blue-800 font-bold uppercase tracking-wider block text-[10px]">Prescriptive Action:</span>
-                      <span>{a.recommendedAction}</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-blue-600 shrink-0" />
+                  <div className="p-3 bg-blue-50/70 rounded-lg border border-blue-200 text-[11px] text-blue-900 font-medium">
+                    <span className="text-blue-800 font-semibold block text-xs">Prescriptive Action:</span>
+                    <span>{a.recommendedAction}</span>
                   </div>
                 </div>
               ))}

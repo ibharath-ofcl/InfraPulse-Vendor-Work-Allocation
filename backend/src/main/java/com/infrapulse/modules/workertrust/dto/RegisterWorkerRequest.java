@@ -32,6 +32,32 @@ public record RegisterWorkerRequest(
 
     VerificationMethod verificationMethod,
 
-    String verificationReference
-) {}
+    String verificationReference,
 
+    String addressSummary,
+
+    Integer experienceYears,
+
+    String qualifications,
+
+    String safetyTrainingDetails
+) {
+    public RegisterWorkerRequest(
+        String fullName,
+        String mobileNumber,
+        String email,
+        LocalDate dateOfBirth,
+        String jobRole,
+        String skillsExperience,
+        String emergencyContactName,
+        String emergencyContactPhone,
+        String vendorId,
+        Boolean consentGranted,
+        VerificationMethod verificationMethod,
+        String verificationReference
+    ) {
+        this(fullName, mobileNumber, email, dateOfBirth, jobRole, skillsExperience,
+            emergencyContactName, emergencyContactPhone, vendorId, consentGranted,
+            verificationMethod, verificationReference, null, null, null, null);
+    }
+}

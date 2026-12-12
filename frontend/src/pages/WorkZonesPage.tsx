@@ -27,17 +27,33 @@ import { WorkAssignmentItem } from '../types/workAssignment';
 import { useAuth } from '../auth/useAuth';
 import { FALLBACK_WORK_ZONES } from '../data/fallbackWorkZones';
 import { FALLBACK_PROJECTS } from '../data/fallbackProjects';
+import { CustomSelect } from '../components/common/CustomSelect';
+import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
+
+interface CachedWorkZonesMaster {
+  zones: WorkZoneItem[];
+  assignments: WorkAssignmentItem[];
+  projects: ProjectResponse[];
+}
 
 export const WorkZonesPage: React.FC = () => {
   const { user, hasPermission } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialProjectId = searchParams.get('projectId') || searchParams.get('project') || 'ALL';
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const initialMaster = getRouteCache<CachedWorkZonesMaster>(cacheScope, 'work-zones:master');
   
   // Master Data State
-  const [allZones, setAllZones] = useState<WorkZoneItem[]>(FALLBACK_WORK_ZONES);
-  const [allAssignments, setAllAssignments] = useState<WorkAssignmentItem[]>([]);
-  const [allProjects, setAllProjects] = useState<ProjectResponse[]>(FALLBACK_PROJECTS);
-  const [loading, setLoading] = useState(true);
+  const [allZones, setAllZones] = useState<WorkZoneItem[]>(
+    initialMaster?.zones?.length ? initialMaster.zones : FALLBACK_WORK_ZONES
+  );
+  const [allAssignments, setAllAssignments] = useState<WorkAssignmentItem[]>(
+    initialMaster?.assignments ?? []
+  );
+  const [allProjects, setAllProjects] = useState<ProjectResponse[]>(
+    initialMaster?.projects?.length ? initialMaster.projects : FALLBACK_PROJECTS
+  );
+  const [loading, setLoading] = useState(!initialMaster);
   const [error, setError] = useState<string | null>(null);
 
   // Search & Filter State
@@ -45,7 +61,9 @@ export const WorkZonesPage: React.FC = () => {
   const [pinFilter, setPinFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<ZoneStatus | 'ALL'>('ALL');
   const [projectFilter, setProjectFilter] = useState<string>(initialProjectId);
-  const [selectedZone, setSelectedZone] = useState<WorkZoneItem | null>(null);
+  const [selectedZone, setSelectedZone] = useState<WorkZoneItem | null>(
+    initialMaster?.zones?.[0] ?? null
+  );
 
   // Creation modal state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -70,8 +88,9 @@ export const WorkZonesPage: React.FC = () => {
 
   // Load master dataset from backend (Decoupled from search/selection to prevent tile unmounts)
   const fetchMasterData = useCallback(async () => {
+    const hasCached = Boolean(getRouteCache<CachedWorkZonesMaster>(cacheScope, 'work-zones:master'));
     try {
-      setLoading(true);
+      if (!hasCached) setLoading(true);
       setError(null);
 
       const [zonesRes, assignmentsRes, projectsRes] = await Promise.all([
@@ -88,10 +107,16 @@ export const WorkZonesPage: React.FC = () => {
         projectsRes && projectsRes.content && projectsRes.content.length > 0
           ? projectsRes.content
           : FALLBACK_PROJECTS;
+      const loadedAssignments = assignmentsRes.content || [];
 
       setAllZones(loadedZones);
-      setAllAssignments(assignmentsRes.content || []);
+      setAllAssignments(loadedAssignments);
       setAllProjects(loadedProjects);
+      setRouteCache<CachedWorkZonesMaster>(cacheScope, 'work-zones:master', {
+        zones: loadedZones,
+        assignments: loadedAssignments,
+        projects: loadedProjects,
+      });
 
       // Retain or initialize selected zone
       if (loadedZones.length > 0) {
@@ -113,7 +138,7 @@ export const WorkZonesPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [cacheScope]);
 
   useEffect(() => {
     fetchMasterData();
@@ -379,9 +404,9 @@ export const WorkZonesPage: React.FC = () => {
     <PageContainer>
       <PageHeader
         title="Geographical Work Zones"
-        subtitle="PIN-code mapped spatial sectors coordinating infrastructure work packages, real GIS boundaries, and contractor allocation."
+        subtitle="PIN-code mapped spatial sectors coordinating infrastructure work packages, GIS boundaries, and contractor allocation."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200">
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-md border border-blue-200">
             {isFiltered
               ? `Showing ${filteredZones.length} of ${allZones.length} Registered Zones`
               : `${allZones.length} Registered Zones`}
@@ -430,7 +455,7 @@ export const WorkZonesPage: React.FC = () => {
 
           {/* Project Filter */}
           <div className="sm:col-span-3">
-            <select
+            <CustomSelect
               value={projectFilter}
               onChange={(e) => {
                 setProjectFilter(e.target.value);
@@ -446,15 +471,15 @@ export const WorkZonesPage: React.FC = () => {
               <option value="ALL">All Projects ({allProjects.length})</option>
               {allProjects.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.projectCode ? `${p.projectCode} • ` : ''}{p.projectName}
+                  {p.projectCode ? `${p.projectCode} — ` : ''}{p.projectName}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           {/* Status Filter */}
           <div className="sm:col-span-2">
-            <select
+            <CustomSelect
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as ZoneStatus | 'ALL')}
               className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
@@ -464,7 +489,7 @@ export const WorkZonesPage: React.FC = () => {
               <option value="ACTIVE">ACTIVE</option>
               <option value="COMPLETED">COMPLETED</option>
               <option value="INACTIVE">INACTIVE</option>
-            </select>
+            </CustomSelect>
           </div>
 
           {/* Action Buttons: Reset Filters & Refresh */}
@@ -550,8 +575,7 @@ export const WorkZonesPage: React.FC = () => {
                   <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span> Blocked
                 </span>
               </div>
-              <div className="flex items-center gap-1 text-[10px] text-blue-700 font-mono font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
+              <div className="px-2.5 py-0.5 rounded text-xs text-blue-700 font-semibold bg-blue-50 border border-blue-200">
                 OpenStreetMap
               </div>
             </div>
@@ -650,7 +674,7 @@ export const WorkZonesPage: React.FC = () => {
         <div className="lg:col-span-5 space-y-3">
           <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card">
             <div className="flex items-center justify-between pb-3 border-b border-surface-border">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-blue-600" />
                 Zone Inventory ({filteredZones.length})
               </span>
@@ -720,8 +744,7 @@ export const WorkZonesPage: React.FC = () => {
                     <div className="text-[11px] text-slate-500 space-y-2 mt-2">
                       <div className="flex items-center justify-between">
                         <span>
-                          PIN: <strong className="text-slate-800 font-mono">{zone.pincode}</strong>{' '}
-                          • {zone.locality}
+                          PIN <strong className="text-slate-800 font-mono">{zone.pincode}</strong> — {zone.locality}
                         </span>
                         <span className="text-blue-700 font-semibold bg-blue-50/80 px-2 py-0.5 rounded text-[10px] border border-blue-100 shrink-0">
                           {zone.activeAssignmentsCount || 0} tasks
@@ -780,7 +803,7 @@ export const WorkZonesPage: React.FC = () => {
             {allProjects.length === 0 ? (
               <div className="text-xs text-slate-400 py-2">Loading active projects...</div>
             ) : (
-              <select
+              <CustomSelect
                 value={createForm.projectId}
                 onChange={(e) => setCreateForm({ ...createForm, projectId: e.target.value })}
                 required
@@ -792,7 +815,7 @@ export const WorkZonesPage: React.FC = () => {
                     {p.projectName} ({p.projectCode})
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             )}
           </div>
 

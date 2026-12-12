@@ -28,7 +28,7 @@ export const VendorWorkloadTable: React.FC<VendorWorkloadTableProps> = ({ vendor
         <div>
           <h3 className="font-bold text-sm text-ink-primary flex items-center gap-2">
             <HardHat className="w-4 h-4 text-amber-600" />
-            Vendor Capacity & Real-Time Operational Workload
+            Vendor Capacity &amp; Operational Workload
           </h3>
           <p className="text-xs text-ink-secondary">
             Factual operational metrics derived from persisted work assignments
@@ -39,10 +39,10 @@ export const VendorWorkloadTable: React.FC<VendorWorkloadTableProps> = ({ vendor
         </span>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto overflow-y-auto max-h-[380px] custom-scrollbar">
         <table className="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr className="bg-slate-50 text-ink-secondary border-b border-slate-200">
+          <thead className="sticky top-0 z-10 bg-slate-50">
+            <tr className="text-ink-secondary border-b border-slate-200">
               <th className="py-2.5 px-3 font-semibold">Vendor Code</th>
               <th className="py-2.5 px-3 font-semibold">Contractor / Company Name</th>
               <th className="py-2.5 px-3 font-semibold">Service Categories</th>

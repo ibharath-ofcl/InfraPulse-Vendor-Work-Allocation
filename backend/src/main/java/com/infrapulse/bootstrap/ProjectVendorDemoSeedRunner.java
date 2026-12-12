@@ -44,6 +44,7 @@ public class ProjectVendorDemoSeedRunner implements ApplicationRunner {
     private final UserRepository userRepository;
     private final com.infrapulse.modules.workzone.repository.WorkZoneRepository workZoneRepository;
     private final com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository workAssignmentRepository;
+    private final com.infrapulse.modules.workdependency.repository.WorkTypeDependencyRepository dependencyRepository;
 
     @Value("${app.seed-demo-data:true}")
     private boolean seedDemoData;
@@ -55,7 +56,8 @@ public class ProjectVendorDemoSeedRunner implements ApplicationRunner {
         ProjectManagerAssignmentRepository pmAssignmentRepository,
         UserRepository userRepository,
         com.infrapulse.modules.workzone.repository.WorkZoneRepository workZoneRepository,
-        com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository workAssignmentRepository
+        com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository workAssignmentRepository,
+        com.infrapulse.modules.workdependency.repository.WorkTypeDependencyRepository dependencyRepository
     ) {
         this.projectRepository = projectRepository;
         this.vendorRepository = vendorRepository;
@@ -64,6 +66,7 @@ public class ProjectVendorDemoSeedRunner implements ApplicationRunner {
         this.userRepository = userRepository;
         this.workZoneRepository = workZoneRepository;
         this.workAssignmentRepository = workAssignmentRepository;
+        this.dependencyRepository = dependencyRepository;
     }
 
     @Override
@@ -82,6 +85,10 @@ public class ProjectVendorDemoSeedRunner implements ApplicationRunner {
 
         if (workZoneRepository.count() == 0) {
             seedDemoWorkZonesAndAssignments();
+        }
+
+        if (dependencyRepository.count() <= 4) {
+            seedDemoWorkTypeDependencies();
         }
     }
 
@@ -353,6 +360,9 @@ public class ProjectVendorDemoSeedRunner implements ApplicationRunner {
         if (pm != null) pmAssignmentRepository.save(new ProjectManagerAssignment(savedP7, pm, admin));
         if (v3Opt.isPresent()) {
             projectVendorRepository.save(new ProjectVendor(savedP7, v3Opt.get(), admin, "High-density asphalt paving and deep stormwater line laying."));
+        }
+        if (v1Opt.isPresent()) {
+            projectVendorRepository.save(new ProjectVendor(savedP7, v1Opt.get(), admin, "Coastal utility drainage trenching contractor."));
         }
 
         // 8. Kolkata Port Feeder Road & Utility Ducting Grid (Kolkata West)
@@ -947,6 +957,69 @@ public class ProjectVendorDemoSeedRunner implements ApplicationRunner {
                             admin
                         ));
                     });
+
+                    workZoneRepository.findByZoneCode("WZ-110001-002").ifPresent(z -> {
+                        workAssignmentRepository.save(new com.infrapulse.modules.workassignment.entity.WorkAssignment(
+                            UUID.randomUUID().toString(),
+                            "INF-WA-2026-006002",
+                            p,
+                            z,
+                            v1,
+                            com.infrapulse.modules.workassignment.enums.WorkType.BACKFILLING,
+                            "Vault Chamber Perimeter Backfilling - Barakhamba Road",
+                            "Controlled granular compaction around modular concrete vault chambers.",
+                            LocalDate.of(2026, 12, 10),
+                            LocalDate.of(2026, 12, 28),
+                            com.infrapulse.modules.workassignment.enums.AssignmentPriority.MEDIUM,
+                            com.infrapulse.modules.workassignment.enums.AssignmentStatus.ASSIGNED,
+                            "Await multi-operator conduit clearance signoff before compacting upper lifts.",
+                            admin
+                        ));
+                    });
+                }
+            });
+
+            // PRJ-MUM-707 assignments (Vendor 1 & Vendor 3)
+            projectRepository.findByProjectCode("PRJ-MUM-707").ifPresent(p -> {
+                if (v3 != null) {
+                    workZoneRepository.findByZoneCode("WZ-400001-001").ifPresent(z -> {
+                        workAssignmentRepository.save(new com.infrapulse.modules.workassignment.entity.WorkAssignment(
+                            UUID.randomUUID().toString(),
+                            "INF-WA-2026-007001",
+                            p,
+                            z,
+                            v3,
+                            com.infrapulse.modules.workassignment.enums.WorkType.ROAD_RESURFACING,
+                            "Coastal Mastic Asphalt Resurfacing - Marine Drive South",
+                            "Heavy corridor mastic asphalt resurfacing and promenade curb realignment.",
+                            LocalDate.of(2027, 1, 12),
+                            LocalDate.of(2027, 2, 10),
+                            com.infrapulse.modules.workassignment.enums.AssignmentPriority.HIGH,
+                            com.infrapulse.modules.workassignment.enums.AssignmentStatus.ASSIGNED,
+                            "Schedule milling and tack-coat application during off-peak coastal corridor hours.",
+                            admin
+                        ));
+                    });
+                }
+                if (v1 != null) {
+                    workZoneRepository.findByZoneCode("WZ-400001-002").ifPresent(z -> {
+                        workAssignmentRepository.save(new com.infrapulse.modules.workassignment.entity.WorkAssignment(
+                            UUID.randomUUID().toString(),
+                            "INF-WA-2026-007002",
+                            p,
+                            z,
+                            v1,
+                            com.infrapulse.modules.workassignment.enums.WorkType.TRENCHING,
+                            "Stormwater Outfall Trenching - Nariman Point",
+                            "Reinforced stormwater outfall channel excavation and tidal flap valve bedding.",
+                            LocalDate.of(2027, 1, 15),
+                            LocalDate.of(2027, 2, 14),
+                            com.infrapulse.modules.workassignment.enums.AssignmentPriority.CRITICAL,
+                            com.infrapulse.modules.workassignment.enums.AssignmentStatus.ACCEPTED,
+                            "Maintain high-tide dewatering pumps and coastal safety barriers continuously.",
+                            admin
+                        ));
+                    });
                 }
             });
 
@@ -995,5 +1068,279 @@ public class ProjectVendorDemoSeedRunner implements ApplicationRunner {
         }
 
         log.info("Provisioned initial demonstration spatial work zones and assignments.");
+    }
+
+    private void seedDemoWorkTypeDependencies() {
+        // Global Baseline Pipeline (matches V5__work_type_dependencies_and_releases.sql when Flyway is disabled)
+        saveGlobalRuleIfMissing(
+            "dep-rule-001",
+            com.infrapulse.modules.workassignment.enums.WorkType.TRENCHING,
+            com.infrapulse.modules.workassignment.enums.WorkType.UNDERGROUND_CABLE_INSTALLATION,
+            true,
+            1,
+            "Excavation and trench preparation must be completed and released before laying underground cables."
+        );
+        saveGlobalRuleIfMissing(
+            "dep-rule-002",
+            com.infrapulse.modules.workassignment.enums.WorkType.UNDERGROUND_CABLE_INSTALLATION,
+            com.infrapulse.modules.workassignment.enums.WorkType.BACKFILLING,
+            true,
+            2,
+            "Underground cable installation must be completed and released before trench backfilling and compaction."
+        );
+        saveGlobalRuleIfMissing(
+            "dep-rule-003",
+            com.infrapulse.modules.workassignment.enums.WorkType.BACKFILLING,
+            com.infrapulse.modules.workassignment.enums.WorkType.ROAD_RESURFACING,
+            true,
+            3,
+            "Trench backfilling and sub-base restoration must be completed and released before road asphalt resurfacing."
+        );
+        saveGlobalRuleIfMissing(
+            "dep-rule-004",
+            com.infrapulse.modules.workassignment.enums.WorkType.ROAD_RESURFACING,
+            com.infrapulse.modules.workassignment.enums.WorkType.FINAL_INSPECTION,
+            true,
+            4,
+            "Road surface asphalt restoration must be completed and released before final quality inspection signoff."
+        );
+
+        // Project-specific precedence rules tailored to the 8 seeded infrastructure projects
+        saveProjectRuleIfMissing(
+            "dep-che-101-1",
+            "PRJ-CHE-101",
+            com.infrapulse.modules.workassignment.enums.WorkType.TRENCHING,
+            com.infrapulse.modules.workassignment.enums.WorkType.UNDERGROUND_CABLE_INSTALLATION,
+            true,
+            true,
+            1,
+            "Chennai North optical fiber duct trenching (Anna Nagar & George Town) must pass depth and barricade release before HDPE fiber pulling."
+        );
+        saveProjectRuleIfMissing(
+            "dep-che-101-2",
+            "PRJ-CHE-101",
+            com.infrapulse.modules.workassignment.enums.WorkType.BACKFILLING,
+            com.infrapulse.modules.workassignment.enums.WorkType.ROAD_RESURFACING,
+            true,
+            true,
+            2,
+            "Anna Nagar East & Heritage Corridor trench backfilling requires 95% Proctor compaction release before mastic asphalt resurfacing."
+        );
+
+        saveProjectRuleIfMissing(
+            "dep-blr-202-1",
+            "PRJ-BLR-202",
+            com.infrapulse.modules.workassignment.enums.WorkType.TRENCHING,
+            com.infrapulse.modules.workassignment.enums.WorkType.UNDERGROUND_CABLE_INSTALLATION,
+            true,
+            true,
+            1,
+            "MG Road Metro Corridor utility trenching requires overnight clearance prior to power and HDPE conduit stringing."
+        );
+        saveProjectRuleIfMissing(
+            "dep-blr-202-2",
+            "PRJ-BLR-202",
+            com.infrapulse.modules.workassignment.enums.WorkType.UNDERGROUND_CABLE_INSTALLATION,
+            com.infrapulse.modules.workassignment.enums.WorkType.BACKFILLING,
+            true,
+            true,
+            2,
+            "Brigade Junction & MG Road multi-service conduits must pass isolation testing before CLSM sub-surface encasement."
+        );
+
+        saveProjectRuleIfMissing(
+            "dep-blr-101-1",
+            "PRJ-BLR-101",
+            com.infrapulse.modules.workassignment.enums.WorkType.TRENCHING,
+            com.infrapulse.modules.workassignment.enums.WorkType.UNDERGROUND_CABLE_INSTALLATION,
+            true,
+            true,
+            1,
+            "Indiranagar 100ft Road micro-trenching and slurry extraction release required before compressed-air fiber blowing."
+        );
+        saveProjectRuleIfMissing(
+            "dep-blr-101-2",
+            "PRJ-BLR-101",
+            com.infrapulse.modules.workassignment.enums.WorkType.ROAD_RESURFACING,
+            com.infrapulse.modules.workassignment.enums.WorkType.FINAL_INSPECTION,
+            true,
+            true,
+            2,
+            "CMH Road vault reinstatement and carriageway restoration must be signed off prior to OTDR final handover audit."
+        );
+
+        saveProjectRuleIfMissing(
+            "dep-hyd-404-1",
+            "PRJ-HYD-404",
+            com.infrapulse.modules.workassignment.enums.WorkType.TRENCHING,
+            com.infrapulse.modules.workassignment.enums.WorkType.UNDERGROUND_CABLE_INSTALLATION,
+            true,
+            true,
+            1,
+            "HITEC City Cyber Towers 1.2m sidewalk trenching must be cleared before 5G micro-cell conduit routing to Madhapur Metro."
+        );
+        saveProjectRuleIfMissing(
+            "dep-hyd-404-2",
+            "PRJ-HYD-404",
+            com.infrapulse.modules.workassignment.enums.WorkType.BACKFILLING,
+            com.infrapulse.modules.workassignment.enums.WorkType.FINAL_INSPECTION,
+            true,
+            true,
+            2,
+            "Cyberabad telecom spine granular backfill compaction certificate required prior to final network inspection."
+        );
+
+        saveProjectRuleIfMissing(
+            "dep-pun-505-1",
+            "PRJ-PUN-505",
+            com.infrapulse.modules.workassignment.enums.WorkType.TRENCHING,
+            com.infrapulse.modules.workassignment.enums.WorkType.UNDERGROUND_CABLE_INSTALLATION,
+            true,
+            true,
+            1,
+            "33kV high-tension thermal-sand trench bed along Viman Nagar & Kharadi requires safety release prior to armored cable laying."
+        );
+        saveProjectRuleIfMissing(
+            "dep-pun-505-2",
+            "PRJ-PUN-505",
+            com.infrapulse.modules.workassignment.enums.WorkType.UNDERGROUND_CABLE_INSTALLATION,
+            com.infrapulse.modules.workassignment.enums.WorkType.BACKFILLING,
+            true,
+            true,
+            2,
+            "High-voltage shielding slabs and fault markers must pass inspection before protective trench backfilling."
+        );
+        saveProjectRuleIfMissing(
+            "dep-pun-505-3",
+            "PRJ-PUN-505",
+            com.infrapulse.modules.workassignment.enums.WorkType.ROAD_RESURFACING,
+            com.infrapulse.modules.workassignment.enums.WorkType.FINAL_INSPECTION,
+            true,
+            true,
+            3,
+            "Viman Nagar & Kharadi IT Park hot-mix asphalt restoration must be released prior to substation corridor handover audit."
+        );
+
+        saveProjectRuleIfMissing(
+            "dep-del-606-1",
+            "PRJ-DEL-606",
+            com.infrapulse.modules.workassignment.enums.WorkType.TRENCHING,
+            com.infrapulse.modules.workassignment.enums.WorkType.BACKFILLING,
+            true,
+            true,
+            1,
+            "Connaught Place Radial 1 deep shored excavation and modular vault placement must be released prior to perimeter backfilling."
+        );
+        saveProjectRuleIfMissing(
+            "dep-del-606-2",
+            "PRJ-DEL-606",
+            com.infrapulse.modules.workassignment.enums.WorkType.BACKFILLING,
+            com.infrapulse.modules.workassignment.enums.WorkType.ROAD_RESURFACING,
+            true,
+            false,
+            2,
+            "Connaught Place surface restoration gate temporarily paused while shared multi-operator conduit chambers await statutory clearance."
+        );
+
+        saveProjectRuleIfMissing(
+            "dep-mum-707-1",
+            "PRJ-MUM-707",
+            com.infrapulse.modules.workassignment.enums.WorkType.BACKFILLING,
+            com.infrapulse.modules.workassignment.enums.WorkType.ROAD_RESURFACING,
+            true,
+            true,
+            1,
+            "Mumbai South storm runoff drainage bedding and sub-base backfilling must be released before heavy coastal mastic asphalt paving."
+        );
+        saveProjectRuleIfMissing(
+            "dep-mum-707-2",
+            "PRJ-MUM-707",
+            com.infrapulse.modules.workassignment.enums.WorkType.ROAD_RESURFACING,
+            com.infrapulse.modules.workassignment.enums.WorkType.FINAL_INSPECTION,
+            true,
+            true,
+            2,
+            "Coastal arterial wear-course leveling and curb alignment clearance required before BMC final quality inspection."
+        );
+
+        saveProjectRuleIfMissing(
+            "dep-kol-808-1",
+            "PRJ-KOL-808",
+            com.infrapulse.modules.workassignment.enums.WorkType.BACKFILLING,
+            com.infrapulse.modules.workassignment.enums.WorkType.ROAD_RESURFACING,
+            true,
+            true,
+            1,
+            "Garden Reach & Kidderpore sub-grade stabilization and drainage bedding released prior to dense bituminous macadam paving."
+        );
+        saveProjectRuleIfMissing(
+            "dep-kol-808-2",
+            "PRJ-KOL-808",
+            com.infrapulse.modules.workassignment.enums.WorkType.ROAD_RESURFACING,
+            com.infrapulse.modules.workassignment.enums.WorkType.FINAL_INSPECTION,
+            true,
+            true,
+            2,
+            "Port feeder core sample density and surface smoothness released prior to formal municipal handover inspection."
+        );
+
+        log.info("Provisioned global baseline and project-specific Stage 06 work dependency rules.");
+    }
+
+    private void saveGlobalRuleIfMissing(
+        String id,
+        com.infrapulse.modules.workassignment.enums.WorkType predecessor,
+        com.infrapulse.modules.workassignment.enums.WorkType successor,
+        boolean releaseRequired,
+        int priority,
+        String description
+    ) {
+        if (dependencyRepository.findById(id).isPresent()) {
+            return;
+        }
+        dependencyRepository.save(new com.infrapulse.modules.workdependency.entity.WorkTypeDependency(
+            id,
+            null,
+            predecessor,
+            successor,
+            com.infrapulse.modules.workassignment.enums.AssignmentStatus.COMPLETED,
+            releaseRequired,
+            true,
+            priority,
+            description
+        ));
+    }
+
+    private void saveProjectRuleIfMissing(
+        String id,
+        String projectCode,
+        com.infrapulse.modules.workassignment.enums.WorkType predecessor,
+        com.infrapulse.modules.workassignment.enums.WorkType successor,
+        boolean releaseRequired,
+        boolean isActive,
+        int priority,
+        String description
+    ) {
+        projectRepository.findByProjectCode(projectCode).ifPresent(project -> {
+            if (dependencyRepository.findById(id).isPresent()) {
+                return;
+            }
+            if (dependencyRepository.existsBySuccessorWorkTypeAndPredecessorWorkTypeAndProjectId(
+                successor, predecessor, project.getId()
+            )) {
+                return;
+            }
+            dependencyRepository.save(new com.infrapulse.modules.workdependency.entity.WorkTypeDependency(
+                id,
+                project,
+                predecessor,
+                successor,
+                com.infrapulse.modules.workassignment.enums.AssignmentStatus.COMPLETED,
+                releaseRequired,
+                isActive,
+                priority,
+                description
+            ));
+        });
     }
 }

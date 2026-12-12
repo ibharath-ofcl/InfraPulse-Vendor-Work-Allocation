@@ -12,8 +12,7 @@ import {
   AlertCircle, 
   ChevronLeft,
   CheckCircle2,
-  Clock,
-  Sparkles
+  Clock
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
@@ -38,6 +37,15 @@ import {
   getAllMergedProjects 
 } from '../data/fallbackProjects';
 import { recordAuditEvent } from '../data/mockAuditEvents';
+import { CustomSelect } from '../components/common/CustomSelect';
+import { scrollWorkspaceToTop } from '../components/common/MotionPrimitives';
+import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
+
+interface CachedProjectsPage {
+  content: ProjectResponse[];
+  totalElements: number;
+  totalPages: number;
+}
 
 // Helper to extract day name and formatted display date from YYYY-MM-DD
 function getDayDetails(dateStr: string) {
@@ -68,17 +76,19 @@ function getDurationDays(startStr: string, endStr: string): number | null {
 export const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const initialCached = getRouteCache<CachedProjectsPage>(cacheScope, 'projects:ALL:ALL::0');
 
-  const [projects, setProjects] = useState<ProjectResponse[]>([]);
-  const [totalElements, setTotalElements] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
+  const [projects, setProjects] = useState<ProjectResponse[]>(initialCached?.content ?? []);
+  const [totalElements, setTotalElements] = useState(initialCached?.totalElements ?? 0);
+  const [totalPages, setTotalPages] = useState(initialCached?.totalPages ?? 0);
   const [page, setPage] = useState(0);
   const pageSize = 8;
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialCached);
   const [error, setError] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<{ code: string; message: string } | null>(null);
 
@@ -128,8 +138,10 @@ export const ProjectsPage: React.FC = () => {
   }, [search, statusFilter, typeFilter, page, pageSize]);
 
   const fetchProjects = useCallback(async () => {
+    const cacheKey = `projects:${statusFilter}:${typeFilter}:${search.trim()}:${page}`;
+    const hasCached = Boolean(getRouteCache<CachedProjectsPage>(cacheScope, cacheKey));
     try {
-      setLoading(true);
+      if (!hasCached) setLoading(true);
       setError(null);
       let list: ProjectResponse[] = [];
 
@@ -149,9 +161,15 @@ export const ProjectsPage: React.FC = () => {
           const serverCodes = new Set(list.map(p => p.projectCode));
           const unsynced = stored.filter(s => !serverIds.has(s.id) && !serverCodes.has(s.projectCode));
           const merged = [...unsynced, ...list];
+          const computedPages = Math.max(1, Math.ceil(merged.length / pageSize));
           setProjects(merged);
           setTotalElements(merged.length);
-          setTotalPages(Math.max(1, Math.ceil(merged.length / pageSize)));
+          setTotalPages(computedPages);
+          setRouteCache<CachedProjectsPage>(cacheScope, cacheKey, {
+            content: merged,
+            totalElements: merged.length,
+            totalPages: computedPages,
+          });
           return;
         }
       } catch (err: unknown) {
@@ -162,7 +180,7 @@ export const ProjectsPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter, typeFilter, page, pageSize, applyFallbackFilter]);
+  }, [search, statusFilter, typeFilter, page, pageSize, applyFallbackFilter, cacheScope]);
 
   useEffect(() => {
     fetchProjects();
@@ -338,7 +356,7 @@ export const ProjectsPage: React.FC = () => {
       await fetchProjects();
 
       // Scroll to top to see newly created card
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollWorkspaceToTop('smooth');
 
       setTimeout(() => setSuccessToast(null), 8000);
     } catch (err: unknown) {
@@ -363,8 +381,7 @@ export const ProjectsPage: React.FC = () => {
         title="Infrastructure Projects"
         subtitle="Master registry of municipal infrastructure development contracts, geographic corridors, and multi-vendor initiatives."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-md border border-blue-200">
             {totalElements} Initiatives Registered
           </span>
         }
@@ -409,7 +426,7 @@ export const ProjectsPage: React.FC = () => {
         />
 
         <div className="flex flex-col sm:flex-row items-center gap-3">
-          <select
+          <CustomSelect
             value={typeFilter}
             onChange={(e) => { setTypeFilter(e.target.value); setPage(0); }}
             className="w-full sm:w-44 px-3 py-1.5 text-xs bg-white border border-surface-border rounded-lg text-ink-primary"
@@ -421,7 +438,7 @@ export const ProjectsPage: React.FC = () => {
             <option value="UTILITY">UTILITY</option>
             <option value="ELECTRICAL">ELECTRICAL</option>
             <option value="OTHER">OTHER</option>
-          </select>
+          </CustomSelect>
 
           <SearchInput
             value={search}
@@ -513,12 +530,18 @@ export const ProjectsPage: React.FC = () => {
                     </div>
                     <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-blue-600 transition-all duration-500"
-                        style={{ width: `${project.progressPercentage}%` }}
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          project.progressPercentage >= 100 ? 'bg-emerald-500' : 'bg-blue-600'
+                        }`}
+                        style={{ width: `${Math.min(100, Math.max(0, project.progressPercentage))}%` }}
                       />
                     </div>
-                    <p className="text-[10px] text-ink-muted italic">
-                      Physical package execution tracks in Stage 5.
+                    <p className="text-[11px] text-ink-muted">
+                      {project.progressPercentage >= 100
+                        ? 'All infrastructure work packages completed.'
+                        : project.progressPercentage > 0
+                          ? 'Calculated from active work package execution.'
+                          : 'Awaiting physical work package execution.'}
                     </p>
                   </div>
                 </div>
@@ -535,8 +558,8 @@ export const ProjectsPage: React.FC = () => {
                       <span>₹{Number(project.budget).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
                     </span>
                   </div>
-                  <span className="text-blue-600 font-semibold group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 text-xs">
-                    Inspect Corridor <ChevronRight className="w-3.5 h-3.5" />
+                  <span className="text-blue-600 font-semibold text-xs">
+                    Inspect Corridor
                   </span>
                 </div>
               </div>
@@ -580,7 +603,7 @@ export const ProjectsPage: React.FC = () => {
         isOpen={newProjectModal}
         onClose={() => setNewProjectModal(false)}
         title="Register New Infrastructure Project"
-        subtitle="Provision an enterprise infrastructure corridor with real database persistence."
+        subtitle="Provision an infrastructure corridor with database persistence."
       >
         <form onSubmit={handleCreateSubmit} className="space-y-3.5 text-xs max-h-[75vh] overflow-y-auto pr-1">
           <div>
@@ -609,7 +632,7 @@ export const ProjectsPage: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-ink-primary mb-1">Project Category *</label>
-              <select
+              <CustomSelect
                 value={createForm.projectType}
                 onChange={(e) => setCreateForm({ ...createForm, projectType: e.target.value as ProjectType })}
                 className="w-full px-3 py-2 border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 cursor-pointer"
@@ -620,7 +643,7 @@ export const ProjectsPage: React.FC = () => {
                 <option value="UTILITY">UTILITY</option>
                 <option value="ELECTRICAL">ELECTRICAL</option>
                 <option value="OTHER">OTHER</option>
-              </select>
+              </CustomSelect>
             </div>
             <div>
               <label className="block font-semibold text-ink-primary mb-1">Client Authority *</label>
@@ -765,8 +788,8 @@ export const ProjectsPage: React.FC = () => {
               </div>
 
               {modalDuration !== null && (
-                <div className="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-semibold flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                <div className="px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-semibold flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-blue-600" />
                   <span><strong>{modalDuration} Calendar Days</strong></span>
                 </div>
               )}
@@ -775,7 +798,7 @@ export const ProjectsPage: React.FC = () => {
 
           <div>
             <label className="block font-semibold text-ink-primary mb-1">Designate Project Manager (Optional)</label>
-            <select
+            <CustomSelect
               value={createForm.projectManagerId}
               onChange={(e) => setCreateForm({ ...createForm, projectManagerId: e.target.value })}
               className="w-full px-3 py-2 border border-surface-border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 cursor-pointer"
@@ -786,7 +809,7 @@ export const ProjectsPage: React.FC = () => {
                   {pm.fullName} ({pm.email})
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">

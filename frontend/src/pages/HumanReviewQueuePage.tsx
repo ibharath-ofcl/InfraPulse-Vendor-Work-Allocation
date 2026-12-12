@@ -18,6 +18,7 @@ import { humanReviewService } from '../services/humanReviewService';
 import { HumanReviewSummaryDto, ReviewStatus, ReviewPriority } from '../types/humanReview';
 import { useAuth } from '../auth/useAuth';
 import { PageContainer } from '../components/layout/PageContainer';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 const FALLBACK_REVIEWS: HumanReviewSummaryDto[] = [
   {
@@ -328,12 +329,12 @@ export const HumanReviewQueuePage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200/90">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-[#2563EB]/15 border border-[#2563EB]/30 rounded-xl text-[#1D4ED8] shadow-xs">
+          <div className="p-2.5 bg-[#2563EB]/15 border border-[#2563EB]/30 rounded-lg text-[#1D4ED8] shadow-xs">
             <ClipboardCheck className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Quality Inspection & Human Review
+            <h1 className="text-2xl font-bold text-slate-900">
+              Quality Inspection &amp; Human Review
             </h1>
             <p className="text-sm text-slate-600 mt-0.5">
               Authoritative human engineering decisions, onsite physical measurement verification, and corrective rework governance.
@@ -504,7 +505,7 @@ export const HumanReviewQueuePage: React.FC = () => {
 
           <div className="flex items-center gap-1.5">
             <Filter className="w-3.5 h-3.5 text-slate-500" />
-            <select
+            <CustomSelect
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
               aria-label="Filter by priority"
@@ -515,7 +516,7 @@ export const HumanReviewQueuePage: React.FC = () => {
               <option value="HIGH">High</option>
               <option value="MEDIUM">Medium</option>
               <option value="LOW">Low</option>
-            </select>
+            </CustomSelect>
           </div>
         </div>
       </div>

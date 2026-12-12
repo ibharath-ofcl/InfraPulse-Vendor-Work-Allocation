@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { intelligenceService } from '../../../services/intelligenceService';
 import { ProjectRiskAlert, RiskAlertStatus } from '../../../types/intelligence';
+import { CustomSelect } from '../../../components/common/CustomSelect';
 
 interface RiskAlertDetailModalProps {
   isOpen: boolean;
@@ -154,11 +155,11 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
             {/* 6. Missing Data Notes */}
             {alert.missingDataNotes && (
               <div className="p-3 bg-slate-50 border border-surface-border rounded-xl">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-ink-secondary uppercase tracking-wider mb-1">
-                  <Info className="w-3 h-3 text-ink-muted" />
-                  6. Model Assumptions & Unmonitored Data Notes
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary mb-1">
+                  <Info className="w-3.5 h-3.5 text-ink-muted" />
+                  Model Assumptions &amp; Unmonitored Data Notes
                 </div>
-                <p className="text-[11px] text-ink-secondary italic">{alert.missingDataNotes}</p>
+                <p className="text-xs text-ink-secondary">{alert.missingDataNotes}</p>
               </div>
             )}
           </div>
@@ -172,7 +173,7 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-ink-primary mb-1">Alert Decision Status</label>
-                <select
+                <CustomSelect
                   value={targetStatus}
                   onChange={(e) => setTargetStatus(e.target.value as RiskAlertStatus)}
                   className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
@@ -180,7 +181,7 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
                   <option value="ACKNOWLEDGED">ACKNOWLEDGED (Under Monitoring)</option>
                   <option value="RESOLVED">RESOLVED (Mitigation Verified)</option>
                   <option value="DISMISSED">DISMISSED (Exception Granted)</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>

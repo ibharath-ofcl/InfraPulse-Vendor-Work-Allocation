@@ -46,6 +46,16 @@ export const aiServiceClient = axios.create({
   },
 });
 
+// Dedicated credential-free client for unauthenticated Public Vision endpoints
+export const publicApiClient = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 10000,
+  withCredentials: false,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
 // Request interceptor: attach bearer token
 backendClient.interceptors.request.use(
   (config) => {

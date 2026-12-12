@@ -1,5 +1,6 @@
 package com.infrapulse.modules.workertrust.dto;
 
+import com.infrapulse.modules.workertrust.enums.VerificationStatus;
 import com.infrapulse.modules.workertrust.enums.WorkerStatus;
 
 import java.time.Instant;
@@ -16,9 +17,14 @@ public record WorkerDetailResponse(
     LocalDate dateOfBirth,
     String jobRole,
     String skillsExperience,
+    String addressSummary,
+    Integer experienceYears,
+    String qualifications,
+    String safetyTrainingDetails,
     String emergencyContactName,
     String emergencyContactPhone,
     WorkerStatus currentStatus,
+    VerificationStatus identityVerificationStatus,
     String vendorId,
     String vendorName,
     String vendorCode,
@@ -28,9 +34,12 @@ public record WorkerDetailResponse(
     String activeWorkZoneName,
     boolean isCurrentlyOnSite,
     boolean isSuspended,
+    boolean archived,
+    List<WorkerConsentDto> consents,
     List<WorkerDocumentDto> documents,
     List<WorkerVerificationDto> verifications,
     List<WorkerCertificationDto> certifications,
+    List<WorkerApprovalDto> approvals,
     List<WorkerAssignmentDto> assignments,
     List<WorkerSiteAccessDto> recentSiteAccess,
     List<WorkerIncidentDto> incidents,
@@ -39,4 +48,3 @@ public record WorkerDetailResponse(
     Instant createdAt,
     Instant updatedAt
 ) {}
-

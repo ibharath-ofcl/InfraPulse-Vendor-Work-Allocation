@@ -18,7 +18,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const iconDimensions = {
     xs: 'w-6 h-6',
     sm: 'w-8 h-8',
-    md: 'w-10 h-10',
+    md: 'w-8 h-8 sm:w-10 sm:h-10',
     lg: 'w-12 h-12',
     xl: 'w-16 h-16',
   }[size];
@@ -26,7 +26,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const titleSizes = {
     xs: 'text-xs',
     sm: 'text-sm',
-    md: 'text-base',
+    md: 'text-sm sm:text-base',
     lg: 'text-xl',
     xl: 'text-2xl',
   }[size];
@@ -34,7 +34,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const isDark = theme === 'dark';
 
   return (
-    <div className={`inline-flex items-center gap-3 ${className}`}>
+    <div className={`inline-flex items-center gap-2 sm:gap-3 ${className}`}>
       {/* Infrastructure Vector Shield & Pulse Emblem */}
       <div className={`${iconDimensions} relative shrink-0 flex items-center justify-center`}>
         <svg
@@ -88,17 +88,17 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <div className="flex flex-col justify-center leading-tight">
           <div className="flex items-center gap-1.5">
             <span
-              className={`font-black tracking-tight ${titleSizes} ${
+              className={`font-extrabold ${titleSizes} ${
                 isDark ? 'text-white' : 'text-[#10243A]'
               }`}
             >
               InfraPulse
             </span>
             <span
-              className={`font-extrabold text-[10px] tracking-wider px-1.5 py-0.5 rounded-md font-mono border ${
+              className={`font-bold text-[11px] px-1.5 py-0.5 rounded border ${
                 isDark
-                  ? 'bg-gradient-to-r from-blue-500/20 to-emerald-500/20 text-blue-300 border-blue-500/30 shadow-[0_0_8px_rgba(20,184,166,0.25)]'
-                  : 'bg-blue-50 text-[#2563EB] border-blue-200/90 shadow-2xs'
+                  ? 'bg-blue-950 text-blue-300 border-blue-700'
+                  : 'bg-blue-50 text-[#2563EB] border-blue-200'
               }`}
             >
               AI
@@ -106,8 +106,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           </div>
           {showTagline && (
             <span
-              className={`text-[9.5px] font-semibold tracking-wider uppercase mt-0.5 ${
-                isDark ? 'text-slate-400' : 'text-slate-500'
+              className={`hidden sm:block text-[11px] font-medium mt-0.5 ${
+                isDark ? 'text-slate-300' : 'text-slate-700'
               }`}
             >
               Infrastructure Operations

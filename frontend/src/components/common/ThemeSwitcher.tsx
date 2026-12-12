@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sun, Moon, Monitor, Check } from 'lucide-react';
 import { useTheme, ThemePreference } from '../../context/ThemeContext';
+import { LiquidGlassControl } from './LiquidGlassControl';
 
 interface ThemeSwitcherProps {
   variant?: 'pill' | 'cards';
@@ -33,7 +34,7 @@ const MODES: Array<{
     label: 'System Preference',
     shortLabel: 'Auto',
     icon: Monitor,
-    description: 'Automatically adapts in real time to your operating system appearance.',
+    description: 'Synchronizes automatically with your operating system appearance.',
   },
 ];
 
@@ -45,7 +46,8 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
 
   if (variant === 'cards') {
     return (
-      <div className={`grid grid-cols-1 sm:grid-cols-3 gap-3.5 ${className}`} role="radiogroup" aria-label="Appearance Theme Preference">
+      <div className={`space-y-4 ${className}`}>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5" role="radiogroup" aria-label="Appearance Theme Preference">
         {MODES.map((mode) => {
           const Icon = mode.icon;
           const isSelected = preference === mode.id;
@@ -192,30 +194,32 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
                         : 'text-slate-500'
                     }`}
                   />
-                  <span className="text-xs font-bold text-slate-900 truncate">
+                  <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
                     {mode.label}
                   </span>
                 </div>
                 {isSystem && (
-                  <span className="text-[9.5px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                  <span className="text-[9.5px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
                     {systemTheme === 'dark' ? 'OS Dark' : 'OS Light'}
                   </span>
                 )}
               </div>
 
-              <p className="text-[10.5px] text-slate-500 mt-1 leading-relaxed">
+              <p className="text-[10.5px] text-slate-500 dark:text-slate-300 mt-1 leading-relaxed">
                 {mode.description}
               </p>
             </button>
           );
         })}
+        </div>
+        <LiquidGlassControl variant="panel" />
       </div>
     );
   }
 
-  // Default: Compact Sleek Segmented Pill for TopNavbar
+  // Default: Compact Sleek Segmented Pill + Live Liquid Glass Clear/Tinted Popover
   return (
-    <div className={`inline-flex items-center ${className}`}>
+    <div className={`inline-flex items-center gap-1.5 ${className}`}>
       {/* Mobile / Narrow Single-Tap Smart Switch */}
       <button
         type="button"
@@ -235,7 +239,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
       <div
         role="group"
         aria-label="Theme preference switcher"
-        className="hidden sm:inline-flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80 shadow-inner"
+        className="hidden sm:inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80"
       >
         {MODES.map((mode) => {
           const Icon = mode.icon;
@@ -253,10 +257,10 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
               aria-pressed={active}
               aria-label={titleText}
               title={titleText}
-              className={`relative inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10.5px] font-semibold transition-all duration-200 ${
+              className={`relative inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors duration-150 ${
                 active
                   ? mode.id === 'dark'
-                    ? 'bg-gradient-to-r from-[#1D5CE5] to-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.45)]'
+                    ? 'bg-[#2563EB] text-white shadow-xs'
                     : mode.id === 'light'
                     ? 'bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-300 shadow-xs ring-1 ring-slate-200/80 dark:ring-slate-600'
                     : 'bg-white dark:bg-slate-700 text-[#2563EB] dark:text-blue-300 shadow-xs ring-1 ring-slate-200/80 dark:ring-slate-600'
@@ -279,6 +283,9 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
           );
         })}
       </div>
+
+      {/* Live Liquid Glass Clear <-> Tinted Adjustment Popover */}
+      <LiquidGlassControl variant="popover" />
     </div>
   );
 };

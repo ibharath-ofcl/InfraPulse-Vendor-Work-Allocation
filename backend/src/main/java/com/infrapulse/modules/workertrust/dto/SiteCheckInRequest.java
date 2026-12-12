@@ -11,6 +11,15 @@ public record SiteCheckInRequest(
 
     String workZoneId,
 
-    String deviceReference
-) {}
+    String deviceReference,
 
+    Double gpsLatitude,
+
+    Double gpsLongitude,
+
+    String locationSource
+) {
+    public SiteCheckInRequest(String tokenOrWorkerCode, String projectId, String workZoneId, String deviceReference) {
+        this(tokenOrWorkerCode, projectId, workZoneId, deviceReference, null, null, null);
+    }
+}

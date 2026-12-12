@@ -19,8 +19,11 @@ public record WorkerSiteAccessDto(
     Instant entryTime,
     Instant exitTime,
     SiteAccessStatus accessStatus,
+    String actionType,
     String blockingReason,
     String recordingOfficerName,
+    Double gpsLatitude,
+    Double gpsLongitude,
+    String locationSource,
     boolean isCurrentlyOnSite
 ) {}
-

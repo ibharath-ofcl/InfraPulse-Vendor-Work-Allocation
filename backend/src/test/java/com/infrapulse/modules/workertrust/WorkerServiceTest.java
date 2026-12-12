@@ -17,6 +17,8 @@ import com.infrapulse.modules.workertrust.enums.ApprovalDecision;
 import com.infrapulse.modules.workertrust.enums.VerificationMethod;
 import com.infrapulse.modules.workertrust.enums.WorkerStatus;
 import com.infrapulse.modules.workertrust.repository.*;
+import com.infrapulse.modules.workertrust.service.WorkerDocumentStorageService;
+import com.infrapulse.modules.workertrust.service.WorkerNotificationService;
 import com.infrapulse.modules.workertrust.service.WorkerService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -52,6 +54,9 @@ class WorkerServiceTest {
     @Mock private WorkerNotificationRepository notificationRepository;
     @Mock private VendorRepository vendorRepository;
     @Mock private AuditService auditService;
+    @Mock private WorkerDocumentStorageService storageService;
+    @Mock private WorkerNotificationService notificationService;
+    @Mock private WorkerTrustPolicyRepository policyRepository;
 
     @InjectMocks
     private WorkerService workerService;

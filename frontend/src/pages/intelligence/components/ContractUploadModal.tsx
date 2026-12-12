@@ -5,7 +5,6 @@ import {
   CheckCircle, 
   AlertTriangle, 
   FileText, 
-  Sparkles, 
   Cpu, 
   FileCheck
 } from 'lucide-react';
@@ -17,6 +16,7 @@ import {
 } from '../../../data/mockIntelligence';
 import { recordAuditEvent } from '../../../data/mockAuditEvents';
 import { ContractType, ContractRequirement } from '../../../types/intelligence';
+import { CustomSelect } from '../../../components/common/CustomSelect';
 
 interface ContractUploadModalProps {
   isOpen: boolean;
@@ -221,13 +221,11 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/70 backdrop-blur-xs p-4 overflow-y-auto">
       <div className="bg-white border border-surface-border rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl my-auto animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-surface-border bg-gradient-to-r from-slate-50 via-white to-blue-50/40 sticky top-0 z-10">
+        <div className="flex items-center justify-between p-5 border-b border-surface-border bg-slate-50 sticky top-0 z-10">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-blue-50 rounded-xl text-blue-600 border border-blue-200 shadow-xs">
-              <FileText className="w-5 h-5" />
-            </div>
+            <FileText className="w-5 h-5 text-blue-600 shrink-0" />
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900">Register Contract & BOQ Schedule</h3>
+              <h3 className="text-base sm:text-lg font-bold text-slate-900">Register Contract &amp; BOQ Schedule</h3>
               <p className="text-xs text-ink-secondary mt-0.5">Project: <strong>{projectName}</strong></p>
             </div>
           </div>
@@ -250,8 +248,8 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
           {/* Quick Demo Presets */}
           <div>
             <label className="block text-xs font-bold text-ink-primary mb-1.5 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-              <span>Instant Document Presets (1-Click Test)</span>
+              <FileCheck className="w-3.5 h-3.5 text-blue-600" />
+              <span>Document Presets</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {DEMO_PRESETS.map((p, idx) => (
@@ -266,7 +264,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                   }`}
                 >
                   <p className="truncate font-semibold">{p.label}</p>
-                  <p className="text-[10px] text-slate-500 mt-0.5 font-mono">₹ {(p.totalValue / 10000000).toFixed(1)} Cr • {p.contractType.replace(/_/g, ' ')}</p>
+                  <p className="text-[10px] text-slate-500 mt-0.5 font-mono">₹ {(p.totalValue / 10000000).toFixed(1)} Cr — {p.contractType.replace(/_/g, ' ')}</p>
                 </button>
               ))}
             </div>
@@ -294,7 +292,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                 </span>
                 <span className="text-[11px] text-ink-secondary">
                   {file 
-                    ? `${(file.size / 1024).toFixed(1)} KB • AI Document Parser Activated` 
+                    ? `${(file.size / 1024).toFixed(1)} KB — AI Document Parser Ready` 
                     : 'System parses clauses, tolerances, standards (IRC/CPWD/IS) and milestone payment gates'}
                 </span>
               </label>
@@ -361,7 +359,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-ink-primary mb-1">Contract Type</label>
-                <select
+                <CustomSelect
                   value={contractType}
                   onChange={(e) => {
                     const ct = e.target.value as ContractType;
@@ -375,7 +373,7 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
                   <option value="ROAD_WORKS">Road Works</option>
                   <option value="WATER_SUPPLY_DRAINAGE">Water Supply & Drainage</option>
                   <option value="ELECTRICAL_GRID">Electrical Grid</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>

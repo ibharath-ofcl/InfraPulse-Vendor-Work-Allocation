@@ -1,17 +1,25 @@
 package com.infrapulse.modules.workertrust.controller;
 
 import com.infrapulse.common.ApiResponse;
+import com.infrapulse.common.dto.AuditEventDto;
 import com.infrapulse.modules.workertrust.dto.*;
 import com.infrapulse.modules.workertrust.enums.*;
 import com.infrapulse.modules.workertrust.service.*;
 import com.infrapulse.security.UserPrincipal;
 import jakarta.validation.Valid;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping({"/api/v1/workertrust", "/api/workertrust"})
@@ -22,19 +30,22 @@ public class WorkerTrustController {
     private final WorkerSiteAccessService siteAccessService;
     private final WorkerIncidentService incidentService;
     private final WorkerAnalyticsService analyticsService;
+    private final WorkerNotificationService notificationService;
 
     public WorkerTrustController(
         WorkerService workerService,
         WorkerAssignmentService assignmentService,
         WorkerSiteAccessService siteAccessService,
         WorkerIncidentService incidentService,
-        WorkerAnalyticsService analyticsService
+        WorkerAnalyticsService analyticsService,
+        WorkerNotificationService notificationService
     ) {
         this.workerService = workerService;
         this.assignmentService = assignmentService;
         this.siteAccessService = siteAccessService;
         this.incidentService = incidentService;
         this.analyticsService = analyticsService;
+        this.notificationService = notificationService;
     }
 
     // --- Worker Lifecycle & Directory ---
@@ -48,6 +59,17 @@ public class WorkerTrustController {
         WorkerSummaryResponse response = workerService.registerWorker(request, principal.getUser());
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(ApiResponse.success("Worker registered successfully with unique ID", response));
+    }
+
+    @PutMapping("/workers/{id}")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'VENDOR') or hasAuthority('WORKER_REGISTER')")
+    public ResponseEntity<ApiResponse<WorkerDetailResponse>> updateWorker(
+        @PathVariable String id,
+        @Valid @RequestBody UpdateWorkerRequest request,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        WorkerDetailResponse response = workerService.updateWorker(id, request, principal.getUser());
+        return ResponseEntity.ok(ApiResponse.success("Worker profile updated successfully", response));
     }
 
     @GetMapping("/workers")
@@ -74,7 +96,44 @@ public class WorkerTrustController {
         return ResponseEntity.ok(ApiResponse.success("Worker details retrieved successfully", response));
     }
 
-    // --- Documents & Verifications ---
+    // --- Profile Photograph & Real Multipart Document Vault ---
+
+    @PostMapping(value = "/workers/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR') or hasAuthority('WORKER_REGISTER')")
+    public ResponseEntity<ApiResponse<WorkerDetailResponse>> uploadPhoto(
+        @PathVariable String id,
+        @RequestParam("file") MultipartFile file,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        WorkerDetailResponse response = workerService.uploadWorkerPhoto(id, file, principal.getUser());
+        return ResponseEntity.ok(ApiResponse.success("Worker profile photograph uploaded securely", response));
+    }
+
+    @GetMapping("/workers/{id}/photo")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER') or hasAuthority('WORKER_VIEW')")
+    public ResponseEntity<Resource> getWorkerPhoto(
+        @PathVariable String id,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        WorkerService.DocumentFilePayload payload = workerService.loadWorkerPhoto(id, principal.getUser());
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(payload.contentType()))
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + payload.originalFilename() + "\"")
+            .body(payload.resource());
+    }
+
+    @PostMapping(value = "/workers/{id}/documents/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR') or hasAuthority('WORKER_REGISTER')")
+    public ResponseEntity<ApiResponse<WorkerDocumentDto>> uploadDocumentFile(
+        @PathVariable String id,
+        @RequestParam("documentType") DocumentType documentType,
+        @RequestParam("file") MultipartFile file,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        WorkerDocumentDto response = workerService.uploadDocumentFile(id, documentType, file, principal.getUser());
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(ApiResponse.success("Document file persisted securely in WorkerTrust vault", response));
+    }
 
     @PostMapping("/workers/{id}/documents")
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR') or hasAuthority('WORKER_REGISTER')")
@@ -94,6 +153,19 @@ public class WorkerTrustController {
             .body(ApiResponse.success("Document uploaded successfully to secure vault", response));
     }
 
+    @GetMapping("/documents/{documentId}/file")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR')")
+    public ResponseEntity<Resource> downloadDocumentFile(
+        @PathVariable String documentId,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        WorkerService.DocumentFilePayload payload = workerService.loadDocumentFile(documentId, principal.getUser());
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(payload.contentType()))
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + payload.originalFilename() + "\"")
+            .body(payload.resource());
+    }
+
     @PatchMapping("/documents/{documentId}/review")
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER') or hasAuthority('WORKER_VERIFY')")
     public ResponseEntity<ApiResponse<WorkerDocumentDto>> reviewDocument(
@@ -103,6 +175,20 @@ public class WorkerTrustController {
     ) {
         WorkerDocumentDto response = workerService.reviewDocument(documentId, request, principal.getUser());
         return ResponseEntity.ok(ApiResponse.success("Document review updated successfully", response));
+    }
+
+    // --- Consented Identity Verification ---
+
+    @PostMapping("/workers/{id}/verifications")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'VENDOR', 'PROJECT_MANAGER') or hasAuthority('WORKER_REGISTER')")
+    public ResponseEntity<ApiResponse<WorkerVerificationDto>> submitVerification(
+        @PathVariable String id,
+        @Valid @RequestBody SubmitVerificationRequest request,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        WorkerVerificationDto response = workerService.submitVerification(id, request, principal.getUser());
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(ApiResponse.success("Identity verification submission recorded with informed consent", response));
     }
 
     @PatchMapping("/verifications/{verificationId}/review")
@@ -179,7 +265,7 @@ public class WorkerTrustController {
     // --- QR Credential & Badges ---
 
     @GetMapping("/workers/{id}/qr-badge")
-    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER') or hasAuthority('WORKER_VIEW')")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER')")
     public ResponseEntity<ApiResponse<WorkerQrBadgeResponse>> getWorkerQrBadge(
         @PathVariable String id,
         @AuthenticationPrincipal UserPrincipal principal
@@ -188,10 +274,30 @@ public class WorkerTrustController {
         return ResponseEntity.ok(ApiResponse.success("Worker QR badge retrieved successfully", response));
     }
 
+    @PostMapping("/workers/{id}/qr-badge/revoke")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER') or hasAuthority('WORKER_APPROVE')")
+    public ResponseEntity<ApiResponse<WorkerQrBadgeResponse>> revokeWorkerQrBadge(
+        @PathVariable String id,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        WorkerQrBadgeResponse response = siteAccessService.revokeQrBadge(id, principal.getUser());
+        return ResponseEntity.ok(ApiResponse.success("Worker QR credential revoked", response));
+    }
+
+    @PostMapping("/workers/{id}/qr-badge/regenerate")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER') or hasAuthority('WORKER_APPROVE')")
+    public ResponseEntity<ApiResponse<WorkerQrBadgeResponse>> regenerateWorkerQrBadge(
+        @PathVariable String id,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        WorkerQrBadgeResponse response = siteAccessService.regenerateQrBadge(id, principal.getUser());
+        return ResponseEntity.ok(ApiResponse.success("Worker QR credential regenerated", response));
+    }
+
     // --- Project & Work Zone Allocation ---
 
     @PostMapping("/workers/{id}/assignments")
-    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER') or hasAuthority('WORKER_ASSIGN')")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR') or hasAuthority('WORKER_ASSIGN')")
     public ResponseEntity<ApiResponse<WorkerAssignmentDto>> assignWorker(
         @PathVariable String id,
         @Valid @RequestBody AssignWorkerRequest request,
@@ -203,7 +309,7 @@ public class WorkerTrustController {
     }
 
     @DeleteMapping("/assignments/{assignmentId}")
-    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER') or hasAuthority('WORKER_ASSIGN')")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR') or hasAuthority('WORKER_ASSIGN')")
     public ResponseEntity<ApiResponse<WorkerAssignmentDto>> cancelAssignment(
         @PathVariable String assignmentId,
         @AuthenticationPrincipal UserPrincipal principal
@@ -213,6 +319,16 @@ public class WorkerTrustController {
     }
 
     // --- Site Entry, Exit & Attendance Operations ---
+
+    @PostMapping("/site-access/validate-qr")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER') or hasAuthority('WORKER_SITE_ACCESS')")
+    public ResponseEntity<ApiResponse<SiteAccessScanResult>> validateQrAccess(
+        @Valid @RequestBody SiteCheckInRequest request
+    ) {
+        SiteAccessScanResult result = siteAccessService.validateQrAccess(request);
+        String msg = result.allowed() ? "QR Validation PASSED" : "QR Validation BLOCKED: " + result.blockingReason();
+        return ResponseEntity.ok(ApiResponse.success(msg, result));
+    }
 
     @PostMapping("/site-access/check-in")
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER') or hasAuthority('WORKER_SITE_ACCESS')")
@@ -236,7 +352,7 @@ public class WorkerTrustController {
     }
 
     @GetMapping("/site-access/emergency-headcount")
-    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER') or hasAuthority('WORKER_HEADCOUNT')")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER', 'FINANCE_OFFICER') or hasAuthority('WORKER_HEADCOUNT')")
     public ResponseEntity<ApiResponse<EmergencyHeadcountResponse>> getEmergencyHeadcount(
         @RequestParam(required = false) String projectId,
         @RequestParam(required = false) String workZoneId,
@@ -271,6 +387,17 @@ public class WorkerTrustController {
             .body(ApiResponse.success("Safety incident reported successfully", response));
     }
 
+    @PostMapping(value = "/incidents/{id}/evidence", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER', 'VENDOR') or hasAuthority('WORKER_SAFETY')")
+    public ResponseEntity<ApiResponse<WorkerIncidentDto>> attachIncidentEvidence(
+        @PathVariable String id,
+        @RequestParam("file") MultipartFile file,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        WorkerIncidentDto response = incidentService.attachIncidentEvidence(id, file, principal.getUser());
+        return ResponseEntity.ok(ApiResponse.success("Incident evidence attached securely", response));
+    }
+
     @GetMapping("/incidents")
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER', 'VENDOR') or hasAuthority('WORKER_SAFETY')")
     public ResponseEntity<ApiResponse<Page<WorkerIncidentDto>>> listIncidents(
@@ -295,6 +422,77 @@ public class WorkerTrustController {
         return ResponseEntity.ok(ApiResponse.success("Incident resolved and closed", response));
     }
 
+    // --- Notifications, Audit History, Admin Policy & Finance View ---
+
+    @GetMapping("/notifications")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<Page<WorkerNotificationDto>>> listNotifications(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        Page<WorkerNotificationDto> response = notificationService.listForUser(principal.getUser(), page, size);
+        return ResponseEntity.ok(ApiResponse.success("Notifications retrieved", response));
+    }
+
+    @GetMapping("/notifications/unread-count")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<Map<String, Long>>> getUnreadNotificationCount(
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        long count = notificationService.countUnreadForUser(principal.getUser());
+        return ResponseEntity.ok(ApiResponse.success("Unread notification count retrieved", Map.of("unreadCount", count)));
+    }
+
+    @PatchMapping("/notifications/{id}/read")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<WorkerNotificationDto>> markNotificationRead(
+        @PathVariable String id,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        WorkerNotificationDto response = notificationService.markRead(id, principal.getUser());
+        return ResponseEntity.ok(ApiResponse.success("Notification marked as read", response));
+    }
+
+    @GetMapping("/audit")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR')")
+    public ResponseEntity<ApiResponse<Page<AuditEventDto>>> listWorkerTrustAuditEvents(
+        @RequestParam(required = false) String workerId,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "25") int size,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        Page<AuditEventDto> response = workerService.listAuditEvents(workerId, page, size, principal.getUser());
+        return ResponseEntity.ok(ApiResponse.success("WorkerTrust audit events retrieved", response));
+    }
+
+    @GetMapping("/admin/policies")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER')")
+    public ResponseEntity<ApiResponse<WorkerTrustPolicyDto>> getWorkerTrustPolicies() {
+        return ResponseEntity.ok(ApiResponse.success("WorkerTrust policies retrieved", workerService.getDefaultPolicy()));
+    }
+
+    @PutMapping("/admin/policies")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    public ResponseEntity<ApiResponse<WorkerTrustPolicyDto>> updateWorkerTrustPolicies(
+        @Valid @RequestBody UpdateWorkerTrustPolicyRequest request,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success("WorkerTrust policies updated", workerService.updateDefaultPolicy(request, principal.getUser())));
+    }
+
+    @GetMapping("/finance/workforce-records")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'FINANCE_OFFICER', 'PROJECT_MANAGER')")
+    public ResponseEntity<ApiResponse<List<FinanceWorkforceRecordDto>>> getFinanceWorkforceRecords(
+        @RequestParam(required = false) String vendorId,
+        @RequestParam(required = false) String projectId
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+            "Commercial workforce records retrieved",
+            analyticsService.getFinanceWorkforceRecords(vendorId, projectId)
+        ));
+    }
+
     // --- Workforce Analytics ---
 
     @GetMapping("/analytics")
@@ -308,4 +506,3 @@ public class WorkerTrustController {
         return ResponseEntity.ok(ApiResponse.success("Workforce analytics retrieved successfully", response));
     }
 }
-

@@ -23,6 +23,11 @@ export const UnauthorizedPage: React.FC = () => {
     navigate(getRoleLandingRoute(user?.role), { replace: true });
   };
 
+  const handleSignOut = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
+
   return (
     <div className="min-h-screen bg-surface-canvas flex items-center justify-center p-6 text-ink-primary">
       <div className="w-full max-w-lg bg-white rounded-2xl border border-surface-border p-8 shadow-card text-center space-y-6">
@@ -31,11 +36,11 @@ export const UnauthorizedPage: React.FC = () => {
         </div>
 
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
             <Lock className="w-3.5 h-3.5" />
             <span>HTTP 403 &mdash; Access Restricted</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink-primary">
+          <h1 className="text-2xl font-bold text-ink-primary">
             Insufficient Role Permissions
           </h1>
           <p className="text-xs text-ink-secondary leading-relaxed max-w-md mx-auto">
@@ -70,7 +75,7 @@ export const UnauthorizedPage: React.FC = () => {
           </button>
 
           <button
-            onClick={logout}
+            onClick={handleSignOut}
             className="w-full sm:w-auto px-5 py-2.5 bg-white hover:bg-slate-50 border border-surface-border text-rose-600 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2"
           >
             <LogOut className="w-4 h-4" />

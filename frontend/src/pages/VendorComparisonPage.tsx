@@ -22,6 +22,7 @@ import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
 import { analyticsService } from '../services/analyticsService';
 import { VendorPerformance, VendorComparison } from '../types/analytics';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 export const VendorComparisonPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -144,7 +145,7 @@ export const VendorComparisonPage: React.FC = () => {
       <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold text-slate-700">Add to Comparison:</span>
-          <select
+          <CustomSelect
             value={addVendorId}
             onChange={(e) => setAddVendorId(e.target.value)}
             className="px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
@@ -157,7 +158,7 @@ export const VendorComparisonPage: React.FC = () => {
                   {v.companyName} ({v.vendorCode}) - Score: {v.overallScore?.toFixed(1) ?? 'N/A'}
                 </option>
               ))}
-          </select>
+          </CustomSelect>
           <button
             onClick={handleAddVendor}
             disabled={!addVendorId}
@@ -258,7 +259,7 @@ export const VendorComparisonPage: React.FC = () => {
                         {v.overallScore?.toFixed(1) ?? '0.0'}
                       </span>
                       {isWinner && (
-                        <span className="ml-1 text-[10px] text-blue-600 uppercase font-bold">&bull; Best</span>
+                        <span className="ml-1.5 text-[10px] text-blue-600 font-semibold">(Top)</span>
                       )}
                     </td>
                   );

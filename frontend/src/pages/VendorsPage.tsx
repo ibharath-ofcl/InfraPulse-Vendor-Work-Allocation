@@ -26,6 +26,14 @@ import {
   ServiceCategory, 
   CreateVendorPayload 
 } from '../types/vendor';
+import { CustomSelect } from '../components/common/CustomSelect';
+import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
+
+interface CachedVendorsPage {
+  content: VendorResponse[];
+  totalElements: number;
+  totalPages: number;
+}
 
 const ALL_CATEGORIES: ServiceCategory[] = [
   'TRENCHING',
@@ -39,17 +47,19 @@ const ALL_CATEGORIES: ServiceCategory[] = [
 export const VendorsPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const initialCached = getRouteCache<CachedVendorsPage>(cacheScope, 'vendors:ALL:ALL::0');
 
-  const [vendors, setVendors] = useState<VendorResponse[]>([]);
-  const [totalElements, setTotalElements] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
+  const [vendors, setVendors] = useState<VendorResponse[]>(initialCached?.content ?? []);
+  const [totalElements, setTotalElements] = useState(initialCached?.totalElements ?? 0);
+  const [totalPages, setTotalPages] = useState(initialCached?.totalPages ?? 0);
   const [page, setPage] = useState(0);
   const pageSize = 8;
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialCached);
   const [error, setError] = useState<string | null>(null);
 
   // Register Vendor Modal
@@ -74,8 +84,10 @@ export const VendorsPage: React.FC = () => {
   });
 
   const fetchVendors = useCallback(async () => {
+    const cacheKey = `vendors:${statusFilter}:${categoryFilter}:${search.trim()}:${page}`;
+    const hasCached = Boolean(getRouteCache<CachedVendorsPage>(cacheScope, cacheKey));
     try {
-      setLoading(true);
+      if (!hasCached) setLoading(true);
       setError(null);
       const res = await vendorService.getVendors({
         search: search.trim() || undefined,
@@ -87,6 +99,11 @@ export const VendorsPage: React.FC = () => {
       setVendors(res.content);
       setTotalElements(res.totalElements);
       setTotalPages(res.totalPages);
+      setRouteCache<CachedVendorsPage>(cacheScope, cacheKey, {
+        content: res.content,
+        totalElements: res.totalElements,
+        totalPages: res.totalPages,
+      });
     } catch {
       const query = search.trim().toLowerCase();
       const filtered = getAllFallbackVendors().filter((v) => {
@@ -107,7 +124,7 @@ export const VendorsPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter, categoryFilter, page]);
+  }, [search, statusFilter, categoryFilter, page, cacheScope]);
 
   useEffect(() => {
     fetchVendors();
@@ -238,7 +255,7 @@ export const VendorsPage: React.FC = () => {
         />
 
         <div className="flex flex-col sm:flex-row items-center gap-3">
-          <select
+          <CustomSelect
             value={categoryFilter}
             onChange={(e) => { setCategoryFilter(e.target.value); setPage(0); }}
             className="w-full sm:w-48 px-3 py-1.5 text-xs bg-white border border-surface-border rounded-lg text-ink-primary"
@@ -249,7 +266,7 @@ export const VendorsPage: React.FC = () => {
                 {cat.replace(/_/g, ' ')}
               </option>
             ))}
-          </select>
+          </CustomSelect>
 
           <SearchInput
             value={search}
@@ -361,8 +378,8 @@ export const VendorsPage: React.FC = () => {
                   <span className="text-[11px]">
                     Active Corridors: <strong>{vendor.activeProjectsCount}</strong>
                   </span>
-                  <span className="text-blue-600 font-semibold group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 text-xs">
-                    Inspect Dossier <ChevronRight className="w-3.5 h-3.5" />
+                  <span className="text-blue-600 font-semibold text-xs">
+                    Inspect Dossier
                   </span>
                 </div>
               </div>

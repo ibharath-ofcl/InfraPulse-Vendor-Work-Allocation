@@ -16,6 +16,8 @@ public interface WorkerRepository extends JpaRepository<Worker, String> {
 
     Optional<Worker> findByWorkerCode(String workerCode);
 
+    boolean existsByMobileNumberAndArchivedFalse(String mobileNumber);
+
     Page<Worker> findByCurrentStatus(WorkerStatus currentStatus, Pageable pageable);
 
     @Query(value = "SELECT nextval('worker_code_seq')", nativeQuery = true)

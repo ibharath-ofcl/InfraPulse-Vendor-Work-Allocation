@@ -1,9 +1,11 @@
 import React from 'react';
 import { Shovel, Cable, Layers, Truck, CheckSquare } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
+import { formatDistanceFromKm } from '../../utils/settingsFormatters';
 
 interface CategoryProgress {
   category: string;
-  totalLength: string;
+  lengthKm: number;
   completedPercent: number;
   activeZones: number;
   blockedZones: number;
@@ -14,7 +16,7 @@ interface CategoryProgress {
 const categories: CategoryProgress[] = [
   {
     category: 'Trenching',
-    totalLength: '18.4 km',
+    lengthKm: 18.4,
     completedPercent: 72,
     activeZones: 5,
     blockedZones: 0,
@@ -23,7 +25,7 @@ const categories: CategoryProgress[] = [
   },
   {
     category: 'Underground Cable Installation',
-    totalLength: '14.2 km',
+    lengthKm: 14.2,
     completedPercent: 58,
     activeZones: 4,
     blockedZones: 1,
@@ -32,7 +34,7 @@ const categories: CategoryProgress[] = [
   },
   {
     category: 'Backfilling',
-    totalLength: '11.8 km',
+    lengthKm: 11.8,
     completedPercent: 44,
     activeZones: 3,
     blockedZones: 1,
@@ -41,7 +43,7 @@ const categories: CategoryProgress[] = [
   },
   {
     category: 'Road Resurfacing',
-    totalLength: '9.6 km',
+    lengthKm: 9.6,
     completedPercent: 28,
     activeZones: 2,
     blockedZones: 2,
@@ -50,7 +52,7 @@ const categories: CategoryProgress[] = [
   },
   {
     category: 'Final Inspection',
-    totalLength: '8.1 km',
+    lengthKm: 8.1,
     completedPercent: 85,
     activeZones: 3,
     blockedZones: 0,
@@ -60,6 +62,8 @@ const categories: CategoryProgress[] = [
 ];
 
 export const InfrastructureOverview: React.FC = () => {
+  const { siteSettings } = useTheme();
+
   return (
     <div className="bg-white rounded-xl p-5 border border-surface-border shadow-card">
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-surface-border">
@@ -72,7 +76,7 @@ export const InfrastructureOverview: React.FC = () => {
           </p>
         </div>
         <span className="text-xs text-ink-muted">
-          Active Corridor Scope: 42.1 km
+          Active Corridor Scope: {formatDistanceFromKm(42.1, siteSettings.distanceUnit)}
         </span>
       </div>
 
@@ -83,7 +87,7 @@ export const InfrastructureOverview: React.FC = () => {
             <div key={cat.category} className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <div 
+                  <div
                     className="p-1.5 rounded-md"
                     style={{ backgroundColor: `${cat.color}15`, color: cat.color }}
                   >
@@ -93,7 +97,7 @@ export const InfrastructureOverview: React.FC = () => {
                     {cat.category}
                   </span>
                   <span className="text-ink-muted text-[11px]">
-                    ({cat.totalLength})
+                    ({formatDistanceFromKm(cat.lengthKm, siteSettings.distanceUnit)})
                   </span>
                 </div>
 

@@ -69,6 +69,12 @@ public class WorkerIncident {
     @Column(name = "resolved_at")
     private Instant resolvedAt;
 
+    @Column(name = "evidence_reference", length = 500)
+    private String evidenceReference;
+
+    @Column(name = "involved_worker_ids", columnDefinition = "TEXT")
+    private String involvedWorkerIds;
+
     public WorkerIncident() {
         this.id = UUID.randomUUID().toString();
         this.reportedAt = Instant.now();
@@ -138,5 +144,11 @@ public class WorkerIncident {
 
     public Instant getResolvedAt() { return resolvedAt; }
     public void setResolvedAt(Instant resolvedAt) { this.resolvedAt = resolvedAt; }
+
+    public String getEvidenceReference() { return evidenceReference; }
+    public void setEvidenceReference(String evidenceReference) { this.evidenceReference = evidenceReference; }
+
+    public String getInvolvedWorkerIds() { return involvedWorkerIds; }
+    public void setInvolvedWorkerIds(String involvedWorkerIds) { this.involvedWorkerIds = involvedWorkerIds; }
 }
 

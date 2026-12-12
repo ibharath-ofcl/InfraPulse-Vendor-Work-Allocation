@@ -239,7 +239,7 @@ export const VendorDetailPage: React.FC = () => {
 
       <PageHeader
         title={vendor.companyName}
-        subtitle={`Empanelled Infrastructure Contractor • Registered ${new Date(vendor.createdAt).toLocaleDateString()}`}
+        subtitle={`Empanelled Infrastructure Contractor — Registered ${new Date(vendor.createdAt).toLocaleDateString()}`}
         badge={
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-1 text-xs font-mono font-bold bg-blue-50 text-blue-800 rounded-md border border-blue-200">
@@ -315,7 +315,7 @@ export const VendorDetailPage: React.FC = () => {
               <div className="p-3 bg-slate-50 rounded-lg">
                 <span className="text-ink-muted block text-[11px]">Contact Phone</span>
                 <span className="font-semibold text-ink-primary mt-0.5 block">
-                  {vendor.phoneNumber} {vendor.alternatePhone && `• Alt: ${vendor.alternatePhone}`}
+                  {vendor.phoneNumber} {vendor.alternatePhone && `— Alt: ${vendor.alternatePhone}`}
                 </span>
               </div>
               <div className="p-3 bg-slate-50 rounded-lg">
@@ -397,10 +397,10 @@ export const VendorDetailPage: React.FC = () => {
                         </span>
                       </div>
                       <p className="text-[11px] text-ink-muted mt-0.5">
-                        Region: {proj.region}, {proj.state} • Schedule: {proj.startDate} → {proj.targetEndDate}
+                        Region: {proj.region}, {proj.state} — Schedule: {proj.startDate} to {proj.targetEndDate}
                       </p>
                       {proj.notes && (
-                        <p className="text-[11px] text-ink-secondary italic mt-1">"{proj.notes}"</p>
+                        <p className="text-[11px] text-ink-secondary mt-1">"{proj.notes}"</p>
                       )}
                     </div>
 
@@ -459,7 +459,7 @@ export const VendorDetailPage: React.FC = () => {
                     </div>
                     <p className="text-ink-primary font-medium mt-1 text-[11px]">{event.summary}</p>
                     {event.reason && (
-                      <p className="text-ink-muted italic text-[10px] mt-0.5">Reason: {event.reason}</p>
+                      <p className="text-ink-muted text-[11px] mt-0.5">Reason: {event.reason}</p>
                     )}
                   </div>
                 ))}

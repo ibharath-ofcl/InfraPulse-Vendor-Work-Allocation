@@ -1,35 +1,37 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  FolderKanban, 
-  HardHat, 
-  ShieldCheck, 
-  User 
+import { motion } from 'framer-motion';
+import {
+  LayoutDashboard,
+  FolderKanban,
+  HardHat,
+  ShieldCheck,
+  Settings,
 } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
+import { APPLE_SPRING } from '../common/MotionPrimitives';
 
 export const MobileBottomNav: React.FC = () => {
   const { user } = useAuth();
 
-  // Dynamic route depending on role for primary work management
   const workRoute = user?.role === 'VENDOR' ? '/my-work' : '/work-allocation';
-  const inspectionRoute = (user?.role === 'FIELD_ENGINEER' || user?.role === 'PLATFORM_ADMIN')
-    ? '/human-review' 
-    : '/quality-inspection';
+  const inspectionRoute =
+    user?.role === 'FIELD_ENGINEER' || user?.role === 'PLATFORM_ADMIN'
+      ? '/human-review'
+      : '/quality-inspection';
 
   const navItems = [
     { label: 'Overview', path: '/overview', icon: LayoutDashboard },
     { label: 'Projects', path: '/projects', icon: FolderKanban },
     { label: 'Work', path: workRoute, icon: HardHat },
     { label: 'Quality', path: inspectionRoute, icon: ShieldCheck },
-    { label: 'Profile', path: '/profile', icon: User },
+    { label: 'Settings', path: '/settings', icon: Settings },
   ];
 
   return (
-    <nav 
+    <nav
       aria-label="Mobile Bottom Navigation"
-      className="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-white/95 backdrop-blur-md border-t border-[#DCE3E8] shadow-[0_-4px_16px_rgba(16,36,58,0.06)]"
+      className="fixed bottom-0 left-0 right-0 z-30 lg:hidden liquid-glass-panel rounded-t-2xl border-t border-white/60 dark:border-white/15"
     >
       <div className="flex items-center justify-around h-16 px-2 max-w-lg mx-auto">
         {navItems.map((item) => {
@@ -38,28 +40,35 @@ export const MobileBottomNav: React.FC = () => {
             <NavLink
               key={item.label}
               to={item.path}
-              className={({ isActive }) => `
-                flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition-all duration-150 touch-target
-                ${isActive 
-                  ? 'text-[#2563EB] font-bold scale-105' 
-                  : 'text-slate-500 hover:text-slate-800 font-medium'
-                }
-              `}
+              className={({ isActive }) =>
+                `relative flex flex-col items-center justify-center flex-1 py-1.5 px-1 rounded-xl transition-colors touch-target ${
+                  isActive
+                    ? 'text-[#2563EB] dark:text-blue-400 font-bold'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-medium'
+                }`
+              }
             >
               {({ isActive }) => (
                 <>
-                  <div className={`p-1.5 rounded-lg transition-colors ${
-                    isActive 
-                      ? 'bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.3)]' 
-                      : 'text-slate-500'
-                  }`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <span className={`text-[10px] tracking-tight mt-0.5 ${
-                    isActive ? 'font-bold text-[#2563EB]' : 'font-medium text-slate-500'
-                  }`}>
-                    {item.label}
-                  </span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="mobile-bottom-active-pill"
+                      transition={APPLE_SPRING}
+                      className="absolute inset-x-2 inset-y-1 rounded-xl bg-blue-500/12 dark:bg-blue-400/15 z-0"
+                    />
+                  )}
+                  <motion.span
+                    animate={isActive ? { scale: 1.08, y: -1 } : { scale: 1, y: 0 }}
+                    transition={APPLE_SPRING}
+                    className="relative z-10"
+                  >
+                    <Icon
+                      className={`w-5 h-5 ${
+                        isActive ? 'text-[#2563EB] dark:text-blue-400' : 'text-slate-500 dark:text-slate-300'
+                      }`}
+                    />
+                  </motion.span>
+                  <span className="relative z-10 text-[11px] mt-0.5">{item.label}</span>
                 </>
               )}
             </NavLink>

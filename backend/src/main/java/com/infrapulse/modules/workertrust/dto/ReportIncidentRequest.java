@@ -21,6 +21,21 @@ public record ReportIncidentRequest(
     @NotBlank(message = "Incident description is required")
     String description,
 
-    String immediateActionTaken
-) {}
+    String immediateActionTaken,
 
+    String evidenceReference,
+
+    String involvedWorkerIds
+) {
+    public ReportIncidentRequest(
+        String projectId,
+        String workZoneId,
+        String workerId,
+        IncidentType incidentType,
+        IncidentSeverity severity,
+        String description,
+        String immediateActionTaken
+    ) {
+        this(projectId, workZoneId, workerId, incidentType, severity, description, immediateActionTaken, null, null);
+    }
+}

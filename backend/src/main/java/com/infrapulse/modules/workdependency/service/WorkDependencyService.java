@@ -194,8 +194,14 @@ public class WorkDependencyService {
     @Transactional(readOnly = true)
     public Page<WorkTypeDependencyResponse> getAllRules(String projectId, Boolean isActive, Pageable pageable) {
         Page<WorkTypeDependency> page;
-        if (projectId != null && !projectId.isBlank()) {
-            page = dependencyRepository.findByProjectId(projectId, pageable);
+        if ("GLOBAL".equalsIgnoreCase(projectId)) {
+            page = isActive != null
+                ? dependencyRepository.findByProjectIsNullAndIsActive(isActive, pageable)
+                : dependencyRepository.findByProjectIsNull(pageable);
+        } else if (projectId != null && !projectId.isBlank()) {
+            page = isActive != null
+                ? dependencyRepository.findByProjectIdAndIsActive(projectId, isActive, pageable)
+                : dependencyRepository.findByProjectId(projectId, pageable);
         } else if (isActive != null) {
             page = dependencyRepository.findByIsActive(isActive, pageable);
         } else {

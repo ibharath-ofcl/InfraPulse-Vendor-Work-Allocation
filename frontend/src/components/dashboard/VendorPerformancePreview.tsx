@@ -39,13 +39,13 @@ export const VendorPerformancePreview: React.FC = () => {
                 </span>
               </div>
               <p className="text-[11px] text-ink-secondary">
-                {vendor.assignedZonesCount} assigned zones • {vendor.serviceCategories.slice(0, 2).join(', ')}
+                {vendor.assignedZonesCount} assigned zones — {vendor.serviceCategories.slice(0, 2).join(', ')}
               </p>
             </div>
 
             <div className="flex items-center gap-6 text-right">
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-ink-muted font-medium">
+                <p className="text-[11px] text-ink-muted font-medium">
                   On-Time Rate
                 </p>
                 <div className="flex items-center justify-end gap-1 text-xs font-bold text-ink-primary">
@@ -55,7 +55,7 @@ export const VendorPerformancePreview: React.FC = () => {
               </div>
 
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-ink-muted font-medium">
+                <p className="text-[11px] text-ink-muted font-medium">
                   QA Pass Index
                 </p>
                 <div className="flex items-center justify-end gap-1 text-xs font-bold text-ink-primary">

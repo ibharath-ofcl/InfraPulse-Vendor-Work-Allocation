@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useMemo, useCallback } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Maximize2, MapPin, RotateCcw } from 'lucide-react';
+import { DistanceUnit, useTheme } from '../../context/ThemeContext';
+import { formatRadiusFromMeters } from '../../utils/settingsFormatters';
 
 export interface MapZoneData {
   id: string;
@@ -21,6 +23,13 @@ export interface MapZoneData {
   totalAssignments?: number;
   blockedWork?: number;
   completedWork?: number;
+  delayedWork?: number;
+  pendingInspectionsCount?: number;
+  openIncidentsCount?: number;
+  workersOnSiteCount?: number;
+  boundaryPolygonJson?: string | null;
+  geofenceRadiusMeters?: number | null;
+  assignedVendors?: string[];
   dependencyStatus?: string;
   blockingReason?: string;
   lat: number;
@@ -56,6 +65,8 @@ const getMarkerColor = (status: string): string => {
       return '#10B981'; // Emerald Green
     case 'BLOCKED':
       return '#EF4444'; // Rose Red
+    case 'DELAYED':
+      return '#D97706'; // Amber Warning
     case 'AVAILABLE':
       return '#0284C7'; // Sky / Cyan
     case 'INACTIVE':
@@ -115,7 +126,12 @@ const createMarkerIcon = (isSelected: boolean, color: string): L.DivIcon => {
   });
 };
 
-const createPopupElement = (zone: MapZoneData, color: string): HTMLElement => {
+const createPopupElement = (
+  zone: MapZoneData,
+  color: string,
+  distanceUnit: DistanceUnit,
+  showSafetyBadges: boolean
+): HTMLElement => {
   const div = document.createElement('div');
   div.className = 'infrapulse-popup-content text-xs font-sans';
   div.style.minWidth = '240px';
@@ -205,6 +221,26 @@ const createPopupElement = (zone: MapZoneData, color: string): HTMLElement => {
         : ''
     }
 
+    ${
+      showSafetyBadges &&
+      (typeof zone.workersOnSiteCount === 'number' || typeof zone.pendingInspectionsCount === 'number' || typeof zone.openIncidentsCount === 'number')
+        ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:10px;font-weight:600;">
+            ${typeof zone.workersOnSiteCount === 'number' ? `<span style="padding:2px 6px;border-radius:4px;background:rgba(16,185,129,0.12);color:#047857;">On Site: ${zone.workersOnSiteCount}</span>` : ''}
+            ${typeof zone.pendingInspectionsCount === 'number' ? `<span style="padding:2px 6px;border-radius:4px;background:rgba(124,58,237,0.12);color:#6D28D9;">QA Pending: ${zone.pendingInspectionsCount}</span>` : ''}
+            ${typeof zone.openIncidentsCount === 'number' && zone.openIncidentsCount > 0 ? `<span style="padding:2px 6px;border-radius:4px;background:rgba(239,68,68,0.14);color:#DC2626;">Incidents: ${zone.openIncidentsCount}</span>` : ''}
+          </div>`
+        : ''
+    }
+
+    ${
+      zone.geofenceRadiusMeters
+        ? `<div style="margin-top: 6px; font-size: 10px; color: rgb(var(--ink-secondary-rgb)); display: flex; justify-content: space-between;">
+            <span>Geofence Radius:</span>
+            <strong style="color: rgb(var(--ink-primary-rgb));">${escapeHtml(formatRadiusFromMeters(zone.geofenceRadiusMeters, distanceUnit))}</strong>
+          </div>`
+        : ''
+    }
+
     <div style="margin-top: 6px; padding-top: 4px; border-top: 1px dashed rgb(var(--surface-border-rgb)); font-size: 10px; color: rgb(var(--ink-muted-rgb)); font-family: ui-monospace, monospace; display: flex; justify-content: space-between;">
       <span>GPS: ${zone.lat.toFixed(4)}°, ${zone.lng.toFixed(4)}°</span>
       <span style="color: ${zone.isApproximate ? '#F59E0B' : '#10B981'}; font-weight: 600;">
@@ -223,6 +259,7 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
   height = '450px',
   className = '',
 }) => {
+  const { siteSettings } = useTheme();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.FeatureGroup | null>(null);
@@ -266,6 +303,7 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
       touchZoom: true,
       dragging: true,
       fadeAnimation: false, // Prevents tile flickering/fade delays
+      zoomAnimation: false,
     });
 
     // Standard OpenStreetMap Tile Source with buffer preservation
@@ -300,7 +338,13 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
 
     return () => {
       clearTimeout(initTimer);
-      map.remove();
+      try {
+        (map as any)._panAnim?.stop?.();
+        map.stop();
+        map.remove();
+      } catch {
+        // Ignore teardown races if Leaflet transition finished mid-unmount
+      }
       mapInstanceRef.current = null;
       markersLayerRef.current = null;
       markersMapRef.current = {};
@@ -340,7 +384,12 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
         zIndexOffset: isSelected ? 1000 : 0,
       });
 
-      const popupEl = createPopupElement(zone, color);
+      const popupEl = createPopupElement(
+        zone,
+        color,
+        siteSettings.distanceUnit,
+        siteSettings.enableWorkerTrustBadges
+      );
       marker.bindPopup(popupEl, {
         minWidth: 240,
         maxWidth: 300,
@@ -360,6 +409,27 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
 
       marker.addTo(markersLayer);
       markersMapRef.current[zone.id] = marker;
+
+      // Render stored zone geometry polygon when persisted in boundaryPolygonJson
+      if (zone.boundaryPolygonJson) {
+        try {
+          const geo = JSON.parse(zone.boundaryPolygonJson);
+          const polyLayer = L.geoJSON(geo, {
+            style: {
+              color,
+              weight: isSelected ? 3 : 2,
+              fillColor: color,
+              fillOpacity: isSelected ? 0.24 : 0.12,
+            },
+          });
+          polyLayer.on('click', () => {
+            if (onSelectZone) onSelectZone(zone);
+          });
+          polyLayer.addTo(markersLayer);
+        } catch {
+          // Ignore malformed optional geometry without blocking markers
+        }
+      }
     });
 
     // Auto-fit bounds ONLY when the set of zones has changed (e.g. search/filter applied)
@@ -380,7 +450,7 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
         map.setView(latLngs[0], 14, { animate: false });
       }
     }
-  }, [validZones, onSelectZone]);
+  }, [validZones, onSelectZone, siteSettings.distanceUnit, siteSettings.enableWorkerTrustBadges]);
 
   // Handle selectedZoneId change (smooth pan and open popup without recreating markers)
   useEffect(() => {
@@ -402,8 +472,8 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
     });
 
     if (marker && selected) {
-      // Pan smoothly to selected location and open popup
-      map.panTo([selected.lat, selected.lng], { animate: true });
+      // Snap cleanly to selected location without leaving orphan pan transition timers on route switches
+      map.panTo([selected.lat, selected.lng], { animate: false });
       marker.openPopup();
     }
   }, [selectedZoneId, validZones]);

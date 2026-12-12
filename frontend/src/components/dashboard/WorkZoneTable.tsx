@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { WorkZoneOverviewItem } from '../../types/dashboard';
 import { MapPin, Search, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
+import { CustomSelect } from '../common/CustomSelect';
 
 interface WorkZoneTableProps {
   workZones: WorkZoneOverviewItem[];
@@ -58,7 +59,7 @@ export const WorkZoneTable: React.FC<WorkZoneTableProps> = ({
           </div>
 
           {/* Status Filter */}
-          <select
+          <CustomSelect
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-ink-primary font-medium focus:outline-none cursor-pointer"
@@ -67,14 +68,14 @@ export const WorkZoneTable: React.FC<WorkZoneTableProps> = ({
             <option value="ACTIVE">Active Work</option>
             <option value="BLOCKED">Blocked</option>
             <option value="AVAILABLE">Available</option>
-          </select>
+          </CustomSelect>
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto overflow-y-auto max-h-[420px] custom-scrollbar">
         <table className="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr className="bg-slate-50 text-ink-secondary border-b border-slate-200">
+          <thead className="sticky top-0 z-10 bg-slate-50">
+            <tr className="text-ink-secondary border-b border-slate-200">
               <th className="py-2.5 px-3 font-semibold">Zone Code</th>
               <th className="py-2.5 px-3 font-semibold">Zone Name & Locality</th>
               <th className="py-2.5 px-3 font-semibold">PIN Code</th>
@@ -146,16 +147,15 @@ export const WorkZoneTable: React.FC<WorkZoneTableProps> = ({
                     </td>
                     <td className="py-2.5 px-3 text-right">
                       {z.operationalStatus === 'BLOCKED' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                           <AlertCircle className="w-3 h-3" /> BLOCKED
                         </span>
                       ) : z.operationalStatus === 'ACTIVE' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
                           ACTIVE
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
                           <Clock className="w-3 h-3 text-slate-500" />
                           {z.operationalStatus}
                         </span>

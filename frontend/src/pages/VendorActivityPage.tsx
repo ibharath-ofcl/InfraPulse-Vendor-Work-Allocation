@@ -21,6 +21,7 @@ import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
 import { auditService } from '../services/auditService';
 import { AuditEventItem, AuditOutcome, AuditCategory } from '../types/analytics';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 export const VendorActivityPage: React.FC = () => {
   const { id: vendorId } = useParams<{ id: string }>();
@@ -165,7 +166,7 @@ export const VendorActivityPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-            <select
+            <CustomSelect
               value={selectedOutcome}
               onChange={(e) => setSelectedOutcome(e.target.value as AuditOutcome | 'ALL')}
               className="text-xs px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
@@ -174,9 +175,9 @@ export const VendorActivityPage: React.FC = () => {
               <option value="SUCCESS">Success</option>
               <option value="BLOCKED">Blocked</option>
               <option value="FAILURE">Failure</option>
-            </select>
+            </CustomSelect>
 
-            <select
+            <CustomSelect
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value as AuditCategory | 'ALL')}
               className="text-xs px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
@@ -187,7 +188,7 @@ export const VendorActivityPage: React.FC = () => {
               <option value="HUMAN_REVIEW">Quality &amp; Inspection</option>
               <option value="FINANCIAL_WORKFLOW">Financial Milestones</option>
               <option value="PROJECT_MANAGEMENT">Project Associations</option>
-            </select>
+            </CustomSelect>
           </div>
         </div>
       </div>

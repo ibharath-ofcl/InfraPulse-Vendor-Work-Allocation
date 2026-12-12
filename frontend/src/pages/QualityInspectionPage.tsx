@@ -5,7 +5,7 @@ import {
   XCircle, 
   Check, 
   X, 
-  Sparkles,
+  Cpu,
   Search,
   Layers,
   Camera,
@@ -222,18 +222,15 @@ export const QualityInspectionPage: React.FC = () => {
         }
       />
 
-      {/* Authoritative Live AI Operations Telemetry Bar */}
-      <div className="mb-6 p-3.5 bg-gradient-to-r from-navy-950 via-slate-900 to-navy-900 border border-blue-500/30 rounded-xl text-xs text-slate-200 shadow-md">
+      {/* Telemetry Bar */}
+      <div className="mb-6 p-3.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-200 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="relative flex items-center justify-center">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-ping absolute" />
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-500 relative" />
-            </div>
+            <Cpu className="w-4 h-4 text-blue-400 shrink-0" />
             <div>
-              <div className="flex items-center gap-2 font-mono font-bold text-blue-300">
+              <div className="flex items-center gap-2 font-semibold text-blue-300">
                 <span>AI Vision Engine v2.4 Active</span>
-                <span className="text-[10px] bg-blue-950/80 text-blue-300 px-1.5 py-0.2 rounded border border-blue-700/50">LIVE INFERENCE</span>
+                <span className="text-[10px] bg-blue-950/80 text-blue-300 px-1.5 py-0.5 rounded border border-blue-700/50">Inspection Pipeline</span>
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5">
                 Multi-Model Ensemble: <strong>YOLOv8-Civil</strong> (Structural Detection) + <strong>Depth-Anything-V2</strong> (Monocular Disparity) + <strong>ResNet-50</strong>
@@ -469,7 +466,7 @@ export const QualityInspectionPage: React.FC = () => {
                     Quality Audit: {selectedInspection.workType}
                   </h3>
                   <p className="text-xs text-ink-secondary mt-0.5">
-                    Submitted by <strong>{selectedInspection.vendorName}</strong> • {selectedInspection.submissionTimestamp}
+                    Submitted by <strong>{selectedInspection.vendorName}</strong> — {selectedInspection.submissionTimestamp}
                   </p>
                 </div>
 
@@ -498,7 +495,7 @@ export const QualityInspectionPage: React.FC = () => {
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                    <Cpu className="w-3.5 h-3.5 text-blue-600" />
                     <span>AI Detections (YOLOv8)</span>
                   </button>
 
@@ -546,9 +543,9 @@ export const QualityInspectionPage: React.FC = () => {
                   }}
                 />
 
-                {/* Depth Heatmap False-Color Gradient Overlay */}
+                {/* Depth Heatmap False-Color Overlay */}
                 {viewMode === 'HEATMAP' && (
-                  <div className="absolute inset-0 bg-gradient-to-t from-red-600/30 via-yellow-500/25 to-blue-600/35 mix-blend-color-burn pointer-events-none backdrop-blur-[0.5px]">
+                  <div className="absolute inset-0 bg-amber-500/20 mix-blend-multiply pointer-events-none">
                     <div className="absolute top-12 right-3 bg-navy-950/85 backdrop-blur-md p-2 rounded-lg border border-slate-700 text-[10px] text-white space-y-1">
                       <div className="font-bold text-blue-300">Depth Heatmap Scale</div>
                       <div className="flex items-center gap-1.5">
@@ -578,7 +575,7 @@ export const QualityInspectionPage: React.FC = () => {
                           box.status === 'COMPLIANT'
                             ? 'border-emerald-400/90 bg-emerald-500/15'
                             : box.status === 'AMBIGUOUS'
-                            ? 'border-amber-400/90 bg-amber-500/20 animate-pulse'
+                            ? 'border-amber-400/90 bg-amber-500/20'
                             : 'border-rose-500/90 bg-rose-500/20'
                         }`}
                       >
@@ -619,7 +616,7 @@ export const QualityInspectionPage: React.FC = () => {
               <div className="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
                   <div className="flex items-center gap-2 font-bold text-xs text-ink-primary">
-                    <Sparkles className="w-4 h-4 text-blue-600" />
+                    <Cpu className="w-4 h-4 text-blue-600" />
                     <span>Computer Vision Inferences</span>
                     <span className="text-[10px] font-normal text-ink-muted">(YOLOv8-Civil Object Segmenter)</span>
                   </div>
@@ -670,7 +667,7 @@ export const QualityInspectionPage: React.FC = () => {
                     Mandatory Engineering Checklist
                   </h4>
                   <span className="text-[11px] text-slate-500">
-                    {compliantChecks} of {totalChecks} Compliant • Click to toggle audit certification
+                    {compliantChecks} of {totalChecks} Compliant — Click to toggle audit certification
                   </span>
                 </div>
 

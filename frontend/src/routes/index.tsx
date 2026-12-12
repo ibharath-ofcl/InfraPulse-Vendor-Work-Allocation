@@ -1,7 +1,14 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { DashboardLayout } from '../layouts/DashboardLayout';
+import { PublicVisionLayout } from '../layouts/PublicVisionLayout';
+import { PublicLandingPage } from '../pages/public/PublicLandingPage';
+import { PublicDirectoryPage } from '../pages/public/PublicDirectoryPage';
+import { PublicProjectDetailPage } from '../pages/public/PublicProjectDetailPage';
+import { PublicProject3DPage } from '../pages/public/PublicProject3DPage';
+import { PublicSettingsPage } from '../pages/public/PublicSettingsPage';
 import { OverviewPage } from '../pages/OverviewPage';
+import { CommandCenterPage } from '../pages/CommandCenterPage';
 import { ProjectsPage } from '../pages/ProjectsPage';
 import { ProjectDetailPage } from '../pages/ProjectDetailPage';
 import { WorkZonesPage } from '../pages/WorkZonesPage';
@@ -29,13 +36,16 @@ import { ReportsPage } from '../pages/ReportsPage';
 import { AuditTrailPage } from '../pages/AuditTrailPage';
 import { WorkerTrustDashboardPage } from '../pages/workertrust/WorkerTrustDashboardPage';
 import { IntelligenceSuitePage } from '../pages/intelligence/IntelligenceSuitePage';
+import { NanoStudioPage } from '../pages/NanoStudioPage';
 import { UserManagementPage } from '../pages/UserManagementPage';
 import { ProfilePage } from '../pages/ProfilePage';
+import { SettingsPage } from '../pages/SettingsPage';
 import { LoginPage } from '../pages/LoginPage';
 import { UnauthorizedPage } from '../pages/UnauthorizedPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProtectedRoute } from '../auth/ProtectedRoute';
 import { PermissionGuard } from '../auth/PermissionGuard';
+import { RoleGuard } from '../auth/RoleGuard';
 import { useAuth } from '../auth/useAuth';
 
 export const AppRoutes: React.FC = () => {
@@ -65,18 +75,35 @@ export const AppRoutes: React.FC = () => {
       />
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
+      {/* Public Transparency Mode (InfraPulse Public Vision - Unauthenticated Read-Only Portal) */}
+      <Route path="/public" element={<PublicVisionLayout />}>
+        <Route index element={<PublicLandingPage />} />
+        <Route path="projects" element={<PublicDirectoryPage />} />
+        <Route path="projects/:publicId" element={<PublicProjectDetailPage />} />
+        <Route path="projects/:publicId/3d" element={<PublicProject3DPage />} />
+        <Route path="settings" element={<PublicSettingsPage />} />
+      </Route>
+
       {/* Protected Routes */}
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route index element={<Navigate to="/overview" replace />} />
 
-          {/* Overview */}
+          {/* Overview & Command Center */}
           <Route 
             path="overview" 
             element={
               <PermissionGuard requiredPermission="VIEW_OVERVIEW">
                 <OverviewPage />
               </PermissionGuard>
+            } 
+          />
+          <Route 
+            path="command-center" 
+            element={
+              <RoleGuard allowedRoles={['PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER', 'FINANCE_OFFICER']}>
+                <CommandCenterPage />
+              </RoleGuard>
             } 
           />
 
@@ -206,6 +233,12 @@ export const AppRoutes: React.FC = () => {
                 <IntelligenceSuitePage />
               </PermissionGuard>
             } 
+          />
+
+          {/* Nano Banana Visual Studio */}
+          <Route
+            path="nano-studio"
+            element={<NanoStudioPage />}
           />
 
           {/* Quality Inspection */}
@@ -354,8 +387,9 @@ export const AppRoutes: React.FC = () => {
             } 
           />
 
-          {/* Operator Profile */}
+          {/* Operator Profile & Website Settings */}
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="settings" element={<SettingsPage />} />
 
           {/* 404 Fallback */}
           <Route path="*" element={<NotFoundPage />} />

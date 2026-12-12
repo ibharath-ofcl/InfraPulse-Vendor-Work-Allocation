@@ -14,6 +14,7 @@ import {
 import { humanReviewService } from '../services/humanReviewService';
 import { CorrectiveActionDto, CorrectiveActionStatus } from '../types/humanReview';
 import { PageContainer } from '../components/layout/PageContainer';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 const FALLBACK_ACTIONS: CorrectiveActionDto[] = [
   {
@@ -256,8 +257,8 @@ export const CorrectiveActionsPage: React.FC = () => {
             <Wrench className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Corrective Action & Rework Ledger
+            <h1 className="text-2xl font-bold text-slate-900">
+              Corrective Action &amp; Rework Ledger
             </h1>
             <p className="text-sm text-slate-600 mt-0.5">
               Field Engineer and Project Manager oversight of civil defects, warning tape remediation, and vendor rework proof.
@@ -335,7 +336,7 @@ export const CorrectiveActionsPage: React.FC = () => {
 
             <div className="flex items-center gap-1.5">
               <Filter className="w-3.5 h-3.5 text-slate-400" />
-              <select
+              <CustomSelect
                 value={selectedPriority}
                 onChange={(e) => setSelectedPriority(e.target.value)}
                 aria-label="Filter by priority"
@@ -346,7 +347,7 @@ export const CorrectiveActionsPage: React.FC = () => {
                 <option value="HIGH">High</option>
                 <option value="MEDIUM">Medium</option>
                 <option value="LOW">Low</option>
-              </select>
+              </CustomSelect>
             </div>
           </div>
         </div>

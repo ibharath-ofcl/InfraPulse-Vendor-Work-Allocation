@@ -1,0 +1,13 @@
+package com.infrapulse.modules.commandcenter.enums;
+
+public enum AlertCategory {
+    DEPENDENCY_CONFLICT,
+    DELAYED_MILESTONE,
+    REPEATED_QUALITY_FAILURE,
+    WORKER_ACCESS_VIOLATION,
+    EXPIRED_CERTIFICATION,
+    SAFETY_INCIDENT,
+    MATERIAL_SHORTAGE,
+    PROJECT_DELAY,
+    PENDING_APPROVAL
+}

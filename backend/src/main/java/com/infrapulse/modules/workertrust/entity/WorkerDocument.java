@@ -43,6 +43,12 @@ public class WorkerDocument {
     @Column(name = "review_notes", columnDefinition = "TEXT")
     private String reviewNotes;
 
+    @Column(name = "sha256_checksum", length = 64)
+    private String sha256Checksum;
+
+    @Column(name = "storage_key", length = 500)
+    private String storageKey;
+
     @Column(name = "uploaded_at", nullable = false, updatable = false)
     private Instant uploadedAt;
 
@@ -100,6 +106,12 @@ public class WorkerDocument {
 
     public String getReviewNotes() { return reviewNotes; }
     public void setReviewNotes(String reviewNotes) { this.reviewNotes = reviewNotes; }
+
+    public String getSha256Checksum() { return sha256Checksum; }
+    public void setSha256Checksum(String sha256Checksum) { this.sha256Checksum = sha256Checksum; }
+
+    public String getStorageKey() { return storageKey; }
+    public void setStorageKey(String storageKey) { this.storageKey = storageKey; }
 
     public Instant getUploadedAt() { return uploadedAt; }
     public void setUploadedAt(Instant uploadedAt) { this.uploadedAt = uploadedAt; }

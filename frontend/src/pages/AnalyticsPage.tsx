@@ -26,16 +26,23 @@ import {
   History,
   FileSpreadsheet,
   CheckCircle2,
-  Lock,
-  ArrowRight
+  Lock
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
 import { analyticsService } from '../services/analyticsService';
-import { 
-  OperationalDashboardSummary, 
-  ScoringConfiguration 
+import {
+  OperationalDashboardSummary,
+  ScoringConfiguration,
 } from '../types/analytics';
+import { useAuth } from '../auth/useAuth';
+import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
+
+interface CachedAnalyticsData {
+  dashData: OperationalDashboardSummary;
+  configs: ScoringConfiguration[];
+  activeConf: ScoringConfiguration | null;
+}
 
 const STATUS_COLORS: Record<string, string> = {
   ASSIGNED: '#3B82F6',
@@ -47,10 +54,18 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export const AnalyticsPage: React.FC = () => {
-  const [loading, setLoading] = useState(true);
-  const [dashboard, setDashboard] = useState<OperationalDashboardSummary | null>(null);
-  const [, setScoringConfigs] = useState<ScoringConfiguration[]>([]);
-  const [activeConfig, setActiveConfig] = useState<ScoringConfiguration | null>(null);
+  const { user } = useAuth();
+  const cacheScope = buildAuthCacheScope(user?.id, user?.role);
+  const initialAnalytics = getRouteCache<CachedAnalyticsData>(cacheScope, 'analytics:dashboard');
+
+  const [loading, setLoading] = useState(!initialAnalytics);
+  const [dashboard, setDashboard] = useState<OperationalDashboardSummary | null>(
+    initialAnalytics?.dashData ?? null
+  );
+  const [, setScoringConfigs] = useState<ScoringConfiguration[]>(initialAnalytics?.configs ?? []);
+  const [activeConfig, setActiveConfig] = useState<ScoringConfiguration | null>(
+    initialAnalytics?.activeConf ?? null
+  );
   const [showConfigModal, setShowConfigModal] = useState(false);
   const [newConfigName, setNewConfigName] = useState('');
   const [newQualityWeight, setNewQualityWeight] = useState(30);
@@ -61,7 +76,8 @@ export const AnalyticsPage: React.FC = () => {
   const [configSaving, setConfigSaving] = useState(false);
 
   const loadDashboard = useCallback(async () => {
-    setLoading(true);
+    const hasCached = Boolean(getRouteCache<CachedAnalyticsData>(cacheScope, 'analytics:dashboard'));
+    if (!hasCached) setLoading(true);
     try {
       const [dashData, configs, activeConf] = await Promise.all([
         analyticsService.getOperationalDashboard(),
@@ -71,12 +87,17 @@ export const AnalyticsPage: React.FC = () => {
       setDashboard(dashData);
       setScoringConfigs(configs);
       setActiveConfig(activeConf);
+      setRouteCache<CachedAnalyticsData>(cacheScope, 'analytics:dashboard', {
+        dashData,
+        configs,
+        activeConf,
+      });
     } catch (err) {
       console.error('Failed to load operational analytics dashboard:', err);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [cacheScope]);
 
   useEffect(() => {
     loadDashboard();
@@ -131,9 +152,8 @@ export const AnalyticsPage: React.FC = () => {
         title="Operational Analytics & Command Center"
         subtitle="Live cross-project telemetry, contractor delivery velocity, and cryptographic governance."
         badge={
-          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-200 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Live DB Telemetry
+          <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700 rounded-md border border-blue-200">
+            Database Telemetry
           </span>
         }
         actions={
@@ -426,9 +446,9 @@ export const AnalyticsPage: React.FC = () => {
           </div>
           <Link
             to="/analytics/vendors"
-            className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+            className="text-xs font-semibold text-blue-600 hover:text-blue-700"
           >
-            Inspect Vendor Scores <ArrowRight className="w-3.5 h-3.5" />
+            Inspect Vendor Scores
           </Link>
         </div>
 

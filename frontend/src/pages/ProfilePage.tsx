@@ -6,7 +6,6 @@ import { StatusBadge } from '../components/common/StatusBadge';
 import { useAuth } from '../auth/useAuth';
 import { UserRole, UserStatus } from '../types';
 import { recordAuditEvent, getAllMergedAuditEvents } from '../data/mockAuditEvents';
-import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
 import { useTheme } from '../context/ThemeContext';
 import { 
   User, 
@@ -19,7 +18,6 @@ import {
   CheckCircle2,
   Lock,
   Briefcase,
-  ArrowRight,
   Copy,
   Check,
   Building,
@@ -27,15 +25,16 @@ import {
   Landmark,
   Pencil,
   RotateCcw,
-  Sparkles,
   Search,
   X,
   Save,
   MapPin,
   Shield,
   Layers,
-  Palette
+  Palette,
+  Settings
 } from 'lucide-react';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 interface PersonaOption {
   role: UserRole;
@@ -141,7 +140,7 @@ const PERMISSION_DESCRIPTIONS: Record<string, { label: string; desc: string; cat
 
 export const ProfilePage: React.FC = () => {
   const { user, permissions, logout, updateUser, switchRole } = useAuth();
-  const { preference, resolvedTheme } = useTheme();
+  const { preference, resolvedTheme, glassMode, glassTint } = useTheme();
   const navigate = useNavigate();
 
   // Component state
@@ -471,22 +470,19 @@ export const ProfilePage: React.FC = () => {
         }
       />
 
-      {/* Real-time Platform Replication Live Beacon Banner */}
-      <div className="rounded-xl border border-blue-200/90 bg-gradient-to-r from-blue-50/80 via-slate-50 to-indigo-50/50 p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      {/* Platform Synchronization Info Banner */}
+      <div className="rounded-xl border border-blue-200/90 bg-blue-50/70 dark:bg-blue-500/10 p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div className="flex items-start md:items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[#2563EB] shrink-0 mt-0.5 md:mt-0">
-            <Sparkles className="w-4 h-4" />
-          </div>
+          <ShieldCheck className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5 md:mt-0" />
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-900">Real-Time Platform Replication Active</span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                LIVE SYNC
+              <span className="text-xs font-bold text-slate-900">Session Identity Synchronization</span>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                Active
               </span>
             </div>
             <p className="text-[11px] text-[#556987] mt-0.5">
-              Identity modifications and role switches immediately propagate to Top Navbar, App Sidebar RBAC navigation, and append SHA-256 hash-chained compliance audit records.
+              Identity modifications and role switches propagate to Top Navbar, App Sidebar navigation, and append SHA-256 hash-chained compliance audit records.
             </p>
           </div>
         </div>
@@ -546,7 +542,7 @@ export const ProfilePage: React.FC = () => {
             {/* Identity Header */}
             <div className="flex items-start justify-between gap-4 pb-6 border-b border-slate-200/90">
               <div className="flex items-start gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#2563EB] to-[#3B82F6] text-white border border-blue-300/40 flex items-center justify-center text-2xl font-black shadow-md shrink-0">
+                <div className="w-16 h-16 rounded-xl bg-[#2563EB] text-white border border-blue-300/40 flex items-center justify-center text-2xl font-bold shadow-sm shrink-0">
                   {user?.fullName?.charAt(0) || 'K'}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -741,28 +737,51 @@ export const ProfilePage: React.FC = () => {
 
         {/* Right Column: Appearance, Operational Mandate, Permissions & Audit Activity (7 Columns) */}
         <div className="lg:col-span-7 space-y-6">
-          {/* Interactive Interface Theme & Appearance Preferences Card */}
+          {/* Linked Website Settings Summary Card */}
           <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/90">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/90">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-lg bg-[#2563EB]/10 border border-[#2563EB]/30 flex items-center justify-center text-[#2563EB]">
                   <Palette className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">Appearance &amp; Display Theme</h3>
+                  <h3 className="text-sm font-bold text-slate-900">Website Settings &amp; Appearance</h3>
                   <p className="text-xs text-[#718096]">
-                    Switch between Light, Dark, or OS System preference (saved automatically for your session)
+                    Theme mode, Apple Liquid Glass clarity, density, and regional preferences are configured in Website Settings
                   </p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-[10.5px] font-mono font-bold bg-blue-50 text-[#1D4ED8] border border-blue-200">
-                {preference === 'system'
-                  ? `AUTO • ${resolvedTheme.toUpperCase()}`
-                  : `PINNED • ${resolvedTheme.toUpperCase()}`}
-              </span>
+              <button
+                type="button"
+                onClick={() => navigate('/settings')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors shadow-xs"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>Open Website Settings</span>
+              </button>
             </div>
 
-            <ThemeSwitcher variant="cards" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700">
+                <span className="text-[#718096] block">Active Display Theme</span>
+                <span className="font-bold text-slate-900 dark:text-white mt-1 block capitalize">
+                  {preference === 'system' ? `Auto (${resolvedTheme})` : `${resolvedTheme} Mode`}
+                </span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700">
+                <span className="text-[#718096] block">Liquid Glass Clarity</span>
+                <span className="font-bold text-[#1D4ED8] dark:text-blue-400 mt-1 block capitalize">
+                  {glassMode} ({glassTint}%)
+                </span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[#718096] block">Customize Sections</span>
+                  <span className="font-semibold text-slate-900 dark:text-white mt-1 block">Layout, Clocks &amp; Alerts</span>
+                </div>
+                <Settings className="w-4 h-4 text-[#2563EB]" />
+              </div>
+            </div>
           </div>
 
           {/* Operational Mandate Card */}
@@ -783,7 +802,7 @@ export const ProfilePage: React.FC = () => {
 
             {/* Quick Workflow Navigation Shortcuts */}
             <div className="pt-2">
-              <p className="text-[10px] font-bold text-[#718096] uppercase tracking-wider mb-2">
+              <p className="text-xs font-semibold text-[#718096] mb-2">
                 Primary Authorized Workspaces
               </p>
               <div className="flex flex-wrap gap-2">
@@ -792,10 +811,9 @@ export const ProfilePage: React.FC = () => {
                     key={sc.path}
                     type="button"
                     onClick={() => navigate(sc.path)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-[#2563EB] text-slate-900 hover:text-white border border-slate-200/90 text-xs font-semibold transition-all group"
+                    className="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-[#2563EB] text-slate-900 hover:text-white border border-slate-200/90 text-xs font-semibold transition-all"
                   >
-                    <span>{sc.label}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#2563EB] group-hover:translate-x-0.5 transition-transform" />
+                    {sc.label}
                   </button>
                 ))}
               </div>
@@ -902,10 +920,9 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/audit-trail')}
-                className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-1"
+                className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
               >
-                <span>View Full Ledger</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                View Full Ledger
               </button>
             </div>
 
@@ -1040,7 +1057,7 @@ export const ProfilePage: React.FC = () => {
                   <label className="block font-semibold text-slate-900 mb-1">
                     Operational Status
                   </label>
-                  <select
+                  <CustomSelect
                     value={formStatus}
                     onChange={(e) => setFormStatus(e.target.value as UserStatus)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-200/90 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 text-slate-900 bg-white"
@@ -1048,7 +1065,7 @@ export const ProfilePage: React.FC = () => {
                     <option value="ACTIVE">ACTIVE (Operational)</option>
                     <option value="INACTIVE">INACTIVE (Standby)</option>
                     <option value="LOCKED">LOCKED (Restricted)</option>
-                  </select>
+                  </CustomSelect>
                 </div>
               </div>
 

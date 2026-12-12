@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bell,
   Search,
@@ -10,36 +11,26 @@ import {
   LogOut,
   Check,
   Layers,
-  Clock
+  Clock,
+  Settings
 } from 'lucide-react';
 import { mockProjects } from '../../data/mockProjects';
 import { useAuth } from '../../auth/useAuth';
 import { BrandLogo } from '../common/BrandLogo';
-import { ThemeSwitcher } from '../common/ThemeSwitcher';
+import { AnimatedDropdown, AnimatedModalShell, APPLE_EASE } from '../common/MotionPrimitives';
 import { useTheme } from '../../context/ThemeContext';
+import { formatSiteTimestamp } from '../../utils/settingsFormatters';
 
 interface TopNavbarProps {
   onOpenMobile: () => void;
   collapsed?: boolean;
 }
 
-const formatLiveTimestamp = (date: Date): string => {
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = date.toLocaleString('en-US', { month: 'short' });
-  const year = date.getFullYear();
-  const time = date.toLocaleString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  });
-  return `${day}-${month}-${year} ${time}`;
-};
-
 export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme, siteSettings } = useTheme();
 
   const [selectedProjectId, setSelectedProjectId] = useState<string>('ALL');
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
@@ -54,7 +45,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30000);
+    const timer = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(timer);
   }, []);
 
@@ -88,8 +79,16 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   }, []);
 
   const getPageTitle = (path: string) => {
+    if (path.startsWith('/projects/')) return 'Project Command Workspace';
+    if (path.startsWith('/vendors/')) return 'Contractor Intelligence';
+    if (path.startsWith('/work-allocation/') || path.startsWith('/work-assignments/')) {
+      return 'Work Order Lifecycle';
+    }
+    if (path.startsWith('/human-review/')) return 'Quality Inspection Workspace';
+    if (path.startsWith('/analytics/')) return 'Performance Analytics';
     switch (path) {
-      case '/overview': return 'Command Center';
+      case '/overview': return 'Operations Dashboard';
+      case '/command-center': return 'Command Center';
       case '/projects': return 'Project Portfolio';
       case '/work-zones': return 'Geographical Work Zones';
       case '/work-allocation': return 'Vendor Work Allocation';
@@ -106,9 +105,11 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
       case '/reports': return 'Enterprise Reports Export';
       case '/audit-trail': return 'Compliance Audit Trail';
       case '/intelligence': return 'Intelligence Suite & Quality Gates';
+      case '/nano-studio': return 'Nano Visual Studio & Site Blueprints';
       case '/workertrust': return 'WorkerTrust Workforce & Site Safety';
       case '/users': return 'Platform User Management';
       case '/profile': return 'Operator Profile & Identity';
+      case '/settings': return 'Website Settings & Preferences';
       default: return 'Operations Command Center';
     }
   };
@@ -124,10 +125,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full px-3 sm:px-5 lg:px-6 pt-3 bg-[#F4F6FA]/90 backdrop-blur-md">
-      <div className="w-full min-h-[76px] bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_rgba(15,23,42,0.06)] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 lg:gap-5">
+    <header className="sticky top-0 z-40 w-full px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 bg-transparent pointer-events-none">
+      <div className="pointer-events-auto w-full min-h-[82px] sm:min-h-[96px] liquid-glass-panel rounded-[24px] px-3 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-4 lg:gap-6">
         {/* Left: Mobile Drawer Button & Crisp Institutional Brand Identity */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onOpenMobile}
@@ -140,33 +141,44 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
           <button
             type="button"
             onClick={() => navigate('/overview')}
-            className="flex items-center text-left focus:outline-none group"
+            className="flex items-center text-left focus:outline-none group liquid-glass-pill-scrim px-2.5 py-1.5 rounded-2xl transition-colors"
           >
             <BrandLogo size="md" showText={true} showTagline={true} theme={resolvedTheme} />
           </button>
         </div>
 
-        {/* Center: Prominent Royal-Blue Gradient Rectangle Banner (Matching Reference Header Proportions) */}
+        {/* Center: Clean Solid Cobalt Command Banner */}
         <div className="hidden md:flex flex-1 min-w-0 justify-center">
-          <div className="w-full h-[54px] px-5 lg:px-8 rounded-xl bg-gradient-to-r from-[#1D5CE5] via-[#2563EB] to-[#3B82F6] shadow-[0_4px_14px_rgba(37,99,235,0.28)] border border-blue-400/35 flex flex-col items-center justify-center text-center">
-            <span className="text-white font-bold text-sm lg:text-[16px] tracking-tight leading-tight truncate max-w-full">
+          <div className="w-full h-[58px] sm:h-[64px] px-5 lg:px-8 rounded-2xl bg-[#1D4ED8]/[0.94] backdrop-blur-md border border-blue-400/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_14px_rgba(29,78,216,0.28)] flex flex-col items-center justify-center text-center overflow-hidden">
+            <span className="text-white font-bold text-sm lg:text-base leading-tight truncate max-w-full">
               InfraPulse Management System
             </span>
-            <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-blue-100/95 mt-0.5 truncate max-w-full">
-              {getPageTitle(location.pathname)} &bull; Vendor &amp; QA Coordination
-            </span>
+            {siteSettings.showHeaderSubtitle && (
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={location.pathname}
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  transition={{ duration: 0.18, ease: APPLE_EASE }}
+                  className="text-xs font-medium text-blue-100 mt-1 truncate max-w-full"
+                >
+                  {getPageTitle(location.pathname)} — Vendor &amp; QA Coordination
+                </motion.span>
+              </AnimatePresence>
+            )}
           </div>
         </div>
 
         {/* Right: Stacked Two-Row Utility / Welcome / Telemetry + Signature Red Pill Log Out */}
-        <div className="flex flex-col items-end justify-center gap-1 shrink-0">
+        <div className="flex flex-col items-end justify-center gap-2 shrink-0">
           {/* Top Row: Compact Controls + Welcome! Name + Rounded Red Log Out Pill */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Quick Search Trigger */}
             <button
               type="button"
               onClick={() => setSearchModalOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1 text-[11px] text-slate-600 hover:text-[#2563EB] bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 rounded-lg transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1 text-[11px] text-slate-700 dark:text-slate-200 hover:text-[#2563EB] bg-white/55 dark:bg-white/10 hover:bg-white/80 dark:hover:bg-white/15 border border-white/65 dark:border-white/15 hover:border-blue-300 rounded-lg transition-colors"
               title="Quick Search (Cmd+K)"
               aria-label="Open global search"
             >
@@ -181,7 +193,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
               <button
                 type="button"
                 onClick={() => setProjectDropdownOpen(!projectDropdownOpen)}
-                className="flex items-center gap-1.5 px-2 py-1 text-[11.5px] text-slate-700 bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 rounded-lg transition-colors max-w-[145px] xl:max-w-[175px]"
+                className="flex items-center gap-1.5 px-2 py-1 text-[11.5px] text-slate-800 dark:text-slate-100 bg-white/55 dark:bg-white/10 hover:bg-white/80 dark:hover:bg-white/15 border border-white/65 dark:border-white/15 hover:border-blue-300 rounded-lg transition-colors max-w-[145px] xl:max-w-[175px]"
                 title="Filter by Project Scope"
               >
                 <Layers className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
@@ -189,88 +201,158 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                 <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
               </button>
 
-              {projectDropdownOpen && (
-                <div className="absolute right-0 mt-1.5 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs">
-                  <div className="px-3 py-1.5 font-bold text-[10px] text-slate-400 uppercase tracking-wider border-b border-slate-100">
+              <AnimatePresence>
+                {projectDropdownOpen && (
+                  <AnimatedDropdown className="absolute right-0 mt-1.5 w-72 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 p-2 z-50 text-xs">
+                  <div className="px-3 py-1.5 mb-1 font-semibold text-xs text-slate-500">
                     Select Project Scope
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => { setSelectedProjectId('ALL'); setProjectDropdownOpen(false); }}
-                    className={`w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 transition-colors ${
-                      selectedProjectId === 'ALL' ? 'text-[#2563EB] font-semibold bg-blue-50/60' : 'text-slate-700'
-                    }`}
-                  >
-                    <span>All Active Projects</span>
-                    {selectedProjectId === 'ALL' && <Check className="w-3.5 h-3.5 text-[#2563EB]" />}
-                  </button>
-                  {mockProjects.map((proj) => (
+                  <div className="flex flex-col gap-1.5 max-h-80 overflow-y-auto custom-scrollbar">
                     <button
-                      key={proj.id}
                       type="button"
-                      onClick={() => { setSelectedProjectId(proj.id); setProjectDropdownOpen(false); }}
-                      className={`w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 transition-colors ${
-                        selectedProjectId === proj.id ? 'text-[#2563EB] font-semibold bg-blue-50/60' : 'text-slate-700'
+                      onClick={() => { setSelectedProjectId('ALL'); setProjectDropdownOpen(false); }}
+                      className={`w-full px-3 py-2.5 rounded-lg text-left flex items-center justify-between border transition-colors ${
+                        selectedProjectId === 'ALL'
+                          ? 'text-[#2563EB] font-semibold bg-blue-50/70 border-blue-200/80'
+                          : 'text-slate-700 dark:text-slate-200 border-transparent hover:bg-slate-50 dark:hover:bg-slate-800'
                       }`}
                     >
-                      <div className="truncate">
-                        <p className="truncate font-medium">{proj.name}</p>
-                        <p className="text-[10px] text-slate-400">{proj.pinCode} &bull; {proj.code}</p>
-                      </div>
-                      {selectedProjectId === proj.id && <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />}
+                      <span>All Active Projects</span>
+                      {selectedProjectId === 'ALL' && <Check className="w-3.5 h-3.5 text-[#2563EB]" />}
                     </button>
-                  ))}
-                </div>
-              )}
+                    {mockProjects.map((proj) => (
+                      <button
+                        key={proj.id}
+                        type="button"
+                        onClick={() => { setSelectedProjectId(proj.id); setProjectDropdownOpen(false); }}
+                        className={`w-full px-3 py-2.5 rounded-lg text-left flex items-center justify-between gap-2 border transition-colors ${
+                          selectedProjectId === proj.id
+                            ? 'text-[#2563EB] font-semibold bg-blue-50/70 border-blue-200/80'
+                            : 'text-slate-700 dark:text-slate-200 border-transparent hover:bg-slate-50 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium leading-snug">{proj.name}</p>
+                          <p className="text-[11px] text-slate-500 mt-0.5">PIN {proj.pinCode} — {proj.code}</p>
+                        </div>
+                        {selectedProjectId === proj.id && <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />}
+                      </button>
+                    ))}
+                  </div>
+                  </AnimatedDropdown>
+                )}
+              </AnimatePresence>
             </div>
 
-            {/* Theme Switcher (Light / Dark / System) */}
-            <ThemeSwitcher variant="pill" />
+            {/* Separate Website Settings Center Button */}
+            <button
+              type="button"
+              onClick={() => navigate('/settings')}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
+                location.pathname === '/settings'
+                  ? 'bg-[#1D4ED8] text-white border-blue-400 shadow-xs'
+                  : 'text-slate-700 dark:text-slate-100 hover:text-[#2563EB] bg-white/55 dark:bg-white/10 hover:bg-white/80 dark:hover:bg-white/15 border-white/65 dark:border-white/15 hover:border-blue-300'
+              }`}
+              aria-label="Open Website Settings"
+              title="Website Settings (Theme, Liquid Glass, Density & Regional)"
+            >
+              <Settings className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden xl:inline">Settings</span>
+            </button>
 
             {/* Operational Alerts Dropdown */}
             <div className="relative" ref={notifRef}>
               <button
                 type="button"
                 onClick={() => setNotificationOpen(!notificationOpen)}
-                className="relative p-1.5 rounded-lg text-slate-600 hover:text-[#2563EB] bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-200 transition-colors"
+                className={`relative p-1.5 rounded-lg border transition-colors ${
+                  siteSettings.enableOperationalAlerts
+                    ? 'text-slate-600 dark:text-slate-200 hover:text-[#2563EB] bg-slate-50 dark:bg-slate-800 hover:bg-blue-50/70 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700 hover:border-blue-200'
+                    : 'text-slate-400 dark:text-slate-500 bg-slate-100/70 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700/60'
+                }`}
                 aria-label="Operational Notifications"
+                title={
+                  siteSettings.enableOperationalAlerts
+                    ? 'Operational Notifications'
+                    : 'Operational Alert Indicators Paused (configure in Settings)'
+                }
               >
                 <Bell className="w-3.5 h-3.5" />
-                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500 ring-2 ring-white" />
+                {siteSettings.enableOperationalAlerts && (
+                  <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />
+                )}
               </button>
 
-              {notificationOpen && (
-                <div className="absolute right-0 mt-1.5 w-80 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs animate-fadeIn">
-                  <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-                    <span className="font-bold text-slate-900">Operational Alerts</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">
-                      2 Pending
-                    </span>
+              <AnimatePresence>
+                {notificationOpen && (
+                  <AnimatedDropdown className="absolute right-0 mt-1.5 w-80 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50 text-xs">
+                  <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/70">
+                    <span className="font-bold text-slate-900 dark:text-white">Operational Alerts</span>
+                    {siteSettings.enableOperationalAlerts ? (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">
+                        2 Pending
+                      </span>
+                    ) : (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700">
+                        Indicators Paused
+                      </span>
+                    )}
                   </div>
-                  <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
-                    <div className="p-3 hover:bg-slate-50 transition-colors cursor-pointer">
-                      <p className="font-semibold text-rose-600 text-[11px] flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                        Sequential Dependency Conflict
-                      </p>
-                      <p className="text-slate-600 mt-0.5 text-[11px]">
-                        Road Resurfacing blocked in WZ-002: Trenching requires prior QA sign-off.
-                      </p>
-                      <span className="text-[10px] text-slate-400 mt-1 block">12 mins ago</span>
+                  {siteSettings.enableOperationalAlerts ? (
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotificationOpen(false);
+                          navigate('/work-dependencies');
+                        }}
+                        className="w-full text-left p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                      >
+                        <p className="font-semibold text-rose-600 text-[11px]">
+                          Sequential Dependency Conflict
+                        </p>
+                        <p className="text-slate-600 dark:text-slate-300 mt-0.5 text-[11px]">
+                          Road Resurfacing blocked in WZ-002: Trenching requires prior QA sign-off.
+                        </p>
+                        <span className="text-[10px] text-slate-400 mt-1 block">Open DAG Dependencies</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotificationOpen(false);
+                          navigate('/evidence');
+                        }}
+                        className="w-full text-left p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                      >
+                        <p className="font-semibold text-emerald-700 text-[11px]">
+                          Field Evidence Verified
+                        </p>
+                        <p className="text-slate-600 dark:text-slate-300 mt-0.5 text-[11px]">
+                          Apex Infra submitted 3 Trenching depth photos for PIN 560001.
+                        </p>
+                        <span className="text-[10px] text-slate-400 mt-1 block">Inspect Evidence Vault</span>
+                      </button>
                     </div>
-                    <div className="p-3 hover:bg-slate-50 transition-colors cursor-pointer">
-                      <p className="font-semibold text-emerald-700 text-[11px] flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        Field Evidence Verified
+                  ) : (
+                    <div className="p-4 text-center space-y-2">
+                      <p className="text-slate-600 dark:text-slate-300 text-[11px]">
+                        Operational alert badges are paused in Website Settings.
                       </p>
-                      <p className="text-slate-600 mt-0.5 text-[11px]">
-                        Apex Infra submitted 3 Trenching depth photos for PIN 560001.
-                      </p>
-                      <span className="text-[10px] text-slate-400 mt-1 block">42 mins ago</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotificationOpen(false);
+                          navigate('/settings');
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-[#1F3FAC] text-white font-semibold text-[11px]"
+                      >
+                        Configure Alerts in Settings
+                      </button>
                     </div>
-                  </div>
-                </div>
-              )}
+                  )}
+                  </AnimatedDropdown>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Welcome! Operator Name Trigger */}
@@ -278,31 +360,32 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
               <button
                 type="button"
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-slate-50 transition-colors text-xs whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl liquid-glass-pill-scrim hover:bg-white/90 dark:hover:bg-slate-800/80 transition-colors text-xs whitespace-nowrap"
                 aria-label="Operator menu"
               >
-                <span className="hidden lg:inline text-slate-600">
+                <span className="hidden lg:inline text-slate-700 dark:text-slate-200 font-medium">
                   Welcome!{' '}
-                  <strong className="font-bold text-slate-900">
+                  <strong className="font-bold text-slate-900 dark:text-white">
                     {user?.fullName || 'Platform Administrator'}
                   </strong>
                 </span>
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#2563EB] to-[#3B82F6] text-white font-bold text-xs flex items-center justify-center shadow-xs lg:hidden">
+                <div className="w-7 h-7 rounded-lg bg-[#2563EB] text-white font-bold text-xs flex items-center justify-center lg:hidden">
                   {user?.fullName?.charAt(0) || 'K'}
                 </div>
-                <ChevronDown className="w-3 h-3 text-slate-400 hidden lg:block" />
+                <ChevronDown className="w-3 h-3 text-slate-600 dark:text-slate-300 hidden lg:block" />
               </button>
 
-              {profileDropdownOpen && (
-                <div className="absolute right-0 mt-1.5 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs animate-fadeIn">
-                  <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/70">
+              <AnimatePresence>
+                {profileDropdownOpen && (
+                  <AnimatedDropdown className="absolute right-0 mt-1.5 w-64 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50 text-xs">
+                  <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#2563EB] to-[#3B82F6] text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#2563EB] text-white font-bold text-xs flex items-center justify-center shrink-0">
                         {user?.fullName?.charAt(0) || 'K'}
                       </div>
                       <div className="min-w-0 flex-1 text-left">
-                        <p className="text-xs font-bold text-slate-900 truncate">{user?.fullName || 'Platform User'}</p>
-                        <p className="text-[11px] text-slate-500 truncate">{user?.email || 'field@infrapulse.gov.in'}</p>
+                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{user?.fullName || 'Platform User'}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-300 truncate">{user?.email || 'field@infrapulse.gov.in'}</p>
                       </div>
                     </div>
                     <div className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-[#2563EB] border border-blue-200">
@@ -317,10 +400,21 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                         setProfileDropdownOpen(false);
                         navigate('/profile');
                       }}
-                      className="w-full px-4 py-2 text-left text-xs text-slate-700 hover:text-[#2563EB] hover:bg-blue-50/50 flex items-center gap-2.5 transition-colors"
+                      className="w-full px-4 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:text-[#2563EB] hover:bg-blue-50/50 dark:hover:bg-slate-800 flex items-center gap-2.5 transition-colors"
                     >
                       <User className="w-3.5 h-3.5 text-[#2563EB]" />
                       <span>My Operator Profile</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileDropdownOpen(false);
+                        navigate('/settings');
+                      }}
+                      className="w-full px-4 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:text-[#2563EB] hover:bg-blue-50/50 dark:hover:bg-slate-800 flex items-center gap-2.5 transition-colors"
+                    >
+                      <Settings className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <span>Website Settings</span>
                     </button>
                     <button
                       type="button"
@@ -331,15 +425,15 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                       <span>Log Out</span>
                     </button>
                   </div>
-                </div>
-              )}
+                  </AnimatedDropdown>
+                )}
+              </AnimatePresence>
             </div>
 
-            {/* Prominent Reference-Style Rounded Pill Red Log Out Button */}
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] text-white text-xs font-bold shadow-[0_2px_8px_rgba(239,68,68,0.28)] transition-all active:scale-[0.98] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 shadow-sm"
               title="Sign out of active operator session"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -347,78 +441,87 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
             </button>
           </div>
 
-          {/* Bottom Row: Role • Active Status • Live Timestamp (Matching Reference Alignment) */}
-          <div className="hidden sm:flex items-center justify-end gap-2 text-[10.5px] text-slate-500 whitespace-nowrap pr-0.5">
-            <span className="font-mono font-bold text-[#2563EB]">
+          <div className="hidden sm:flex items-center justify-end gap-2.5 text-[11px] text-slate-700 dark:text-slate-200 whitespace-nowrap liquid-glass-pill-scrim px-3 py-1 rounded-full">
+            <span className="font-semibold text-[#1E40AF] dark:text-blue-300">
               {user?.role || 'PLATFORM_ADMIN'}
             </span>
-            <span className="text-slate-300">&bull;</span>
-            <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span className="text-slate-400 dark:text-slate-500">|</span>
+            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-semibold">
+              <ShieldCheck className="w-3 h-3" />
               Session Active
             </span>
-            <span className="text-slate-300">&bull;</span>
-            <span className="inline-flex items-center gap-1 font-medium text-slate-500">
-              <Clock className="w-2.5 h-2.5 text-slate-400" />
-              {formatLiveTimestamp(now)}
+            <span className="text-slate-400 dark:text-slate-500">|</span>
+            <span className="inline-flex items-center gap-1 font-medium text-slate-800 dark:text-slate-200">
+              <Clock className="w-3 h-3 text-slate-600 dark:text-slate-300" />
+              {formatSiteTimestamp(now, siteSettings.timeFormat, siteSettings.timezone)}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Global Search Modal */}
-      {searchModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-start justify-center pt-20 p-4">
-          <div className="w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-slate-800">
-            <div className="p-3.5 border-b border-slate-100 flex items-center gap-2.5">
-              <Search className="w-4 h-4 text-[#2563EB]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search PIN code (e.g. 560001), vendor name, or zone..."
-                className="w-full text-sm outline-none bg-transparent text-slate-900 placeholder-slate-400"
-                autoFocus
-              />
-              <button
-                type="button"
-                onClick={() => setSearchModalOpen(false)}
-                className="px-2 py-0.5 text-xs text-slate-500 hover:text-slate-900 bg-slate-100 border border-slate-200 rounded"
+      {/* Animated Global Search Modal */}
+      <AnimatedModalShell
+        open={searchModalOpen}
+        onClose={() => setSearchModalOpen(false)}
+        maxWidthClass="max-w-xl"
+        ariaLabel="Global Infrastructure Quick Search"
+      >
+        <div className="w-full bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden text-slate-800 dark:text-slate-100">
+          <div className="p-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2.5">
+            <Search className="w-4 h-4 text-[#2563EB]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search PIN code (e.g. 560001), vendor name, or zone..."
+              className="w-full text-sm outline-none bg-transparent text-slate-900 dark:text-white placeholder-slate-400"
+              autoFocus
+            />
+            <button
+              type="button"
+              onClick={() => setSearchModalOpen(false)}
+              className="px-2 py-0.5 text-xs text-slate-500 hover:text-slate-900 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded"
+            >
+              ESC
+            </button>
+          </div>
+          <div className="p-3.5 text-xs text-slate-600 dark:text-slate-300 max-h-60 overflow-y-auto">
+            <p className="text-[11px] font-bold text-slate-400 mb-2">
+              Quick Jump Targets
+            </p>
+            <div className="space-y-1">
+              <div
+                onClick={() => { setSearchModalOpen(false); navigate('/work-zones'); }}
+                className="p-2.5 rounded-xl hover:bg-blue-50/70 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer transition-colors"
               >
-                ESC
-              </button>
-            </div>
-            <div className="p-3.5 text-xs text-slate-600 max-h-60 overflow-y-auto">
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-                Quick Jump Targets
-              </p>
-              <div className="space-y-1">
-                <div
-                  onClick={() => { setSearchModalOpen(false); navigate('/work-zones'); }}
-                  className="p-2.5 rounded-xl hover:bg-blue-50/70 flex items-center justify-between cursor-pointer transition-colors"
-                >
-                  <span className="font-semibold text-slate-800">Zone WZ-001 (PIN 560001) &mdash; MG Road</span>
-                  <span className="text-[10px] text-blue-700 font-semibold bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">Trenching</span>
-                </div>
-                <div
-                  onClick={() => { setSearchModalOpen(false); navigate('/work-dependencies'); }}
-                  className="p-2.5 rounded-xl hover:bg-blue-50/70 flex items-center justify-between cursor-pointer transition-colors"
-                >
-                  <span className="font-semibold text-slate-800">Zone WZ-002 (PIN 560001) &mdash; Residency Rd</span>
-                  <span className="text-[10px] text-rose-700 font-semibold bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">BLOCKED</span>
-                </div>
-                <div
-                  onClick={() => { setSearchModalOpen(false); navigate('/vendors'); }}
-                  className="p-2.5 rounded-xl hover:bg-blue-50/70 flex items-center justify-between cursor-pointer transition-colors"
-                >
-                  <span className="font-semibold text-slate-800">Vendor: Apex Infra Utilities Ltd</span>
-                  <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">4 Zones</span>
-                </div>
+                <span className="font-semibold text-slate-800 dark:text-slate-100">Zone WZ-001 (PIN 560001) &mdash; MG Road</span>
+                <span className="text-[10px] text-blue-700 font-semibold bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">Trenching</span>
+              </div>
+              <div
+                onClick={() => { setSearchModalOpen(false); navigate('/work-dependencies'); }}
+                className="p-2.5 rounded-xl hover:bg-blue-50/70 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer transition-colors"
+              >
+                <span className="font-semibold text-slate-800 dark:text-slate-100">Zone WZ-002 (PIN 560001) &mdash; Residency Rd</span>
+                <span className="text-[10px] text-rose-700 font-semibold bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">BLOCKED</span>
+              </div>
+              <div
+                onClick={() => { setSearchModalOpen(false); navigate('/nano-studio'); }}
+                className="p-2.5 rounded-xl hover:bg-blue-50/70 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer transition-colors"
+              >
+                <span className="font-semibold text-slate-800 dark:text-slate-100">Nano Visual Studio — Site Remediation &amp; Blueprints</span>
+                <span className="text-[10px] text-blue-700 font-semibold bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">Studio</span>
+              </div>
+              <div
+                onClick={() => { setSearchModalOpen(false); navigate('/vendors'); }}
+                className="p-2.5 rounded-xl hover:bg-blue-50/70 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer transition-colors"
+              >
+                <span className="font-semibold text-slate-800 dark:text-slate-100">Vendor: Apex Infra Utilities Ltd</span>
+                <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">4 Zones</span>
               </div>
             </div>
           </div>
         </div>
-      )}
+      </AnimatedModalShell>
     </header>
   );
 };

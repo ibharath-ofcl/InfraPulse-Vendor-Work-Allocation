@@ -10,7 +10,7 @@ export const NotFoundPage: React.FC = () => {
         <div className="w-16 h-16 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 mb-4">
           <ShieldAlert className="w-8 h-8" />
         </div>
-        <h1 className="text-3xl font-extrabold text-ink-primary tracking-tight mb-2">
+        <h1 className="text-3xl font-extrabold text-ink-primary mb-2">
           Route Not Found (404)
         </h1>
         <p className="text-sm text-ink-secondary max-w-md mb-6">

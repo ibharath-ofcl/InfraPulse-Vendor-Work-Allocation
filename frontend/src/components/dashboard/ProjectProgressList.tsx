@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProjectProgressItem } from '../../types/dashboard';
-import { FolderKanban, ArrowRight, UserCheck, MapPin, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { FolderKanban, UserCheck, MapPin, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 interface ProjectProgressListProps {
   projects: ProjectProgressItem[];
@@ -75,9 +75,8 @@ export const ProjectProgressList: React.FC<ProjectProgressListProps> = ({ projec
                   <span className="text-sm font-bold font-mono text-ink-primary group-hover:text-blue-600 transition-colors">
                     {isNotStarted ? 'Not started' : `${p.completionPercentage}%`}
                   </span>
-                  <div className="text-[10px] text-ink-muted flex items-center justify-end gap-1 group-hover:text-blue-600">
-                    <span>View project</span>
-                    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                  <div className="text-[11px] text-ink-muted group-hover:text-blue-600">
+                    View project
                   </div>
                 </div>
               </div>
@@ -85,25 +84,25 @@ export const ProjectProgressList: React.FC<ProjectProgressListProps> = ({ projec
               {/* Progress Bar */}
               <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden mb-2">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-600 to-blue-500 transition-all duration-500"
+                  className="h-full rounded-full bg-[#2563EB] transition-all duration-500"
                   style={{ width: `${Math.min(100, Math.max(0, p.completionPercentage))}%` }}
                 />
               </div>
 
-              {/* Assignment Stats Pill Row */}
+              {/* Assignment Stats Row */}
               <div className="grid grid-cols-4 gap-2 text-[10px] text-center pt-1 border-t border-slate-200/60 font-mono">
                 <div className="bg-white py-1 px-1.5 rounded border border-slate-100">
-                  <span className="text-ink-muted block text-[9px] uppercase font-sans">Total</span>
+                  <span className="text-ink-muted block text-[10px] font-sans">Total</span>
                   <span className="font-bold text-ink-primary">{p.totalAssignments}</span>
                 </div>
                 <div className="bg-emerald-50/60 py-1 px-1.5 rounded border border-emerald-100 text-emerald-800">
-                  <span className="text-emerald-600 block text-[9px] uppercase font-sans flex items-center justify-center gap-0.5">
+                  <span className="text-emerald-600 block text-[10px] font-sans flex items-center justify-center gap-0.5">
                     <CheckCircle2 className="w-2.5 h-2.5" /> Done
                   </span>
                   <span className="font-bold">{p.completedAssignments}</span>
                 </div>
                 <div className="bg-blue-50/70 py-1 px-1.5 rounded border border-blue-100 text-blue-800">
-                  <span className="text-blue-600 block text-[9px] uppercase font-sans">Active</span>
+                  <span className="text-blue-600 block text-[10px] font-sans">Active</span>
                   <span className="font-bold">{p.inProgressAssignments}</span>
                 </div>
                 <div className={`py-1 px-1.5 rounded border ${
@@ -111,7 +110,7 @@ export const ProjectProgressList: React.FC<ProjectProgressListProps> = ({ projec
                     ? 'bg-rose-50/60 border-rose-200 text-rose-700 font-bold'
                     : 'bg-white border-slate-100 text-ink-muted'
                 }`}>
-                  <span className="block text-[9px] uppercase font-sans flex items-center justify-center gap-0.5">
+                  <span className="block text-[10px] font-sans flex items-center justify-center gap-0.5">
                     {p.blockedAssignments > 0 && <AlertCircle className="w-2.5 h-2.5 text-rose-600" />}
                     Blocked
                   </span>

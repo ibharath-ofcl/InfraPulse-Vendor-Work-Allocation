@@ -1,14 +1,14 @@
 package com.infrapulse.modules.workertrust.service;
 
-import com.infrapulse.common.audit.AuditCategory;
-import com.infrapulse.common.audit.AuditOutcome;
+import com.infrapulse.common.audit.AuditEvent;
+import com.infrapulse.common.audit.AuditEventRepository;
 import com.infrapulse.common.audit.AuditService;
+import com.infrapulse.common.dto.AuditEventDto;
 import com.infrapulse.common.exception.BadRequestException;
 import com.infrapulse.common.exception.ForbiddenException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.auth.model.UserRole;
-import com.infrapulse.modules.project.entity.Project;
 import com.infrapulse.modules.vendor.entity.Vendor;
 import com.infrapulse.modules.vendor.repository.VendorRepository;
 import com.infrapulse.modules.workertrust.dto.*;
@@ -18,25 +18,36 @@ import com.infrapulse.modules.workertrust.repository.*;
 import com.infrapulse.security.HashUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class WorkerService {
 
     private static final Logger log = LoggerFactory.getLogger(WorkerService.class);
+
+    private static final List<String> WORKERTRUST_AUDIT_TYPES = List.of(
+        "WORKER",
+        "WORKER_DOCUMENT",
+        "WORKER_VERIFICATION",
+        "WORKER_CERTIFICATION",
+        "WORKER_ASSIGNMENT",
+        "SITE_ACCESS",
+        "WORKER_INCIDENT",
+        "WORKER_POLICY",
+        "WORKER_QR"
+    );
 
     private final WorkerRepository workerRepository;
     private final WorkerVendorAssociationRepository associationRepository;
@@ -53,6 +64,11 @@ public class WorkerService {
     private final WorkerNotificationRepository notificationRepository;
     private final VendorRepository vendorRepository;
     private final AuditService auditService;
+
+    private WorkerDocumentStorageService storageService;
+    private WorkerNotificationService notificationService;
+    private WorkerTrustPolicyRepository policyRepository;
+    private AuditEventRepository auditEventRepository;
 
     public WorkerService(
         WorkerRepository workerRepository,
@@ -88,28 +104,44 @@ public class WorkerService {
         this.auditService = auditService;
     }
 
+    @Autowired(required = false)
+    public void setStorageService(WorkerDocumentStorageService storageService) {
+        this.storageService = storageService;
+    }
+
+    @Autowired(required = false)
+    public void setNotificationService(WorkerNotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
+
+    @Autowired(required = false)
+    public void setPolicyRepository(WorkerTrustPolicyRepository policyRepository) {
+        this.policyRepository = policyRepository;
+    }
+
+    @Autowired(required = false)
+    public void setAuditEventRepository(AuditEventRepository auditEventRepository) {
+        this.auditEventRepository = auditEventRepository;
+    }
+
     @Transactional
     public WorkerSummaryResponse registerWorker(RegisterWorkerRequest request, User currentUser) {
-        log.info("Registering worker full_name={} initiated by user={}", request.fullName(), currentUser.getEmail());
+        log.info("Registering worker initiated by user={}", currentUser.getEmail());
 
-        if (Boolean.FALSE.equals(request.consentGranted())) {
+        WorkerTrustPolicy policy = getOrDefaultPolicy();
+        if (policy.isRequireInformedConsent() && !Boolean.TRUE.equals(request.consentGranted())) {
             throw new BadRequestException("Explicit worker privacy consent must be acknowledged before registration");
         }
 
-        Vendor vendor;
-        if (currentUser.getRole() == UserRole.VENDOR) {
-            vendor = vendorRepository.findByUserId(currentUser.getId())
-                .orElseThrow(() -> new ForbiddenException("No authorized vendor entity found for vendor user: " + currentUser.getEmail()));
-        } else {
-            String vId = request.vendorId();
-            if (vId == null || vId.isBlank()) {
-                vendor = vendorRepository.findAll().stream().findFirst()
-                    .orElseThrow(() -> new BadRequestException("No vendors configured in system to associate worker"));
-            } else {
-                vendor = vendorRepository.findById(vId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Vendor not found with ID: " + vId));
-            }
+        String normalizedMobile = request.mobileNumber().trim();
+        if (workerRepository.existsByMobileNumberAndArchivedFalse(normalizedMobile)) {
+            throw new BadRequestException("Duplicate worker registration: a worker with mobile number " + normalizedMobile + " already exists");
         }
+
+        VerificationMethod method = request.verificationMethod() != null ? request.verificationMethod() : VerificationMethod.MANUAL_REVIEW;
+        validateVerificationMethodAgainstPolicy(method, policy);
+
+        Vendor vendor = resolveVendorForUserOrRequest(currentUser, request.vendorId());
 
         Long seq = workerRepository.getNextWorkerSequence();
         int year = LocalDate.now().getYear();
@@ -118,33 +150,42 @@ public class WorkerService {
         Worker worker = new Worker();
         worker.setWorkerCode(workerCode);
         worker.setFullName(request.fullName().trim());
-        worker.setMobileNumber(request.mobileNumber().trim());
-        worker.setEmail(request.email() != null ? request.email().trim() : null);
+        worker.setMobileNumber(normalizedMobile);
+        worker.setEmail(request.email() != null && !request.email().isBlank() ? request.email().trim() : null);
         worker.setDateOfBirth(request.dateOfBirth());
-        worker.setJobRole(request.jobRole() != null && !request.jobRole().isBlank() ? request.jobRole() : "GENERAL_WORKER");
+        worker.setJobRole(request.jobRole() != null && !request.jobRole().isBlank() ? request.jobRole().trim() : "GENERAL_WORKER");
         worker.setSkillsExperience(request.skillsExperience());
+        worker.setAddressSummary(request.addressSummary());
+        worker.setExperienceYears(request.experienceYears() != null ? request.experienceYears() : 0);
+        worker.setQualifications(request.qualifications());
+        worker.setSafetyTrainingDetails(request.safetyTrainingDetails());
         worker.setEmergencyContactName(request.emergencyContactName());
         worker.setEmergencyContactPhone(request.emergencyContactPhone());
         worker.setCurrentStatus(WorkerStatus.PENDING_REVIEW);
         worker.setCreatedBy(currentUser);
         Worker savedWorker = workerRepository.save(worker);
 
-        WorkerVendorAssociation assoc = new WorkerVendorAssociation(savedWorker, vendor, LocalDate.now());
-        associationRepository.save(assoc);
+        associationRepository.save(new WorkerVendorAssociation(savedWorker, vendor, LocalDate.now()));
 
         WorkerConsent consent = new WorkerConsent(
             savedWorker,
             "WORKER_IDENTITY_AND_SITE_SAFETY",
-            "Consent for internal infrastructure worker identity verification, skills assessment, and worksite safety compliance under applicable DPDP regulations.",
+            "Informed consent for infrastructure worker eligibility verification, qualification tracking, and worksite safety authorization.",
             currentUser
         );
         consentRepository.save(consent);
 
-        VerificationMethod method = request.verificationMethod() != null ? request.verificationMethod() : VerificationMethod.MANUAL_REVIEW;
-        String maskedRef = request.verificationReference() != null && !request.verificationReference().isBlank()
-            ? maskReference(request.verificationReference())
-            : "REF-PENDING-" + seq;
+        String rawRef = request.verificationReference() != null ? request.verificationReference().trim() : "";
+        String maskedRef = !rawRef.isBlank() ? maskReference(rawRef) : "REF-PENDING-" + seq;
         WorkerIdentityVerification verif = new WorkerIdentityVerification(savedWorker, method, maskedRef);
+        verif.setConsent(consent);
+        verif.setPurposeExplanation(method == VerificationMethod.PAN_TAX_VERIFICATION
+            ? "Tax/statutory payment verification only"
+            : "Infrastructure worker identity & worksite safety clearance");
+        verif.setVerificationStatus(rawRef.isBlank() ? VerificationStatus.NOT_SUBMITTED : VerificationStatus.PENDING);
+        if (!rawRef.isBlank() && storageService != null) {
+            verif.setEncryptedReference(storageService.encryptSensitiveReference(rawRef));
+        }
         verificationRepository.save(verif);
 
         auditService.recordEvent(
@@ -156,7 +197,72 @@ public class WorkerService {
             "REGISTRATION"
         );
 
-        return toSummaryResponse(savedWorker);
+        dispatchRoleNotification(
+            List.of(UserRole.PROJECT_MANAGER, UserRole.PLATFORM_ADMIN),
+            "WORKER_REGISTERED",
+            String.format("New worker %s (%s) registered by %s — awaiting document review and PM approval.",
+                savedWorker.getFullName(), workerCode, vendor.getCompanyName()),
+            "WORKER",
+            savedWorker.getId()
+        );
+
+        return toSummaryResponse(savedWorker, currentUser);
+    }
+
+    @Transactional
+    public WorkerDetailResponse updateWorker(String workerId, UpdateWorkerRequest request, User currentUser) {
+        Worker worker = workerRepository.findById(workerId)
+            .orElseThrow(() -> new ResourceNotFoundException("Worker not found with ID: " + workerId));
+
+        assertVendorOwnershipIfVendor(worker, currentUser);
+
+        String normalizedMobile = request.mobileNumber().trim();
+        if (!normalizedMobile.equals(worker.getMobileNumber()) && workerRepository.existsByMobileNumberAndArchivedFalse(normalizedMobile)) {
+            throw new BadRequestException("Duplicate mobile number: another worker already uses " + normalizedMobile);
+        }
+
+        worker.setFullName(request.fullName().trim());
+        worker.setMobileNumber(normalizedMobile);
+        worker.setEmail(request.email() != null && !request.email().isBlank() ? request.email().trim() : null);
+        worker.setDateOfBirth(request.dateOfBirth());
+        if (request.jobRole() != null && !request.jobRole().isBlank()) {
+            worker.setJobRole(request.jobRole().trim());
+        }
+        worker.setSkillsExperience(request.skillsExperience());
+        worker.setAddressSummary(request.addressSummary());
+        if (request.experienceYears() != null) {
+            worker.setExperienceYears(request.experienceYears());
+        }
+        worker.setQualifications(request.qualifications());
+        worker.setSafetyTrainingDetails(request.safetyTrainingDetails());
+        worker.setEmergencyContactName(request.emergencyContactName());
+        worker.setEmergencyContactPhone(request.emergencyContactPhone());
+
+        if (worker.getCurrentStatus() == WorkerStatus.REQUIRES_CORRECTION) {
+            worker.setCurrentStatus(WorkerStatus.PENDING_REVIEW);
+        }
+
+        Worker updated = workerRepository.save(worker);
+
+        auditService.recordEvent(
+            currentUser.getId(),
+            "WORKER_PROFILE_UPDATED",
+            "WORKER",
+            updated.getId(),
+            "Updated profile details for worker " + updated.getWorkerCode(),
+            "PROFILE_UPDATE"
+        );
+
+        dispatchRoleNotification(
+            List.of(UserRole.PROJECT_MANAGER),
+            "WORKER_APPROVAL_REQUESTED",
+            String.format("Worker profile %s (%s) updated and ready for Project Manager review.",
+                updated.getFullName(), updated.getWorkerCode()),
+            "WORKER",
+            updated.getId()
+        );
+
+        return toDetailResponse(updated, currentUser);
     }
 
     @Transactional(readOnly = true)
@@ -174,17 +280,17 @@ public class WorkerService {
         if (currentUser.getRole() == UserRole.VENDOR) {
             Vendor vendor = vendorRepository.findByUserId(currentUser.getId())
                 .orElseThrow(() -> new ForbiddenException("No authorized vendor entity found"));
-            Page<Worker> workers = workerRepository.findByVendorIdWithFilters(vendor.getId(), status, activeSearch, pageable);
-            return workers.map(this::toSummaryResponse);
+            return workerRepository.findByVendorIdWithFilters(vendor.getId(), status, activeSearch, pageable)
+                .map(w -> toSummaryResponse(w, currentUser));
         }
 
         if (vendorId != null && !vendorId.isBlank()) {
-            Page<Worker> workers = workerRepository.findByVendorIdWithFilters(vendorId, status, activeSearch, pageable);
-            return workers.map(this::toSummaryResponse);
+            return workerRepository.findByVendorIdWithFilters(vendorId, status, activeSearch, pageable)
+                .map(w -> toSummaryResponse(w, currentUser));
         }
 
-        Page<Worker> workers = workerRepository.findAllWithFilters(status, activeSearch, pageable);
-        return workers.map(this::toSummaryResponse);
+        return workerRepository.findAllWithFilters(status, activeSearch, pageable)
+            .map(w -> toSummaryResponse(w, currentUser));
     }
 
     @Transactional(readOnly = true)
@@ -192,18 +298,69 @@ public class WorkerService {
         Worker worker = workerRepository.findById(workerId)
             .orElseThrow(() -> new ResourceNotFoundException("Worker not found with ID: " + workerId));
 
-        if (currentUser.getRole() == UserRole.VENDOR) {
-            Vendor vendor = vendorRepository.findByUserId(currentUser.getId())
-                .orElseThrow(() -> new ForbiddenException("No authorized vendor entity found"));
-            boolean belongsToVendor = associationRepository.existsByWorkerIdAndVendorIdAndAssociationStatus(
-                worker.getId(), vendor.getId(), "ACTIVE"
-            );
-            if (!belongsToVendor) {
-                throw new ForbiddenException("Access denied: Worker does not belong to your vendor organization");
-            }
+        assertVendorOwnershipIfVendor(worker, currentUser);
+        return toDetailResponse(worker, currentUser);
+    }
+
+    @Transactional
+    public WorkerDocumentDto uploadDocumentFile(
+        String workerId,
+        DocumentType documentType,
+        MultipartFile file,
+        User currentUser
+    ) {
+        Worker worker = workerRepository.findById(workerId)
+            .orElseThrow(() -> new ResourceNotFoundException("Worker not found with ID: " + workerId));
+        assertVendorOwnershipIfVendor(worker, currentUser);
+
+        WorkerTrustPolicy policy = getOrDefaultPolicy();
+        int maxMb = Math.max(1, policy.getMaxDocumentSizeMb());
+
+        if (storageService == null) {
+            throw new IllegalStateException("Document vault storage service is not initialized");
+        }
+        WorkerDocumentStorageService.StoredDocument stored = storageService.storeDocument(
+            file, worker.getWorkerCode(), documentType == DocumentType.PHOTO_ID && isImageType(file.getContentType()), maxMb
+        );
+
+        WorkerDocument doc = new WorkerDocument(
+            worker,
+            documentType,
+            "/api/v1/workertrust/documents/" + "PENDING_ID" + "/file",
+            stored.originalFilename(),
+            stored.contentType(),
+            stored.fileSize(),
+            currentUser
+        );
+        doc.setSha256Checksum(stored.sha256Checksum());
+        doc.setStorageKey(stored.storageKey());
+        doc.setSecureStorageReference("vault://workertrust/" + stored.storageKey());
+        WorkerDocument saved = documentRepository.save(doc);
+
+        if (documentType == DocumentType.PHOTO_ID && isImageType(stored.contentType())) {
+            worker.setPhotoReference("/api/v1/workertrust/workers/" + worker.getId() + "/photo");
+            workerRepository.save(worker);
         }
 
-        return toDetailResponse(worker, currentUser);
+        auditService.recordEvent(
+            currentUser.getId(),
+            "WORKER_DOCUMENT_UPLOADED",
+            "WORKER_DOCUMENT",
+            worker.getId(),
+            "Document " + documentType.name() + " uploaded for worker " + worker.getWorkerCode() + " (" + stored.originalFilename() + ")",
+            "DOCUMENT_UPLOAD"
+        );
+
+        dispatchRoleNotification(
+            List.of(UserRole.PROJECT_MANAGER, UserRole.PLATFORM_ADMIN),
+            "DOCUMENTS_SUBMITTED",
+            String.format("%s document submitted for %s (%s) — awaiting verification review.",
+                documentType.name().replace('_', ' '), worker.getFullName(), worker.getWorkerCode()),
+            "WORKER",
+            worker.getId()
+        );
+
+        return toDocumentDto(saved);
     }
 
     @Transactional
@@ -219,13 +376,7 @@ public class WorkerService {
         Worker worker = workerRepository.findById(workerId)
             .orElseThrow(() -> new ResourceNotFoundException("Worker not found with ID: " + workerId));
 
-        if (currentUser.getRole() == UserRole.VENDOR) {
-            Vendor vendor = vendorRepository.findByUserId(currentUser.getId())
-                .orElseThrow(() -> new ForbiddenException("No authorized vendor found"));
-            if (!associationRepository.existsByWorkerIdAndVendorIdAndAssociationStatus(worker.getId(), vendor.getId(), "ACTIVE")) {
-                throw new ForbiddenException("Access denied: Worker does not belong to your vendor organization");
-            }
-        }
+        assertVendorOwnershipIfVendor(worker, currentUser);
 
         WorkerDocument doc = new WorkerDocument(
             worker,
@@ -247,7 +398,154 @@ public class WorkerService {
             "DOCUMENT_UPLOAD"
         );
 
+        dispatchRoleNotification(
+            List.of(UserRole.PROJECT_MANAGER, UserRole.PLATFORM_ADMIN),
+            "DOCUMENTS_SUBMITTED",
+            String.format("%s document submitted for %s (%s).",
+                documentType.name().replace('_', ' '), worker.getFullName(), worker.getWorkerCode()),
+            "WORKER",
+            worker.getId()
+        );
+
         return toDocumentDto(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public DocumentFilePayload loadDocumentFile(String documentId, User currentUser) {
+        if (currentUser.getRole() == UserRole.FINANCE_OFFICER || currentUser.getRole() == UserRole.FIELD_ENGINEER) {
+            throw new ForbiddenException("Sensitive worker documents are restricted to authorized reviewers and the owning vendor");
+        }
+
+        WorkerDocument doc = documentRepository.findById(documentId)
+            .orElseThrow(() -> new ResourceNotFoundException("Document not found with ID: " + documentId));
+
+        assertVendorOwnershipIfVendor(doc.getWorker(), currentUser);
+
+        if (storageService == null) {
+            throw new ResourceNotFoundException("Storage service unavailable");
+        }
+        Resource resource = storageService.loadAsResource(doc.getStorageKey());
+        return new DocumentFilePayload(doc.getOriginalFilename(), doc.getContentType(), resource);
+    }
+
+    @Transactional
+    public WorkerDetailResponse uploadWorkerPhoto(String workerId, MultipartFile file, User currentUser) {
+        Worker worker = workerRepository.findById(workerId)
+            .orElseThrow(() -> new ResourceNotFoundException("Worker not found with ID: " + workerId));
+        assertVendorOwnershipIfVendor(worker, currentUser);
+
+        WorkerTrustPolicy policy = getOrDefaultPolicy();
+        WorkerDocumentStorageService.StoredDocument stored = storageService.storeDocument(
+            file, worker.getWorkerCode(), true, Math.max(1, policy.getMaxDocumentSizeMb())
+        );
+
+        WorkerDocument photoDoc = new WorkerDocument(
+            worker,
+            DocumentType.PHOTO_ID,
+            "vault://workertrust/" + stored.storageKey(),
+            stored.originalFilename(),
+            stored.contentType(),
+            stored.fileSize(),
+            currentUser
+        );
+        photoDoc.setSha256Checksum(stored.sha256Checksum());
+        photoDoc.setStorageKey(stored.storageKey());
+        documentRepository.save(photoDoc);
+
+        worker.setPhotoReference("/api/v1/workertrust/workers/" + worker.getId() + "/photo");
+        Worker saved = workerRepository.save(worker);
+
+        auditService.recordEvent(
+            currentUser.getId(),
+            "WORKER_PHOTO_UPDATED",
+            "WORKER",
+            worker.getId(),
+            "Profile photograph uploaded for worker " + worker.getWorkerCode(),
+            "PHOTO_UPLOAD"
+        );
+
+        return toDetailResponse(saved, currentUser);
+    }
+
+    @Transactional(readOnly = true)
+    public DocumentFilePayload loadWorkerPhoto(String workerId, User currentUser) {
+        if (currentUser.getRole() == UserRole.FINANCE_OFFICER) {
+            throw new ForbiddenException("Finance role cannot access worker identity photographs");
+        }
+        Worker worker = workerRepository.findById(workerId)
+            .orElseThrow(() -> new ResourceNotFoundException("Worker not found with ID: " + workerId));
+        assertVendorOwnershipIfVendor(worker, currentUser);
+
+        WorkerDocument latestPhoto = documentRepository.findByWorkerId(workerId).stream()
+            .filter(d -> d.getDocumentType() == DocumentType.PHOTO_ID && d.getStorageKey() != null && isImageType(d.getContentType()))
+            .max(Comparator.comparing(WorkerDocument::getUploadedAt))
+            .orElseThrow(() -> new ResourceNotFoundException("Profile photograph not found for worker: " + worker.getWorkerCode()));
+
+        Resource resource = storageService.loadAsResource(latestPhoto.getStorageKey());
+        return new DocumentFilePayload(latestPhoto.getOriginalFilename(), latestPhoto.getContentType(), resource);
+    }
+
+    @Transactional
+    public WorkerVerificationDto submitVerification(String workerId, SubmitVerificationRequest request, User currentUser) {
+        Worker worker = workerRepository.findById(workerId)
+            .orElseThrow(() -> new ResourceNotFoundException("Worker not found with ID: " + workerId));
+        assertVendorOwnershipIfVendor(worker, currentUser);
+
+        WorkerTrustPolicy policy = getOrDefaultPolicy();
+        if (policy.isRequireInformedConsent() && !Boolean.TRUE.equals(request.consentGranted())) {
+            throw new BadRequestException("Informed consent must be granted before submitting identity verification");
+        }
+
+        validateVerificationMethodAgainstPolicy(request.verificationMethod(), policy);
+
+        String purpose = request.purposeExplanation() != null && !request.purposeExplanation().isBlank()
+            ? request.purposeExplanation().trim()
+            : (request.verificationMethod() == VerificationMethod.PAN_TAX_VERIFICATION
+                ? "Statutory tax compliance & vendor payout verification only"
+                : "Offline / manual document verification for site safety clearance");
+
+        WorkerConsent consent = new WorkerConsent(worker, "IDENTITY_VERIFICATION_" + request.verificationMethod().name(), purpose, currentUser);
+        consentRepository.save(consent);
+
+        WorkerIdentityVerification verif = new WorkerIdentityVerification(
+            worker,
+            request.verificationMethod(),
+            maskReference(request.verificationReference())
+        );
+        verif.setConsent(consent);
+        verif.setPurposeExplanation(purpose);
+        verif.setExpiryDate(request.expiryDate());
+        verif.setVerificationStatus(VerificationStatus.UNDER_REVIEW);
+        verif.setReviewNotes("Submitted for authorized manual verification review (no external UIDAI/PAN API integration active).");
+        if (storageService != null) {
+            verif.setEncryptedReference(storageService.encryptSensitiveReference(request.verificationReference()));
+        }
+        WorkerIdentityVerification saved = verificationRepository.save(verif);
+
+        if (worker.getCurrentStatus() == WorkerStatus.REGISTERED || worker.getCurrentStatus() == WorkerStatus.REQUIRES_CORRECTION) {
+            worker.setCurrentStatus(WorkerStatus.UNDER_VERIFICATION);
+            workerRepository.save(worker);
+        }
+
+        auditService.recordEvent(
+            currentUser.getId(),
+            "WORKER_VERIFICATION_SUBMITTED",
+            "WORKER_VERIFICATION",
+            worker.getId(),
+            "Identity verification submitted via " + request.verificationMethod().name() + " (" + verif.getVerificationReference() + ")",
+            "IDENTITY_VERIFICATION"
+        );
+
+        dispatchRoleNotification(
+            List.of(UserRole.PROJECT_MANAGER, UserRole.PLATFORM_ADMIN),
+            "IDENTITY_VERIFICATION_SUBMITTED",
+            String.format("Identity verification (%s) submitted for %s (%s) — ready for review.",
+                request.verificationMethod().name().replace('_', ' '), worker.getFullName(), worker.getWorkerCode()),
+            "WORKER",
+            worker.getId()
+        );
+
+        return toVerificationDto(saved);
     }
 
     @Transactional
@@ -266,6 +564,18 @@ public class WorkerService {
             doc.getWorker().getId(),
             "Document " + doc.getDocumentType().name() + " reviewed with status " + request.documentStatus().name(),
             "DOCUMENT_REVIEW"
+        );
+
+        dispatchVendorNotification(
+            doc.getWorker(),
+            "DOCUMENT_REVIEWED",
+            String.format("Document %s for worker %s (%s) was marked %s.",
+                doc.getDocumentType().name().replace('_', ' '),
+                doc.getWorker().getFullName(),
+                doc.getWorker().getWorkerCode(),
+                request.documentStatus().name()),
+            "WORKER",
+            doc.getWorker().getId()
         );
 
         return toDocumentDto(updated);
@@ -291,6 +601,15 @@ public class WorkerService {
             "IDENTITY_VERIFICATION"
         );
 
+        dispatchVendorNotification(
+            verif.getWorker(),
+            "IDENTITY_VERIFICATION_COMPLETED",
+            String.format("Identity verification for %s (%s) updated to %s.",
+                verif.getWorker().getFullName(), verif.getWorker().getWorkerCode(), request.verificationStatus().name()),
+            "WORKER",
+            verif.getWorker().getId()
+        );
+
         return toVerificationDto(updated);
     }
 
@@ -298,6 +617,8 @@ public class WorkerService {
     public WorkerCertificationDto addCertification(String workerId, AddCertificationRequest request, User currentUser) {
         Worker worker = workerRepository.findById(workerId)
             .orElseThrow(() -> new ResourceNotFoundException("Worker not found: " + workerId));
+
+        assertVendorOwnershipIfVendor(worker, currentUser);
 
         WorkerCertification cert = new WorkerCertification(
             worker,
@@ -319,6 +640,17 @@ public class WorkerService {
             "Certification " + request.certificationType().name() + " added for worker " + worker.getWorkerCode(),
             "CERTIFICATION_SUBMISSION"
         );
+
+        if (saved.isExpired()) {
+            dispatchRoleNotification(
+                List.of(UserRole.PROJECT_MANAGER),
+                "CERTIFICATION_EXPIRED",
+                String.format("Safety certification %s submitted for %s (%s) is already expired.",
+                    request.certificationType().name(), worker.getFullName(), worker.getWorkerCode()),
+                "WORKER",
+                worker.getId()
+            );
+        }
 
         return toCertificationDto(saved);
     }
@@ -354,6 +686,34 @@ public class WorkerService {
             throw new BadRequestException("Cannot approve worker with an active suspension");
         }
 
+        if (request.decision() == ApprovalDecision.APPROVED) {
+            List<WorkerIdentityVerification> verifs = verificationRepository.findByWorkerId(worker.getId());
+            if (!verifs.isEmpty()) {
+                boolean hasRejectedOrExpired = verifs.stream().anyMatch(v ->
+                    v.getVerificationStatus() == VerificationStatus.REJECTED ||
+                    v.getVerificationStatus() == VerificationStatus.EXPIRED
+                );
+                boolean hasVerified = verifs.stream().anyMatch(v -> v.getVerificationStatus() == VerificationStatus.VERIFIED);
+                if (!hasVerified && hasRejectedOrExpired) {
+                    throw new BadRequestException("Cannot approve worker whose identity verification is REJECTED or EXPIRED");
+                }
+                // Auto-mark latest pending/in-review verification verified by approving authority ONLY if not explicitly blocked
+                verifs.stream()
+                    .filter(v -> v.getVerificationStatus() == VerificationStatus.PENDING ||
+                                 v.getVerificationStatus() == VerificationStatus.UNDER_REVIEW ||
+                                 v.getVerificationStatus() == VerificationStatus.IN_REVIEW)
+                    .forEach(v -> {
+                        v.setVerificationStatus(VerificationStatus.VERIFIED);
+                        v.setVerifiedBy(reviewer);
+                        v.setVerifiedAt(Instant.now());
+                        if (v.getReviewNotes() == null || v.getReviewNotes().isBlank()) {
+                            v.setReviewNotes("Verified by Project Manager during worker approval decision");
+                        }
+                        verificationRepository.save(v);
+                    });
+            }
+        }
+
         WorkerApproval approval = new WorkerApproval(worker, reviewer, request.decision(), request.reason().trim());
         approvalRepository.save(approval);
 
@@ -375,6 +735,20 @@ public class WorkerService {
             worker.getId(),
             "Worker " + worker.getWorkerCode() + " decision: " + request.decision().name() + ". Reason: " + request.reason(),
             "APPROVAL_DECISION"
+        );
+
+        String notifType = switch (request.decision()) {
+            case APPROVED -> "WORKER_APPROVED";
+            case REJECTED -> "WORKER_REJECTED";
+            case CORRECTION_REQUESTED -> "ADDITIONAL_INFO_REQUESTED";
+        };
+        dispatchVendorNotification(
+            worker,
+            notifType,
+            String.format("Manager decision for %s (%s): %s — %s",
+                worker.getFullName(), worker.getWorkerCode(), request.decision().name(), request.reason()),
+            "WORKER",
+            worker.getId()
         );
 
         return toDetailResponse(worker, reviewer);
@@ -407,6 +781,7 @@ public class WorkerService {
         siteAccessRepository.findFirstByWorkerIdAndExitTimeIsNullAndAccessStatus(worker.getId(), SiteAccessStatus.ALLOW_ENTRY)
             .ifPresent(activeSession -> {
                 activeSession.setExitTime(Instant.now());
+                activeSession.setActionType("EXIT");
                 activeSession.setBlockingReason("AUTOMATIC_EXIT_UPON_SUSPENSION");
                 siteAccessRepository.save(activeSession);
             });
@@ -418,6 +793,23 @@ public class WorkerService {
             worker.getId(),
             "Worker " + worker.getWorkerCode() + " suspended. Reason: " + request.reason(),
             "SAFETY_SUSPENSION"
+        );
+
+        dispatchRoleNotification(
+            List.of(UserRole.PROJECT_MANAGER, UserRole.FIELD_ENGINEER, UserRole.PLATFORM_ADMIN),
+            "WORKER_SUSPENDED",
+            String.format("Worker %s (%s) site access SUSPENDED: %s",
+                worker.getFullName(), worker.getWorkerCode(), request.reason()),
+            "WORKER",
+            worker.getId()
+        );
+        dispatchVendorNotification(
+            worker,
+            "WORKER_SUSPENDED",
+            String.format("Your worker %s (%s) has been suspended: %s",
+                worker.getFullName(), worker.getWorkerCode(), request.reason()),
+            "WORKER",
+            worker.getId()
         );
 
         return toDetailResponse(worker, currentUser);
@@ -451,10 +843,77 @@ public class WorkerService {
             "SAFETY_REACTIVATION"
         );
 
+        dispatchVendorNotification(
+            worker,
+            "WORKER_REACTIVATED",
+            String.format("Suspension lifted for %s (%s). Cleared for site allocation.",
+                worker.getFullName(), worker.getWorkerCode()),
+            "WORKER",
+            worker.getId()
+        );
+
         return toDetailResponse(worker, currentUser);
     }
 
-    private WorkerQrCredential generateOrUpdateQrCredential(Worker worker, User issuer) {
+    @Transactional(readOnly = true)
+    public WorkerTrustPolicyDto getDefaultPolicy() {
+        WorkerTrustPolicy policy = getOrDefaultPolicy();
+        return toPolicyDto(policy);
+    }
+
+    @Transactional
+    public WorkerTrustPolicyDto updateDefaultPolicy(UpdateWorkerTrustPolicyRequest request, User adminUser) {
+        WorkerTrustPolicy policy = getOrDefaultPolicy();
+        policy.setRequireInformedConsent(request.requireInformedConsent());
+        policy.setRequireIdentityVerification(request.requireIdentityVerification());
+        policy.setAllowAadhaarOffline(request.allowAadhaarOffline());
+        policy.setAllowPanTaxOnly(request.allowPanTaxOnly());
+        policy.setRequireValidSafetyTraining(request.requireValidSafetyTraining());
+        policy.setEnforceStrictQrOnly(request.enforceStrictQrOnly());
+        policy.setQrValidityDays(request.qrValidityDays());
+        policy.setQrRotationDays(request.qrRotationDays());
+        policy.setMaxDocumentSizeMb(request.maxDocumentSizeMb());
+        policy.setUpdatedBy(adminUser);
+
+        WorkerTrustPolicy saved = policyRepository != null ? policyRepository.save(policy) : policy;
+
+        auditService.recordEvent(
+            adminUser.getId(),
+            "WORKERTRUST_POLICY_UPDATED",
+            "WORKER_POLICY",
+            saved.getId(),
+            String.format("Updated WorkerTrust policies: consent=%s, idVerify=%s, strictQR=%s, qrValidity=%dd",
+                saved.isRequireInformedConsent(), saved.isRequireIdentityVerification(), saved.isEnforceStrictQrOnly(), saved.getQrValidityDays()),
+            "POLICY_CONFIGURATION"
+        );
+
+        return toPolicyDto(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<AuditEventDto> listAuditEvents(String workerId, int page, int size, User currentUser) {
+        if (auditEventRepository == null) {
+            return Page.empty(PageRequest.of(page, size));
+        }
+        Pageable pageable = PageRequest.of(page, size);
+        Page<AuditEvent> events;
+
+        if (workerId != null && !workerId.isBlank()) {
+            Worker worker = workerRepository.findById(workerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Worker not found: " + workerId));
+            assertVendorOwnershipIfVendor(worker, currentUser);
+            events = auditEventRepository.findByEntityIdInOrderByCreatedAtDesc(List.of(workerId), pageable);
+        } else {
+            events = auditEventRepository.findByEntityTypeInOrderByCreatedAtDesc(WORKERTRUST_AUDIT_TYPES, pageable);
+        }
+
+        return events.map(this::toAuditDto);
+    }
+
+    public WorkerQrCredential generateOrUpdateQrCredential(Worker worker, User issuer) {
+        WorkerTrustPolicy policy = getOrDefaultPolicy();
+        int validityDays = Math.max(7, policy.getQrValidityDays());
+
         String opaqueToken = "WRK-SEC-" + UUID.randomUUID().toString().replace("-", "") + "-" + HashUtil.generateSecureRandomToken(16);
         String tokenHash = HashUtil.sha256(opaqueToken);
         String payload = "INFRAPULSE:WRK:" + opaqueToken + ":" + worker.getWorkerCode();
@@ -471,21 +930,19 @@ public class WorkerService {
             worker,
             tokenHash,
             payload,
-            Instant.now().plus(180, ChronoUnit.DAYS),
+            Instant.now().plus(validityDays, ChronoUnit.DAYS),
             issuer
         );
         return qrCredentialRepository.save(cred);
     }
 
-    private String maskReference(String ref) {
-        if (ref == null || ref.length() <= 4) {
-            return "XXXX-****";
-        }
-        String lastFour = ref.substring(ref.length() - 4);
-        return "XXXX-XXXX-" + lastFour;
+    public WorkerSummaryResponse toSummaryResponse(Worker worker) {
+        return toSummaryResponse(worker, null);
     }
 
-    public WorkerSummaryResponse toSummaryResponse(Worker worker) {
+    public WorkerSummaryResponse toSummaryResponse(Worker worker, User currentUser) {
+        boolean isFinance = currentUser != null && currentUser.getRole() == UserRole.FINANCE_OFFICER;
+
         Optional<WorkerVendorAssociation> assoc = associationRepository.findFirstByWorkerIdAndAssociationStatus(worker.getId(), "ACTIVE");
         String vendorId = assoc.map(a -> a.getVendor().getId()).orElse(null);
         String vendorName = assoc.map(a -> a.getVendor().getCompanyName()).orElse("Unassigned");
@@ -501,6 +958,14 @@ public class WorkerService {
         int activeCerts = (int) certs.stream().filter(c -> !c.isExpired() && c.getVerificationStatus() == CertificationStatus.VERIFIED).count();
         int expiredCerts = (int) certs.stream().filter(WorkerCertification::isExpired).count();
 
+        String trainingStatus = expiredCerts > 0 ? "EXPIRED" : (activeCerts > 0 ? "VALID" : (!certs.isEmpty() ? "PENDING" : "NONE"));
+
+        VerificationStatus verifStatus = resolveIdentityVerificationStatus(worker.getId());
+
+        List<WorkerDocument> docs = documentRepository.findByWorkerId(worker.getId());
+        int docsCount = isFinance ? 0 : docs.size();
+        int pendingDocsCount = isFinance ? 0 : (int) docs.stream().filter(d -> d.getDocumentStatus() == DocumentStatus.PENDING).count();
+
         boolean onSite = siteAccessRepository.findFirstByWorkerIdAndExitTimeIsNullAndAccessStatus(
             worker.getId(), SiteAccessStatus.ALLOW_ENTRY
         ).isPresent();
@@ -511,9 +976,10 @@ public class WorkerService {
             worker.getId(),
             worker.getWorkerCode(),
             worker.getFullName(),
-            worker.getMobileNumber(),
-            worker.getEmail(),
-            worker.getDateOfBirth(),
+            isFinance ? null : worker.getPhotoReference(),
+            isFinance ? "RESTRICTED" : worker.getMobileNumber(),
+            isFinance ? null : worker.getEmail(),
+            isFinance ? null : worker.getDateOfBirth(),
             worker.getJobRole(),
             worker.getCurrentStatus(),
             vendorId,
@@ -525,6 +991,10 @@ public class WorkerService {
             workZoneName,
             activeCerts,
             expiredCerts,
+            isFinance ? null : verifStatus,
+            trainingStatus,
+            docsCount,
+            pendingDocsCount,
             onSite,
             suspended,
             worker.getCreatedAt()
@@ -532,11 +1002,15 @@ public class WorkerService {
     }
 
     public WorkerDetailResponse toDetailResponse(Worker worker, User currentUser) {
-        WorkerSummaryResponse summary = toSummaryResponse(worker);
+        WorkerSummaryResponse summary = toSummaryResponse(worker, currentUser);
 
-        boolean isFinance = currentUser.getRole() == UserRole.FINANCE_OFFICER;
+        boolean isFinance = currentUser != null && currentUser.getRole() == UserRole.FINANCE_OFFICER;
+        boolean hideSensitiveDocs = isFinance || (currentUser != null && currentUser.getRole() == UserRole.FIELD_ENGINEER);
 
-        List<WorkerDocumentDto> docs = isFinance ? List.of() : documentRepository.findByWorkerId(worker.getId())
+        List<WorkerConsentDto> consents = isFinance ? List.of() : consentRepository.findByWorkerId(worker.getId())
+            .stream().map(this::toConsentDto).toList();
+
+        List<WorkerDocumentDto> docs = hideSensitiveDocs ? List.of() : documentRepository.findByWorkerId(worker.getId())
             .stream().map(this::toDocumentDto).toList();
 
         List<WorkerVerificationDto> verifs = isFinance ? List.of() : verificationRepository.findByWorkerId(worker.getId())
@@ -545,11 +1019,14 @@ public class WorkerService {
         List<WorkerCertificationDto> certs = certificationRepository.findByWorkerId(worker.getId())
             .stream().map(this::toCertificationDto).toList();
 
+        List<WorkerApprovalDto> approvals = isFinance ? List.of() : approvalRepository.findByWorkerIdOrderByDecidedAtDesc(worker.getId())
+            .stream().map(this::toApprovalDto).toList();
+
         List<WorkerAssignmentDto> assigns = assignmentRepository.findByWorkerId(worker.getId())
             .stream().map(this::toAssignmentDto).toList();
 
         List<WorkerSiteAccessDto> siteAccess = siteAccessRepository.findByWorkerIdOrderByEntryTimeDesc(worker.getId())
-            .stream().limit(15).map(this::toSiteAccessDto).toList();
+            .stream().limit(25).map(this::toSiteAccessDto).toList();
 
         List<WorkerIncidentDto> incidents = isFinance ? List.of() : incidentRepository.findByWorkerId(worker.getId())
             .stream().map(this::toIncidentDto).toList();
@@ -589,15 +1066,20 @@ public class WorkerService {
             worker.getId(),
             worker.getWorkerCode(),
             worker.getFullName(),
-            worker.getPhotoReference(),
-            worker.getMobileNumber(),
-            worker.getEmail(),
-            worker.getDateOfBirth(),
+            isFinance ? null : worker.getPhotoReference(),
+            isFinance ? "RESTRICTED" : worker.getMobileNumber(),
+            isFinance ? null : worker.getEmail(),
+            isFinance ? null : worker.getDateOfBirth(),
             worker.getJobRole(),
             worker.getSkillsExperience(),
-            worker.getEmergencyContactName(),
-            worker.getEmergencyContactPhone(),
+            isFinance ? null : worker.getAddressSummary(),
+            worker.getExperienceYears(),
+            worker.getQualifications(),
+            worker.getSafetyTrainingDetails(),
+            isFinance ? null : worker.getEmergencyContactName(),
+            isFinance ? null : worker.getEmergencyContactPhone(),
             worker.getCurrentStatus(),
+            summary.identityVerificationStatus(),
             summary.vendorId(),
             summary.vendorName(),
             summary.vendorCode(),
@@ -607,9 +1089,12 @@ public class WorkerService {
             summary.activeWorkZoneName(),
             summary.isCurrentlyOnSite(),
             summary.isSuspended(),
+            worker.isArchived(),
+            consents,
             docs,
             verifs,
             certs,
+            approvals,
             assigns,
             siteAccess,
             incidents,
@@ -620,11 +1105,112 @@ public class WorkerService {
         );
     }
 
+    public VerificationStatus resolveIdentityVerificationStatus(String workerId) {
+        List<WorkerIdentityVerification> verifs = verificationRepository.findByWorkerId(workerId);
+        if (verifs.isEmpty()) return VerificationStatus.NOT_SUBMITTED;
+        return verifs.stream()
+            .max(Comparator.comparing(WorkerIdentityVerification::getCreatedAt))
+            .map(WorkerIdentityVerification::getVerificationStatus)
+            .orElse(VerificationStatus.PENDING);
+    }
+
+    public void assertVendorOwnershipIfVendor(Worker worker, User currentUser) {
+        if (currentUser == null || currentUser.getRole() != UserRole.VENDOR) {
+            return;
+        }
+        Vendor vendor = vendorRepository.findByUserId(currentUser.getId())
+            .orElseThrow(() -> new ForbiddenException("No authorized vendor entity found for user"));
+        boolean belongs = associationRepository.existsByWorkerIdAndVendorIdAndAssociationStatus(
+            worker.getId(), vendor.getId(), "ACTIVE"
+        );
+        if (!belongs) {
+            throw new ForbiddenException("Access denied: Worker does not belong to your vendor organization");
+        }
+    }
+
+    private Vendor resolveVendorForUserOrRequest(User currentUser, String requestedVendorId) {
+        if (currentUser.getRole() == UserRole.VENDOR) {
+            return vendorRepository.findByUserId(currentUser.getId())
+                .orElseThrow(() -> new ForbiddenException("No authorized vendor entity found for vendor user: " + currentUser.getEmail()));
+        }
+        if (requestedVendorId == null || requestedVendorId.isBlank()) {
+            return vendorRepository.findAll().stream().findFirst()
+                .orElseThrow(() -> new BadRequestException("No vendors configured in system to associate worker"));
+        }
+        return vendorRepository.findById(requestedVendorId)
+            .orElseThrow(() -> new ResourceNotFoundException("Vendor not found with ID: " + requestedVendorId));
+    }
+
+    private WorkerTrustPolicy getOrDefaultPolicy() {
+        if (policyRepository == null) {
+            return new WorkerTrustPolicy();
+        }
+        return policyRepository.findByPolicyKey("DEFAULT").orElseGet(WorkerTrustPolicy::new);
+    }
+
+    private void validateVerificationMethodAgainstPolicy(VerificationMethod method, WorkerTrustPolicy policy) {
+        if (method == VerificationMethod.OFFLINE_UIDAI_XML_CONSENT && !policy.isAllowAadhaarOffline()) {
+            throw new BadRequestException("Policy restriction: Aadhaar offline verification is currently disabled by administrator policy");
+        }
+        if (method == VerificationMethod.PAN_TAX_VERIFICATION && !policy.isAllowPanTaxOnly()) {
+            throw new BadRequestException("Policy restriction: PAN verification is disabled unless explicitly enabled for tax/payment workflows");
+        }
+    }
+
+    private void dispatchRoleNotification(List<UserRole> roles, String type, String message, String refType, String refId) {
+        if (notificationService != null) {
+            notificationService.notifyRoles(roles, type, message, refType, refId);
+        }
+    }
+
+    private void dispatchVendorNotification(Worker worker, String type, String message, String refType, String refId) {
+        if (notificationService != null) {
+            notificationService.notifyVendorOwner(worker, type, message, refType, refId);
+        }
+    }
+
+    private String maskReference(String ref) {
+        if (ref == null || ref.isBlank() || ref.length() <= 4) {
+            return "XXXX-****";
+        }
+        String clean = ref.trim();
+        String lastFour = clean.substring(clean.length() - 4);
+        return "XXXX-XXXX-" + lastFour;
+    }
+
+    private boolean isImageType(String contentType) {
+        return contentType != null && contentType.toLowerCase(Locale.ROOT).startsWith("image/");
+    }
+
+    public WorkerConsentDto toConsentDto(WorkerConsent c) {
+        return new WorkerConsentDto(
+            c.getId(),
+            c.getConsentType(),
+            c.getPurpose(),
+            c.getConsentVersion(),
+            c.getGrantedAt(),
+            c.getRecordedBy() != null ? c.getRecordedBy().getFullName() : "System"
+        );
+    }
+
+    public WorkerApprovalDto toApprovalDto(WorkerApproval a) {
+        return new WorkerApprovalDto(
+            a.getId(),
+            a.getReviewer() != null ? a.getReviewer().getFullName() : "Reviewer",
+            a.getDecision(),
+            a.getReason(),
+            a.getDecidedAt()
+        );
+    }
+
     public WorkerDocumentDto toDocumentDto(WorkerDocument doc) {
+        String downloadRef = doc.getStorageKey() != null
+            ? "/api/v1/workertrust/documents/" + doc.getId() + "/file"
+            : doc.getSecureStorageReference();
         return new WorkerDocumentDto(
             doc.getId(),
             doc.getDocumentType(),
-            doc.getSecureStorageReference(),
+            downloadRef,
             doc.getOriginalFilename(),
             doc.getContentType(),
             doc.getFileSize(),
@@ -641,6 +1227,8 @@ public class WorkerService {
             v.getVerificationMethod(),
             v.getVerificationReference(),
             v.getVerificationStatus(),
+            v.getPurposeExplanation(),
+            v.getExpiryDate(),
             v.getVerifiedBy() != null ? v.getVerifiedBy().getFullName() : null,
             v.getVerifiedAt(),
             v.getReviewNotes(),
@@ -703,8 +1291,12 @@ public class WorkerService {
             sa.getEntryTime(),
             sa.getExitTime(),
             sa.getAccessStatus(),
+            sa.getActionType(),
             sa.getBlockingReason(),
             sa.getRecordingOfficer() != null ? sa.getRecordingOfficer().getFullName() : "Gate Terminal",
+            sa.getGpsLatitude(),
+            sa.getGpsLongitude(),
+            sa.getLocationSource(),
             sa.isCurrentlyOnSite()
         );
     }
@@ -725,6 +1317,8 @@ public class WorkerService {
             i.getSeverity(),
             i.getDescription(),
             i.getImmediateActionTaken(),
+            i.getEvidenceReference(),
+            i.getInvolvedWorkerIds(),
             i.getIncidentStatus(),
             i.getReportedBy().getFullName(),
             i.getAssignedInvestigator() != null ? i.getAssignedInvestigator().getFullName() : null,
@@ -747,4 +1341,37 @@ public class WorkerService {
             s.isActive()
         );
     }
+
+    private WorkerTrustPolicyDto toPolicyDto(WorkerTrustPolicy p) {
+        return new WorkerTrustPolicyDto(
+            p.getId(),
+            p.getPolicyKey(),
+            p.isRequireInformedConsent(),
+            p.isRequireIdentityVerification(),
+            p.isAllowAadhaarOffline(),
+            p.isAllowPanTaxOnly(),
+            p.isRequireValidSafetyTraining(),
+            p.isEnforceStrictQrOnly(),
+            p.getQrValidityDays(),
+            p.getQrRotationDays(),
+            p.getMaxDocumentSizeMb(),
+            p.getUpdatedBy() != null ? p.getUpdatedBy().getFullName() : "System",
+            p.getUpdatedAt()
+        );
+    }
+
+    private AuditEventDto toAuditDto(AuditEvent e) {
+        return new AuditEventDto(
+            e.getId(),
+            e.getActorId(),
+            e.getEventType(),
+            e.getEntityType(),
+            e.getEntityId(),
+            e.getSummary(),
+            e.getReason(),
+            e.getCreatedAt()
+        );
+    }
+
+    public record DocumentFilePayload(String originalFilename, String contentType, Resource resource) {}
 }

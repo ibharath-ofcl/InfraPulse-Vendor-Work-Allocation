@@ -7,10 +7,10 @@ import {
   Repeat,
   CheckCircle,
   XCircle,
-  Sparkles,
 } from 'lucide-react';
 import { intelligenceService } from '../../../services/intelligenceService';
 import { InfrastructureDefect, DefectRecurrenceCandidate, DefectStatus } from '../../../types/intelligence';
+import { CustomSelect } from '../../../components/common/CustomSelect';
 
 interface DefectDetailModalProps {
   isOpen: boolean;
@@ -173,9 +173,9 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
           {/* Module B: Recurrence Similarity Matches */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-secondary flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-                Spatial & Visual Recurrence Engine Candidates
+              <h4 className="text-xs font-semibold text-ink-secondary flex items-center gap-1.5">
+                <Repeat className="w-3.5 h-3.5 text-purple-600" />
+                Spatial &amp; Visual Recurrence Candidates
               </h4>
               <span className="text-[11px] text-ink-muted">
                 {candidates.length} candidate(s) evaluated
@@ -214,7 +214,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
                           <Clock className="w-3 h-3 text-ink-muted" />
                           {cand.temporalDistanceDays ? `${cand.temporalDistanceDays}d prior` : 'Same phase'}
                         </span>
-                        <span className="text-ink-muted italic truncate max-w-xs">{cand.comparisonBasis}</span>
+                        <span className="text-ink-muted truncate max-w-xs">{cand.comparisonBasis}</span>
                       </div>
                     </div>
 
@@ -258,7 +258,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-ink-primary mb-1">Target Status</label>
-                <select
+                <CustomSelect
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value as DefectStatus)}
                   className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
@@ -270,7 +270,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
                   <option value="REWORK_SUBMITTED">REWORK_SUBMITTED (Awaiting Inspection)</option>
                   <option value="REINSPECTION">REINSPECTION (Field Re-test)</option>
                   <option value="RESOLVED">RESOLVED (Closed & Approved)</option>
-                </select>
+                </CustomSelect>
               </div>
 
               <div>

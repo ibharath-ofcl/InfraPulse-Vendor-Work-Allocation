@@ -39,7 +39,8 @@ export interface WorkAssignmentItem {
   locality: string;
   vendorId: string;
   vendorCode: string;
-  vendorName: string;
+  vendorCompanyName?: string;
+  vendorName?: string;
   workType: WorkTypeEnum;
   workTypeDisplayName: string;
   title: string;
@@ -149,9 +150,11 @@ export interface WorkTypeDependencyItem {
   projectId?: string | null;
   projectName?: string | null;
   predecessorWorkType: WorkTypeEnum;
-  predecessorDisplayName: string;
+  predecessorDisplayName?: string;
+  predecessorWorkTypeDisplayName?: string;
   successorWorkType: WorkTypeEnum;
-  successorDisplayName: string;
+  successorDisplayName?: string;
+  successorWorkTypeDisplayName?: string;
   requiredPredecessorStatus: AssignmentStatusEnum;
   requiresReleaseApproval: boolean;
   isActive: boolean;

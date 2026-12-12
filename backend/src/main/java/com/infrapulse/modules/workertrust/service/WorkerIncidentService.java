@@ -1,10 +1,10 @@
 package com.infrapulse.modules.workertrust.service;
 
-import com.infrapulse.common.audit.AuditCategory;
-import com.infrapulse.common.audit.AuditOutcome;
 import com.infrapulse.common.audit.AuditService;
+import com.infrapulse.common.exception.BadRequestException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
 import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.project.entity.Project;
 import com.infrapulse.modules.project.repository.ProjectRepository;
 import com.infrapulse.modules.workertrust.dto.ReportIncidentRequest;
@@ -20,21 +20,20 @@ import com.infrapulse.modules.workertrust.repository.WorkerNotificationRepositor
 import com.infrapulse.modules.workertrust.repository.WorkerRepository;
 import com.infrapulse.modules.workzone.entity.WorkZone;
 import com.infrapulse.modules.workzone.repository.WorkZoneRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class WorkerIncidentService {
-
-    private static final Logger log = LoggerFactory.getLogger(WorkerIncidentService.class);
 
     private final WorkerIncidentRepository incidentRepository;
     private final WorkerRepository workerRepository;
@@ -43,6 +42,9 @@ public class WorkerIncidentService {
     private final WorkerNotificationRepository notificationRepository;
     private final WorkerService workerService;
     private final AuditService auditService;
+
+    private WorkerDocumentStorageService storageService;
+    private WorkerNotificationService notificationService;
 
     public WorkerIncidentService(
         WorkerIncidentRepository incidentRepository,
@@ -60,6 +62,16 @@ public class WorkerIncidentService {
         this.notificationRepository = notificationRepository;
         this.workerService = workerService;
         this.auditService = auditService;
+    }
+
+    @Autowired(required = false)
+    public void setStorageService(WorkerDocumentStorageService storageService) {
+        this.storageService = storageService;
+    }
+
+    @Autowired(required = false)
+    public void setNotificationService(WorkerNotificationService notificationService) {
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -94,19 +106,36 @@ public class WorkerIncidentService {
             reporter
         );
         incident.setImmediateActionTaken(request.immediateActionTaken());
+        incident.setEvidenceReference(request.evidenceReference());
+        incident.setInvolvedWorkerIds(request.involvedWorkerIds());
         incident.setIncidentStatus(IncidentStatus.REPORTED);
         WorkerIncident saved = incidentRepository.save(incident);
 
+        String message = String.format("Safety Incident [%s] (%s / %s) reported on Project %s: %s",
+            ref,
+            request.incidentType(),
+            request.severity(),
+            project != null ? project.getProjectCode() : "GENERAL",
+            request.description());
+
         if (project != null && project.getProjectManager() != null) {
-            WorkerNotification notif = new WorkerNotification(
+            notificationRepository.save(new WorkerNotification(
                 project.getProjectManager(),
                 "SAFETY_INCIDENT_REPORTED",
-                String.format("Safety Incident [%s] (%s / %s) reported on Project %s: %s",
-                    ref, request.incidentType(), request.severity(), project.getProjectCode(), request.description()),
+                message,
+                "INCIDENT",
+                saved.getId()
+            ));
+        }
+
+        if (notificationService != null) {
+            notificationService.notifyRoles(
+                List.of(UserRole.PROJECT_MANAGER, UserRole.PLATFORM_ADMIN),
+                "SAFETY_INCIDENT_REPORTED",
+                message,
                 "INCIDENT",
                 saved.getId()
             );
-            notificationRepository.save(notif);
         }
 
         auditService.recordEvent(
@@ -117,6 +146,33 @@ public class WorkerIncidentService {
             String.format("Incident %s reported with severity %s on Project %s",
                 ref, request.severity(), project != null ? project.getProjectCode() : "N/A"),
             "SAFETY_INCIDENT"
+        );
+
+        return workerService.toIncidentDto(saved);
+    }
+
+    @Transactional
+    public WorkerIncidentDto attachIncidentEvidence(String incidentId, MultipartFile file, User uploader) {
+        if (storageService == null) {
+            throw new BadRequestException("Document vault storage unavailable");
+        }
+        WorkerIncident incident = incidentRepository.findById(incidentId)
+            .orElseThrow(() -> new ResourceNotFoundException("Incident not found with ID: " + incidentId));
+
+        WorkerDocumentStorageService.StoredDocument stored = storageService.storeDocument(
+            file, incident.getIncidentReference(), false, 10
+        );
+        incident.setEvidenceReference("/api/v1/workertrust/incidents/" + incident.getId() + "/evidence?key=" + stored.storageKey());
+        incident.setEvidenceReference("vault://workertrust/" + stored.storageKey());
+        WorkerIncident saved = incidentRepository.save(incident);
+
+        auditService.recordEvent(
+            uploader.getId(),
+            "SAFETY_INCIDENT_EVIDENCE_UPLOADED",
+            "WORKER_INCIDENT",
+            incident.getId(),
+            "Supporting evidence attached for incident " + incident.getIncidentReference() + " (" + stored.originalFilename() + ")",
+            "INCIDENT_EVIDENCE"
         );
 
         return workerService.toIncidentDto(saved);
@@ -134,6 +190,17 @@ public class WorkerIncidentService {
             incident.setResolvedAt(Instant.now());
         }
         WorkerIncident updated = incidentRepository.save(incident);
+
+        if (notificationService != null && incident.getReportedBy() != null) {
+            notificationService.notifyUser(
+                incident.getReportedBy(),
+                "SAFETY_INCIDENT_UPDATED",
+                String.format("Incident %s marked %s: %s",
+                    incident.getIncidentReference(), request.incidentStatus().name(), request.resolution()),
+                "INCIDENT",
+                incident.getId()
+            );
+        }
 
         auditService.recordEvent(
             investigator.getId(),

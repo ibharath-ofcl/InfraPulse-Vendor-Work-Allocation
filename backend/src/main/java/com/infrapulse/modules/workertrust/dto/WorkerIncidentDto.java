@@ -21,6 +21,8 @@ public record WorkerIncidentDto(
     IncidentSeverity severity,
     String description,
     String immediateActionTaken,
+    String evidenceReference,
+    String involvedWorkerIds,
     IncidentStatus incidentStatus,
     String reportedByName,
     String assignedInvestigatorName,
@@ -28,4 +30,3 @@ public record WorkerIncidentDto(
     Instant reportedAt,
     Instant resolvedAt
 ) {}
-

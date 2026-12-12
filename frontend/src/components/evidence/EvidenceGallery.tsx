@@ -222,7 +222,7 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
                     (e.target as HTMLImageElement).src = item.fileDownloadUrl;
                   }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-80" />
+                <div className="absolute inset-x-0 bottom-0 h-16 bg-slate-950/60" />
 
                 {/* Category Badge top-left */}
                 <div className="absolute top-2 left-2">

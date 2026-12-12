@@ -31,6 +31,7 @@ import {
 } from '../../components/publicvision/PublicVisionBadges';
 import { InteractiveInfra3DViewer } from '../../components/publicvision/InteractiveInfra3DViewer';
 import { MapZoneData, WorkZoneMap } from '../../components/maps/WorkZoneMap';
+import { AnimatedModalShell } from '../../components/common/MotionPrimitives';
 
 const MEDIA_FILTERS: Array<{ id: 'ALL' | PublicMediaType; label: string }> = [
   { id: 'ALL', label: 'All visuals' },
@@ -657,19 +658,14 @@ export const PublicProjectDetailPage: React.FC = () => {
         </Link>
       </section>
 
-      {/* Lightbox Modal */}
-      {lightboxItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={lightboxItem.title}
-          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"
-          onClick={() => setLightboxItem(null)}
-        >
-          <div
-            className="max-w-4xl w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
+      {/* Lightbox Modal with Spring Scale Entrance */}
+      <AnimatedModalShell
+        open={Boolean(lightboxItem)}
+        onClose={() => setLightboxItem(null)}
+        ariaLabel={lightboxItem?.title || 'Project media lightbox'}
+      >
+        {lightboxItem && (
+          <div className="w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2.5 min-w-0">
                 <ShieldCheck className="w-4 h-4 text-[#1F3FAC] dark:text-blue-400 shrink-0" />
@@ -709,8 +705,8 @@ export const PublicProjectDetailPage: React.FC = () => {
               </p>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatedModalShell>
     </div>
   );
 };

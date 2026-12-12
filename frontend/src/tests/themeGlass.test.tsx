@@ -2,6 +2,7 @@
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   ThemeProvider,
@@ -141,11 +142,13 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     expect(document.documentElement.getAttribute('data-glass-mode')).toBe('balanced');
   });
 
-  it('opens and closes the top-bar Liquid Glass style popover cleanly', () => {
+  it('opens and closes the top-bar Liquid Glass style popover cleanly', async () => {
     const host = renderControl(
-      <ThemeProvider>
-        <LiquidGlassControl variant="popover" />
-      </ThemeProvider>
+      <MotionConfig reducedMotion="always">
+        <ThemeProvider>
+          <LiquidGlassControl variant="popover" />
+        </ThemeProvider>
+      </MotionConfig>
     );
 
     const trigger = host.querySelector('button[aria-haspopup="dialog"]') as HTMLButtonElement;
@@ -169,16 +172,21 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     act(() => {
       doneBtn?.click();
     });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 260));
+    });
     expect(host.querySelector('[role="dialog"]')).toBeNull();
   });
 
   it('switches categories, updates density/motion/clock preferences, and resets WebsiteSettingsPanel cleanly', () => {
     const host = renderControl(
-      <MemoryRouter>
-        <ThemeProvider>
-          <WebsiteSettingsPanel mode="internal" />
-        </ThemeProvider>
-      </MemoryRouter>
+      <MotionConfig reducedMotion="always">
+        <MemoryRouter>
+          <ThemeProvider>
+            <WebsiteSettingsPanel mode="internal" />
+          </ThemeProvider>
+        </MemoryRouter>
+      </MotionConfig>
     );
 
     const workspaceNav = Array.from(host.querySelectorAll('button')).find((b) =>

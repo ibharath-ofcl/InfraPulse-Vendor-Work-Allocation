@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Bell,
   Clock,
@@ -19,6 +20,7 @@ import {
   useTheme,
 } from '../../context/ThemeContext';
 import { ThemeSwitcher } from '../common/ThemeSwitcher';
+import { APPLE_EASE, APPLE_SPRING } from '../common/MotionPrimitives';
 
 export type SettingsSectionId =
   | 'appearance'
@@ -145,18 +147,25 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                 key={section.id}
                 type="button"
                 onClick={() => setActiveSection(section.id)}
-                className={`w-full text-left px-3.5 py-2.5 rounded-2xl flex items-start gap-3 transition-all ${
+                className={`relative w-full text-left px-3.5 py-2.5 rounded-2xl flex items-start gap-3 transition-colors ${
                   selected
-                    ? 'bg-[#1F3FAC] text-white shadow-sm'
+                    ? 'text-white'
                     : 'text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10'
                 }`}
               >
+                {selected && (
+                  <motion.span
+                    layoutId="settings-rail-pill"
+                    transition={APPLE_SPRING}
+                    className="absolute inset-0 rounded-2xl bg-[#1F3FAC] shadow-sm z-0"
+                  />
+                )}
                 <Icon
-                  className={`w-4 h-4 mt-0.5 shrink-0 ${
+                  className={`relative z-10 w-4 h-4 mt-0.5 shrink-0 ${
                     selected ? 'text-blue-100' : 'text-[#1F3FAC] dark:text-blue-400'
                   }`}
                 />
-                <div className="min-w-0">
+                <div className="relative z-10 min-w-0">
                   <p className="text-xs sm:text-sm font-semibold truncate">{section.label}</p>
                   <p
                     className={`text-[11px] line-clamp-1 mt-0.5 ${
@@ -203,12 +212,19 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
           </span>
         </div>
 
-        {/* SECTION 1: APPEARANCE & LIQUID GLASS */}
-        {activeSection === 'appearance' && (
-          <div className="space-y-5">
-            <ThemeSwitcher variant="cards" />
-          </div>
-        )}
+        {/* SECTION CONTENT WRAPPER */}
+        <motion.div
+          key={activeSection}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: APPLE_EASE }}
+        >
+          {/* SECTION 1: APPEARANCE & LIQUID GLASS */}
+          {activeSection === 'appearance' && (
+            <div className="space-y-5">
+              <ThemeSwitcher variant="cards" />
+            </div>
+          )}
 
         {/* SECTION 2: WORKSPACE & LAYOUT */}
         {activeSection === 'display' && (
@@ -476,6 +492,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
             </div>
           </div>
         )}
+        </motion.div>
       </div>
     </div>
   );

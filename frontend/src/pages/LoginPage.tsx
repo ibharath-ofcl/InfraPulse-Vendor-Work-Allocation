@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, Settings } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
 import { UserRole } from '../types';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
+import { APPLE_EASE, AnimatedDropdown } from '../components/common/MotionPrimitives';
 import { useTheme } from '../context/ThemeContext';
 import heroIllustration from '../assets/login-hero-illustration.jpg';
 import heroDependencyClearance from '../assets/hero-dependency-clearance.jpg';
@@ -158,32 +160,36 @@ const LoginSettingsPopover: React.FC = () => {
         <span>Settings</span>
       </button>
 
-      {open && (
-        <div
-          role="dialog"
-          aria-label="Portal Display Settings"
-          className="absolute right-0 mt-2 w-[min(90vw,540px)] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/15 shadow-2xl p-4 sm:p-5 z-50 space-y-3"
-        >
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Portal Appearance &amp; Glass Settings
-              </h3>
-              <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                Choose display theme and Clear to Tinted Liquid Glass style
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+      <AnimatePresence>
+        {open && (
+          <AnimatedDropdown className="absolute right-0 mt-2 w-[min(90vw,540px)] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/15 shadow-2xl p-4 sm:p-5 z-50 space-y-3">
+            <div
+              role="dialog"
+              aria-label="Portal Display Settings"
+              className="space-y-3"
             >
-              Done
-            </button>
-          </div>
-          <ThemeSwitcher variant="cards" />
-        </div>
-      )}
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Portal Appearance &amp; Glass Settings
+                  </h3>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                    Choose display theme and Clear to Tinted Liquid Glass style
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Done
+                </button>
+              </div>
+              <ThemeSwitcher variant="cards" />
+            </div>
+          </AnimatedDropdown>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
@@ -354,14 +360,23 @@ export const LoginPage: React.FC = () => {
               ))}
             </button>
 
-            <div className="mt-6 max-w-[460px] min-h-[84px] space-y-2 transition-opacity duration-300">
-              <h1 className="heading-5 text-white text-balance">
-                {currentSlide.title}
-              </h1>
-              <p className="body-6 text-blue-100/95 text-pretty">
-                {currentSlide.description}
-              </p>
-            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeSlide}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: APPLE_EASE }}
+                className="mt-6 max-w-[460px] min-h-[84px] space-y-2"
+              >
+                <h1 className="heading-5 text-white text-balance">
+                  {currentSlide.title}
+                </h1>
+                <p className="body-6 text-blue-100/95 text-pretty">
+                  {currentSlide.description}
+                </p>
+              </motion.div>
+            </AnimatePresence>
 
             {/* Interactive Slide Dots Indicator */}
             <div

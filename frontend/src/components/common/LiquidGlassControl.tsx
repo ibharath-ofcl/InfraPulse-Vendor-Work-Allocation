@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Layers, MoreHorizontal, Search, Share } from 'lucide-react';
 import { useTheme, GlassMode } from '../../context/ThemeContext';
+import { APPLE_SPRING, AnimatedDropdown } from './MotionPrimitives';
 import infrapulseBackdrop from '../../assets/infrapulse-liquid-backdrop.jpg';
 
 interface LiquidGlassControlProps {
@@ -181,7 +183,7 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
           </button>
         </div>
 
-        {/* Crisp Clickable Presets */}
+        {/* Crisp Clickable Presets with spring pill */}
         <div className="grid grid-cols-3 gap-2">
           {PRESETS.map((preset) => {
             const active = glassMode === preset.id;
@@ -190,13 +192,20 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
                 key={preset.id}
                 type="button"
                 onClick={() => setGlassTint(preset.value)}
-                className={`py-1.5 px-2.5 rounded-xl text-xs font-semibold border transition-colors ${
+                className={`relative py-1.5 px-2.5 rounded-xl text-xs font-semibold border transition-colors ${
                   active
-                    ? 'bg-[#1F3FAC] text-white border-[#1F3FAC] shadow-xs'
+                    ? 'text-white border-transparent'
                     : 'bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
                 }`}
               >
-                {preset.label}
+                {active && (
+                  <motion.span
+                    layoutId="glass-preset-pill"
+                    transition={APPLE_SPRING}
+                    className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-xs z-0"
+                  />
+                )}
+                <span className="relative z-10">{preset.label}</span>
               </button>
             );
           })}
@@ -272,32 +281,36 @@ export const LiquidGlassControl: React.FC<LiquidGlassControlProps> = ({
         <span className="hidden 2xl:inline capitalize">{glassMode}</span>
       </button>
 
-      {open && (
-        <div
-          role="dialog"
-          aria-label="Liquid Glass Appearance Settings"
-          className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/15 shadow-2xl p-4 z-50 space-y-3"
-        >
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Liquid Glass Style
-              </h3>
-              <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                Choose Clear translucency or Tinted legibility
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+      <AnimatePresence>
+        {open && (
+          <AnimatedDropdown className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/15 shadow-2xl p-4 z-50 space-y-3">
+            <div
+              role="dialog"
+              aria-label="Liquid Glass Appearance Settings"
+              className="space-y-3"
             >
-              Done
-            </button>
-          </div>
-          <GlassStageBody compact={true} />
-        </div>
-      )}
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Liquid Glass Style
+                  </h3>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                    Choose Clear translucency or Tinted legibility
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Done
+                </button>
+              </div>
+              <GlassStageBody compact={true} />
+            </div>
+          </AnimatedDropdown>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

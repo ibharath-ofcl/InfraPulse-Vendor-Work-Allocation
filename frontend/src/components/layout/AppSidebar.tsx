@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { 
   LayoutDashboard, 
   FolderKanban, 
@@ -33,6 +34,7 @@ import {
 import { useAuth } from '../../auth/useAuth';
 import { Permission } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
+import { APPLE_EASE, APPLE_SPRING } from '../common/MotionPrimitives';
 import { useTheme } from '../../context/ThemeContext';
 
 interface AppSidebarProps {
@@ -283,9 +285,9 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 onClick={onCloseMobile}
                 title={isMini ? item.label : undefined}
                 className={({ isActive }) => `
-                  group flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors duration-150
+                  relative group flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors duration-150
                   ${isActive
-                    ? 'bg-white/75 dark:bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_2px_8px_rgba(37,99,235,0.12)] text-[#1D4ED8] dark:text-blue-200 font-semibold'
+                    ? 'text-[#1D4ED8] dark:text-blue-200 font-semibold'
                     : 'hover:bg-white/45 dark:hover:bg-white/10 text-slate-800 dark:text-slate-100 hover:text-slate-950 dark:hover:text-white font-medium'
                   }
                   ${isMini ? 'justify-center px-1.5' : ''}
@@ -293,13 +295,20 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               >
                 {({ isActive }) => (
                   <>
+                    {isActive && (
+                      <motion.span
+                        layoutId={isMobileDrawer ? 'sidebar-pill-mobile' : 'sidebar-pill-desktop'}
+                        transition={APPLE_SPRING}
+                        className="absolute inset-0 rounded-lg bg-white/80 dark:bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_2px_8px_rgba(37,99,235,0.12)] z-0"
+                      />
+                    )}
                     <Icon
-                      className={`w-4 h-4 shrink-0 transition-colors ${
+                      className={`relative z-10 w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110 ${
                         isActive ? 'text-[#2563EB] dark:text-blue-400' : item.iconColor
                       }`}
                     />
                     {!isMini && (
-                      <span className="truncate flex-1 text-[13px] leading-snug">
+                      <span className="relative z-10 truncate flex-1 text-[13px] leading-snug transition-transform duration-150 group-hover:translate-x-0.5">
                         {item.label}
                       </span>
                     )}
@@ -347,7 +356,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                       onClick={() => toggleGroup(cat.id)}
                       className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-colors hover:bg-white/45 dark:hover:bg-white/10"
                     >
-                      <CatIcon className={`w-4 h-4 shrink-0 ${hasActiveChild ? 'text-[#2563EB] dark:text-blue-400' : cat.iconColor}`} />
+                      <CatIcon className={`w-4 h-4 shrink-0 transition-colors ${hasActiveChild ? 'text-[#2563EB] dark:text-blue-400' : cat.iconColor}`} />
                       <span
                         className={`truncate flex-1 text-[13px] ${
                           hasActiveChild ? 'font-semibold text-[#1D4ED8] dark:text-blue-200' : 'font-medium text-slate-800 dark:text-slate-100'
@@ -355,53 +364,72 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                       >
                         {cat.label}
                       </span>
-                      <ChevronRight
-                        className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ${
-                          isOpen ? 'rotate-90 text-[#2563EB]' : ''
-                        }`}
-                      />
+                      <motion.span
+                        animate={{ rotate: isOpen ? 90 : 0 }}
+                        transition={APPLE_SPRING}
+                        className="shrink-0"
+                      >
+                        <ChevronRight
+                          className={`w-3.5 h-3.5 text-slate-400 ${isOpen ? 'text-[#2563EB]' : ''}`}
+                        />
+                      </motion.span>
                     </button>
 
-                    {isOpen && (
-                      <div className="pl-4 space-y-0.5">
-                        {cat.items.map((sub) => {
-                          const SubIcon = sub.icon;
-                          return (
-                            <NavLink
-                              key={sub.path}
-                              to={sub.path}
-                              onClick={onCloseMobile}
-                              className={({ isActive }) => `
-                                flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] transition-colors
-                                ${isActive
-                                  ? 'bg-white/75 dark:bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] text-[#1D4ED8] dark:text-blue-200 font-semibold'
-                                  : 'text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-white/45 dark:hover:bg-white/10 font-medium'
-                                }
-                              `}
-                            >
-                              {({ isActive }) => (
-                                <>
-                                  <SubIcon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#2563EB] dark:text-blue-400' : sub.iconColor}`} />
-                                  <span className="truncate flex-1">{sub.label}</span>
-                                </>
-                              )}
-                            </NavLink>
-                          );
-                        })}
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.22, ease: APPLE_EASE }}
+                          className="pl-4 space-y-0.5 overflow-hidden"
+                        >
+                          {cat.items.map((sub) => {
+                            const SubIcon = sub.icon;
+                            return (
+                              <NavLink
+                                key={sub.path}
+                                to={sub.path}
+                                onClick={onCloseMobile}
+                                className={({ isActive }) => `
+                                  relative group flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] transition-colors
+                                  ${isActive
+                                    ? 'text-[#1D4ED8] dark:text-blue-200 font-semibold'
+                                    : 'text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-white/45 dark:hover:bg-white/10 font-medium'
+                                  }
+                                `}
+                              >
+                                {({ isActive }) => (
+                                  <>
+                                    {isActive && (
+                                      <motion.span
+                                        layoutId={isMobileDrawer ? 'sidebar-pill-mobile' : 'sidebar-pill-desktop'}
+                                        transition={APPLE_SPRING}
+                                        className="absolute inset-0 rounded-lg bg-white/80 dark:bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] z-0"
+                                      />
+                                    )}
+                                    <SubIcon className={`relative z-10 w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:scale-110 ${isActive ? 'text-[#2563EB] dark:text-blue-400' : sub.iconColor}`} />
+                                    <span className="relative z-10 truncate flex-1 transition-transform duration-150 group-hover:translate-x-0.5">{sub.label}</span>
+                                  </>
+                                )}
+                              </NavLink>
+                            );
+                          })}
 
-                        {cat.id === 'identity-help' && (
-                          <a
-                            href="https://github.com/ibharath-ofcl/InfraPulse-Vendor-Work-Allocation"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] text-slate-600 hover:text-[#2563EB] hover:bg-slate-100/80 font-medium transition-colors"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                            <span className="truncate flex-1">System Docs</span>
-                          </a>
-                        )}
-                      </div>
-                    )}
+                          {cat.id === 'identity-help' && (
+                            <a
+                              href="https://github.com/ibharath-ofcl/InfraPulse-Vendor-Work-Allocation"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] text-slate-600 dark:text-slate-300 hover:text-[#2563EB] hover:bg-slate-100/80 dark:hover:bg-white/10 font-medium transition-colors"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                              <span className="truncate flex-1">System Docs</span>
+                            </a>
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 );
               })}
@@ -447,23 +475,31 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         {renderSidebarBody(false)}
       </aside>
 
-      {/* Mobile Backdrop Overlay */}
-      {mobileOpen && (
-        <div
-          onClick={onCloseMobile}
-          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden transition-opacity duration-200"
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Mobile Slide-Out Drawer */}
-      <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-[272px] liquid-glass-panel rounded-r-[22px] lg:hidden transition-transform duration-300 ease-in-out ${
-          mobileOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        {renderSidebarBody(true)}
-      </aside>
+      {/* Mobile Slide-Out Drawer with spring entrance */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={onCloseMobile}
+              className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden"
+              aria-hidden="true"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={APPLE_SPRING}
+              className="fixed top-0 bottom-0 left-0 z-50 w-[272px] liquid-glass-panel rounded-r-[22px] lg:hidden"
+            >
+              {renderSidebarBody(true)}
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 };

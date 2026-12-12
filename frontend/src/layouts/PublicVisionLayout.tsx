@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, Settings, ShieldCheck, X } from 'lucide-react';
 import { BrandLogo } from '../components/common/BrandLogo';
+import { APPLE_EASE, APPLE_SPRING, AnimatedRouteOutlet } from '../components/common/MotionPrimitives';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../auth/useAuth';
 import liquidBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
@@ -9,12 +11,18 @@ import liquidBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
 export const PublicVisionLayout: React.FC = () => {
   const { resolvedTheme } = useTheme();
   const { isAuthenticated } = useAuth();
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `px-3.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
+  const isOverviewActive = location.pathname === '/public' && !location.hash;
+  const isDirectoryActive = location.pathname.startsWith('/public/projects') && !location.pathname.endsWith('/3d');
+  const is3dActive = location.pathname.endsWith('/3d') || location.hash === '#interactive-3d';
+  const isMapConnectActive = location.hash === '#citizen-connect' || location.hash === '#public-map-preview';
+
+  const navLinkClass = (isActive: boolean) =>
+    `relative px-3.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
       isActive
-        ? 'bg-[#1F3FAC] text-white shadow-sm'
+        ? 'text-white'
         : 'text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10'
     }`;
 
@@ -54,25 +62,47 @@ export const PublicVisionLayout: React.FC = () => {
             </Link>
           </div>
 
-          {/* Desktop Navigation */}
-          <nav aria-label="Public Vision navigation" className="hidden md:flex items-center gap-1.5">
-            <NavLink to="/public" end className={navLinkClass}>
-              Overview
+          {/* Desktop Navigation with spring sliding pill */}
+          <nav aria-label="Public Vision navigation" className="hidden md:flex items-center gap-1.5 isolate">
+            <NavLink to="/public" end className={navLinkClass(isOverviewActive)}>
+              {isOverviewActive && (
+                <motion.span
+                  layoutId="public-nav-pill"
+                  transition={APPLE_SPRING}
+                  className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-sm z-0"
+                />
+              )}
+              <span className="relative z-10">Overview</span>
             </NavLink>
-            <NavLink to="/public/projects" className={navLinkClass}>
-              Project Directory
+            <NavLink to="/public/projects" className={navLinkClass(isDirectoryActive)}>
+              {isDirectoryActive && (
+                <motion.span
+                  layoutId="public-nav-pill"
+                  transition={APPLE_SPRING}
+                  className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-sm z-0"
+                />
+              )}
+              <span className="relative z-10">Project Directory</span>
             </NavLink>
-            <Link
-              to="/public#interactive-3d"
-              className="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10 transition-colors whitespace-nowrap"
-            >
-              3D Showcase
+            <Link to="/public#interactive-3d" className={navLinkClass(is3dActive)}>
+              {is3dActive && (
+                <motion.span
+                  layoutId="public-nav-pill"
+                  transition={APPLE_SPRING}
+                  className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-sm z-0"
+                />
+              )}
+              <span className="relative z-10">3D Showcase</span>
             </Link>
-            <Link
-              to="/public#citizen-connect"
-              className="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10 transition-colors whitespace-nowrap"
-            >
-              Map & Connect
+            <Link to="/public#citizen-connect" className={navLinkClass(isMapConnectActive)}>
+              {isMapConnectActive && (
+                <motion.span
+                  layoutId="public-nav-pill"
+                  transition={APPLE_SPRING}
+                  className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-sm z-0"
+                />
+              )}
+              <span className="relative z-10">Map &amp; Connect</span>
             </Link>
           </nav>
 
@@ -107,54 +137,80 @@ export const PublicVisionLayout: React.FC = () => {
           </div>
         </div>
 
-        {/* Mobile Dropdown Navigation */}
-        {mobileMenuOpen && (
-          <div className="max-w-[1440px] mx-auto mt-2 rounded-2xl liquid-glass-panel p-3 md:hidden space-y-2">
-            <div className="flex flex-col gap-1">
-              <NavLink
-                to="/public"
-                end
-                className={navLinkClass}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Overview
-              </NavLink>
-              <NavLink
-                to="/public/projects"
-                className={navLinkClass}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Project Directory
-              </NavLink>
-              <Link
-                to="/public#interactive-3d"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10"
-              >
-                3D Showcase
-              </Link>
-              <Link
-                to="/public#citizen-connect"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10"
-              >
-                Map & Connect
-              </Link>
-              <NavLink
-                to="/public/settings"
-                className={navLinkClass}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Portal Settings
-              </NavLink>
-            </div>
-          </div>
-        )}
+        {/* Animated Mobile Dropdown Navigation */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.2, ease: APPLE_EASE }}
+              className="max-w-[1440px] mx-auto mt-2 rounded-2xl liquid-glass-panel p-3 md:hidden space-y-2 overflow-hidden"
+            >
+              <div className="flex flex-col gap-1">
+                <NavLink
+                  to="/public"
+                  end
+                  className={({ isActive }) =>
+                    `px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-[#1F3FAC] text-white shadow-sm'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10'
+                    }`
+                  }
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Overview
+                </NavLink>
+                <NavLink
+                  to="/public/projects"
+                  className={({ isActive }) =>
+                    `px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-[#1F3FAC] text-white shadow-sm'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10'
+                    }`
+                  }
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Project Directory
+                </NavLink>
+                <Link
+                  to="/public#interactive-3d"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10"
+                >
+                  3D Showcase
+                </Link>
+                <Link
+                  to="/public#citizen-connect"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10"
+                >
+                  Map &amp; Connect
+                </Link>
+                <NavLink
+                  to="/public/settings"
+                  className={({ isActive }) =>
+                    `px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-[#1F3FAC] text-white shadow-sm'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10'
+                    }`
+                  }
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Portal Settings
+                </NavLink>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Main Content */}
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-6 sm:py-8">
-        <Outlet />
+        <AnimatedRouteOutlet />
       </main>
 
       {/* Public Transparency Footer */}

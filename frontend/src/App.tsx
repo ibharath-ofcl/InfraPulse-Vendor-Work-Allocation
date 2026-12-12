@@ -1,17 +1,27 @@
 import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { AppRoutes } from './routes';
 import { AuthProvider } from './auth/AuthProvider';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 
-export const App: React.FC = () => {
+const MotionConfiguredApp: React.FC = () => {
+  const { siteSettings } = useTheme();
   return (
-    <ThemeProvider>
+    <MotionConfig reducedMotion={siteSettings.reduceMotion ? 'always' : 'user'}>
       <BrowserRouter>
         <AuthProvider>
           <AppRoutes />
         </AuthProvider>
       </BrowserRouter>
+    </MotionConfig>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <ThemeProvider>
+      <MotionConfiguredApp />
     </ThemeProvider>
   );
 };

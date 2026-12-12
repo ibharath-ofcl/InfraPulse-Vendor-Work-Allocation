@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Box,
   Calendar,
@@ -24,6 +25,13 @@ import {
 } from '../../components/publicvision/PublicVisionBadges';
 import { InteractiveInfra3DViewer } from '../../components/publicvision/InteractiveInfra3DViewer';
 import { MapZoneData, WorkZoneMap } from '../../components/maps/WorkZoneMap';
+import {
+  APPLE_EASE,
+  APPLE_SPRING,
+  AnimatedNumber,
+  MotionStaggerCard,
+  MotionStaggerGrid,
+} from '../../components/common/MotionPrimitives';
 
 type ShowcaseFilter = 'ALL' | 'ONGOING' | 'COMPLETED';
 
@@ -181,8 +189,16 @@ export const PublicLandingPage: React.FC = () => {
                   </p>
                 </div>
 
-                {/* Highlighted Corridor Snapshot Card */}
-                <div className="rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/12 p-5 space-y-3.5 shadow-sm">
+                {/* Animated Highlighted Corridor Snapshot Card */}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={activeShowcase.publicId}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.22, ease: APPLE_EASE }}
+                    className="rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/12 p-5 space-y-3.5 shadow-sm"
+                  >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#1F3FAC] dark:text-blue-400">
                       {formatPublicCategory(activeShowcase.category)}
@@ -215,15 +231,9 @@ export const PublicLandingPage: React.FC = () => {
                       </span>
                     </div>
                     <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                          activeShowcase.status === 'COMPLETED'
-                            ? 'bg-emerald-500'
-                            : activeShowcase.status === 'DELAYED'
-                            ? 'bg-rose-500'
-                            : 'bg-[#1F3FAC] dark:bg-blue-500'
-                        }`}
-                        style={{
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{
                           width: `${
                             activeShowcase.publishedProgressPercent !== null &&
                             activeShowcase.publishedProgressPercent !== undefined
@@ -231,6 +241,14 @@ export const PublicLandingPage: React.FC = () => {
                               : 0
                           }%`,
                         }}
+                        transition={{ duration: 0.45, ease: APPLE_EASE }}
+                        className={`h-full rounded-full ${
+                          activeShowcase.status === 'COMPLETED'
+                            ? 'bg-emerald-500'
+                            : activeShowcase.status === 'DELAYED'
+                            ? 'bg-rose-500'
+                            : 'bg-[#1F3FAC] dark:bg-blue-500'
+                        }`}
                       />
                     </div>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -247,7 +265,8 @@ export const PublicLandingPage: React.FC = () => {
                       {activeShowcase.publicId}
                     </span>
                   </div>
-                </div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
@@ -267,39 +286,50 @@ export const PublicLandingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Dominant Corridor Visual Canvas (7 cols) */}
+            {/* Right Dominant Corridor Visual Canvas with smooth crossfade */}
             <div className="lg:col-span-7 flex flex-col gap-3">
-              <Link
-                to={`/public/projects/${activeShowcase.publicId}`}
-                className="group relative flex-1 min-h-[300px] sm:min-h-[390px] lg:min-h-[430px] rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-900 border border-white/70 dark:border-white/10 shadow-md block"
-              >
-                {activeShowcase.heroImageUrl ? (
-                  <img
-                    src={activeShowcase.heroImageUrl}
-                    alt={activeShowcase.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-2">
-                    <Layers className="w-10 h-10" />
-                    <span className="text-sm">No corridor visual uploaded yet</span>
-                  </div>
-                )}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeShowcase.publicId}
+                  initial={{ opacity: 0, scale: 0.988 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.992 }}
+                  transition={{ duration: 0.25, ease: APPLE_EASE }}
+                  className="flex-1 flex flex-col"
+                >
+                  <Link
+                    to={`/public/projects/${activeShowcase.publicId}`}
+                    className="group relative flex-1 min-h-[300px] sm:min-h-[390px] lg:min-h-[430px] rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-900 border border-white/70 dark:border-white/10 shadow-md block"
+                  >
+                    {activeShowcase.heroImageUrl ? (
+                      <img
+                        src={activeShowcase.heroImageUrl}
+                        alt={activeShowcase.title}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-2">
+                        <Layers className="w-10 h-10" />
+                        <span className="text-sm">No corridor visual uploaded yet</span>
+                      </div>
+                    )}
 
-                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-transparent flex flex-wrap items-end justify-between gap-3">
-                  <div className="space-y-1 max-w-xl">
-                    <p className="text-xs sm:text-sm font-medium text-white/95 line-clamp-2">
-                      {activeShowcase.summary || activeShowcase.heroImageDisclosure}
-                    </p>
-                  </div>
-                  {activeShowcase.heroImageMediaType && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/75 text-white text-xs font-medium backdrop-blur-md shrink-0">
-                      <ShieldCheck className="w-3.5 h-3.5 text-blue-300" />
-                      <span>{formatMediaTypeLabel(activeShowcase.heroImageMediaType)}</span>
-                    </span>
-                  )}
-                </div>
-              </Link>
+                    <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-transparent flex flex-wrap items-end justify-between gap-3">
+                      <div className="space-y-1 max-w-xl">
+                        <p className="text-xs sm:text-sm font-medium text-white/95 line-clamp-2">
+                          {activeShowcase.summary || activeShowcase.heroImageDisclosure}
+                        </p>
+                      </div>
+                      {activeShowcase.heroImageMediaType && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/75 text-white text-xs font-medium backdrop-blur-md shrink-0">
+                          <ShieldCheck className="w-3.5 h-3.5 text-blue-300" />
+                          <span>{formatMediaTypeLabel(activeShowcase.heroImageMediaType)}</span>
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                </motion.div>
+              </AnimatePresence>
 
               {/* Subtle disclosure text when demonstration */}
               <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-600 dark:text-slate-300">
@@ -395,53 +425,53 @@ export const PublicLandingPage: React.FC = () => {
         )}
       </section>
 
-      {/* 2. Glanceable Public Metrics Ribbon */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl liquid-glass-panel p-5 flex items-center justify-between gap-3">
+      {/* 2. Glanceable Public Metrics Ribbon with animated count-up */}
+      <MotionStaggerGrid className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <MotionStaggerCard className="rounded-2xl liquid-glass-panel p-5 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
               Published Projects
             </p>
             <p className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
-              {stats.totalPublishedProjects}
+              <AnimatedNumber value={stats.totalPublishedProjects} />
             </p>
           </div>
           <Layers className="w-8 h-8 text-[#1F3FAC] dark:text-blue-400 opacity-80 shrink-0" />
-        </div>
-        <div className="rounded-2xl liquid-glass-panel p-5 flex items-center justify-between gap-3">
+        </MotionStaggerCard>
+        <MotionStaggerCard className="rounded-2xl liquid-glass-panel p-5 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
               Active Corridors
             </p>
             <p className="text-2xl sm:text-3xl font-bold text-[#1F3FAC] dark:text-blue-400 mt-1 tabular-nums">
-              {stats.ongoingProjects}
+              <AnimatedNumber value={stats.ongoingProjects} />
             </p>
           </div>
           <Clock className="w-8 h-8 text-[#1F3FAC] dark:text-blue-400 opacity-80 shrink-0" />
-        </div>
-        <div className="rounded-2xl liquid-glass-panel p-5 flex items-center justify-between gap-3">
+        </MotionStaggerCard>
+        <MotionStaggerCard className="rounded-2xl liquid-glass-panel p-5 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
               Completed Projects
             </p>
             <p className="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
-              {stats.completedProjects}
+              <AnimatedNumber value={stats.completedProjects} />
             </p>
           </div>
           <CheckCircle2 className="w-8 h-8 text-emerald-600 dark:text-emerald-400 opacity-80 shrink-0" />
-        </div>
-        <div className="rounded-2xl liquid-glass-panel p-5 flex items-center justify-between gap-3">
+        </MotionStaggerCard>
+        <MotionStaggerCard className="rounded-2xl liquid-glass-panel p-5 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
               Geo-Mapped Zones
             </p>
             <p className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
-              {stats.publishedWorkZones}
+              <AnimatedNumber value={stats.publishedWorkZones} />
             </p>
           </div>
           <MapPin className="w-8 h-8 text-[#1F3FAC] dark:text-blue-400 opacity-80 shrink-0" />
-        </div>
-      </section>
+        </MotionStaggerCard>
+      </MotionStaggerGrid>
 
       {/* 3. Live Interactive 3D Construction Layers Explorer */}
       {activeShowcase && (
@@ -494,20 +524,30 @@ export const PublicLandingPage: React.FC = () => {
                 { id: 'ONGOING', label: `Ongoing (${overview.ongoingProjects.length})` },
                 { id: 'COMPLETED', label: `Completed (${overview.completedProjects.length})` },
               ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setShowcaseFilter(tab.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-                  showcaseFilter === tab.id
-                    ? 'bg-[#1F3FAC] text-white shadow-sm'
-                    : 'bg-white/80 dark:bg-slate-900/75 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ).map((tab) => {
+              const active = showcaseFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setShowcaseFilter(tab.id)}
+                  className={`relative px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+                    active
+                      ? 'text-white'
+                      : 'bg-white/80 dark:bg-slate-900/75 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="public-corridor-filter-pill"
+                      transition={APPLE_SPRING}
+                      className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-sm z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -519,11 +559,13 @@ export const PublicLandingPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredCorridors.map((project) => (
-              <PublicProjectCard key={project.publicId} project={project} />
+              <MotionStaggerCard key={project.publicId} interactive={false}>
+                <PublicProjectCard project={project} />
+              </MotionStaggerCard>
             ))}
-          </div>
+          </MotionStaggerGrid>
         )}
       </section>
 

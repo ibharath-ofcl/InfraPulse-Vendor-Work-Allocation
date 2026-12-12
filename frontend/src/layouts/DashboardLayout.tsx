@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
 import { AppSidebar } from '../components/layout/AppSidebar';
 import { TopNavbar } from '../components/layout/TopNavbar';
 import { MobileBottomNav } from '../components/layout/MobileBottomNav';
 import { useTheme } from '../context/ThemeContext';
 import infrapulseBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
+import { AnimatedRouteOutlet } from '../components/common/MotionPrimitives';
 
 export const DashboardLayout: React.FC = () => {
   const { siteSettings } = useTheme();
@@ -46,7 +46,7 @@ export const DashboardLayout: React.FC = () => {
           />
 
           <main className="flex-1 min-w-0 min-h-[calc(100vh-152px)] rounded-[24px] liquid-glass-workspace p-4 sm:p-5 lg:p-6 transition-all duration-300">
-            <Outlet />
+            <AnimatedRouteOutlet />
           </main>
         </div>
 

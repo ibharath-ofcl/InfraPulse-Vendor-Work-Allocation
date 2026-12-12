@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Shield,
   Users,
@@ -64,6 +65,13 @@ import {
   FinanceWorkforcePanel,
 } from './components/WorkerAdminFinancePanels';
 import { CustomSelect } from '../../components/common/CustomSelect';
+import {
+  APPLE_EASE,
+  APPLE_SPRING,
+  AnimatedNumber,
+  MotionStaggerCard,
+  MotionStaggerGrid,
+} from '../../components/common/MotionPrimitives';
 
 type WorkerTrustTab =
   | 'overview'
@@ -510,32 +518,40 @@ export const WorkerTrustDashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Notifications Inline Drawer */}
-        {showNotifDrawer && (
-          <div className="mt-4 p-4 rounded-xl bg-slate-950/50 backdrop-blur-sm border border-white/20 space-y-2 max-h-56 overflow-y-auto">
-            <div className="flex items-center justify-between text-xs font-bold text-blue-100">
-              <span>Role Notifications ({notifications.length})</span>
-              <button onClick={() => setShowNotifDrawer(false)} className="text-[11px] underline">Close</button>
-            </div>
-            {notifications.length === 0 ? (
-              <p className="text-xs text-blue-100/80">No notifications for your role yet.</p>
-            ) : (
-              notifications.map((n) => (
-                <div key={n.id} className={`p-2.5 rounded-lg flex items-center justify-between gap-3 text-xs ${n.isRead ? 'bg-white/5 text-blue-100/75' : 'bg-white/15 text-white font-semibold'}`}>
-                  <div>
-                    <span className="font-mono text-[10px] uppercase text-blue-200 mr-2">[{n.notificationType}]</span>
-                    <span>{n.message}</span>
+        {/* Animated Notifications Inline Drawer */}
+        <AnimatePresence initial={false}>
+          {showNotifDrawer && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22, ease: APPLE_EASE }}
+              className="mt-4 p-4 rounded-xl bg-slate-950/50 backdrop-blur-sm border border-white/20 space-y-2 max-h-56 overflow-y-auto overflow-hidden"
+            >
+              <div className="flex items-center justify-between text-xs font-bold text-blue-100">
+                <span>Role Notifications ({notifications.length})</span>
+                <button onClick={() => setShowNotifDrawer(false)} className="text-[11px] underline">Close</button>
+              </div>
+              {notifications.length === 0 ? (
+                <p className="text-xs text-blue-100/80">No notifications for your role yet.</p>
+              ) : (
+                notifications.map((n) => (
+                  <div key={n.id} className={`p-2.5 rounded-lg flex items-center justify-between gap-3 text-xs ${n.isRead ? 'bg-white/5 text-blue-100/75' : 'bg-white/15 text-white font-semibold'}`}>
+                    <div>
+                      <span className="font-mono text-[10px] uppercase text-blue-200 mr-2">[{n.notificationType}]</span>
+                      <span>{n.message}</span>
+                    </div>
+                    {!n.isRead && (
+                      <button onClick={() => handleMarkNotifRead(n.id)} className="px-2 py-0.5 rounded bg-white text-blue-700 text-[10px] font-bold shrink-0">
+                        Mark Read
+                      </button>
+                    )}
                   </div>
-                  {!n.isRead && (
-                    <button onClick={() => handleMarkNotifRead(n.id)} className="px-2 py-0.5 rounded bg-white text-blue-700 text-[10px] font-bold shrink-0">
-                      Mark Read
-                    </button>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        )}
+                ))
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Banners */}
         {errorMsg && (
@@ -552,24 +568,32 @@ export const WorkerTrustDashboardPage: React.FC = () => {
         )}
       </div>
 
-      {/* Role-Aware Tab Navigation Bar */}
+      {/* Role-Aware Tab Navigation Bar with Spring Sliding Highlight */}
       <div className="bg-surface-card rounded-xl shadow-card border border-surface-border p-1.5 flex flex-wrap gap-1 overflow-x-auto">
         {tabs
           .filter((t) => t.visible)
           .map((tab) => {
             const Icon = tab.icon;
+            const active = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all ${
-                  activeTab === tab.id
-                    ? 'bg-[#2563EB] text-white shadow-sm'
+                className={`relative px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                  active
+                    ? 'text-white'
                     : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                {tab.label}
+                {active && (
+                  <motion.span
+                    layoutId="workertrust-tab-pill"
+                    transition={APPLE_SPRING}
+                    className="absolute inset-0 rounded-lg bg-[#2563EB] shadow-sm z-0"
+                  />
+                )}
+                <Icon className="relative z-10 w-3.5 h-3.5" />
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
@@ -579,51 +603,69 @@ export const WorkerTrustDashboardPage: React.FC = () => {
       {/* TAB 1: WORKERTRUST DASHBOARD (ANALYTICS & OVERVIEW)       */}
       {/* ========================================================= */}
       {activeTab === 'overview' && analytics && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-            <div className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
+        <motion.div
+          key="workertrust-overview"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: APPLE_EASE }}
+          className="space-y-6"
+        >
+          <MotionStaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            <MotionStaggerCard className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
               <span className="text-xs font-semibold text-ink-muted">Registered</span>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-ink-primary">{analytics.totalRegisteredWorkers}</span>
+                <span className="text-2xl font-bold text-ink-primary">
+                  <AnimatedNumber value={analytics.totalRegisteredWorkers} />
+                </span>
                 <Users className="w-4 h-4 text-blue-600" />
               </div>
-            </div>
-            <div className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
+            </MotionStaggerCard>
+            <MotionStaggerCard className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
               <span className="text-xs font-semibold text-ink-muted">Approved</span>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{analytics.approvedWorkers}</span>
+                <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                  <AnimatedNumber value={analytics.approvedWorkers} />
+                </span>
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
               </div>
-            </div>
-            <div className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
+            </MotionStaggerCard>
+            <MotionStaggerCard className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
               <span className="text-xs font-semibold text-ink-muted">Pending Queue</span>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-amber-600 dark:text-amber-400">{analytics.pendingVerification}</span>
+                <span className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                  <AnimatedNumber value={analytics.pendingVerification} />
+                </span>
                 <Clock className="w-4 h-4 text-amber-500" />
               </div>
-            </div>
-            <div className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
+            </MotionStaggerCard>
+            <MotionStaggerCard className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
               <span className="text-xs font-semibold text-ink-muted">On Site Now</span>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">{analytics.activeOnSiteWorkers}</span>
+                <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                  <AnimatedNumber value={analytics.activeOnSiteWorkers} />
+                </span>
                 <Activity className="w-4 h-4 text-blue-500" />
               </div>
-            </div>
-            <div className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
+            </MotionStaggerCard>
+            <MotionStaggerCard className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
               <span className="text-xs font-semibold text-ink-muted">Suspended</span>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-red-600 dark:text-red-400">{analytics.suspendedWorkers}</span>
+                <span className="text-2xl font-bold text-red-600 dark:text-red-400">
+                  <AnimatedNumber value={analytics.suspendedWorkers} />
+                </span>
                 <XCircle className="w-4 h-4 text-red-500" />
               </div>
-            </div>
-            <div className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
+            </MotionStaggerCard>
+            <MotionStaggerCard className="bg-surface-card p-4 rounded-xl border border-surface-border shadow-card">
               <span className="text-xs font-semibold text-ink-muted">Cert Compliance</span>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">{analytics.certificationComplianceRate}%</span>
+                <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                  <AnimatedNumber value={analytics.certificationComplianceRate} suffix="%" />
+                </span>
                 <Award className="w-4 h-4 text-blue-500" />
               </div>
-            </div>
-          </div>
+            </MotionStaggerCard>
+          </MotionStaggerGrid>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="bg-surface-card p-5 rounded-2xl border border-surface-border shadow-card">
@@ -641,7 +683,12 @@ export const WorkerTrustDashboardPage: React.FC = () => {
                         <span>{count} ({pct}%)</span>
                       </div>
                       <div className="w-full bg-surface-hover rounded-full h-2 overflow-hidden">
-                        <div className="h-full rounded-full bg-[#2563EB]" style={{ width: `${pct}%` }} />
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${pct}%` }}
+                          transition={{ duration: 0.55, ease: APPLE_EASE }}
+                          className="h-full rounded-full bg-[#2563EB]"
+                        />
                       </div>
                     </div>
                   );
@@ -1000,7 +1047,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
               </table>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* ========================================================= */}

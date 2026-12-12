@@ -1,7 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { ProjectProgressItem } from '../../types/dashboard';
 import { FolderKanban, UserCheck, MapPin, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { APPLE_EASE, MotionProgressFill } from '../common/MotionPrimitives';
 
 interface ProjectProgressListProps {
   projects: ProjectProgressItem[];
@@ -44,10 +46,12 @@ export const ProjectProgressList: React.FC<ProjectProgressListProps> = ({ projec
           const isNotStarted = p.totalAssignments === 0;
 
           return (
-            <div
+            <motion.div
               key={p.projectId}
+              whileHover={{ x: 4 }}
+              transition={{ duration: 0.18, ease: APPLE_EASE }}
               onClick={() => navigate(`/projects/${p.projectId}`)}
-              className="p-3.5 rounded-lg border border-slate-200/80 hover:border-blue-400 bg-slate-50/50 hover:bg-white transition-all cursor-pointer group shadow-sm"
+              className="p-3.5 rounded-lg border border-slate-200/80 hover:border-blue-400 bg-slate-50/50 hover:bg-white transition-colors cursor-pointer group shadow-sm"
             >
               <div className="flex items-start justify-between gap-3 mb-2">
                 <div>
@@ -83,9 +87,9 @@ export const ProjectProgressList: React.FC<ProjectProgressListProps> = ({ projec
 
               {/* Progress Bar */}
               <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden mb-2">
-                <div
-                  className="h-full rounded-full bg-[#2563EB] transition-all duration-500"
-                  style={{ width: `${Math.min(100, Math.max(0, p.completionPercentage))}%` }}
+                <MotionProgressFill
+                  percent={p.completionPercentage}
+                  className="bg-[#2563EB]"
                 />
               </div>
 
@@ -117,7 +121,7 @@ export const ProjectProgressList: React.FC<ProjectProgressListProps> = ({ projec
                   <span>{p.blockedAssignments}</span>
                 </div>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>

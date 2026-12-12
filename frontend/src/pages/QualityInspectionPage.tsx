@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { LayoutGroup, motion } from 'framer-motion';
 import { 
   CheckCircle2, 
   AlertTriangle, 
@@ -25,6 +26,7 @@ import {
 import { updateMilestoneInspectionGate } from '../data/mockMilestones';
 import { recordAuditEvent } from '../data/mockAuditEvents';
 import { QualityInspection, InspectionStatus, InspectionChecklist } from '../types';
+import { APPLE_EASE, APPLE_SPRING } from '../components/common/MotionPrimitives';
 
 export const QualityInspectionPage: React.FC = () => {
   const [inspections, setInspections] = useState<QualityInspection[]>(() => getAllMergedInspections());
@@ -333,48 +335,59 @@ export const QualityInspectionPage: React.FC = () => {
               </div>
 
               {/* Filter Pills */}
-              <div className="flex items-center gap-1.5 mt-2.5 overflow-x-auto text-[11px]">
-                <button
-                  onClick={() => setStatusFilter('ALL')}
-                  className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
-                    statusFilter === 'ALL'
-                      ? 'bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] font-semibold'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-                >
-                  All ({inspections.length})
-                </button>
-                <button
-                  onClick={() => setStatusFilter('REVIEW_REQUIRED')}
-                  className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
-                    statusFilter === 'REVIEW_REQUIRED'
-                      ? 'bg-amber-600 text-white font-semibold'
-                      : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
-                  }`}
-                >
-                  Review ({flaggedCount})
-                </button>
-                <button
-                  onClick={() => setStatusFilter('PASS')}
-                  className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
-                    statusFilter === 'PASS'
-                      ? 'bg-emerald-600 text-white font-semibold'
-                      : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                  }`}
-                >
-                  Pass ({passedCount})
-                </button>
-                <button
-                  onClick={() => setStatusFilter('FAIL')}
-                  className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
-                    statusFilter === 'FAIL'
-                      ? 'bg-rose-600 text-white font-semibold'
-                      : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
-                  }`}
-                >
-                  Fail ({failedCount})
-                </button>
-              </div>
+              <LayoutGroup id="qa-queue-filters">
+                <div className="flex items-center gap-1.5 mt-2.5 overflow-x-auto text-[11px]">
+                  {(
+                    [
+                      {
+                        id: 'ALL',
+                        label: `All (${inspections.length})`,
+                        activeClass: 'bg-[#2563EB] shadow-[0_2px_8px_rgba(37,99,235,0.22)]',
+                        idleClass: 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                      },
+                      {
+                        id: 'REVIEW_REQUIRED',
+                        label: `Review (${flaggedCount})`,
+                        activeClass: 'bg-amber-600',
+                        idleClass: 'bg-amber-50 text-amber-700 hover:bg-amber-100',
+                      },
+                      {
+                        id: 'PASS',
+                        label: `Pass (${passedCount})`,
+                        activeClass: 'bg-emerald-600',
+                        idleClass: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+                      },
+                      {
+                        id: 'FAIL',
+                        label: `Fail (${failedCount})`,
+                        activeClass: 'bg-rose-600',
+                        idleClass: 'bg-rose-50 text-rose-700 hover:bg-rose-100',
+                      },
+                    ] as const
+                  ).map((pill) => {
+                    const active = statusFilter === pill.id;
+                    return (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        onClick={() => setStatusFilter(pill.id)}
+                        className={`relative px-2.5 py-1 rounded-md font-medium transition-colors ${
+                          active ? 'text-white font-semibold' : pill.idleClass
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="qa-queue-pill"
+                            transition={APPLE_SPRING}
+                            className={`absolute inset-0 rounded-md z-0 ${pill.activeClass}`}
+                          />
+                        )}
+                        <span className="relative z-10">{pill.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
             </div>
 
             {/* List of Inspection Packets */}
@@ -391,10 +404,12 @@ export const QualityInspectionPage: React.FC = () => {
                   const pct = Math.round((passedCheckCount / totalCheckCount) * 100);
 
                   return (
-                    <div
+                    <motion.div
                       key={ins.id}
+                      whileHover={{ x: 3 }}
+                      transition={{ duration: 0.16, ease: APPLE_EASE }}
                       onClick={() => setSelectedId(ins.id)}
-                      className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
+                      className={`p-3.5 rounded-xl border transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-slate-50 border-blue-500 shadow-md ring-1 ring-blue-500/20'
                           : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50'
@@ -436,7 +451,7 @@ export const QualityInspectionPage: React.FC = () => {
                           </div>
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })
               )}

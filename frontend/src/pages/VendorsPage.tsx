@@ -27,6 +27,10 @@ import {
   CreateVendorPayload 
 } from '../types/vendor';
 import { CustomSelect } from '../components/common/CustomSelect';
+import {
+  MotionStaggerCard,
+  MotionStaggerGrid,
+} from '../components/common/MotionPrimitives';
 import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
 
 interface CachedVendorsPage {
@@ -312,9 +316,9 @@ export const VendorsPage: React.FC = () => {
       ) : (
         <>
           {/* Vendor Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+          <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
             {vendors.map((vendor) => (
-              <div
+              <MotionStaggerCard
                 key={vendor.id}
                 onClick={() => navigate(`/vendors/${vendor.id}`)}
                 className="bg-white rounded-xl p-5 border border-surface-border shadow-card hover:shadow-card-hover hover:border-blue-500/30 transition-all cursor-pointer flex flex-col justify-between group"
@@ -382,9 +386,9 @@ export const VendorsPage: React.FC = () => {
                     Inspect Dossier
                   </span>
                 </div>
-              </div>
+              </MotionStaggerCard>
             ))}
-          </div>
+          </MotionStaggerGrid>
 
           {/* Pagination Controls */}
           {totalPages > 1 && (

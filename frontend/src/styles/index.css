@@ -1064,6 +1064,27 @@ html.dark .hover\:text-purple-800:hover {
               background-color 220ms ease;
 }
 
+/* Pointer-Reactive Apple Optical Liquid Glass Specular Highlights */
+@media (hover: hover) and (pointer: fine) {
+  :where(html:not([data-reduce-motion="true"]) .liquid-glass-workspace) .shadow-card,
+  :where(html:not([data-reduce-motion="true"])) .liquid-glass-spotlight {
+    background-image: radial-gradient(
+      260px circle at var(--mx, -400px) var(--my, -400px),
+      rgba(37, 99, 235, 0.085),
+      transparent 72%
+    );
+  }
+
+  :where(html.dark:not([data-reduce-motion="true"]) .liquid-glass-workspace) .shadow-card,
+  :where(html.dark:not([data-reduce-motion="true"])) .liquid-glass-spotlight {
+    background-image: radial-gradient(
+      280px circle at var(--mx, -400px) var(--my, -400px),
+      rgba(96, 165, 250, 0.14),
+      transparent 72%
+    );
+  }
+}
+
 :where(html:not([data-reduce-motion="true"]) .liquid-glass-workspace)
   .shadow-card:hover {
   transform: translateY(-2px);

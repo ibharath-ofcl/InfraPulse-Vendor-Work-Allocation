@@ -3,16 +3,23 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, Settings, ShieldCheck, X } from 'lucide-react';
 import { BrandLogo } from '../components/common/BrandLogo';
-import { APPLE_EASE, APPLE_SPRING, AnimatedRouteOutlet } from '../components/common/MotionPrimitives';
+import {
+  APPLE_EASE,
+  APPLE_SPRING,
+  AnimatedRouteOutlet,
+  useLiquidGlassSpotlight,
+} from '../components/common/MotionPrimitives';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../auth/useAuth';
 import liquidBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
 
 export const PublicVisionLayout: React.FC = () => {
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme, siteSettings } = useTheme();
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useLiquidGlassSpotlight(siteSettings.reduceMotion);
 
   const isOverviewActive = location.pathname === '/public' && !location.hash;
   const isDirectoryActive = location.pathname.startsWith('/public/projects') && !location.pathname.endsWith('/3d');

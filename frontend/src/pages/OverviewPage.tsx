@@ -51,6 +51,11 @@ import {
   DashboardFilterParams,
 } from '../types/dashboard';
 import { CustomSelect } from '../components/common/CustomSelect';
+import {
+  MotionRevealSection,
+  MotionStaggerCard,
+  MotionStaggerGrid,
+} from '../components/common/MotionPrimitives';
 import { useTheme } from '../context/ThemeContext';
 import {
   buildAuthCacheScope,
@@ -500,95 +505,111 @@ export const OverviewPage: React.FC = () => {
       ) : (
         <div className="space-y-6">
           {/* 8 Executive Operations KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <MetricCard
-              title="Total Projects"
-              value={summary?.totalProjects ?? 0}
-              subtitle="Portfolio scope"
-              icon={FolderKanban}
-              accentColor="navy"
-              onClick={() => navigate('/projects')}
-            />
+          <MotionStaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <MotionStaggerCard interactive={false}>
+              <MetricCard
+                title="Total Projects"
+                value={summary?.totalProjects ?? 0}
+                subtitle="Portfolio scope"
+                icon={FolderKanban}
+                accentColor="navy"
+                onClick={() => navigate('/projects')}
+              />
+            </MotionStaggerCard>
 
-            <MetricCard
-              title="Active Projects"
-              value={activeProjectsCount}
-              subtitle="Under execution"
-              icon={PlayCircle}
-              accentColor="teal"
-              onClick={() => navigate('/projects')}
-            />
+            <MotionStaggerCard interactive={false}>
+              <MetricCard
+                title="Active Projects"
+                value={activeProjectsCount}
+                subtitle="Under execution"
+                icon={PlayCircle}
+                accentColor="teal"
+                onClick={() => navigate('/projects')}
+              />
+            </MotionStaggerCard>
 
-            <MetricCard
-              title="Registered Vendors"
-              value={registeredVendors}
-              subtitle="Qualified contractors"
-              icon={HardHat}
-              accentColor="amber"
-              onClick={() => navigate('/vendors')}
-            />
+            <MotionStaggerCard interactive={false}>
+              <MetricCard
+                title="Registered Vendors"
+                value={registeredVendors}
+                subtitle="Qualified contractors"
+                icon={HardHat}
+                accentColor="amber"
+                onClick={() => navigate('/vendors')}
+              />
+            </MotionStaggerCard>
 
-            <MetricCard
-              title="Active Work Assignments"
-              value={summary?.activeAssignments ?? 0}
-              subtitle="Field work orders"
-              icon={Sliders}
-              accentColor="blue"
-              onClick={() => navigate('/work-allocation')}
-            />
+            <MotionStaggerCard interactive={false}>
+              <MetricCard
+                title="Active Work Assignments"
+                value={summary?.activeAssignments ?? 0}
+                subtitle="Field work orders"
+                icon={Sliders}
+                accentColor="blue"
+                onClick={() => navigate('/work-allocation')}
+              />
+            </MotionStaggerCard>
 
-            <MetricCard
-              title="Work Awaiting Inspection"
-              value={summary?.awaitingReview ?? 0}
-              subtitle="Submitted packages"
-              icon={FileCheck}
-              accentColor="purple"
-              alertBadge={
-                siteSettings.enableOperationalAlerts && summary && summary.awaitingReview > 0
-                  ? 'Review'
-                  : undefined
-              }
-              onClick={() => navigate('/quality-inspection')}
-            />
+            <MotionStaggerCard interactive={false}>
+              <MetricCard
+                title="Work Awaiting Inspection"
+                value={summary?.awaitingReview ?? 0}
+                subtitle="Submitted packages"
+                icon={FileCheck}
+                accentColor="purple"
+                alertBadge={
+                  siteSettings.enableOperationalAlerts && summary && summary.awaitingReview > 0
+                    ? 'Review'
+                    : undefined
+                }
+                onClick={() => navigate('/quality-inspection')}
+              />
+            </MotionStaggerCard>
 
-            <MetricCard
-              title="Quality Issues"
-              value={summary?.dependencyBlocked ?? 0}
-              subtitle="Dependency blockers"
-              icon={ShieldAlert}
-              accentColor="rose"
-              alertBadge={
-                siteSettings.enableOperationalAlerts && summary && summary.dependencyBlocked > 0
-                  ? 'BLOCKED'
-                  : undefined
-              }
-              onClick={() => {
-                const el = document.getElementById('dependency-monitor-section');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-            />
+            <MotionStaggerCard interactive={false}>
+              <MetricCard
+                title="Quality Issues"
+                value={summary?.dependencyBlocked ?? 0}
+                subtitle="Dependency blockers"
+                icon={ShieldAlert}
+                accentColor="rose"
+                alertBadge={
+                  siteSettings.enableOperationalAlerts && summary && summary.dependencyBlocked > 0
+                    ? 'BLOCKED'
+                    : undefined
+                }
+                onClick={() => {
+                  const el = document.getElementById('dependency-monitor-section');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }}
+              />
+            </MotionStaggerCard>
 
-            <MetricCard
-              title="Pending Milestones"
-              value={pendingMilestonesCount}
-              subtitle="Approval checkpoints"
-              icon={Landmark}
-              accentColor="amber"
-              onClick={() => navigate('/milestones')}
-            />
+            <MotionStaggerCard interactive={false}>
+              <MetricCard
+                title="Pending Milestones"
+                value={pendingMilestonesCount}
+                subtitle="Approval checkpoints"
+                icon={Landmark}
+                accentColor="amber"
+                onClick={() => navigate('/milestones')}
+              />
+            </MotionStaggerCard>
 
-            <MetricCard
-              title="Pending Payments"
-              value={pendingPaymentsCount}
-              subtitle="Eligible for release"
-              icon={Award}
-              accentColor="emerald"
-              onClick={() => navigate('/milestones')}
-            />
-          </div>
+            <MotionStaggerCard interactive={false}>
+              <MetricCard
+                title="Pending Payments"
+                value={pendingPaymentsCount}
+                subtitle="Eligible for release"
+                icon={Award}
+                accentColor="emerald"
+                onClick={() => navigate('/milestones')}
+              />
+            </MotionStaggerCard>
+          </MotionStaggerGrid>
 
           {/* Assignment Status Distribution + Project Execution & Milestone Progress */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <MotionRevealSection className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-5">
               <AssignmentStatusChart
                 data={distribution}
@@ -604,20 +625,22 @@ export const OverviewPage: React.FC = () => {
             <div className="lg:col-span-7">
               <ProjectProgressList projects={projectsProgress} />
             </div>
-          </div>
+          </MotionRevealSection>
 
           {/* Dedicated Dependency & Work Readiness Monitor */}
-          <div id="dependency-monitor-section">
-            <DependencyMonitor
-              blockedAssignments={blockedDependencies}
-              readyAssignments={readyDependencies}
-              totalBlocked={totalBlocked}
-              totalReady={totalReady}
-            />
-          </div>
+          <MotionRevealSection delay={0.05}>
+            <div id="dependency-monitor-section">
+              <DependencyMonitor
+                blockedAssignments={blockedDependencies}
+                readyAssignments={readyDependencies}
+                totalBlocked={totalBlocked}
+                totalReady={totalReady}
+              />
+            </div>
+          </MotionRevealSection>
 
           {/* Work-Zone Deployment Table + Recent Activity Timeline */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <MotionRevealSection delay={0.05} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             <div className="lg:col-span-7">
               <WorkZoneTable
                 workZones={workZones}
@@ -638,12 +661,12 @@ export const OverviewPage: React.FC = () => {
                 isLoadingMore={isLoadingMoreActivity}
               />
             </div>
-          </div>
+          </MotionRevealSection>
 
           {/* Vendor Capacity & Operational Workload */}
-          <div>
+          <MotionRevealSection delay={0.05}>
             <VendorWorkloadTable vendors={vendorsWorkload} />
-          </div>
+          </MotionRevealSection>
         </div>
       )}
     </PageContainer>

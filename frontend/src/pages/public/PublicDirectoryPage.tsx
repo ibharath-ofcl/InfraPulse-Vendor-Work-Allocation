@@ -5,6 +5,10 @@ import { publicVisionService, PublicDirectoryQuery } from '../../services/public
 import { PublicDirectoryPage as PublicDirectoryPageDto, PublicProjectStatus } from '../../types/publicVision';
 import { PublicProjectCard, formatPublicCategory } from '../../components/publicvision/PublicVisionBadges';
 import { CustomSelect } from '../../components/common/CustomSelect';
+import {
+  MotionStaggerCard,
+  MotionStaggerGrid,
+} from '../../components/common/MotionPrimitives';
 
 const STATUS_OPTIONS: Array<{ value: '' | PublicProjectStatus; label: string }> = [
   { value: '', label: 'All statuses' },
@@ -299,11 +303,13 @@ export const PublicDirectoryPage: React.FC = () => {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {directoryData.content.map((project) => (
-              <PublicProjectCard key={project.publicId} project={project} />
+              <MotionStaggerCard key={project.publicId} interactive={false}>
+                <PublicProjectCard project={project} />
+              </MotionStaggerCard>
             ))}
-          </div>
+          </MotionStaggerGrid>
 
           {directoryData.totalPages > 1 && (
             <div className="flex items-center justify-center gap-3 pt-2">

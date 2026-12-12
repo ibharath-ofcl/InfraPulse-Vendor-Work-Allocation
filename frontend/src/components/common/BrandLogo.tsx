@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 
 interface BrandLogoProps {
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -76,10 +77,28 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           <circle cx="36" cy="30" r="3" fill="#2563EB" />
           <circle cx="24" cy="10" r="2.5" fill="#F5A623" />
 
-          {/* Central AI Pulse Beacon (Construction Amber Center with Teal Ring) */}
-          <circle cx="24" cy="24" r="5.5" fill="#F5A623" />
+          {/* Central AI Pulse Beacon (Construction Amber Center with Living Orbit Ring) */}
+          <motion.circle
+            cx="24"
+            cy="24"
+            r="5.5"
+            fill="#F5A623"
+            animate={{ scale: [1, 1.09, 1] }}
+            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '24px 24px' }}
+          />
           <circle cx="24" cy="24" r="2.5" fill="#FFFFFF" />
-          <circle cx="24" cy="24" r="7.5" stroke="#2563EB" strokeWidth="1.5" strokeDasharray="3 2" />
+          <motion.circle
+            cx="24"
+            cy="24"
+            r="7.5"
+            stroke="#2563EB"
+            strokeWidth="1.5"
+            strokeDasharray="3 2"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
+            style={{ transformOrigin: '24px 24px' }}
+          />
         </svg>
       </div>
 

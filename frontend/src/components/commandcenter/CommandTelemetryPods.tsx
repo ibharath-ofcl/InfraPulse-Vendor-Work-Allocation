@@ -1,7 +1,14 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { FolderKanban, ShieldCheck, ShieldAlert, Landmark } from 'lucide-react';
 import { CommandCenterKpis, CommandRoleSection } from '../../types/commandCenter';
 import { useTheme } from '../../context/ThemeContext';
+import {
+  APPLE_EASE,
+  AnimatedNumber,
+  MotionStaggerCard,
+  MotionStaggerGrid,
+} from '../common/MotionPrimitives';
 
 interface Props {
   kpis: CommandCenterKpis;
@@ -32,12 +39,10 @@ export const CommandTelemetryPods: React.FC<Props> = ({
   const delayedPct = Math.round((kpis.delayedProjects / totalProjSafe) * 100);
 
   return (
-    <section
-      aria-label="Command Center Domain Telemetry"
-      className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"
-    >
+    <section aria-label="Command Center Domain Telemetry">
+      <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
       {/* Pod 1: Portfolio & Zone Posture */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between gap-3">
+      <MotionStaggerCard className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-card flex flex-col justify-between gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-blue-50 text-[#1D4ED8] border border-blue-200/80">
@@ -54,16 +59,34 @@ export const CommandTelemetryPods: React.FC<Props> = ({
             className="text-xl font-extrabold text-slate-900 hover:text-[#2563EB] transition-colors"
             title="Inspect project portfolio"
           >
-            {kpis.totalProjects}
+            <AnimatedNumber value={kpis.totalProjects} />
           </button>
         </div>
 
         {/* Proportional Execution Bar */}
         <div className="space-y-1.5">
           <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden flex">
-            <div className="bg-[#2563EB] h-full" style={{ width: `${activePct}%` }} title={`Active: ${kpis.activeProjects}`} />
-            <div className="bg-emerald-500 h-full" style={{ width: `${completedPct}%` }} title={`Completed: ${kpis.completedProjects}`} />
-            <div className="bg-rose-500 h-full" style={{ width: `${delayedPct}%` }} title={`Delayed: ${kpis.delayedProjects}`} />
+            <motion.div
+              initial={{ width: '0%' }}
+              animate={{ width: `${activePct}%` }}
+              transition={{ duration: 0.6, ease: APPLE_EASE }}
+              className="bg-[#2563EB] h-full"
+              title={`Active: ${kpis.activeProjects}`}
+            />
+            <motion.div
+              initial={{ width: '0%' }}
+              animate={{ width: `${completedPct}%` }}
+              transition={{ duration: 0.6, delay: 0.08, ease: APPLE_EASE }}
+              className="bg-emerald-500 h-full"
+              title={`Completed: ${kpis.completedProjects}`}
+            />
+            <motion.div
+              initial={{ width: '0%' }}
+              animate={{ width: `${delayedPct}%` }}
+              transition={{ duration: 0.6, delay: 0.16, ease: APPLE_EASE }}
+              className="bg-rose-500 h-full"
+              title={`Delayed: ${kpis.delayedProjects}`}
+            />
           </div>
           <div className="grid grid-cols-3 gap-1.5 text-[11px]">
             <button
@@ -92,10 +115,10 @@ export const CommandTelemetryPods: React.FC<Props> = ({
             </button>
           </div>
         </div>
-      </div>
+      </MotionStaggerCard>
 
       {/* Pod 2: Workforce & Site Security (WorkerTrust) */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between gap-3">
+      <MotionStaggerCard className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-card flex flex-col justify-between gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80">
@@ -114,7 +137,7 @@ export const CommandTelemetryPods: React.FC<Props> = ({
             className="text-xl font-extrabold text-slate-900 hover:text-emerald-700 transition-colors"
             title="Approved WorkerTrust workers"
           >
-            {kpis.approvedWorkers}
+            <AnimatedNumber value={kpis.approvedWorkers} />
           </button>
         </div>
 
@@ -154,10 +177,10 @@ export const CommandTelemetryPods: React.FC<Props> = ({
             <span className="font-bold text-amber-700">{kpis.activeVendors}</span>
           </button>
         </div>
-      </div>
+      </MotionStaggerCard>
 
       {/* Pod 3: Quality & Dependency Gates */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between gap-3">
+      <MotionStaggerCard className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-card flex flex-col justify-between gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200/80">
@@ -174,7 +197,7 @@ export const CommandTelemetryPods: React.FC<Props> = ({
             className="text-xl font-extrabold text-slate-900 hover:text-rose-700 transition-colors"
             title="Pending quality inspections"
           >
-            {kpis.pendingInspections}
+            <AnimatedNumber value={kpis.pendingInspections} />
           </button>
         </div>
 
@@ -210,10 +233,10 @@ export const CommandTelemetryPods: React.FC<Props> = ({
             <span className="font-bold text-amber-700">{kpis.outstandingCorrectiveActions}</span>
           </button>
         </div>
-      </div>
+      </MotionStaggerCard>
 
       {/* Pod 4: Milestone & Escrow Readiness */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between gap-3">
+      <MotionStaggerCard className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-card flex flex-col justify-between gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200/80">
@@ -230,7 +253,7 @@ export const CommandTelemetryPods: React.FC<Props> = ({
             className="text-xl font-extrabold text-slate-900 hover:text-amber-700 transition-colors"
             title="Pending milestone approvals"
           >
-            {kpis.pendingMilestoneApprovals}
+            <AnimatedNumber value={kpis.pendingMilestoneApprovals} />
           </button>
         </div>
 
@@ -262,7 +285,8 @@ export const CommandTelemetryPods: React.FC<Props> = ({
             </span>
           </button>
         </div>
-      </div>
+      </MotionStaggerCard>
+      </MotionStaggerGrid>
     </section>
   );
 };

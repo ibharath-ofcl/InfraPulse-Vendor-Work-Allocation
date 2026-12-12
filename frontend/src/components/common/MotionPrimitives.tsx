@@ -1,7 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useOutlet } from 'react-router-dom';
-import { AnimatePresence, motion, Variants } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  Variants,
+} from 'framer-motion';
 import { useTheme } from '../../context/ThemeContext';
 
 export const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
@@ -30,12 +36,12 @@ export const STAGGER_CONTAINER_VARIANTS: Variants = {
 };
 
 export const STAGGER_ITEM_VARIANTS: Variants = {
-  hidden: { opacity: 0, y: 14, scale: 0.982 },
+  hidden: { opacity: 0, y: 16, scale: 0.975 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { duration: 0.28, ease: APPLE_EASE },
+    transition: { duration: 0.32, ease: APPLE_EASE },
   },
 };
 
@@ -114,28 +120,81 @@ export function scrollWorkspaceToTop(behavior: ScrollBehavior = 'smooth'): void 
   }
 }
 
+/**
+ * Delegated pointer refraction tracker updating CSS variables (--mx, --my) on
+ * optical glass cards at 120fps without triggering React re-renders.
+ */
+export function useLiquidGlassSpotlight(disabled = false): void {
+  useEffect(() => {
+    if (disabled || typeof window === 'undefined' || typeof document === 'undefined') {
+      return;
+    }
+    const finePointer =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: fine)').matches;
+    if (!finePointer) return;
+
+    let rafId = 0;
+    let activeTarget: HTMLElement | null = null;
+    let clientX = 0;
+    let clientY = 0;
+
+    const flush = () => {
+      rafId = 0;
+      if (!activeTarget) return;
+      const rect = activeTarget.getBoundingClientRect();
+      const x = Math.round(clientX - rect.left);
+      const y = Math.round(clientY - rect.top);
+      activeTarget.style.setProperty('--mx', `${x}px`);
+      activeTarget.style.setProperty('--my', `${y}px`);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const target = (e.target as HTMLElement | null)?.closest?.(
+        '.shadow-card, .liquid-glass-spotlight, .liquid-glass-panel'
+      ) as HTMLElement | null;
+      if (!target) {
+        activeTarget = null;
+        return;
+      }
+      activeTarget = target;
+      clientX = e.clientX;
+      clientY = e.clientY;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(flush);
+      }
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [disabled]);
+}
+
 const routeStageVariants: Variants = {
   initial: (vector: RouteMotionVector) => {
-    const offset = 28 * vector.dir;
+    const offset = (vector.axis === 'x' ? 44 : 34) * vector.dir;
     return vector.axis === 'x'
-      ? { opacity: 0.08, x: offset, y: 0, scale: 0.992 }
-      : { opacity: 0.08, x: 0, y: offset, scale: 0.992 };
+      ? { opacity: 0.05, x: offset, y: 0, scale: 0.972 }
+      : { opacity: 0.05, x: 0, y: offset, scale: 0.972 };
   },
   animate: {
     opacity: 1,
     x: 0,
     y: 0,
     scale: 1,
-    transition: { duration: 0.30, ease: APPLE_EASE },
+    transition: { duration: 0.34, ease: APPLE_EASE },
   },
   exit: (vector: RouteMotionVector) => {
-    const offset = -22 * vector.dir;
+    const offset = (vector.axis === 'x' ? -28 : -24) * vector.dir;
     return {
       opacity: 0,
       x: vector.axis === 'x' ? offset : 0,
       y: vector.axis === 'y' ? offset : 0,
-      scale: 0.986,
-      transition: { duration: 0.22, ease: APPLE_EASE },
+      scale: 0.96,
+      transition: { duration: 0.24, ease: APPLE_EASE },
     };
   },
 };
@@ -148,8 +207,6 @@ interface FrozenRoutePanelProps {
 
 const FrozenRoutePanel = React.forwardRef<HTMLDivElement, FrozenRoutePanelProps>(
   ({ outlet, custom, variant }, ref) => {
-    // Capture the exact outlet snapshot rendered for this route key so exiting panes
-    // stay frozen in their departing screen rather than morphing into the destination.
     const [frozenOutlet] = useState(() => outlet);
 
     const scrollerClass =
@@ -175,8 +232,7 @@ const FrozenRoutePanel = React.forwardRef<HTMLDivElement, FrozenRoutePanelProps>
 FrozenRoutePanel.displayName = 'FrozenRoutePanel';
 
 /**
- * High-precision Liquid Glass sweep beam rendered across the top bezel of the
- * workspace stage during sidebar view transitions without shifting outer chrome.
+ * High-precision Liquid Glass prism beam + diagonal specular sweep triggered on route transitions.
  */
 export const RouteNavigationEffects: React.FC<{ transitionKey: string }> = ({ transitionKey }) => {
   const { siteSettings } = useTheme();
@@ -196,20 +252,23 @@ export const RouteNavigationEffects: React.FC<{ transitionKey: string }> = ({ tr
   }
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-30 overflow-hidden rounded-t-[24px]">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-0 z-30 overflow-hidden rounded-t-[24px]"
+    >
       <motion.div
         key={`beam-${pulseId}`}
-        initial={{ scaleX: 0, opacity: 0.95, transformOrigin: 'left center' }}
+        initial={{ scaleX: 0, opacity: 1, transformOrigin: 'left center' }}
         animate={{ scaleX: 1, opacity: 0 }}
-        transition={{ duration: 0.44, ease: APPLE_EASE }}
-        className="h-[2.5px] w-full bg-gradient-to-r from-[#1F3FAC] via-[#3B82F6] to-[#F5A623] shadow-[0_0_12px_rgba(59,130,246,0.65)]"
+        transition={{ duration: 0.48, ease: APPLE_EASE }}
+        className="h-[3px] w-full bg-gradient-to-r from-[#1F3FAC] via-[#3B82F6] to-[#F5A623] shadow-[0_0_16px_rgba(59,130,246,0.72)]"
       />
       <motion.div
         key={`sheen-${pulseId}`}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: [0, 0.36, 0] }}
-        transition={{ duration: 0.36, ease: APPLE_EASE }}
-        className="h-14 w-full bg-gradient-to-b from-[#3B82F6]/12 via-white/10 to-transparent"
+        initial={{ x: '-55%', opacity: 0 }}
+        animate={{ x: '115%', opacity: [0, 0.42, 0] }}
+        transition={{ duration: 0.52, ease: APPLE_EASE }}
+        className="h-24 w-2/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"
       />
     </div>
   );
@@ -219,10 +278,6 @@ interface AnimatedRouteOutletProps {
   variant?: 'workspace' | 'document';
 }
 
-/**
- * Dual-layer frozen route stage with simultaneous AnimatePresence popLayout cross-glide
- * and sidebar-rank spatial direction vectors so route changes never look like page refreshes.
- */
 export const AnimatedRouteOutlet: React.FC<AnimatedRouteOutletProps> = ({
   variant = 'document',
 }) => {
@@ -263,6 +318,111 @@ export const AnimatedRouteOutlet: React.FC<AnimatedRouteOutletProps> = ({
   );
 };
 
+/**
+ * Scroll-triggered entrance wrapper for dashboard tables, charts, and lower page bands.
+ */
+export const MotionRevealSection: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}> = ({ children, className = '', delay = 0 }) => {
+  const { siteSettings } = useTheme();
+  if (siteSettings.reduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
+  const canObserve = typeof IntersectionObserver !== 'undefined';
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 18, scale: 0.992 }}
+      {...(canObserve
+        ? { whileInView: { opacity: 1, y: 0, scale: 1 }, viewport: { once: true, amount: 0.06 } }
+        : { animate: { opacity: 1, y: 0, scale: 1 } })}
+      transition={{ duration: 0.36, delay, ease: APPLE_EASE }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+/**
+ * Hardware-accelerated progress bar that smoothly fills from 0% to target percentage.
+ */
+export const MotionProgressFill: React.FC<{
+  percent: number;
+  className?: string;
+  barColorStyle?: React.CSSProperties;
+  delay?: number;
+}> = ({ percent, className = 'bg-[#2563EB]', barColorStyle, delay = 0.08 }) => {
+  const { siteSettings } = useTheme();
+  const clamped = Math.min(100, Math.max(0, Number.isFinite(percent) ? percent : 0));
+
+  if (siteSettings.reduceMotion) {
+    return (
+      <div
+        className={`h-full rounded-full ${className}`}
+        style={{ width: `${clamped}%`, ...barColorStyle }}
+      />
+    );
+  }
+
+  const canObserve = typeof IntersectionObserver !== 'undefined';
+  return (
+    <motion.div
+      initial={{ width: '0%' }}
+      {...(canObserve
+        ? { whileInView: { width: `${clamped}%` }, viewport: { once: true, amount: 0.1 } }
+        : { animate: { width: `${clamped}%` } })}
+      transition={{ duration: 0.65, delay, ease: APPLE_EASE }}
+      className={`h-full rounded-full ${className}`}
+      style={barColorStyle}
+    />
+  );
+};
+
+/**
+ * Interactive Liquid Glass card container with real pointer-reactive radial sheen.
+ */
+export const LiquidSpotlightCard: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+  onClick?: () => void;
+}> = ({ children, className = '', onClick }) => {
+  const { siteSettings, resolvedTheme } = useTheme();
+  const mouseX = useMotionValue(-180);
+  const mouseY = useMotionValue(-180);
+  const spotlight = useMotionTemplate`radial-gradient(240px circle at ${mouseX}px ${mouseY}px, ${
+    resolvedTheme === 'dark' ? 'rgba(96, 165, 250, 0.14)' : 'rgba(37, 99, 235, 0.09)'
+  }, transparent 75%)`;
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (siteSettings.reduceMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set(e.clientX - rect.left);
+    mouseY.set(e.clientY - rect.top);
+  };
+
+  return (
+    <motion.div
+      onClick={onClick}
+      onMouseMove={handleMouseMove}
+      whileHover={siteSettings.reduceMotion ? undefined : { y: -4, scale: 1.01 }}
+      whileTap={onClick && !siteSettings.reduceMotion ? { scale: 0.985 } : undefined}
+      transition={APPLE_SPRING}
+      className={`relative overflow-hidden ${className}`}
+    >
+      {!siteSettings.reduceMotion && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          style={{ background: spotlight }}
+        />
+      )}
+      <div className="relative z-10 h-full">{children}</div>
+    </motion.div>
+  );
+};
+
 export const MotionStaggerGrid: React.FC<{
   children: React.ReactNode;
   className?: string;
@@ -281,14 +441,17 @@ export const MotionStaggerCard: React.FC<{
   children: React.ReactNode;
   className?: string;
   interactive?: boolean;
-}> = ({ children, className = '', interactive = true }) => (
+  onClick?: () => void;
+}> = ({ children, className = '', interactive = true, onClick }) => (
   <motion.div
     variants={STAGGER_ITEM_VARIANTS}
+    onClick={onClick}
     whileHover={
       interactive
         ? {
-            y: -3,
-            transition: { duration: 0.18, ease: APPLE_EASE },
+            y: -4,
+            scale: 1.008,
+            transition: { duration: 0.2, ease: APPLE_EASE },
           }
         : undefined
     }
@@ -315,6 +478,10 @@ export const AnimatedDropdown: React.FC<{
   </motion.div>
 );
 
+const isTestEnv = () =>
+  typeof import.meta !== 'undefined' &&
+  Boolean((import.meta as { env?: { MODE?: string } }).env?.MODE === 'test');
+
 export const AnimatedNumber: React.FC<{
   value: number;
   decimals?: number;
@@ -324,12 +491,12 @@ export const AnimatedNumber: React.FC<{
   const [display, setDisplay] = useState<number>(value);
 
   useEffect(() => {
-    if (siteSettings.reduceMotion || !Number.isFinite(value)) {
+    if (siteSettings.reduceMotion || !Number.isFinite(value) || isTestEnv()) {
       setDisplay(value);
       return;
     }
     let rafId = 0;
-    const duration = 520;
+    const duration = 560;
     const startVal = 0;
     const startTime = performance.now();
 
@@ -378,10 +545,10 @@ export const AnimatedModalShell: React.FC<{
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 14 }}
+            initial={{ opacity: 0, scale: 0.93, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
-            transition={{ duration: 0.22, ease: APPLE_EASE }}
+            transition={APPLE_SPRING}
             className={`${maxWidthClass} w-full`}
             onClick={(e) => e.stopPropagation()}
           >

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import {
   Bell,
   CheckCircle2,
@@ -9,6 +10,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { OperationalAlertItem } from '../../types/commandCenter';
+import { APPLE_EASE, APPLE_SPRING } from '../common/MotionPrimitives';
 
 interface Props {
   alerts: OperationalAlertItem[];
@@ -117,34 +119,46 @@ export const CommandCenterAlertsPanel: React.FC<Props> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          {(['ALL', 'OPEN', 'ACKNOWLEDGED', 'RESOLVED'] as const).map((st) => (
-            <button
-              key={st}
-              type="button"
-              onClick={() => setStatusFilter(st)}
-              className={`px-2.5 py-1 rounded-lg font-semibold border transition-colors ${
-                statusFilter === st
-                  ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-              }`}
+        <LayoutGroup id="cc-alerts-filter-tabs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            {(['ALL', 'OPEN', 'ACKNOWLEDGED', 'RESOLVED'] as const).map((st) => {
+              const selected = statusFilter === st;
+              return (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStatusFilter(st)}
+                  className={`relative px-2.5 py-1 rounded-lg font-semibold border transition-colors ${
+                    selected
+                      ? 'text-white border-transparent'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId="cc-alerts-active-pill"
+                      transition={APPLE_SPRING}
+                      className="absolute inset-0 rounded-lg bg-[#2563EB] shadow-xs z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{st}</span>
+                </button>
+              );
+            })}
+            <select
+              aria-label="Filter alerts by severity"
+              value={severityFilter}
+              onChange={(e) => setSeverityFilter(e.target.value)}
+              className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold"
             >
-              {st}
-            </button>
-          ))}
-          <select
-            aria-label="Filter alerts by severity"
-            value={severityFilter}
-            onChange={(e) => setSeverityFilter(e.target.value)}
-            className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold"
-          >
-            <option value="ALL">All Severities</option>
-            <option value="CRITICAL">Critical</option>
-            <option value="HIGH">High</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="LOW">Low</option>
-          </select>
-        </div>
+              <option value="ALL">All Severities</option>
+              <option value="CRITICAL">Critical</option>
+              <option value="HIGH">High</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="LOW">Low</option>
+            </select>
+          </div>
+        </LayoutGroup>
       </div>
 
       {actionError && (
@@ -242,23 +256,33 @@ export const CommandCenterAlertsPanel: React.FC<Props> = ({
                   </div>
                 </div>
 
-                {isExpanded && (
-                  <div className="mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
-                    {alert.resolutionNotes && (
-                      <p className="font-semibold text-emerald-800">
-                        Resolution Summary ({alert.resolvedByName || 'Operator'}): {alert.resolutionNotes}
-                      </p>
-                    )}
-                    {alert.resolutionHistory.map((h) => (
-                      <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 border-t border-slate-200/60 pt-1">
-                        <span>
-                          <strong>{h.actionType}</strong> by {h.actorName} ({h.actorRole}): {h.comment || 'Recorded'}
-                        </span>
-                        <span className="font-mono text-slate-500">{new Date(h.createdAt).toLocaleString()}</span>
+                <AnimatePresence initial={false}>
+                  {isExpanded && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.22, ease: APPLE_EASE }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
+                        {alert.resolutionNotes && (
+                          <p className="font-semibold text-emerald-800">
+                            Resolution Summary ({alert.resolvedByName || 'Operator'}): {alert.resolutionNotes}
+                          </p>
+                        )}
+                        {alert.resolutionHistory.map((h) => (
+                          <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 border-t border-slate-200/60 pt-1">
+                            <span>
+                              <strong>{h.actionType}</strong> by {h.actorName} ({h.actorRole}): {h.comment || 'Recorded'}
+                            </span>
+                            <span className="font-mono text-slate-500">{new Date(h.createdAt).toLocaleString()}</span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}

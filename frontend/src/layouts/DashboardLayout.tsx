@@ -5,7 +5,10 @@ import { MobileBottomNav } from '../components/layout/MobileBottomNav';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../auth/useAuth';
 import infrapulseBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
-import { AnimatedRouteOutlet } from '../components/common/MotionPrimitives';
+import {
+  AnimatedRouteOutlet,
+  useLiquidGlassSpotlight,
+} from '../components/common/MotionPrimitives';
 import { buildAuthCacheScope, warmPrimaryRoutesOnce } from '../utils/routeDataCache';
 
 export const DashboardLayout: React.FC = () => {
@@ -13,6 +16,8 @@ export const DashboardLayout: React.FC = () => {
   const { user, hasPermission } = useAuth();
   const [collapsed, setCollapsed] = useState(() => siteSettings.sidebarDefaultCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useLiquidGlassSpotlight(siteSettings.reduceMotion);
 
   // Immediately reflect Sidebar Default preference when toggled or reset inside Website Settings
   useEffect(() => {

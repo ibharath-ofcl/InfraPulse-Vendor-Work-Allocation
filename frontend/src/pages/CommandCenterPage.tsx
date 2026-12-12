@@ -24,9 +24,11 @@ import { formatRadiusFromMeters, formatSiteTimeOnly } from '../utils/settingsFor
 import { commandCenterService } from '../services/commandCenterService';
 import { projectService } from '../services/projectService';
 import { vendorService } from '../services/vendorService';
+import { LayoutGroup, motion } from 'framer-motion';
 import { CommandCenterOverviewResponse } from '../types/commandCenter';
 import { DashboardFilterParams } from '../types/dashboard';
 import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
+import { APPLE_SPRING, MotionRevealSection } from '../components/common/MotionPrimitives';
 
 type MapLayerFilter = 'STATUS' | 'BLOCKED' | 'DELAYED' | 'ACTIVE_SITE';
 
@@ -382,7 +384,7 @@ export const CommandCenterPage: React.FC = () => {
           />
 
           {/* Tactical Split Workbench: Geospatial Command Map (7 cols) + Alert Escalation Queue (5 cols) */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+          <MotionRevealSection className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
             <div className="xl:col-span-7 flex flex-col">
               <div className="bg-white rounded-2xl p-5 border border-surface-border shadow-card flex flex-col flex-1 h-full">
                 <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-surface-border">
@@ -397,29 +399,41 @@ export const CommandCenterPage: React.FC = () => {
                   </div>
 
                   {/* Interactive Layer Filter Chips */}
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    {(
-                      [
-                        { id: 'STATUS', label: 'All Zones' },
-                        { id: 'BLOCKED', label: 'Blocked' },
-                        { id: 'DELAYED', label: 'Delayed' },
-                        { id: 'ACTIVE_SITE', label: isFinance ? 'QA Queue' : 'Site Presence' },
-                      ] as { id: MapLayerFilter; label: string }[]
-                    ).map((chip) => (
-                      <button
-                        key={chip.id}
-                        type="button"
-                        onClick={() => handleMapLayerChange(chip.id)}
-                        className={`px-2.5 py-1 rounded-lg font-semibold border transition-colors ${
-                          mapLayer === chip.id
-                            ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                        }`}
-                      >
-                        {chip.label}
-                      </button>
-                    ))}
-                  </div>
+                  <LayoutGroup id="cc-map-layer-chips">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      {(
+                        [
+                          { id: 'STATUS', label: 'All Zones' },
+                          { id: 'BLOCKED', label: 'Blocked' },
+                          { id: 'DELAYED', label: 'Delayed' },
+                          { id: 'ACTIVE_SITE', label: isFinance ? 'QA Queue' : 'Site Presence' },
+                        ] as { id: MapLayerFilter; label: string }[]
+                      ).map((chip) => {
+                        const active = mapLayer === chip.id;
+                        return (
+                          <button
+                            key={chip.id}
+                            type="button"
+                            onClick={() => handleMapLayerChange(chip.id)}
+                            className={`relative px-2.5 py-1 rounded-lg font-semibold border transition-colors ${
+                              active
+                                ? 'text-white border-transparent'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            {active && (
+                              <motion.span
+                                layoutId="cc-map-layer-pill"
+                                transition={APPLE_SPRING}
+                                className="absolute inset-0 rounded-lg bg-[#2563EB] shadow-xs z-0"
+                              />
+                            )}
+                            <span className="relative z-10">{chip.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </LayoutGroup>
                 </div>
 
                 <div className="flex-1 min-h-[400px] flex flex-col">
@@ -487,10 +501,10 @@ export const CommandCenterPage: React.FC = () => {
                 onOpenProject={(id) => navigate(`/projects/${id}`)}
               />
             </div>
-          </div>
+          </MotionRevealSection>
 
           {/* Executive Intelligence Pair: Project Performance & Health Matrix + Contractor QA Ledger */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+          <MotionRevealSection delay={0.05} className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
             <div className="xl:col-span-6">
               <CommandProjectPerformancePanel
                 projects={commandData.projectPerformance}
@@ -504,7 +518,7 @@ export const CommandCenterPage: React.FC = () => {
                 onOpenVendor={(vendorId) => navigate(`/vendors/${vendorId}`)}
               />
             </div>
-          </div>
+          </MotionRevealSection>
         </div>
       ) : null}
     </PageContainer>

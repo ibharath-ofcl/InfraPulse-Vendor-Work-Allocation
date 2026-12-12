@@ -2,6 +2,7 @@ import React from 'react';
 import { Shovel, Cable, Layers, Truck, CheckSquare } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { formatDistanceFromKm } from '../../utils/settingsFormatters';
+import { MotionProgressFill } from '../common/MotionPrimitives';
 
 interface CategoryProgress {
   category: string;
@@ -115,12 +116,10 @@ export const InfrastructureOverview: React.FC = () => {
 
               {/* Progress bar with status styling */}
               <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden flex">
-                <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${cat.completedPercent}%`,
-                    backgroundColor: cat.color,
-                  }}
+                <MotionProgressFill
+                  percent={cat.completedPercent}
+                  className=""
+                  barColorStyle={{ backgroundColor: cat.color }}
                 />
               </div>
             </div>

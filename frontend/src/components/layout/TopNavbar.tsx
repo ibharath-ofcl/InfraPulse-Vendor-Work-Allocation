@@ -19,6 +19,7 @@ import { useAuth } from '../../auth/useAuth';
 import { BrandLogo } from '../common/BrandLogo';
 import { AnimatedDropdown, AnimatedModalShell, APPLE_EASE } from '../common/MotionPrimitives';
 import { useTheme } from '../../context/ThemeContext';
+import { getIndianLanguageMeta } from '../../i18n/indianLanguages';
 import { formatSiteTimestamp } from '../../utils/settingsFormatters';
 
 interface TopNavbarProps {
@@ -453,7 +454,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
             <span className="text-slate-400 dark:text-slate-500">|</span>
             <span className="inline-flex items-center gap-1 font-medium text-slate-800 dark:text-slate-200">
               <Clock className="w-3 h-3 text-slate-600 dark:text-slate-300" />
-              {formatSiteTimestamp(now, siteSettings.timeFormat, siteSettings.timezone)}
+              {formatSiteTimestamp(
+                now,
+                siteSettings.timeFormat,
+                siteSettings.timezone,
+                siteSettings.language === 'en'
+                  ? 'en-US'
+                  : getIndianLanguageMeta(siteSettings.language).bcp47
+              )}
             </span>
           </div>
         </div>

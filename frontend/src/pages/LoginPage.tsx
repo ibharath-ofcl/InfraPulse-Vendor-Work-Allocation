@@ -6,6 +6,7 @@ import { useAuth } from '../auth/useAuth';
 import { UserRole } from '../types';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
+import { LanguageSelector } from '../components/settings/LanguageSelector';
 import {
   APPLE_EASE,
   APPLE_SNAPPY_SPRING,
@@ -196,6 +197,9 @@ const LoginSettingsPopover: React.FC = () => {
                 </button>
               </div>
               <ThemeSwitcher variant="cards" />
+              <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
+                <LanguageSelector variant="compact" />
+              </div>
             </div>
           </AnimatedDropdown>
         )}

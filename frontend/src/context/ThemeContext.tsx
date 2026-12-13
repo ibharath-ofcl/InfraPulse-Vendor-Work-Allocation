@@ -1,4 +1,10 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import {
+  DEFAULT_LANGUAGE,
+  getIndianLanguageMeta,
+  IndianLanguageCode,
+  isSupportedIndianLanguage,
+} from '../i18n/indianLanguages';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
@@ -18,6 +24,7 @@ export interface WebsiteSettings {
   distanceUnit: DistanceUnit;
   enableOperationalAlerts: boolean;
   enableWorkerTrustBadges: boolean;
+  language: IndianLanguageCode;
 }
 
 export const DEFAULT_GLASS_TINT = 42;
@@ -31,6 +38,7 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   distanceUnit: 'metric',
   enableOperationalAlerts: true,
   enableWorkerTrustBadges: true,
+  language: DEFAULT_LANGUAGE,
 };
 
 const STORAGE_KEY = 'color-scheme';
@@ -139,6 +147,7 @@ const sanitizeWebsiteSettings = (raw: unknown): WebsiteSettings => {
     distanceUnit: obj.distanceUnit === 'imperial' ? 'imperial' : 'metric',
     enableOperationalAlerts: obj.enableOperationalAlerts !== false,
     enableWorkerTrustBadges: obj.enableWorkerTrustBadges !== false,
+    language: isSupportedIndianLanguage(obj.language) ? obj.language : DEFAULT_LANGUAGE,
   };
 };
 
@@ -175,6 +184,11 @@ const applyThemeToDom = (
   root.setAttribute('data-glass-tint', String(clampGlassTint(glassTint)));
   root.setAttribute('data-density', siteSettings.density);
   root.setAttribute('data-reduce-motion', String(siteSettings.reduceMotion));
+
+  const langMeta = getIndianLanguageMeta(siteSettings.language);
+  root.setAttribute('lang', langMeta.bcp47);
+  root.setAttribute('dir', langMeta.dir);
+  root.setAttribute('data-language', langMeta.code);
 
   const tokens = computeGlassCssTokens(glassTint);
   for (const [key, val] of Object.entries(tokens)) {

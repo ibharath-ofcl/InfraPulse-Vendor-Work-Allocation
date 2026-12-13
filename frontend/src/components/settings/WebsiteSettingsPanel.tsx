@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Globe,
+  Languages,
   Layers,
   MonitorCog,
   Palette,
@@ -21,7 +22,9 @@ import {
   TimezonePreference,
   useTheme,
 } from '../../context/ThemeContext';
+import { getIndianLanguageMeta } from '../../i18n/indianLanguages';
 import { ThemeSwitcher } from '../common/ThemeSwitcher';
+import { LanguageSelector } from './LanguageSelector';
 import { APPLE_EASE, APPLE_SPRING } from '../common/MotionPrimitives';
 import {
   formatDistanceFromKm,
@@ -31,6 +34,7 @@ import {
 
 export type SettingsSectionId =
   | 'appearance'
+  | 'language'
   | 'display'
   | 'notifications'
   | 'regional'
@@ -54,6 +58,12 @@ const SETTINGS_SECTIONS: SectionMeta[] = [
     label: 'Appearance & Liquid Glass',
     subtitle: 'Theme palette, Light/Dark mode, and Clear to Tinted glass clarity',
     icon: Palette,
+  },
+  {
+    id: 'language',
+    label: 'Language & Localization',
+    subtitle: 'All 22 Indian Scheduled Languages and English adapted site-wide',
+    icon: Languages,
   },
   {
     id: 'display',
@@ -146,6 +156,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
 
   const currentMeta =
     visibleSections.find((s) => s.id === activeSection) || visibleSections[0];
+  const activeLanguageMeta = getIndianLanguageMeta(siteSettings.language);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -220,6 +231,12 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
               {siteSettings.density}
             </span>
           </div>
+          <div className="flex items-center justify-between" data-i18n-skip="true">
+            <span>Language</span>
+            <span className="font-semibold text-[#1F3FAC] dark:text-blue-400">
+              {activeLanguageMeta.nativeName}
+            </span>
+          </div>
         </div>
       </aside>
 
@@ -250,6 +267,13 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
           {activeSection === 'appearance' && (
             <div className="space-y-5">
               <ThemeSwitcher variant="cards" />
+            </div>
+          )}
+
+          {/* SECTION 1B: LANGUAGE & LOCALIZATION (ALL 22 INDIAN SCHEDULED + ENGLISH) */}
+          {activeSection === 'language' && (
+            <div className="space-y-5">
+              <LanguageSelector variant="full" />
             </div>
           )}
 
@@ -394,7 +418,12 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                     Live Display Calibration Preview
                   </p>
                   <p className="text-sm font-bold text-slate-900 dark:text-white">
-                    {formatSiteTimestamp(now, siteSettings.timeFormat, siteSettings.timezone)}
+                    {formatSiteTimestamp(
+                      now,
+                      siteSettings.timeFormat,
+                      siteSettings.timezone,
+                      activeLanguageMeta.bcp47
+                    )}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -519,7 +548,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
                   Active Workspace Configuration
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
                   <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
                     <span className="text-slate-500 dark:text-slate-400 block">Theme</span>
                     <span className="font-semibold text-slate-900 dark:text-white capitalize">
@@ -543,6 +572,12 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                     <span className="text-slate-500 dark:text-slate-400 block">Clock &amp; Units</span>
                     <span className="font-semibold text-slate-900 dark:text-white uppercase">
                       {siteSettings.timeFormat} {siteSettings.timezone} / {siteSettings.distanceUnit}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 col-span-2 sm:col-span-1" data-i18n-skip="true">
+                    <span className="text-slate-500 dark:text-slate-400 block">Language</span>
+                    <span className="font-semibold text-[#1F3FAC] dark:text-blue-400">
+                      {activeLanguageMeta.nativeName}
                     </span>
                   </div>
                 </div>

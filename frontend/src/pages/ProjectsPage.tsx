@@ -38,7 +38,12 @@ import {
 } from '../data/fallbackProjects';
 import { recordAuditEvent } from '../data/mockAuditEvents';
 import { CustomSelect } from '../components/common/CustomSelect';
-import { scrollWorkspaceToTop } from '../components/common/MotionPrimitives';
+import {
+  MotionProgressFill,
+  MotionStaggerCard,
+  MotionStaggerGrid,
+  scrollWorkspaceToTop,
+} from '../components/common/MotionPrimitives';
 import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
 
 interface CachedProjectsPage {
@@ -484,11 +489,10 @@ export const ProjectsPage: React.FC = () => {
       ) : (
         <>
           {/* Project Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+          <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
             {projects.map((project) => (
-              <div
+              <MotionStaggerCard
                 key={project.id}
-                data-project-item={project.projectCode}
                 onClick={() => navigate(`/projects/${project.id}`)}
                 className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:shadow-card-hover hover:border-blue-400/70 transition-all cursor-pointer flex flex-col justify-between group"
               >
@@ -529,11 +533,9 @@ export const ProjectsPage: React.FC = () => {
                       <span className="font-bold text-ink-primary">{project.progressPercentage.toFixed(1)}%</span>
                     </div>
                     <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                          project.progressPercentage >= 100 ? 'bg-emerald-500' : 'bg-blue-600'
-                        }`}
-                        style={{ width: `${Math.min(100, Math.max(0, project.progressPercentage))}%` }}
+                      <MotionProgressFill
+                        percent={project.progressPercentage}
+                        className={project.progressPercentage >= 100 ? 'bg-emerald-500' : 'bg-blue-600'}
                       />
                     </div>
                     <p className="text-[11px] text-ink-muted">
@@ -562,9 +564,9 @@ export const ProjectsPage: React.FC = () => {
                     Inspect Corridor
                   </span>
                 </div>
-              </div>
+              </MotionStaggerCard>
             ))}
-          </div>
+          </MotionStaggerGrid>
 
           {/* Pagination Controls */}
           {totalPages > 1 && (

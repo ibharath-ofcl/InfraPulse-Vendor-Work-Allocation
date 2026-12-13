@@ -212,7 +212,7 @@ export const VendorComparisonPage: React.FC = () => {
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#1E293B',
-                    borderRadius: '8px',
+                    borderRadius: '24px',
                     border: 'none',
                     color: '#FFF',
                     fontSize: '12px',

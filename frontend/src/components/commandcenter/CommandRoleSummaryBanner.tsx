@@ -1,7 +1,9 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Shield, Landmark, HardHat, FileCheck, Briefcase } from 'lucide-react';
 import { CommandRoleSection } from '../../types/commandCenter';
 import { useTheme } from '../../context/ThemeContext';
+import { APPLE_EASE } from '../common/MotionPrimitives';
 
 interface Props {
   roleSection: CommandRoleSection;
@@ -158,9 +160,12 @@ export const CommandRoleSummaryBanner: React.FC<Props> = ({
       : Shield;
 
   return (
-    <section
+    <motion.section
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: APPLE_EASE }}
       aria-label="Role-Scoped Operational Command"
-      className="bg-white rounded-2xl border border-slate-200/90 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+      className="bg-white rounded-2xl border border-slate-200/90 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-card"
     >
       <div className="flex items-start gap-3">
         <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200/80 text-[#2563EB] shrink-0">
@@ -173,6 +178,6 @@ export const CommandRoleSummaryBanner: React.FC<Props> = ({
       </div>
 
       {renderRoleMetrics()}
-    </section>
+    </motion.section>
   );
 };

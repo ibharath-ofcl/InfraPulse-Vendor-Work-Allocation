@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { Menu, Settings, ShieldCheck, X } from 'lucide-react';
 import { BrandLogo } from '../components/common/BrandLogo';
-import { APPLE_EASE, APPLE_SPRING, AnimatedRouteOutlet } from '../components/common/MotionPrimitives';
+import {
+  APPLE_EASE,
+  APPLE_SPRING,
+  AnimatedRouteOutlet,
+  LiquidSpotlightCard,
+  RouteNavigationEffects,
+} from '../components/common/MotionPrimitives';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../auth/useAuth';
 import liquidBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
@@ -43,7 +49,13 @@ export const PublicVisionLayout: React.FC = () => {
 
       {/* Top Glass Header */}
       <header className="sticky top-0 z-40 px-3 sm:px-6 pt-3">
-        <div className="max-w-[1440px] mx-auto rounded-2xl liquid-glass-panel px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <LiquidSpotlightCard
+          hoverEffect="glow-only"
+          spotlightTone="adaptive"
+          spotlightSize={560}
+          className="max-w-[1440px] mx-auto rounded-2xl liquid-glass-panel"
+          contentClassName="relative z-10 px-4 sm:px-6 py-3 flex items-center justify-between gap-3"
+        >
           <div className="flex items-center gap-3 min-w-0">
             <Link to="/public" className="flex items-center gap-2.5 min-w-0">
               <BrandLogo
@@ -63,6 +75,7 @@ export const PublicVisionLayout: React.FC = () => {
           </div>
 
           {/* Desktop Navigation with spring sliding pill */}
+          <LayoutGroup id="public-header-nav">
           <nav aria-label="Public Vision navigation" className="hidden md:flex items-center gap-1.5 isolate">
             <NavLink to="/public" end className={navLinkClass(isOverviewActive)}>
               {isOverviewActive && (
@@ -105,6 +118,7 @@ export const PublicVisionLayout: React.FC = () => {
               <span className="relative z-10">Map &amp; Connect</span>
             </Link>
           </nav>
+          </LayoutGroup>
 
           {/* Actions */}
           <div className="flex items-center gap-2 shrink-0">
@@ -112,15 +126,15 @@ export const PublicVisionLayout: React.FC = () => {
               to="/public/settings"
               aria-label="Public Portal Settings"
               title="Public Portal Settings"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-white/15 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-white dark:hover:bg-slate-700 transition-colors shadow-xs whitespace-nowrap"
+              className="group hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-white/15 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-white dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 shadow-xs whitespace-nowrap"
             >
-              <Settings className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400 shrink-0" />
+              <Settings className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400 shrink-0 transition-transform duration-300 group-hover:rotate-45" />
               <span>Settings</span>
             </Link>
 
             <Link
               to={isAuthenticated ? '/overview' : '/login'}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/85 dark:bg-slate-800/90 border border-slate-200/80 dark:border-white/15 text-xs font-semibold text-slate-900 dark:text-white hover:bg-white dark:hover:bg-slate-700 transition-colors shadow-sm whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/85 dark:bg-slate-800/90 border border-slate-200/80 dark:border-white/15 text-xs font-semibold text-slate-900 dark:text-white hover:bg-white dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 shadow-sm whitespace-nowrap"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400 shrink-0" />
               <span>{isAuthenticated ? 'Official Workspace' : 'Official Portal'}</span>
@@ -135,7 +149,7 @@ export const PublicVisionLayout: React.FC = () => {
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
-        </div>
+        </LiquidSpotlightCard>
 
         {/* Animated Mobile Dropdown Navigation */}
         <AnimatePresence>
@@ -208,14 +222,21 @@ export const PublicVisionLayout: React.FC = () => {
         </AnimatePresence>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-6 sm:py-8">
+      {/* Main Content with Prism Transition Beam */}
+      <main className="relative flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-6 sm:py-8">
+        <RouteNavigationEffects transitionKey={`${location.pathname}${location.hash}`} />
         <AnimatedRouteOutlet />
       </main>
 
       {/* Public Transparency Footer */}
       <footer className="mt-12 px-3 sm:px-6 pb-6">
-        <div className="max-w-[1440px] mx-auto rounded-2xl liquid-glass-panel px-5 sm:px-6 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-300">
+        <LiquidSpotlightCard
+          hoverEffect="glow-only"
+          spotlightTone="adaptive"
+          spotlightSize={560}
+          className="max-w-[1440px] mx-auto rounded-2xl liquid-glass-panel"
+          contentClassName="relative z-10 px-5 sm:px-6 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-300"
+        >
           <div className="space-y-1">
             <p className="font-semibold text-slate-900 dark:text-white">
               InfraPulse Public Vision — Citizen Infrastructure Transparency Portal
@@ -225,20 +246,20 @@ export const PublicVisionLayout: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4 shrink-0">
-            <Link to="/public" className="hover:text-slate-900 dark:hover:text-white font-medium">
+            <Link to="/public" className="hover:text-slate-900 dark:hover:text-white font-medium transition-colors">
               Overview
             </Link>
-            <Link to="/public/projects" className="hover:text-slate-900 dark:hover:text-white font-medium">
+            <Link to="/public/projects" className="hover:text-slate-900 dark:hover:text-white font-medium transition-colors">
               All Projects
             </Link>
-            <Link to="/public/settings" className="hover:text-slate-900 dark:hover:text-white font-medium">
+            <Link to="/public/settings" className="hover:text-slate-900 dark:hover:text-white font-medium transition-colors">
               Display Settings
             </Link>
             <Link to="/login" className="text-[#1F3FAC] dark:text-blue-400 font-semibold hover:underline">
               Official Login
             </Link>
           </div>
-        </div>
+        </LiquidSpotlightCard>
       </footer>
     </div>
   );

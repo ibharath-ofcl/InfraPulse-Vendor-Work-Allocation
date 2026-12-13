@@ -32,6 +32,9 @@
     --color-scrollbar-track: transparent;
     --color-scrollbar-thumb: #CBD5E1;
 
+    /* Master Liquid Glass Curvature Token matching TopNavbar Header (24px) */
+    --radius-master: 24px;
+
     /* Declare both light and dark scheme support; map <meta name="color-scheme"> back to CSS */
     color-scheme: light dark;
     accent-color: var(--accent-color);
@@ -90,6 +93,10 @@
     margin: 0;
     padding: 0;
     overflow-x: hidden;
+  }
+
+  input[type="checkbox"] {
+    border-radius: 6px;
   }
 }
 
@@ -578,7 +585,7 @@ html.dark .hover\:text-purple-800:hover {
 
 /* Leaflet Map Customizations (Light + Dark GIS Tiles & Popups) */
 .infrapulse-map-popup .leaflet-popup-content-wrapper {
-  border-radius: 12px;
+  border-radius: var(--radius-master, 24px);
   box-shadow: 0 10px 25px -5px rgba(16, 36, 58, 0.18), 0 8px 10px -6px rgba(16, 36, 58, 0.1);
   border: 1px solid #E2E8F0;
   padding: 2px;
@@ -863,7 +870,7 @@ html.dark .hover\:text-purple-800:hover {
   -webkit-backdrop-filter: blur(14px) saturate(175%);
   backdrop-filter: blur(14px) saturate(175%);
   border: 1px solid rgba(255, 255, 255, calc(0.42 + 0.34 * var(--glass-clearness, 0)));
-  border-radius: 18px;
+  border-radius: var(--radius-master, 24px);
   padding: 1rem 1.25rem;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
@@ -1064,6 +1071,27 @@ html.dark .hover\:text-purple-800:hover {
               background-color 220ms ease;
 }
 
+/* Pointer-Reactive Apple Optical Liquid Glass Specular Highlights */
+@media (hover: hover) and (pointer: fine) {
+  :where(html:not([data-reduce-motion="true"]) .liquid-glass-workspace) .shadow-card,
+  :where(html:not([data-reduce-motion="true"])) .liquid-glass-spotlight {
+    background-image: radial-gradient(
+      260px circle at var(--mx, -400px) var(--my, -400px),
+      rgba(37, 99, 235, 0.085),
+      transparent 72%
+    );
+  }
+
+  :where(html.dark:not([data-reduce-motion="true"]) .liquid-glass-workspace) .shadow-card,
+  :where(html.dark:not([data-reduce-motion="true"])) .liquid-glass-spotlight {
+    background-image: radial-gradient(
+      280px circle at var(--mx, -400px) var(--my, -400px),
+      rgba(96, 165, 250, 0.14),
+      transparent 72%
+    );
+  }
+}
+
 :where(html:not([data-reduce-motion="true"]) .liquid-glass-workspace)
   .shadow-card:hover {
   transform: translateY(-2px);
@@ -1077,6 +1105,19 @@ html.dark .hover\:text-purple-800:hover {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 16px 36px rgba(0, 0, 0, 0.44);
+}
+
+/* Lockscreen & Frosted Glass Inputs Optical Hover Lift */
+:where(html:not([data-reduce-motion="true"])) .liquid-glass-login-surface input:hover {
+  border-color: rgba(31, 63, 172, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 4px 16px rgba(31, 63, 172, 0.08);
+}
+
+:where(html.dark:not([data-reduce-motion="true"])) .liquid-glass-login-surface input:hover {
+  border-color: rgba(96, 165, 250, 0.42);
+  box-shadow: 0 4px 18px rgba(59, 130, 246, 0.14);
 }
 
 :where(html:not([data-reduce-motion="true"])) tbody tr {

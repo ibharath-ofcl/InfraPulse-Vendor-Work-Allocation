@@ -147,8 +147,8 @@ const createPopupElement = (
           font-size: 11px;
           color: #2563EB;
           background: rgba(37, 99, 235, 0.12);
-          padding: 2px 6px;
-          border-radius: 4px;
+          padding: 2px 8px;
+          border-radius: 9999px;
           border: 1px solid rgba(59, 130, 246, 0.30);
         ">${escapeHtml(zone.code)}</span>
         <h4 style="margin: 4px 0 0; font-size: 13px; font-weight: 700; color: rgb(var(--ink-primary-rgb)); line-height: 1.3;">
@@ -179,7 +179,7 @@ const createPopupElement = (
       </div>
     </div>
 
-    <div style="background: rgb(var(--surface-hover-rgb)); border: 1px solid rgb(var(--surface-border-rgb)); border-radius: 6px; padding: 6px 8px; font-size: 11px; margin-bottom: 8px;">
+    <div style="background: rgb(var(--surface-hover-rgb)); border: 1px solid rgb(var(--surface-border-rgb)); border-radius: 16px; padding: 8px 10px; font-size: 11px; margin-bottom: 8px;">
       <div style="color: rgb(var(--ink-muted-rgb)); font-size: 10px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Associated Project</div>
       <div style="color: #3B82F6; font-weight: 600; word-break: break-word;">
         ${escapeHtml(zone.projectName || 'Infrastructure Works')}
@@ -215,7 +215,7 @@ const createPopupElement = (
 
     ${
       zone.blockingReason
-        ? `<div style="margin-top: 6px; font-size: 10px; color: #EF4444; background: rgba(239, 68, 68, 0.12); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(239, 68, 68, 0.30);">
+        ? `<div style="margin-top: 6px; font-size: 10px; color: #EF4444; background: rgba(239, 68, 68, 0.12); padding: 6px 10px; border-radius: 14px; border: 1px solid rgba(239, 68, 68, 0.30);">
             ⚠️ ${escapeHtml(zone.blockingReason)}
           </div>`
         : ''
@@ -225,9 +225,9 @@ const createPopupElement = (
       showSafetyBadges &&
       (typeof zone.workersOnSiteCount === 'number' || typeof zone.pendingInspectionsCount === 'number' || typeof zone.openIncidentsCount === 'number')
         ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:10px;font-weight:600;">
-            ${typeof zone.workersOnSiteCount === 'number' ? `<span style="padding:2px 6px;border-radius:4px;background:rgba(16,185,129,0.12);color:#047857;">On Site: ${zone.workersOnSiteCount}</span>` : ''}
-            ${typeof zone.pendingInspectionsCount === 'number' ? `<span style="padding:2px 6px;border-radius:4px;background:rgba(124,58,237,0.12);color:#6D28D9;">QA Pending: ${zone.pendingInspectionsCount}</span>` : ''}
-            ${typeof zone.openIncidentsCount === 'number' && zone.openIncidentsCount > 0 ? `<span style="padding:2px 6px;border-radius:4px;background:rgba(239,68,68,0.14);color:#DC2626;">Incidents: ${zone.openIncidentsCount}</span>` : ''}
+            ${typeof zone.workersOnSiteCount === 'number' ? `<span style="padding:2px 8px;border-radius:9999px;background:rgba(16,185,129,0.12);color:#047857;">On Site: ${zone.workersOnSiteCount}</span>` : ''}
+            ${typeof zone.pendingInspectionsCount === 'number' ? `<span style="padding:2px 8px;border-radius:9999px;background:rgba(124,58,237,0.12);color:#6D28D9;">QA Pending: ${zone.pendingInspectionsCount}</span>` : ''}
+            ${typeof zone.openIncidentsCount === 'number' && zone.openIncidentsCount > 0 ? `<span style="padding:2px 8px;border-radius:9999px;background:rgba(239,68,68,0.14);color:#DC2626;">Incidents: ${zone.openIncidentsCount}</span>` : ''}
           </div>`
         : ''
     }

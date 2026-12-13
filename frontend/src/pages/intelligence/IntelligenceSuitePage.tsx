@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { LayoutGroup, motion } from 'framer-motion';
 import {
   FileText,
   AlertTriangle,
@@ -39,6 +40,11 @@ import { WaiverModal } from './components/WaiverModal';
 import { DefectDetailModal } from './components/DefectDetailModal';
 import { RiskAlertDetailModal } from './components/RiskAlertDetailModal';
 import { CustomSelect } from '../../components/common/CustomSelect';
+import {
+  APPLE_SPRING,
+  AnimatedNumber,
+  MotionProgressFill,
+} from '../../components/common/MotionPrimitives';
 import { useAuth } from '../../auth/useAuth';
 import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../../utils/routeDataCache';
 
@@ -389,38 +395,47 @@ export const IntelligenceSuitePage: React.FC = () => {
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="bg-white border border-surface-border rounded-xl p-1.5 flex flex-wrap gap-1.5 shadow-card">
-        {[
-          { id: 'overview', label: 'Suite Overview', icon: Cpu },
-          { id: 'contracts', label: 'Module A: Contract Intelligence', icon: FileText, count: requirements.length },
-          { id: 'defects', label: 'Module B: Defect Intelligence', icon: AlertTriangle, count: defects.length },
-          { id: 'risk', label: 'Module C: Predictive Risk', icon: TrendingUp, count: riskAlerts.filter(a => a.alertStatus === 'ACTIVE').length },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.25)]'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
-              }`}
-            >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-blue-100' : 'text-slate-400'}`} />
-              <span>{tab.label}</span>
-              {tab.count !== undefined && tab.count > 0 && (
-                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                  isActive ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700'
-                }`}>
-                  {tab.count}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <LayoutGroup id="intel-suite-tabs">
+        <div className="bg-white border border-surface-border rounded-xl p-1.5 flex flex-wrap gap-1.5 shadow-card">
+          {[
+            { id: 'overview', label: 'Suite Overview', icon: Cpu },
+            { id: 'contracts', label: 'Module A: Contract Intelligence', icon: FileText, count: requirements.length },
+            { id: 'defects', label: 'Module B: Defect Intelligence', icon: AlertTriangle, count: defects.length },
+            { id: 'risk', label: 'Module C: Predictive Risk', icon: TrendingUp, count: riskAlerts.filter(a => a.alertStatus === 'ACTIVE').length },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as any)}
+                className={`relative flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-white'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="intel-suite-pill"
+                    transition={APPLE_SPRING}
+                    className="absolute inset-0 rounded-xl bg-[#2563EB] shadow-[0_2px_8px_rgba(37,99,235,0.25)] z-0"
+                  />
+                )}
+                <Icon className={`relative z-10 w-4 h-4 ${isActive ? 'text-blue-100' : 'text-slate-400'}`} />
+                <span className="relative z-10">{tab.label}</span>
+                {tab.count !== undefined && tab.count > 0 && (
+                  <span className={`relative z-10 text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                    isActive ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700'
+                  }`}>
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
 
       {/* TAB 1: OVERVIEW */}
       {activeTab === 'overview' && (
@@ -457,13 +472,13 @@ export const IntelligenceSuitePage: React.FC = () => {
                   </span>
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-3">
-                  <div
-                    className="bg-[#2563EB] h-full rounded-full transition-all duration-500"
-                    style={{
-                      width: `${requirements.length > 0
+                  <MotionProgressFill
+                    percent={
+                      requirements.length > 0
                         ? Math.round((requirements.filter(r => r.approvalStatus === 'APPROVED').length / requirements.length) * 100)
-                        : (complianceSummary?.overallCompliancePercentage || 85)}%`
-                    }}
+                        : (complianceSummary?.overallCompliancePercentage || 85)
+                    }
+                    className="bg-[#2563EB]"
                   />
                 </div>
               </div>
@@ -487,7 +502,9 @@ export const IntelligenceSuitePage: React.FC = () => {
               </div>
               <div className="w-full">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-bold text-slate-900">{defects.length}</span>
+                  <span className="text-2xl sm:text-3xl font-bold text-slate-900">
+                    <AnimatedNumber value={defects.length} />
+                  </span>
                   <span className="text-[11px] text-amber-700 font-bold px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200">
                     {defects.filter((d) => d.status !== 'RESOLVED').length} Unresolved
                   </span>

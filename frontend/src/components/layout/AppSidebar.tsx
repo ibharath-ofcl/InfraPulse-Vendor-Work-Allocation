@@ -478,7 +478,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     <>
       {/* Desktop Floating Rounded Apple Liquid Glass Sidebar Card */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 h-full rounded-[22px] liquid-glass-panel overflow-hidden transition-[width] duration-300 ${
+        className={`hidden lg:flex flex-col shrink-0 h-full rounded-[24px] liquid-glass-panel overflow-hidden transition-[width] duration-300 ${
           collapsed ? 'w-[76px]' : 'w-[258px]'
         }`}
       >
@@ -503,7 +503,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={APPLE_SPRING}
-              className="fixed top-0 bottom-0 left-0 z-50 w-[272px] liquid-glass-panel rounded-r-[22px] lg:hidden"
+              className="fixed top-0 bottom-0 left-0 z-50 w-[272px] liquid-glass-panel rounded-r-[24px] lg:hidden"
             >
               {renderSidebarBody(true)}
             </motion.aside>

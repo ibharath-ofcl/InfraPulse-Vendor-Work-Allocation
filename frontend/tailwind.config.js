@@ -82,6 +82,17 @@ export default {
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
+      borderRadius: {
+        none: '0px',
+        sm: '10px',
+        DEFAULT: '14px',
+        md: '20px',
+        lg: '24px',
+        xl: '24px',
+        '2xl': '24px',
+        '3xl': '24px',
+        full: '9999px',
+      },
       boxShadow: {
         'card': '0 1px 3px 0 rgba(16, 36, 58, 0.05), 0 1px 2px -1px rgba(16, 36, 58, 0.03)',
         'card-hover': '0 6px 16px -2px rgba(16, 36, 58, 0.08), 0 2px 6px -1px rgba(16, 36, 58, 0.04)',

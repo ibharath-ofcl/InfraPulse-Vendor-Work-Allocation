@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import {
   Box,
   Calendar,
@@ -29,6 +29,10 @@ import {
   APPLE_EASE,
   APPLE_SPRING,
   AnimatedNumber,
+  LiquidSpotlightButton,
+  LiquidSpotlightCard,
+  MotionProgressFill,
+  MotionRevealSection,
   MotionStaggerCard,
   MotionStaggerGrid,
 } from '../../components/common/MotionPrimitives';
@@ -174,7 +178,13 @@ export const PublicLandingPage: React.FC = () => {
   return (
     <div className="space-y-10">
       {/* 1. Visual-First Corridor Stage Hero */}
-      <section className="rounded-3xl liquid-glass-panel p-5 sm:p-8 lg:p-10 space-y-6">
+      <LiquidSpotlightCard
+        hoverEffect="glow-only"
+        spotlightTone="adaptive"
+        spotlightSize={580}
+        className="rounded-3xl liquid-glass-panel"
+        contentClassName="relative z-10 p-5 sm:p-8 lg:p-10 space-y-6"
+      >
         {activeShowcase ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">
             {/* Left Info & Quick Actions (5 cols) */}
@@ -197,74 +207,77 @@ export const PublicLandingPage: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.22, ease: APPLE_EASE }}
-                    className="rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/12 p-5 space-y-3.5 shadow-sm"
                   >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#1F3FAC] dark:text-blue-400">
-                      {formatPublicCategory(activeShowcase.category)}
-                    </span>
-                    <PublicStatusBadge status={activeShowcase.status} />
-                  </div>
+                    <LiquidSpotlightCard
+                      hoverEffect="soft"
+                      spotlightTone="adaptive"
+                      spotlightSize={320}
+                      className="rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/12 hover:border-[#1F3FAC]/35 dark:hover:border-blue-400/35 shadow-sm hover:shadow-[0_14px_30px_rgba(31,63,172,0.12)]"
+                      contentClassName="relative z-10 p-5 space-y-3.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#1F3FAC] dark:text-blue-400">
+                          {formatPublicCategory(activeShowcase.category)}
+                        </span>
+                        <PublicStatusBadge status={activeShowcase.status} />
+                      </div>
 
-                  <div>
-                    <h2 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white leading-snug">
-                      {activeShowcase.title}
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span>
-                        {[activeShowcase.cityLocality, activeShowcase.state].filter(Boolean).join(', ')}
-                        {activeShowcase.primaryPincode ? ` (${activeShowcase.primaryPincode})` : ''}
-                      </span>
-                    </p>
-                  </div>
+                      <div>
+                        <h2 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white leading-snug">
+                          {activeShowcase.title}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>
+                            {[activeShowcase.cityLocality, activeShowcase.state].filter(Boolean).join(', ')}
+                            {activeShowcase.primaryPincode ? ` (${activeShowcase.primaryPincode})` : ''}
+                          </span>
+                        </p>
+                      </div>
 
-                  {/* Real Progress Meter */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs sm:text-sm">
-                      <span className="font-medium text-slate-600 dark:text-slate-300">Verified Progress</span>
-                      <span className="font-bold text-slate-900 dark:text-white tabular-nums">
-                        {activeShowcase.publishedProgressPercent !== null &&
-                        activeShowcase.publishedProgressPercent !== undefined
-                          ? `${activeShowcase.publishedProgressPercent.toFixed(1)}%`
-                          : 'In preparation'}
-                      </span>
-                    </div>
-                    <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{
-                          width: `${
-                            activeShowcase.publishedProgressPercent !== null &&
+                      {/* Real Progress Meter */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-xs sm:text-sm">
+                          <span className="font-medium text-slate-600 dark:text-slate-300">Verified Progress</span>
+                          <span className="font-bold text-slate-900 dark:text-white tabular-nums">
+                            {activeShowcase.publishedProgressPercent !== null &&
                             activeShowcase.publishedProgressPercent !== undefined
-                              ? Math.min(100, Math.max(activeShowcase.publishedProgressPercent > 0 ? 5 : 0, activeShowcase.publishedProgressPercent))
-                              : 0
-                          }%`,
-                        }}
-                        transition={{ duration: 0.45, ease: APPLE_EASE }}
-                        className={`h-full rounded-full ${
-                          activeShowcase.status === 'COMPLETED'
-                            ? 'bg-emerald-500'
-                            : activeShowcase.status === 'DELAYED'
-                            ? 'bg-rose-500'
-                            : 'bg-[#1F3FAC] dark:bg-blue-500'
-                        }`}
-                      />
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {activeShowcase.progressBasisLabel}
-                    </p>
-                  </div>
+                              ? `${activeShowcase.publishedProgressPercent.toFixed(1)}%`
+                              : 'In preparation'}
+                          </span>
+                        </div>
+                        <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                          <MotionProgressFill
+                            percent={
+                              activeShowcase.publishedProgressPercent !== null &&
+                              activeShowcase.publishedProgressPercent !== undefined
+                                ? Math.min(100, Math.max(activeShowcase.publishedProgressPercent > 0 ? 5 : 0, activeShowcase.publishedProgressPercent))
+                                : 0
+                            }
+                            className={
+                              activeShowcase.status === 'COMPLETED'
+                                ? 'bg-emerald-500'
+                                : activeShowcase.status === 'DELAYED'
+                                ? 'bg-rose-500'
+                                : 'bg-[#1F3FAC] dark:bg-blue-500'
+                            }
+                          />
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {activeShowcase.progressBasisLabel}
+                        </p>
+                      </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/75 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                      <span>Target {formatSafeDate(activeShowcase.targetCompletionDate)}</span>
-                    </span>
-                    <span className="font-mono text-slate-500 dark:text-slate-400">
-                      {activeShowcase.publicId}
-                    </span>
-                  </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/75 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                          <span>Target {formatSafeDate(activeShowcase.targetCompletionDate)}</span>
+                        </span>
+                        <span className="font-mono text-slate-500 dark:text-slate-400">
+                          {activeShowcase.publicId}
+                        </span>
+                      </div>
+                    </LiquidSpotlightCard>
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -272,21 +285,21 @@ export const PublicLandingPage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-3">
                 <a
                   href="#interactive-3d"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#1F3FAC] hover:bg-[#2563EB] text-white text-sm font-semibold transition-colors shadow-sm"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#1F3FAC] hover:bg-[#2563EB] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(31,63,172,0.3)] text-white text-sm font-semibold transition-all duration-200 shadow-sm"
                 >
                   <Box className="w-4 h-4" />
                   <span>Explore 3D Construction</span>
                 </a>
                 <Link
                   to={`/public/projects/${activeShowcase.publicId}`}
-                  className="px-5 py-3 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-sm font-semibold hover:bg-white dark:hover:bg-slate-700 transition-colors"
+                  className="px-5 py-3 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-sm font-semibold hover:bg-white dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
                 >
                   Open Project Details
                 </Link>
               </div>
             </div>
 
-            {/* Right Dominant Corridor Visual Canvas with smooth crossfade */}
+            {/* Right Dominant Corridor Visual Canvas with 3D Optical Tilt & Crossfade */}
             <div className="lg:col-span-7 flex flex-col gap-3">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -297,37 +310,50 @@ export const PublicLandingPage: React.FC = () => {
                   transition={{ duration: 0.25, ease: APPLE_EASE }}
                   className="flex-1 flex flex-col"
                 >
-                  <Link
-                    to={`/public/projects/${activeShowcase.publicId}`}
-                    className="group relative flex-1 min-h-[300px] sm:min-h-[390px] lg:min-h-[430px] rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-900 border border-white/70 dark:border-white/10 shadow-md block"
+                  <LiquidSpotlightCard
+                    hoverEffect="tilt"
+                    spotlightTone="cobalt"
+                    spotlightSize={420}
+                    className="group flex-1 min-h-[300px] sm:min-h-[390px] lg:min-h-[430px] rounded-2xl bg-slate-200 dark:bg-slate-900 border border-white/75 dark:border-white/15 shadow-md hover:shadow-[0_24px_56px_rgba(6,16,52,0.42)]"
+                    contentClassName="relative z-10 w-full h-full"
                   >
-                    {activeShowcase.heroImageUrl ? (
-                      <img
-                        src={activeShowcase.heroImageUrl}
-                        alt={activeShowcase.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-2">
-                        <Layers className="w-10 h-10" />
-                        <span className="text-sm">No corridor visual uploaded yet</span>
-                      </div>
-                    )}
-
-                    <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-transparent flex flex-wrap items-end justify-between gap-3">
-                      <div className="space-y-1 max-w-xl">
-                        <p className="text-xs sm:text-sm font-medium text-white/95 line-clamp-2">
-                          {activeShowcase.summary || activeShowcase.heroImageDisclosure}
-                        </p>
-                      </div>
-                      {activeShowcase.heroImageMediaType && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/75 text-white text-xs font-medium backdrop-blur-md shrink-0">
-                          <ShieldCheck className="w-3.5 h-3.5 text-blue-300" />
-                          <span>{formatMediaTypeLabel(activeShowcase.heroImageMediaType)}</span>
-                        </span>
+                    <Link
+                      to={`/public/projects/${activeShowcase.publicId}`}
+                      className="relative w-full h-full min-h-[300px] sm:min-h-[390px] lg:min-h-[430px] rounded-2xl overflow-hidden block"
+                    >
+                      {activeShowcase.heroImageUrl ? (
+                        <img
+                          src={activeShowcase.heroImageUrl}
+                          alt={activeShowcase.title}
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.035]"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-2">
+                          <Layers className="w-10 h-10" />
+                          <span className="text-sm">No corridor visual uploaded yet</span>
+                        </div>
                       )}
-                    </div>
-                  </Link>
+
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                      />
+
+                      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-transparent flex flex-wrap items-end justify-between gap-3">
+                        <div className="space-y-1 max-w-xl">
+                          <p className="text-xs sm:text-sm font-medium text-white/95 line-clamp-2">
+                            {activeShowcase.summary || activeShowcase.heroImageDisclosure}
+                          </p>
+                        </div>
+                        {activeShowcase.heroImageMediaType && (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/75 text-white text-xs font-medium backdrop-blur-md shrink-0">
+                            <ShieldCheck className="w-3.5 h-3.5 text-blue-300" />
+                            <span>{formatMediaTypeLabel(activeShowcase.heroImageMediaType)}</span>
+                          </span>
+                        )}
+                      </div>
+                    </Link>
+                  </LiquidSpotlightCard>
                 </motion.div>
               </AnimatePresence>
 
@@ -379,15 +405,20 @@ export const PublicLandingPage: React.FC = () => {
               {allProjects.slice(0, 8).map((proj) => {
                 const isSelected = activeShowcase?.publicId === proj.publicId;
                 return (
-                  <button
+                  <LiquidSpotlightButton
                     key={proj.publicId}
                     type="button"
                     onClick={() => setActiveProjectId(proj.publicId)}
-                    className={`group rounded-2xl p-2 text-left transition-all border flex flex-col gap-1.5 ${
+                    ariaPressed={isSelected}
+                    hoverEffect="lift"
+                    spotlightTone={isSelected ? 'cobalt' : 'adaptive'}
+                    spotlightSize={170}
+                    className={`group rounded-2xl p-2 text-left transition-colors border ${
                       isSelected
-                        ? 'bg-[#1F3FAC] text-white border-[#1F3FAC] shadow-md'
-                        : 'bg-white/80 dark:bg-slate-900/75 text-slate-900 dark:text-slate-100 border-slate-200/80 dark:border-white/10 hover:bg-white dark:hover:bg-slate-800'
+                        ? 'bg-[#1F3FAC] text-white border-[#1F3FAC] shadow-[0_10px_24px_rgba(31,63,172,0.3)]'
+                        : 'bg-white/80 dark:bg-slate-900/75 text-slate-900 dark:text-slate-100 border-slate-200/80 dark:border-white/10 hover:bg-white dark:hover:bg-slate-800 hover:border-blue-300/80 dark:hover:border-blue-400/35 hover:shadow-md'
                     }`}
+                    contentClassName="relative z-10 w-full flex flex-col gap-1.5"
                   >
                     <div className="h-12 w-full rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800">
                       {proj.heroImageUrl ? (
@@ -395,7 +426,7 @@ export const PublicLandingPage: React.FC = () => {
                           src={proj.heroImageUrl}
                           alt={proj.title}
                           loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
@@ -417,336 +448,452 @@ export const PublicLandingPage: React.FC = () => {
                           : formatPublicCategory(proj.category)}
                       </p>
                     </div>
-                  </button>
+                  </LiquidSpotlightButton>
                 );
               })}
             </div>
           </div>
         )}
-      </section>
+      </LiquidSpotlightCard>
 
-      {/* 2. Glanceable Public Metrics Ribbon with animated count-up */}
+      {/* 2. Glanceable Public Metrics Ribbon with Optical Spotlight & Spring Icons */}
       <MotionStaggerGrid className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <MotionStaggerCard className="rounded-2xl liquid-glass-panel p-5 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
-              Published Projects
-            </p>
-            <p className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
-              <AnimatedNumber value={stats.totalPublishedProjects} />
-            </p>
-          </div>
-          <Layers className="w-8 h-8 text-[#1F3FAC] dark:text-blue-400 opacity-80 shrink-0" />
+        <MotionStaggerCard interactive={false}>
+          <LiquidSpotlightCard
+            hoverEffect="lift"
+            spotlightTone="adaptive"
+            spotlightSize={250}
+            className="group rounded-2xl liquid-glass-panel hover:border-[#1F3FAC]/40 dark:hover:border-blue-400/40 h-full"
+            contentClassName="relative z-10 p-5 flex items-center justify-between gap-3 h-full"
+          >
+            <div>
+              <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
+                Published Projects
+              </p>
+              <p className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
+                <AnimatedNumber value={stats.totalPublishedProjects} />
+              </p>
+            </div>
+            <motion.span
+              whileHover={{ rotate: -6, scale: 1.15 }}
+              transition={APPLE_SPRING}
+              className="shrink-0"
+            >
+              <Layers className="w-8 h-8 text-[#1F3FAC] dark:text-blue-400 opacity-85" />
+            </motion.span>
+          </LiquidSpotlightCard>
         </MotionStaggerCard>
-        <MotionStaggerCard className="rounded-2xl liquid-glass-panel p-5 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
-              Active Corridors
-            </p>
-            <p className="text-2xl sm:text-3xl font-bold text-[#1F3FAC] dark:text-blue-400 mt-1 tabular-nums">
-              <AnimatedNumber value={stats.ongoingProjects} />
-            </p>
-          </div>
-          <Clock className="w-8 h-8 text-[#1F3FAC] dark:text-blue-400 opacity-80 shrink-0" />
+        <MotionStaggerCard interactive={false}>
+          <LiquidSpotlightCard
+            hoverEffect="lift"
+            spotlightTone="cobalt"
+            spotlightSize={250}
+            className="group rounded-2xl liquid-glass-panel hover:border-[#1F3FAC]/40 dark:hover:border-blue-400/40 h-full"
+            contentClassName="relative z-10 p-5 flex items-center justify-between gap-3 h-full"
+          >
+            <div>
+              <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
+                Active Corridors
+              </p>
+              <p className="text-2xl sm:text-3xl font-bold text-[#1F3FAC] dark:text-blue-400 mt-1 tabular-nums">
+                <AnimatedNumber value={stats.ongoingProjects} />
+              </p>
+            </div>
+            <motion.span
+              whileHover={{ rotate: -6, scale: 1.15 }}
+              transition={APPLE_SPRING}
+              className="shrink-0"
+            >
+              <Clock className="w-8 h-8 text-[#1F3FAC] dark:text-blue-400 opacity-85" />
+            </motion.span>
+          </LiquidSpotlightCard>
         </MotionStaggerCard>
-        <MotionStaggerCard className="rounded-2xl liquid-glass-panel p-5 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
-              Completed Projects
-            </p>
-            <p className="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
-              <AnimatedNumber value={stats.completedProjects} />
-            </p>
-          </div>
-          <CheckCircle2 className="w-8 h-8 text-emerald-600 dark:text-emerald-400 opacity-80 shrink-0" />
+        <MotionStaggerCard interactive={false}>
+          <LiquidSpotlightCard
+            hoverEffect="lift"
+            spotlightTone="emerald"
+            spotlightSize={250}
+            className="group rounded-2xl liquid-glass-panel hover:border-emerald-400/50 dark:hover:border-emerald-400/40 h-full"
+            contentClassName="relative z-10 p-5 flex items-center justify-between gap-3 h-full"
+          >
+            <div>
+              <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
+                Completed Projects
+              </p>
+              <p className="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
+                <AnimatedNumber value={stats.completedProjects} />
+              </p>
+            </div>
+            <motion.span
+              whileHover={{ rotate: -6, scale: 1.15 }}
+              transition={APPLE_SPRING}
+              className="shrink-0"
+            >
+              <CheckCircle2 className="w-8 h-8 text-emerald-600 dark:text-emerald-400 opacity-85" />
+            </motion.span>
+          </LiquidSpotlightCard>
         </MotionStaggerCard>
-        <MotionStaggerCard className="rounded-2xl liquid-glass-panel p-5 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
-              Geo-Mapped Zones
-            </p>
-            <p className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
-              <AnimatedNumber value={stats.publishedWorkZones} />
-            </p>
-          </div>
-          <MapPin className="w-8 h-8 text-[#1F3FAC] dark:text-blue-400 opacity-80 shrink-0" />
+        <MotionStaggerCard interactive={false}>
+          <LiquidSpotlightCard
+            hoverEffect="lift"
+            spotlightTone="amber"
+            spotlightSize={250}
+            className="group rounded-2xl liquid-glass-panel hover:border-amber-400/45 dark:hover:border-amber-400/40 h-full"
+            contentClassName="relative z-10 p-5 flex items-center justify-between gap-3 h-full"
+          >
+            <div>
+              <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
+                Geo-Mapped Zones
+              </p>
+              <p className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
+                <AnimatedNumber value={stats.publishedWorkZones} />
+              </p>
+            </div>
+            <motion.span
+              whileHover={{ rotate: -6, scale: 1.15 }}
+              transition={APPLE_SPRING}
+              className="shrink-0"
+            >
+              <MapPin className="w-8 h-8 text-[#1F3FAC] dark:text-blue-400 opacity-85" />
+            </motion.span>
+          </LiquidSpotlightCard>
         </MotionStaggerCard>
       </MotionStaggerGrid>
 
       {/* 3. Live Interactive 3D Construction Layers Explorer */}
       {activeShowcase && (
-        <section id="interactive-3d" className="space-y-4 scroll-mt-24">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white">
-                Interactive 3D Construction Demonstration
-              </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-                Orbit underground trenches, utility conduits, drainage vaults, and resurfaced streets step-by-step for {activeShowcase.title}
-              </p>
+        <MotionRevealSection>
+          <section id="interactive-3d" className="space-y-4 scroll-mt-24">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white">
+                  Interactive 3D Construction Demonstration
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                  Orbit underground trenches, utility conduits, drainage vaults, and resurfaced streets step-by-step for {activeShowcase.title}
+                </p>
+              </div>
+              <Link
+                to={`/public/projects/${activeShowcase.publicId}/3d`}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-sm font-semibold text-slate-900 dark:text-white hover:bg-white dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
+              >
+                <Box className="w-4 h-4 text-[#1F3FAC] dark:text-blue-400" />
+                <span>Open Full-Screen 3D Explorer</span>
+              </Link>
             </div>
-            <Link
-              to={`/public/projects/${activeShowcase.publicId}/3d`}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-sm font-semibold text-slate-900 dark:text-white hover:bg-white dark:hover:bg-slate-700 transition-colors"
-            >
-              <Box className="w-4 h-4 text-[#1F3FAC] dark:text-blue-400" />
-              <span>Open Full-Screen 3D Explorer</span>
-            </Link>
-          </div>
 
-          <InteractiveInfra3DViewer
-            projectPublicId={activeShowcase.publicId}
-            projectTitle={activeShowcase.title}
-            category={activeShowcase.category}
-            status={activeShowcase.status}
-            progressPercent={activeShowcase.publishedProgressPercent}
-            measurementBasis={activeShowcase.progressBasisLabel}
-            heightClass="h-[380px] sm:h-[460px]"
-          />
-        </section>
+            <InteractiveInfra3DViewer
+              projectPublicId={activeShowcase.publicId}
+              projectTitle={activeShowcase.title}
+              category={activeShowcase.category}
+              status={activeShowcase.status}
+              progressPercent={activeShowcase.publishedProgressPercent}
+              measurementBasis={activeShowcase.progressBasisLabel}
+              heightClass="h-[380px] sm:h-[460px]"
+            />
+          </section>
+        </MotionRevealSection>
       )}
 
       {/* 4. All Published Projects Visual Card Grid */}
-      <section className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white">
-              Published Infrastructure Corridors
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-              Click any corridor visual or Explorer button to inspect project stages, 3D layers, and milestone updates
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {(
-              [
-                { id: 'ALL', label: `All (${allProjects.length})` },
-                { id: 'ONGOING', label: `Ongoing (${overview.ongoingProjects.length})` },
-                { id: 'COMPLETED', label: `Completed (${overview.completedProjects.length})` },
-              ] as const
-            ).map((tab) => {
-              const active = showcaseFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setShowcaseFilter(tab.id)}
-                  className={`relative px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-                    active
-                      ? 'text-white'
-                      : 'bg-white/80 dark:bg-slate-900/75 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="public-corridor-filter-pill"
-                      transition={APPLE_SPRING}
-                      className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-sm z-0"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {filteredCorridors.length === 0 ? (
-          <div className="rounded-3xl liquid-glass-panel p-10 text-center space-y-3">
-            <Layers className="w-8 h-8 mx-auto text-slate-400" />
-            <p className="text-base font-medium text-slate-800 dark:text-slate-200">
-              No corridors match this filter right now.
-            </p>
-          </div>
-        ) : (
-          <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCorridors.map((project) => (
-              <MotionStaggerCard key={project.publicId} interactive={false}>
-                <PublicProjectCard project={project} />
-              </MotionStaggerCard>
-            ))}
-          </MotionStaggerGrid>
-        )}
-      </section>
-
-      {/* 5. Interactive Project Map */}
-      <section id="public-map-preview" className="rounded-3xl liquid-glass-panel p-6 sm:p-8 space-y-5 scroll-mt-24">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
-              Interactive City Zone Map
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-              Click any pin or corridor polygon to inspect verified work boundaries
-            </p>
-          </div>
-          <Link
-            to="/public/projects"
-            className="text-sm font-semibold text-[#1F3FAC] dark:text-blue-400 hover:underline"
-          >
-            Search by PIN code
-          </Link>
-        </div>
-
-        {mapZones.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-white/75 dark:bg-slate-900/60 text-center text-sm text-slate-600 dark:text-slate-300">
-            No published work-zone geographic boundaries are available yet.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <div className="lg:col-span-8 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-700 min-h-[380px]">
-              <WorkZoneMap
-                zones={mapZones}
-                selectedZoneId={selectedZoneId}
-                onSelectZone={(z) => setSelectedZoneId(z.id)}
-                onResetFilters={() => setSelectedZoneId(undefined)}
-                height="410px"
-              />
-            </div>
-            <div className="lg:col-span-4 rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/75 dark:border-slate-800 p-5 flex flex-col justify-between gap-4">
-              {selectedZone ? (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono font-semibold text-[#1F3FAC] dark:text-blue-400">
-                      {selectedZone.zoneCode}
-                    </span>
-                    <PublicStatusBadge status={selectedZone.publicStatus} />
-                  </div>
-                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-                    {selectedZone.zoneName}
-                  </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-300">
-                    Project: {selectedZone.projectTitle}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 shrink-0" />
-                    <span>
-                      {[selectedZone.locality, selectedZone.district, selectedZone.state].filter(Boolean).join(', ')} (PIN {selectedZone.pincode})
-                    </span>
-                  </p>
-                  <div className="pt-2 flex flex-col gap-2">
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/public/projects/${selectedZone.projectPublicId}`)}
-                      className="w-full py-2.5 px-4 rounded-xl bg-[#1F3FAC] text-white text-sm font-semibold hover:bg-[#2563EB] transition-colors"
-                    >
-                      Inspect Project Details
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/public/projects/${selectedZone.projectPublicId}/3d`)}
-                      className="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-                    >
-                      Explore Zone in 3D
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  <MapPin className="w-6 h-6 text-[#1F3FAC] dark:text-blue-400" />
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                    Select any zone on the map
-                  </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Click any marker or boundary overlay to inspect its public status and jump into its 3D corridor view or project timeline.
-                  </p>
-                </div>
-              )}
-              <p className="text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/70 dark:border-slate-800 pt-3">
-                Public corridor view omits contractor rosters, worker telemetry, and confidential security logs.
-              </p>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* 6. Unobstructed Visual Gallery Strip */}
-      {overview.previewMedia.length > 0 && (
-        <section className="rounded-3xl liquid-glass-panel p-6 sm:p-8 space-y-5">
+      <MotionRevealSection>
+        <section className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
-                Engineering Cutaways & Corridor Visuals
+              <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white">
+                Published Infrastructure Corridors
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-                Subsurface cross-sections and streetscapes across published corridors
+                Click any corridor visual or Explorer button to inspect project stages, 3D layers, and milestone updates
               </p>
             </div>
-            <Link
-              to="/public/projects"
-              className="text-sm font-semibold text-[#1F3FAC] dark:text-blue-400 hover:underline"
-            >
-              Inspect full galleries
-            </Link>
+            <LayoutGroup id="public-corridor-filter">
+              <div className="flex flex-wrap items-center gap-2">
+                {(
+                  [
+                    { id: 'ALL', label: `All (${allProjects.length})` },
+                    { id: 'ONGOING', label: `Ongoing (${overview.ongoingProjects.length})` },
+                    { id: 'COMPLETED', label: `Completed (${overview.completedProjects.length})` },
+                  ] as const
+                ).map((tab) => {
+                  const active = showcaseFilter === tab.id;
+                  return (
+                    <motion.button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setShowcaseFilter(tab.id)}
+                      whileHover={active ? undefined : { y: -1.5 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={APPLE_SPRING}
+                      className={`relative px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+                        active
+                          ? 'text-white'
+                          : 'bg-white/80 dark:bg-slate-900/75 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="public-corridor-filter-pill"
+                          transition={APPLE_SPRING}
+                          className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-sm z-0"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {overview.previewMedia.slice(0, 8).map((media) => (
+          {filteredCorridors.length === 0 ? (
+            <div className="rounded-3xl liquid-glass-panel p-10 text-center space-y-3">
+              <Layers className="w-8 h-8 mx-auto text-slate-400" />
+              <p className="text-base font-medium text-slate-800 dark:text-slate-200">
+                No corridors match this filter right now.
+              </p>
+            </div>
+          ) : (
+            <MotionStaggerGrid
+              key={showcaseFilter}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
+              {filteredCorridors.map((project) => (
+                <MotionStaggerCard key={project.publicId} interactive={false}>
+                  <PublicProjectCard project={project} />
+                </MotionStaggerCard>
+              ))}
+            </MotionStaggerGrid>
+          )}
+        </section>
+      </MotionRevealSection>
+
+      {/* 5. Interactive Project Map */}
+      <MotionRevealSection>
+        <LiquidSpotlightCard
+          hoverEffect="glow-only"
+          spotlightTone="adaptive"
+          spotlightSize={520}
+          className="rounded-3xl liquid-glass-panel scroll-mt-24"
+          contentClassName="relative z-10 p-6 sm:p-8 space-y-5"
+        >
+          <section id="public-map-preview" className="space-y-5 scroll-mt-24">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
+                  Interactive City Zone Map
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                  Click any pin or corridor polygon to inspect verified work boundaries
+                </p>
+              </div>
               <Link
-                key={media.mediaCode}
-                to={`/public/projects/${media.projectPublicId}`}
-                className="group rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 overflow-hidden flex flex-col hover:shadow-lg transition-all"
+                to="/public/projects"
+                className="text-sm font-semibold text-[#1F3FAC] dark:text-blue-400 hover:underline"
               >
-                <div className="h-48 bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                  <img
-                    src={media.contentUrl}
-                    alt={media.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                Search by PIN code
+              </Link>
+            </div>
+
+            {mapZones.length === 0 ? (
+              <div className="p-8 rounded-2xl bg-white/75 dark:bg-slate-900/60 text-center text-sm text-slate-600 dark:text-slate-300">
+                No published work-zone geographic boundaries are available yet.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                <div className="lg:col-span-8 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-700 min-h-[380px]">
+                  <WorkZoneMap
+                    zones={mapZones}
+                    selectedZoneId={selectedZoneId}
+                    onSelectZone={(z) => setSelectedZoneId(z.id)}
+                    onResetFilters={() => setSelectedZoneId(undefined)}
+                    height="410px"
                   />
                 </div>
-                <div className="p-4 space-y-2 flex-1 flex flex-col">
-                  <p className="text-xs font-semibold text-[#1F3FAC] dark:text-blue-400 truncate">
-                    {media.projectTitle}
+                <LiquidSpotlightCard
+                  hoverEffect="soft"
+                  spotlightTone="adaptive"
+                  spotlightSize={280}
+                  className="lg:col-span-4 rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/75 dark:border-slate-800"
+                  contentClassName="relative z-10 p-5 flex flex-col justify-between gap-4 h-full"
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    {selectedZone ? (
+                      <motion.div
+                        key={selectedZone.zoneCode}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2, ease: APPLE_EASE }}
+                        className="space-y-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-mono font-semibold text-[#1F3FAC] dark:text-blue-400">
+                            {selectedZone.zoneCode}
+                          </span>
+                          <PublicStatusBadge status={selectedZone.publicStatus} />
+                        </div>
+                        <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+                          {selectedZone.zoneName}
+                        </h3>
+                        <p className="text-sm text-slate-600 dark:text-slate-300">
+                          Project: {selectedZone.projectTitle}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 shrink-0" />
+                          <span>
+                            {[selectedZone.locality, selectedZone.district, selectedZone.state].filter(Boolean).join(', ')} (PIN {selectedZone.pincode})
+                          </span>
+                        </p>
+                        <div className="pt-2 flex flex-col gap-2">
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/public/projects/${selectedZone.projectPublicId}`)}
+                            className="w-full py-2.5 px-4 rounded-xl bg-[#1F3FAC] text-white text-sm font-semibold hover:bg-[#2563EB] hover:-translate-y-0.5 hover:shadow-md transition-all"
+                          >
+                            Inspect Project Details
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/public/projects/${selectedZone.projectPublicId}/3d`)}
+                            className="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 hover:-translate-y-0.5 transition-all"
+                          >
+                            Explore Zone in 3D
+                          </button>
+                        </div>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="empty-zone"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="space-y-2.5"
+                      >
+                        <MapPin className="w-6 h-6 text-[#1F3FAC] dark:text-blue-400" />
+                        <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                          Select any zone on the map
+                        </h3>
+                        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                          Click any marker or boundary overlay to inspect its public status and jump into its 3D corridor view or project timeline.
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/70 dark:border-slate-800 pt-3">
+                    Public corridor view omits contractor rosters, worker telemetry, and confidential security logs.
                   </p>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white line-clamp-1">
-                    {media.title}
-                  </p>
-                  <div className="pt-1 mt-auto">
-                    <MediaProvenanceBadge
-                      mediaType={media.mediaType}
-                      demonstration={media.demonstration}
-                    />
-                  </div>
-                </div>
+                </LiquidSpotlightCard>
+              </div>
+            )}
+          </section>
+        </LiquidSpotlightCard>
+      </MotionRevealSection>
+
+      {/* 6. Unobstructed Visual Gallery Strip with Optical Spotlight Cards */}
+      {overview.previewMedia.length > 0 && (
+        <MotionRevealSection>
+          <section className="rounded-3xl liquid-glass-panel p-6 sm:p-8 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
+                  Engineering Cutaways & Corridor Visuals
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                  Subsurface cross-sections and streetscapes across published corridors
+                </p>
+              </div>
+              <Link
+                to="/public/projects"
+                className="text-sm font-semibold text-[#1F3FAC] dark:text-blue-400 hover:underline"
+              >
+                Inspect full galleries
               </Link>
-            ))}
-          </div>
-        </section>
+            </div>
+
+            <MotionStaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {overview.previewMedia.slice(0, 8).map((media) => (
+                <MotionStaggerCard key={media.mediaCode} interactive={false}>
+                  <LiquidSpotlightCard
+                    hoverEffect="lift"
+                    spotlightTone="adaptive"
+                    spotlightSize={280}
+                    className="group rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 hover:border-[#1F3FAC]/35 dark:hover:border-blue-400/35 hover:shadow-[0_18px_40px_rgba(31,63,172,0.14)] h-full"
+                    contentClassName="relative z-10 h-full"
+                  >
+                    <Link
+                      to={`/public/projects/${media.projectPublicId}`}
+                      className="flex flex-col h-full"
+                    >
+                      <div className="h-48 bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                        <img
+                          src={media.contentUrl}
+                          alt={media.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500"
+                        />
+                      </div>
+                      <div className="p-4 space-y-2 flex-1 flex flex-col">
+                        <p className="text-xs font-semibold text-[#1F3FAC] dark:text-blue-400 truncate">
+                          {media.projectTitle}
+                        </p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white line-clamp-1">
+                          {media.title}
+                        </p>
+                        <div className="pt-1 mt-auto">
+                          <MediaProvenanceBadge
+                            mediaType={media.mediaType}
+                            demonstration={media.demonstration}
+                          />
+                        </div>
+                      </div>
+                    </Link>
+                  </LiquidSpotlightCard>
+                </MotionStaggerCard>
+              ))}
+            </MotionStaggerGrid>
+          </section>
+        </MotionRevealSection>
       )}
 
       {/* 7. Citizen Connect Footer CTA */}
-      <section
-        id="citizen-connect"
-        className="rounded-3xl liquid-glass-panel p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 scroll-mt-24"
-      >
-        <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#1F3FAC] dark:text-blue-400">
-            <MessageSquarePlus className="w-4 h-4" />
-            <span>Citizen Connect & Public Transparency</span>
-          </div>
-          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
-            Your City. Your Voice.
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Every published project separates approved milestone verification from illustrative visualizations so residents see clear facts alongside future corridor designs.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <Link
-            to="/public/projects"
-            className="px-5 py-3 rounded-xl bg-[#1F3FAC] text-white text-sm font-semibold hover:bg-[#2563EB] transition-colors"
-          >
-            Browse All Projects
-          </Link>
-          <Link
-            to="/login"
-            className="px-5 py-3 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-sm font-semibold hover:bg-white dark:hover:bg-slate-700 transition-colors"
-          >
-            Official Team Login
-          </Link>
-        </div>
-      </section>
+      <MotionRevealSection>
+        <LiquidSpotlightCard
+          hoverEffect="glow-only"
+          spotlightTone="adaptive"
+          spotlightSize={520}
+          className="rounded-3xl liquid-glass-panel scroll-mt-24"
+          contentClassName="relative z-10 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6"
+        >
+          <section id="citizen-connect" className="w-full flex flex-col md:flex-row md:items-center justify-between gap-6 scroll-mt-24">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#1F3FAC] dark:text-blue-400">
+                <MessageSquarePlus className="w-4 h-4" />
+                <span>Citizen Connect & Public Transparency</span>
+              </div>
+              <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
+                Your City. Your Voice.
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Every published project separates approved milestone verification from illustrative visualizations so residents see clear facts alongside future corridor designs.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                to="/public/projects"
+                className="px-5 py-3 rounded-xl bg-[#1F3FAC] text-white text-sm font-semibold hover:bg-[#2563EB] hover:-translate-y-0.5 hover:shadow-md transition-all"
+              >
+                Browse All Projects
+              </Link>
+              <Link
+                to="/login"
+                className="px-5 py-3 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-sm font-semibold hover:bg-white dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-md transition-all"
+              >
+                Official Team Login
+              </Link>
+            </div>
+          </section>
+        </LiquidSpotlightCard>
+      </MotionRevealSection>
     </div>
   );
 };

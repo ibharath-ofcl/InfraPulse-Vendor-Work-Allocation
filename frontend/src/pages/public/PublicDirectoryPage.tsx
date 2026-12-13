@@ -1,11 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { LayoutGroup, motion } from 'framer-motion';
 import { RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { publicVisionService, PublicDirectoryQuery } from '../../services/publicVisionService';
 import { PublicDirectoryPage as PublicDirectoryPageDto, PublicProjectStatus } from '../../types/publicVision';
 import { PublicProjectCard, formatPublicCategory } from '../../components/publicvision/PublicVisionBadges';
 import { CustomSelect } from '../../components/common/CustomSelect';
 import {
+  APPLE_SPRING,
+  LiquidSpotlightCard,
+  MotionRevealSection,
   MotionStaggerCard,
   MotionStaggerGrid,
 } from '../../components/common/MotionPrimitives';
@@ -102,7 +106,13 @@ export const PublicDirectoryPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl liquid-glass-panel p-6 space-y-5">
+      <LiquidSpotlightCard
+        hoverEffect="glow-only"
+        spotlightTone="adaptive"
+        spotlightSize={540}
+        className="rounded-3xl liquid-glass-panel"
+        contentClassName="relative z-10 p-6 space-y-5"
+      >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white">
@@ -119,33 +129,45 @@ export const PublicDirectoryPage: React.FC = () => {
           )}
         </div>
 
-        {/* Phase Quick Tabs */}
-        <div className="flex flex-wrap items-center gap-2">
-          {([
-            { id: '', label: 'All published' },
-            { id: 'ONGOING', label: 'Ongoing works' },
-            { id: 'COMPLETED', label: 'Completed works' },
-          ] as const).map((tab) => {
-            const active = phase === tab.id;
-            return (
-              <button
-                key={tab.id || 'all'}
-                type="button"
-                onClick={() => {
-                  setPhase(tab.id);
-                  setPage(0);
-                }}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                  active
-                    ? 'bg-[#1F3FAC] text-white shadow-sm'
-                    : 'bg-white/75 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white dark:hover:bg-slate-700'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        {/* Phase Quick Tabs with Spring Sliding Pill */}
+        <LayoutGroup id="public-directory-phase-tabs">
+          <div className="flex flex-wrap items-center gap-2">
+            {([
+              { id: '', label: 'All published' },
+              { id: 'ONGOING', label: 'Ongoing works' },
+              { id: 'COMPLETED', label: 'Completed works' },
+            ] as const).map((tab) => {
+              const active = phase === tab.id;
+              return (
+                <motion.button
+                  key={tab.id || 'all'}
+                  type="button"
+                  onClick={() => {
+                    setPhase(tab.id);
+                    setPage(0);
+                  }}
+                  whileHover={active ? undefined : { y: -1.5 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={APPLE_SPRING}
+                  className={`relative px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                    active
+                      ? 'text-white'
+                      : 'bg-white/75 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="public-dir-phase-pill"
+                      transition={APPLE_SPRING}
+                      className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-sm z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
 
         {/* Search & Filters Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
@@ -258,13 +280,13 @@ export const PublicDirectoryPage: React.FC = () => {
           <button
             type="button"
             onClick={handleResetFilters}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10 transition-colors"
+            className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10 hover:-translate-y-0.5 transition-all"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-rotate-90" />
             <span>Reset filters</span>
           </button>
         </div>
-      </div>
+      </LiquidSpotlightCard>
 
       {/* Results State */}
       {loading ? (
@@ -303,7 +325,10 @@ export const PublicDirectoryPage: React.FC = () => {
         </div>
       ) : (
         <>
-          <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <MotionStaggerGrid
+            key={`${phase}-${status}-${sort}-${page}-${search}-${city}-${pincode}-${category}`}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
             {directoryData.content.map((project) => (
               <MotionStaggerCard key={project.publicId} interactive={false}>
                 <PublicProjectCard project={project} />
@@ -312,27 +337,29 @@ export const PublicDirectoryPage: React.FC = () => {
           </MotionStaggerGrid>
 
           {directoryData.totalPages > 1 && (
-            <div className="flex items-center justify-center gap-3 pt-2">
-              <button
-                type="button"
-                disabled={page === 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="px-4 py-2 rounded-xl bg-white/85 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                Page {directoryData.number + 1} of {directoryData.totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={directoryData.number + 1 >= directoryData.totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="px-4 py-2 rounded-xl bg-white/85 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold disabled:opacity-40"
-              >
-                Next
-              </button>
-            </div>
+            <MotionRevealSection>
+              <div className="flex items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  disabled={page === 0}
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  className="px-4 py-2 rounded-xl bg-white/85 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-white dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-sm transition-all disabled:opacity-40 disabled:hover:translate-y-0"
+                >
+                  Previous
+                </button>
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                  Page {directoryData.number + 1} of {directoryData.totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={directoryData.number + 1 >= directoryData.totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="px-4 py-2 rounded-xl bg-white/85 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-white dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-sm transition-all disabled:opacity-40 disabled:hover:translate-y-0"
+                >
+                  Next
+                </button>
+              </div>
+            </MotionRevealSection>
           )}
         </>
       )}

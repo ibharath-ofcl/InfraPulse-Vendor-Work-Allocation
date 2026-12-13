@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
@@ -11,6 +12,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import {
+  APPLE_EASE,
+  APPLE_SPRING,
+  LiquidSpotlightCard,
+} from '../common/MotionPrimitives';
 
 export interface Infra3DComponentMeta {
   id: string;
@@ -71,6 +77,7 @@ export const InteractiveInfra3DViewer: React.FC<InteractiveInfra3DViewerProps> =
   compact = false,
 }) => {
   const { resolvedTheme } = useTheme();
+  const stageGroupId = useId();
   const mountRef = useRef<HTMLDivElement | null>(null);
 
   const initialStage = useMemo(
@@ -779,7 +786,7 @@ export const InteractiveInfra3DViewer: React.FC<InteractiveInfra3DViewerProps> =
           <button
             type="button"
             onClick={() => handleToggleCamera(cameraMode === 'EXTERIOR' ? 'UNDERGROUND' : 'EXTERIOR')}
-            className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-700"
+            className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-sm transition-all"
           >
             {cameraMode === 'EXTERIOR' ? 'Underground Angle' : 'Exterior Angle'}
           </button>
@@ -787,7 +794,7 @@ export const InteractiveInfra3DViewer: React.FC<InteractiveInfra3DViewerProps> =
           <button
             type="button"
             onClick={() => setExploded((p) => !p)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold hover:-translate-y-0.5 hover:shadow-sm transition-all ${
               exploded
                 ? 'bg-[#1F3FAC] text-white'
                 : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white'
@@ -800,7 +807,7 @@ export const InteractiveInfra3DViewer: React.FC<InteractiveInfra3DViewerProps> =
           <button
             type="button"
             onClick={() => setIsPlaying((p) => !p)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 hover:-translate-y-0.5 hover:shadow-sm transition-all"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             <span>{isPlaying ? 'Pause Steps' : 'Animate Build'}</span>
@@ -811,7 +818,7 @@ export const InteractiveInfra3DViewer: React.FC<InteractiveInfra3DViewerProps> =
             onClick={() => {
               setAutoRotate((r) => !r);
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border hover:-translate-y-0.5 transition-all ${
               autoRotate
                 ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-600 text-blue-800 dark:text-blue-200'
                 : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
@@ -828,9 +835,9 @@ export const InteractiveInfra3DViewer: React.FC<InteractiveInfra3DViewerProps> =
             }}
             title="Reset 3D camera"
             aria-label="Reset 3D camera"
-            className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50"
+            className="group p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:-translate-y-0.5 transition-all"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-rotate-90" />
           </button>
         </div>
       </div>
@@ -854,59 +861,87 @@ export const InteractiveInfra3DViewer: React.FC<InteractiveInfra3DViewerProps> =
           </div>
         </div>
 
-        {/* Selected 3D Component Card (Bottom Left or Top Right) */}
+        {/* Selected 3D Component Card with Animated Switch & Optical Hover */}
         {!compact && selectedComponent && (
           <div className="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-80 pointer-events-auto">
-            <div className="rounded-2xl bg-white/92 dark:bg-slate-950/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/15 p-4 shadow-lg space-y-1.5">
-              <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-semibold text-[#1F3FAC] dark:text-blue-400">
-                  {selectedComponent.categoryLabel}
-                </span>
-                <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">
-                  Stage {selectedComponent.stage}
-                </span>
-              </div>
-              <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
-                {selectedComponent.name}
-              </h4>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                {selectedComponent.description}
-              </p>
-              <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium pt-0.5">
-                Why it matters: {selectedComponent.purpose}
-              </p>
-            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={selectedComponent.id}
+                initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                transition={{ duration: 0.22, ease: APPLE_EASE }}
+              >
+                <LiquidSpotlightCard
+                  hoverEffect="soft"
+                  spotlightTone="adaptive"
+                  spotlightSize={260}
+                  className="rounded-2xl bg-white/92 dark:bg-slate-950/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/15 shadow-lg"
+                  contentClassName="relative z-10 p-4 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-semibold text-[#1F3FAC] dark:text-blue-400">
+                      {selectedComponent.categoryLabel}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">
+                      Stage {selectedComponent.stage}
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+                    {selectedComponent.name}
+                  </h4>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {selectedComponent.description}
+                  </p>
+                  <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium pt-0.5">
+                    Why it matters: {selectedComponent.purpose}
+                  </p>
+                </LiquidSpotlightCard>
+              </motion.div>
+            </AnimatePresence>
           </div>
         )}
       </div>
 
       {/* Bottom Interactive Stage Scrubber + Honest Provenance Footer */}
       <div className="px-4 sm:px-6 py-3.5 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border-t border-slate-200/70 dark:border-white/10 space-y-3">
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          {STAGES.map((st) => {
-            const active = activeStage === st.stage;
-            const reached = activeStage >= st.stage;
-            return (
-              <button
-                key={st.stage}
-                type="button"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setActiveStage(st.stage);
-                }}
-                className={`px-3 py-2 rounded-xl text-left text-xs font-semibold transition-all border ${
-                  active
-                    ? 'bg-[#1F3FAC] text-white border-[#1F3FAC] shadow-sm'
-                    : reached
-                    ? 'bg-blue-50/90 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 border-blue-200 dark:border-blue-800/50 hover:bg-blue-100'
-                    : 'bg-white/75 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-slate-800 hover:bg-white'
-                }`}
-              >
-                {st.shortLabel}
-              </button>
-            );
-          })}
-        </div>
+        <LayoutGroup id={`infra-3d-stage-${stageGroupId}`}>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {STAGES.map((st) => {
+              const active = activeStage === st.stage;
+              const reached = activeStage >= st.stage;
+              return (
+                <motion.button
+                  key={st.stage}
+                  type="button"
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setActiveStage(st.stage);
+                  }}
+                  whileHover={active ? undefined : { y: -1.5 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={APPLE_SPRING}
+                  className={`relative px-3 py-2 rounded-xl text-left text-xs font-semibold transition-colors border ${
+                    active
+                      ? 'text-white border-transparent'
+                      : reached
+                      ? 'bg-blue-50/90 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 border-blue-200 dark:border-blue-800/50 hover:bg-blue-100'
+                      : 'bg-white/75 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="infra-3d-active-stage"
+                      transition={APPLE_SPRING}
+                      className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-sm z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{st.shortLabel}</span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-300">
           <span className="inline-flex items-center gap-1.5 font-medium">

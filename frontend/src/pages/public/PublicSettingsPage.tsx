@@ -2,11 +2,18 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, Settings } from 'lucide-react';
 import { WebsiteSettingsPanel } from '../../components/settings/WebsiteSettingsPanel';
+import { LiquidSpotlightCard, MotionRevealSection } from '../../components/common/MotionPrimitives';
 
 export const PublicSettingsPage: React.FC = () => {
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl liquid-glass-panel p-5 sm:p-7 flex flex-wrap items-center justify-between gap-4">
+      <LiquidSpotlightCard
+        hoverEffect="glow-only"
+        spotlightTone="adaptive"
+        spotlightSize={520}
+        className="rounded-3xl liquid-glass-panel"
+        contentClassName="relative z-10 p-5 sm:p-7 flex flex-wrap items-center justify-between gap-4"
+      >
         <div className="space-y-1.5">
           <Link
             to="/public"
@@ -25,9 +32,11 @@ export const PublicSettingsPage: React.FC = () => {
             Adjust Light or Dark appearance, Liquid Glass translucency, accessibility motion, and regional units for your browser session.
           </p>
         </div>
-      </div>
+      </LiquidSpotlightCard>
 
-      <WebsiteSettingsPanel mode="public" />
+      <MotionRevealSection>
+        <WebsiteSettingsPanel mode="public" />
+      </MotionRevealSection>
     </div>
   );
 };

@@ -4,6 +4,7 @@ import { ArrowLeft, MapPin, RefreshCw } from 'lucide-react';
 import { publicVisionService } from '../../services/publicVisionService';
 import { PublicProjectDetail } from '../../types/publicVision';
 import { InteractiveInfra3DViewer } from '../../components/publicvision/InteractiveInfra3DViewer';
+import { LiquidSpotlightCard, MotionRevealSection } from '../../components/common/MotionPrimitives';
 import {
   PublicStatusBadge,
   formatPublicCategory,
@@ -72,7 +73,13 @@ export const PublicProject3DPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl liquid-glass-panel p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+      <LiquidSpotlightCard
+        hoverEffect="glow-only"
+        spotlightTone="adaptive"
+        spotlightSize={520}
+        className="rounded-3xl liquid-glass-panel"
+        contentClassName="relative z-10 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4"
+      >
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <Link
@@ -105,21 +112,23 @@ export const PublicProject3DPage: React.FC = () => {
 
         <Link
           to={`/public/projects/${detail.publicId}`}
-          className="px-4 py-2.5 rounded-xl bg-[#1F3FAC] text-white text-xs font-semibold hover:bg-[#2563EB] transition-colors"
+          className="px-4 py-2.5 rounded-xl bg-[#1F3FAC] text-white text-xs font-semibold hover:bg-[#2563EB] hover:-translate-y-0.5 hover:shadow-md transition-all"
         >
           View Photos, Map & Timeline
         </Link>
-      </div>
+      </LiquidSpotlightCard>
 
-      <InteractiveInfra3DViewer
-        projectPublicId={detail.publicId}
-        projectTitle={detail.title}
-        category={detail.category}
-        status={detail.status}
-        progressPercent={detail.progress.overallProgressPercent}
-        measurementBasis={detail.progress.measurementBasis}
-        heightClass="h-[520px] sm:h-[600px]"
-      />
+      <MotionRevealSection>
+        <InteractiveInfra3DViewer
+          projectPublicId={detail.publicId}
+          projectTitle={detail.title}
+          category={detail.category}
+          status={detail.status}
+          progressPercent={detail.progress.overallProgressPercent}
+          measurementBasis={detail.progress.measurementBasis}
+          heightClass="h-[520px] sm:h-[600px]"
+        />
+      </MotionRevealSection>
     </div>
   );
 };

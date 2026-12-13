@@ -18,6 +18,7 @@ import {
 import { MetricCard } from '../components/dashboard/MetricCard';
 import { FilterBar } from '../components/common/FilterBar';
 import { Modal } from '../components/common/Modal';
+import { PublicProjectCard } from '../components/publicvision/PublicVisionBadges';
 import { LoginPage } from '../pages/LoginPage';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -320,5 +321,50 @@ describe('InfraPulse Motion System & Optical Primitives', () => {
     expect(presetButtons[0]?.getAttribute('aria-pressed')).toBe('true');
     const emailInput = container?.querySelector('#email') as HTMLInputElement | null;
     expect(emailInput?.value).toBe('admin@infrapulse.gov.in');
+  });
+
+  it('renders PublicProjectCard with optical spotlight overlays and clamped MotionProgressFill', () => {
+    act(() => {
+      root?.render(
+        <MotionConfig reducedMotion="never">
+          <ThemeProvider>
+            <MemoryRouter>
+              <PublicProjectCard
+                project={{
+                  publicId: 'INF-PUB-2026-001001',
+                  title: 'Chennai Optical Corridor Expansion',
+                  summary: 'Underground ducting and arterial resurfacing',
+                  category: 'FIBER_OPTIC',
+                  publicAuthority: 'GCC Smart Infra',
+                  cityLocality: 'Chennai',
+                  state: 'Tamil Nadu',
+                  primaryPincode: '600001',
+                  status: 'IN_PROGRESS',
+                  startDate: '2026-10-01',
+                  targetCompletionDate: '2027-06-30',
+                  lastVerifiedUpdate: '2026-12-09T10:00:00Z',
+                  publishedProgressPercent: 64.5,
+                  progressBasisLabel: 'Verified zone completions',
+                  heroImageUrl: null,
+                  heroImageMediaType: 'AI_GENERATED_VISUALIZATION',
+                  heroImageSourceLabel: 'Studio Render',
+                  heroImageDisclosure: 'Illustrative visual',
+                  featured: true,
+                  demonstration: true,
+                  hasApproved3dModel: true,
+                  publishedWorkZonesCount: 3,
+                  publishedMilestonesCount: 2,
+                }}
+              />
+            </MemoryRouter>
+          </ThemeProvider>
+        </MotionConfig>
+      );
+    });
+
+    expect(container?.textContent).toContain('Chennai Optical Corridor Expansion');
+    expect(container?.textContent).toContain('64.5%');
+    expect(container?.textContent).toContain('Explore 3D');
+    expect(container?.querySelectorAll('[aria-hidden="true"]').length).toBeGreaterThanOrEqual(2);
   });
 });

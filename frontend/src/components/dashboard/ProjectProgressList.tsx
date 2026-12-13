@@ -36,7 +36,7 @@ export const ProjectProgressList: React.FC<ProjectProgressListProps> = ({ projec
             Authorized completion percentage excluding cancelled packages
           </p>
         </div>
-        <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+        <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
           {projects.length} Projects
         </span>
       </div>
@@ -56,7 +56,7 @@ export const ProjectProgressList: React.FC<ProjectProgressListProps> = ({ projec
               <div className="flex items-start justify-between gap-3 mb-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">
+                    <span className="font-mono text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-xl border border-blue-100">
                       {p.projectCode}
                     </span>
                     <h4 className="font-bold text-sm text-ink-primary group-hover:text-blue-700 transition-colors">
@@ -95,21 +95,21 @@ export const ProjectProgressList: React.FC<ProjectProgressListProps> = ({ projec
 
               {/* Assignment Stats Row */}
               <div className="grid grid-cols-4 gap-2 text-[10px] text-center pt-1 border-t border-slate-200/60 font-mono">
-                <div className="bg-white py-1 px-1.5 rounded border border-slate-100">
+                <div className="bg-white py-1.5 px-2 rounded-xl border border-slate-100">
                   <span className="text-ink-muted block text-[10px] font-sans">Total</span>
                   <span className="font-bold text-ink-primary">{p.totalAssignments}</span>
                 </div>
-                <div className="bg-emerald-50/60 py-1 px-1.5 rounded border border-emerald-100 text-emerald-800">
+                <div className="bg-emerald-50/60 py-1.5 px-2 rounded-xl border border-emerald-100 text-emerald-800">
                   <span className="text-emerald-600 block text-[10px] font-sans flex items-center justify-center gap-0.5">
                     <CheckCircle2 className="w-2.5 h-2.5" /> Done
                   </span>
                   <span className="font-bold">{p.completedAssignments}</span>
                 </div>
-                <div className="bg-blue-50/70 py-1 px-1.5 rounded border border-blue-100 text-blue-800">
+                <div className="bg-blue-50/70 py-1.5 px-2 rounded-xl border border-blue-100 text-blue-800">
                   <span className="text-blue-600 block text-[10px] font-sans">Active</span>
                   <span className="font-bold">{p.inProgressAssignments}</span>
                 </div>
-                <div className={`py-1 px-1.5 rounded border ${
+                <div className={`py-1.5 px-2 rounded-xl border ${
                   p.blockedAssignments > 0
                     ? 'bg-rose-50/60 border-rose-200 text-rose-700 font-bold'
                     : 'bg-white border-slate-100 text-ink-muted'

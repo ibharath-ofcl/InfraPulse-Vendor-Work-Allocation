@@ -94,7 +94,7 @@ export const AuthTransitionOverlay: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: isSigningIn ? 1.1 : 0.94 }}
             transition={APPLE_SPRING}
-            className="relative z-10 max-w-md w-full rounded-[30px] liquid-glass-panel p-8 sm:p-10 text-center space-y-6"
+            className="relative z-10 max-w-md w-full rounded-[24px] liquid-glass-panel p-8 sm:p-10 text-center space-y-6"
           >
             {/* Living Hexagonal Infrastructure Emblem with Concentric Waves */}
             <div className="relative mx-auto w-28 h-28 flex items-center justify-center">

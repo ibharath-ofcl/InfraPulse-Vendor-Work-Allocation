@@ -338,7 +338,7 @@ export const LoginPage: React.FC = () => {
         initial={{ opacity: 0, y: 18, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.36, ease: APPLE_EASE }}
-        className="relative z-10 w-full max-w-[1160px] rounded-[28px] overflow-hidden border border-white/60 dark:border-white/15 shadow-[0_24px_70px_rgba(8,24,64,0.28)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.62)] flex flex-col lg:flex-row"
+        className="relative z-10 w-full max-w-[1160px] rounded-[24px] overflow-hidden border border-white/60 dark:border-white/15 shadow-[0_24px_70px_rgba(8,24,64,0.28)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.62)] flex flex-col lg:flex-row"
       >
         {/* Left Column: Translucent Cobalt Liquid Glass Architectural Showcase */}
         <aside className="lg:w-1/2 order-2 lg:order-1 flex">

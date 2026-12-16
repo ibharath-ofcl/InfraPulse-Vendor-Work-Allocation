@@ -65,6 +65,15 @@ services:
       EVIDENCE_STORAGE_PROVIDER: LOCAL
       EVIDENCE_LOCAL_DIR: /app/uploads/evidence
       AI_SERVICE_URL: http://ai-service:8000
+      WORKER_KYC_ENABLED: ${WORKER_KYC_ENABLED:-true}
+      WORKER_KYC_SERVICE_URL: ${WORKER_KYC_SERVICE_URL:-http://worker-kyc:8001}
+      WORKER_KYC_SERVICE_SECRET: ${WORKER_KYC_SERVICE_SECRET:?Worker KYC secret is mandatory in production}
+      WORKER_KYC_PROCESSING_TIMEOUT_SECONDS: ${WORKER_KYC_PROCESSING_TIMEOUT_SECONDS:-60}
+      WORKER_AUTH_TOKEN_ISSUER: ${WORKER_AUTH_TOKEN_ISSUER:-InfraPulse WorkerTrust}
+      WORKER_AUTH_TOKEN_AUDIENCE: ${WORKER_AUTH_TOKEN_AUDIENCE:-infrapulse-site-gate}
+      WORKER_AUTH_SIGNING_KEY: ${WORKER_AUTH_SIGNING_KEY:-}
+      WORKER_AUTH_PUBLIC_KEY: ${WORKER_AUTH_PUBLIC_KEY:-}
+      WORKER_AUTH_EXPIRY_MINUTES: ${WORKER_AUTH_EXPIRY_MINUTES:-480}
     volumes:
       - evidence_prod_data:/app/uploads/evidence
     healthcheck:
@@ -101,6 +110,52 @@ services:
       CORS_ALLOWED_ORIGINS: "http://backend:8080,http://frontend:80"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - infrapulse-prod-net
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2048M
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  worker-kyc:
+    build:
+      context: ./ai-service
+      dockerfile: app/worker_kyc/Dockerfile
+    container_name: infrapulse-prod-worker-kyc
+    restart: always
+    environment:
+      PORT: 8001
+      WORKER_KYC_PORT: 8001
+      ENVIRONMENT: production
+      CORS_ALLOWED_ORIGINS: "http://backend:8080"
+      WORKER_KYC_ENABLED: ${WORKER_KYC_ENABLED:-true}
+      WORKER_KYC_SERVICE_SECRET: ${WORKER_KYC_SERVICE_SECRET:?Worker KYC secret is mandatory in production}
+      WORKER_KYC_REQUIRE_SECRET: "true"
+      WORKER_KYC_CPU_ONLY: ${WORKER_KYC_CPU_ONLY:-true}
+      WORKER_KYC_PROCESSING_TIMEOUT_SECONDS: ${WORKER_KYC_PROCESSING_TIMEOUT_SECONDS:-60}
+      WORKER_KYC_MODEL_VERSION: ${WORKER_KYC_MODEL_VERSION:-worker-kyc-v1.0.0}
+      WORKER_KYC_LIVENESS_THRESHOLD: ${WORKER_KYC_LIVENESS_THRESHOLD:-0.55}
+      WORKER_KYC_FACE_MATCH_THRESHOLD: ${WORKER_KYC_FACE_MATCH_THRESHOLD:-0.62}
+      WORKER_KYC_MAX_IMAGE_SIZE_MB: ${WORKER_KYC_MAX_IMAGE_SIZE_MB:-10}
+      WORKER_KYC_TEMP_RETENTION_SECONDS: ${WORKER_KYC_TEMP_RETENTION_SECONDS:-0}
+      WORKER_KYC_MODEL_DIR: /app/models/worker_kyc
+    volumes:
+      - worker_kyc_prod_models:/app/models/worker_kyc
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8001/health || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -158,4 +213,6 @@ volumes:
   postgres_prod_data:
     driver: local
   evidence_prod_data:
+    driver: local
+  worker_kyc_prod_models:
     driver: local

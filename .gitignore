@@ -80,3 +80,12 @@ backend/uploads/
 
 # Demo recordings raw files
 artifacts/demo/raw_video/
+
+# Downloaded ML weights & temporary biometric processing buffers
+*.onnx
+*.pth
+*.safetensors
+*.h5
+ai-service/models/worker_kyc/*
+!ai-service/models/worker_kyc/README.md
+logs.txt

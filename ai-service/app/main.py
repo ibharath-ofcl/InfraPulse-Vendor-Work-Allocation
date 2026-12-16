@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 import os
 from typing import List
 from fastapi import FastAPI
@@ -7,11 +8,24 @@ from app.api.models import router as models_router
 from app.api.inference import router as inference_router
 from app.api.intelligence import router as intelligence_router
 from app.models.model_registry import list_models
+from app.worker_kyc.config import get_worker_kyc_settings
+from app.worker_kyc.routers.process import router as worker_kyc_router
+from app.worker_kyc.services.verification import WorkerKycVerificationOrchestrator
+
+
+@asynccontextmanager
+async def lifespan(app_instance: FastAPI):
+    kyc_orchestrator = WorkerKycVerificationOrchestrator(get_worker_kyc_settings())
+    kyc_orchestrator.startup()
+    app_instance.state.worker_kyc_orchestrator = kyc_orchestrator
+    yield
+
 
 app = FastAPI(
     title="InfraPulse AI Vision Service",
     description="Intelligent Infrastructure Lifecycle & Quality Assurance Platform - Computer Vision Engine",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 # CORS Middleware
@@ -63,6 +77,7 @@ def get_root():
 app.include_router(models_router)
 app.include_router(inference_router)
 app.include_router(intelligence_router)
+app.include_router(worker_kyc_router)
 
 if __name__ == "__main__":
     import uvicorn

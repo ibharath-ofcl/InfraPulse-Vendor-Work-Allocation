@@ -1,0 +1,18 @@
+# CPU-first Production Dependencies for Standalone WorkerTrust Video KYC Service
+# Note: Use PyTorch CPU wheel index on Linux hosts to avoid 2.5GB+ CUDA bloat:
+#   pip install --extra-index-url https://download.pytorch.org/whl/cpu -r app/worker_kyc/requirements.txt
+
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.7.0
+opencv-python-headless>=4.10.0
+Pillow>=10.4.0
+numpy>=1.26.4
+python-multipart>=0.0.12
+python-dotenv>=1.0.1
+httpx>=0.27.0
+onnxruntime>=1.19.0
+easyocr>=1.7.2
+mediapipe>=0.10.14; python_version < "3.13"
+scipy>=1.13.0
+pytest>=8.0.0

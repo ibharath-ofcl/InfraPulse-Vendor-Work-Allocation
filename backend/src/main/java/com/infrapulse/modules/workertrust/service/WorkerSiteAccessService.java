@@ -50,6 +50,7 @@ public class WorkerSiteAccessService {
 
     private WorkerTrustPolicyRepository policyRepository;
     private WorkerNotificationService notificationService;
+    private WorkerAuthorizationService authorizationService;
 
     public WorkerSiteAccessService(
         WorkerRepository workerRepository,
@@ -85,6 +86,11 @@ public class WorkerSiteAccessService {
     @Autowired(required = false)
     public void setNotificationService(WorkerNotificationService notificationService) {
         this.notificationService = notificationService;
+    }
+
+    @Autowired(required = false)
+    public void setAuthorizationService(WorkerAuthorizationService authorizationService) {
+        this.authorizationService = authorizationService;
     }
 
     @Transactional
@@ -187,7 +193,7 @@ public class WorkerSiteAccessService {
                 .orElseThrow(() -> new ResourceNotFoundException("Work Zone not found with ID: " + request.workZoneId()));
         }
 
-        GateValidationDecision decision = evaluateGateAccess(resolved, project, workZone, true);
+        GateValidationDecision decision = evaluateGateAccess(resolved, project, workZone, true, request.shiftAuthorizationRef());
         if (!decision.allowed()) {
             return buildBlockedResult(decision.blockingReason(), decision.reason(), decision.worker(), project, decision.effectiveZone());
         }
@@ -201,7 +207,9 @@ public class WorkerSiteAccessService {
             true,
             SiteAccessStatus.ALLOW_ENTRY,
             null,
-            "QR Validated: Worker approved and authorized for this site and zone. Ready to record site entry.",
+            decision.shiftAuthorization() != null
+                ? "QR & Shift Authorization Validated (" + decision.shiftAuthorization().getPublicReference() + "). Ready to record site entry."
+                : "QR Validated: Worker approved and authorized for this site and zone. Ready to record site entry.",
             null,
             worker.getId(),
             worker.getWorkerCode(),
@@ -213,7 +221,8 @@ public class WorkerSiteAccessService {
             zone != null ? zone.getId() : null,
             zone != null ? zone.getZoneName() : null,
             worker.getPhotoReference(),
-            Instant.now()
+            Instant.now(),
+            decision.shiftAuthorization() != null ? decision.shiftAuthorization().getPublicReference() : null
         );
     }
 
@@ -231,7 +240,7 @@ public class WorkerSiteAccessService {
                 .orElseThrow(() -> new ResourceNotFoundException("Work Zone not found with ID: " + request.workZoneId()));
         }
 
-        GateValidationDecision decision = evaluateGateAccess(resolved, project, workZone, false);
+        GateValidationDecision decision = evaluateGateAccess(resolved, project, workZone, false, request.shiftAuthorizationRef());
         Worker worker = decision.worker();
         WorkZone effectiveZone = decision.effectiveZone();
 
@@ -267,6 +276,10 @@ public class WorkerSiteAccessService {
         );
         access.setDeviceReference(request.deviceReference());
         access.setActionType("ENTRY");
+        if (decision.shiftAuthorization() != null) {
+            access.setShiftAuthorizationRef(decision.shiftAuthorization().getPublicReference());
+            access.setShift(decision.shiftAuthorization().getShift());
+        }
         applyGpsMetadata(access, request);
         WorkerSiteAccess savedAccess = siteAccessRepository.save(access);
 
@@ -278,8 +291,9 @@ public class WorkerSiteAccessService {
             "WORKER_SITE_ENTRY_ALLOWED",
             "SITE_ACCESS",
             worker.getId(),
-            String.format("Site entry ALLOWED for worker %s (%s) at Project %s / Zone %s",
-                worker.getWorkerCode(), worker.getFullName(), project.getProjectCode(), effectiveZone.getZoneCode()),
+            String.format("Site entry ALLOWED for worker %s (%s) at Project %s / Zone %s%s",
+                worker.getWorkerCode(), worker.getFullName(), project.getProjectCode(), effectiveZone.getZoneCode(),
+                decision.shiftAuthorization() != null ? " [ShiftAuth: " + decision.shiftAuthorization().getPublicReference() + "]" : ""),
             "GATE_ENTRY"
         );
 
@@ -287,7 +301,9 @@ public class WorkerSiteAccessService {
             true,
             SiteAccessStatus.ALLOW_ENTRY,
             null,
-            "Access Granted: Worker identity, active project allocation, and safety certifications verified.",
+            decision.shiftAuthorization() != null
+                ? "Access Granted: Pre-shift KYC (" + decision.shiftAuthorization().getPublicReference() + "), active allocation, and certifications verified."
+                : "Access Granted: Worker identity, active project allocation, and safety certifications verified.",
             savedAccess.getId(),
             worker.getId(),
             worker.getWorkerCode(),
@@ -299,7 +315,8 @@ public class WorkerSiteAccessService {
             effectiveZone.getId(),
             effectiveZone.getZoneName(),
             worker.getPhotoReference(),
-            savedAccess.getEntryTime()
+            savedAccess.getEntryTime(),
+            decision.shiftAuthorization() != null ? decision.shiftAuthorization().getPublicReference() : null
         );
     }
 
@@ -434,7 +451,8 @@ public class WorkerSiteAccessService {
         ResolutionOutcome resolved,
         Project project,
         WorkZone requestedZone,
-        boolean validationOnly
+        boolean validationOnly,
+        String explicitShiftAuthorizationRef
     ) {
         if (resolved.revokedOrInvalidToken()) {
             return GateValidationDecision.blocked(
@@ -525,7 +543,22 @@ public class WorkerSiteAccessService {
             }
         }
 
-        return GateValidationDecision.allowedDecision(worker, effectiveZone);
+        WorkerShiftAuthorization verifiedAuth = null;
+        if (authorizationService != null) {
+            WorkerAuthorizationService.SiteGatePermitResult kycPermit =
+                authorizationService.evaluateSiteEntryPreShiftPermit(worker, project, effectiveZone, explicitShiftAuthorizationRef);
+            if (!kycPermit.permitted()) {
+                return GateValidationDecision.blocked(
+                    kycPermit.blockingReason(),
+                    kycPermit.blockingDetail(),
+                    worker,
+                    effectiveZone
+                );
+            }
+            verifiedAuth = kycPermit.authorization();
+        }
+
+        return GateValidationDecision.allowedDecision(worker, effectiveZone, verifiedAuth);
     }
 
     /**
@@ -703,14 +736,15 @@ public class WorkerSiteAccessService {
         SiteBlockingReason blockingReason,
         String reason,
         Worker worker,
-        WorkZone effectiveZone
+        WorkZone effectiveZone,
+        WorkerShiftAuthorization shiftAuthorization
     ) {
-        static GateValidationDecision allowedDecision(Worker worker, WorkZone effectiveZone) {
-            return new GateValidationDecision(true, null, null, worker, effectiveZone);
+        static GateValidationDecision allowedDecision(Worker worker, WorkZone effectiveZone, WorkerShiftAuthorization shiftAuthorization) {
+            return new GateValidationDecision(true, null, null, worker, effectiveZone, shiftAuthorization);
         }
 
         static GateValidationDecision blocked(SiteBlockingReason code, String reason, Worker worker, WorkZone zone) {
-            return new GateValidationDecision(false, code, reason, worker, zone);
+            return new GateValidationDecision(false, code, reason, worker, zone, null);
         }
     }
 }

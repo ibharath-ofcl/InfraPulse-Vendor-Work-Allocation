@@ -74,6 +74,15 @@ public class WorkerTrustPolicy {
     @Column(name = "active_signing_key_version", length = 64, nullable = false)
     private String activeSigningKeyVersion = "WT-KEY-2026-V1";
 
+    @Column(name = "require_pre_shift_kyc_for_site_entry", nullable = false)
+    private boolean requirePreShiftKycForSiteEntry = false;
+
+    @Column(name = "require_pre_shift_kyc_for_evidence", nullable = false)
+    private boolean requirePreShiftKycForEvidence = false;
+
+    @Column(name = "require_pre_shift_kyc_for_work_execution", nullable = false)
+    private boolean requirePreShiftKycForWorkExecution = false;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "updated_by")
     private User updatedBy;
@@ -156,6 +165,15 @@ public class WorkerTrustPolicy {
 
     public String getActiveSigningKeyVersion() { return activeSigningKeyVersion; }
     public void setActiveSigningKeyVersion(String activeSigningKeyVersion) { this.activeSigningKeyVersion = activeSigningKeyVersion; }
+
+    public boolean isRequirePreShiftKycForSiteEntry() { return requirePreShiftKycForSiteEntry; }
+    public void setRequirePreShiftKycForSiteEntry(boolean requirePreShiftKycForSiteEntry) { this.requirePreShiftKycForSiteEntry = requirePreShiftKycForSiteEntry; }
+
+    public boolean isRequirePreShiftKycForEvidence() { return requirePreShiftKycForEvidence; }
+    public void setRequirePreShiftKycForEvidence(boolean requirePreShiftKycForEvidence) { this.requirePreShiftKycForEvidence = requirePreShiftKycForEvidence; }
+
+    public boolean isRequirePreShiftKycForWorkExecution() { return requirePreShiftKycForWorkExecution; }
+    public void setRequirePreShiftKycForWorkExecution(boolean requirePreShiftKycForWorkExecution) { this.requirePreShiftKycForWorkExecution = requirePreShiftKycForWorkExecution; }
 
     public User getUpdatedBy() { return updatedBy; }
     public void setUpdatedBy(User updatedBy) { this.updatedBy = updatedBy; }

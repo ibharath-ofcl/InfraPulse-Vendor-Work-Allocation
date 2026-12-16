@@ -46,10 +46,14 @@ public class EvidenceController {
             @RequestParam(value = "captureTimestamp", required = false) String captureTimestamp,
             @RequestParam(value = "latitude", required = false) BigDecimal latitude,
             @RequestParam(value = "longitude", required = false) BigDecimal longitude,
+            @RequestParam(value = "workerId", required = false) String workerId,
+            @RequestParam(value = "shiftAuthorizationRef", required = false) String shiftAuthorizationRef,
             @AuthenticationPrincipal UserPrincipal principal
     ) throws IOException {
         User user = principal != null ? principal.getUser() : null;
         EvidenceUploadRequest request = new EvidenceUploadRequest(category, description, captureTimestamp, latitude, longitude);
+        request.setWorkerId(workerId);
+        request.setShiftAuthorizationRef(shiftAuthorizationRef);
         List<EvidenceDetailResponse> uploaded = evidenceService.uploadEvidence(assignmentId, files, request, user);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Photographic evidence uploaded successfully", uploaded));

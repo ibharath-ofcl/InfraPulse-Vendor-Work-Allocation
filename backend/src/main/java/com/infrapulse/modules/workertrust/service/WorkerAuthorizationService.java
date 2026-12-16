@@ -1,6 +1,7 @@
 package com.infrapulse.modules.workertrust.service;
 
 import com.infrapulse.common.audit.AuditOutcome;
+import com.infrapulse.common.exception.ApiException;
 import com.infrapulse.common.exception.BadRequestException;
 import com.infrapulse.common.exception.ForbiddenException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
@@ -11,12 +12,15 @@ import com.infrapulse.modules.project.entity.Project;
 import com.infrapulse.modules.project.repository.ProjectRepository;
 import com.infrapulse.modules.vendor.entity.Vendor;
 import com.infrapulse.modules.vendor.repository.VendorRepository;
+import com.infrapulse.modules.workassignment.entity.WorkAssignment;
 import com.infrapulse.modules.workertrust.dto.*;
 import com.infrapulse.modules.workertrust.entity.*;
 import com.infrapulse.modules.workertrust.enums.KycAuthorizationStatus;
 import com.infrapulse.modules.workertrust.enums.KycReviewDecisionStatus;
+import com.infrapulse.modules.workertrust.enums.SiteBlockingReason;
 import com.infrapulse.modules.workertrust.enums.SuspensionStatus;
 import com.infrapulse.modules.workertrust.enums.WorkerStatus;
+import org.springframework.http.HttpStatus;
 import com.infrapulse.modules.workertrust.repository.*;
 import com.infrapulse.modules.workzone.entity.WorkZone;
 import com.infrapulse.modules.workzone.repository.WorkZoneRepository;
@@ -44,6 +48,13 @@ public class WorkerAuthorizationService {
         WorkerShiftAuthorization authorization,
         WorkerVerificationAuditEvent auditEvent,
         VerificationReceiptDto receipt
+    ) {}
+
+    public record SiteGatePermitResult(
+        boolean permitted,
+        SiteBlockingReason blockingReason,
+        String blockingDetail,
+        WorkerShiftAuthorization authorization
     ) {}
 
     private final WorkerShiftAuthorizationRepository authorizationRepository;
@@ -539,6 +550,9 @@ public class WorkerAuthorizationService {
         if (request.activeSigningKeyVersion() != null && !request.activeSigningKeyVersion().isBlank()) {
             policy.setActiveSigningKeyVersion(request.activeSigningKeyVersion().trim());
         }
+        if (request.requirePreShiftKycForSiteEntry() != null) policy.setRequirePreShiftKycForSiteEntry(request.requirePreShiftKycForSiteEntry());
+        if (request.requirePreShiftKycForEvidence() != null) policy.setRequirePreShiftKycForEvidence(request.requirePreShiftKycForEvidence());
+        if (request.requirePreShiftKycForWorkExecution() != null) policy.setRequirePreShiftKycForWorkExecution(request.requirePreShiftKycForWorkExecution());
 
         if (policy.getKycWeakMatchThreshold() > policy.getKycFaceMatchThreshold()) {
             throw new BadRequestException("Weak face match threshold cannot exceed strong face match threshold.");
@@ -547,6 +561,319 @@ public class WorkerAuthorizationService {
         policy.setUpdatedBy(admin);
         WorkerTrustPolicy saved = policyRepository.save(policy);
         return toPolicyDto(saved);
+    }
+
+    // ---- Stage 5: Shared Authoritative Gate Enforcement Helpers ----
+
+    @Transactional(readOnly = true)
+    public SiteGatePermitResult evaluateSiteEntryPreShiftPermit(
+        Worker worker,
+        Project project,
+        WorkZone effectiveZone,
+        String explicitShiftAuthRef
+    ) {
+        WorkerTrustPolicy policy = getPolicy();
+        boolean policyRequired = policy.isKycEnabled() && policy.isRequirePreShiftKycForSiteEntry();
+        boolean explicitProvided = explicitShiftAuthRef != null && !explicitShiftAuthRef.isBlank();
+        Instant now = Instant.now();
+
+        if (explicitProvided) {
+            return validateExplicitAuthorizationForWorkerZone(worker, project, effectiveZone, explicitShiftAuthRef, now);
+        }
+
+        List<WorkerShiftAuthorization> candidates = authorizationRepository
+            .findByWorkerIdAndProjectIdAndWorkZoneIdOrderByIssuedAtDesc(worker.getId(), project.getId(), effectiveZone.getId());
+
+        Optional<WorkerShiftAuthorization> activeValid = candidates.stream()
+            .filter(a -> isCurrentlyValidAuthorization(a, now))
+            .findFirst();
+        if (activeValid.isPresent()) {
+            return new SiteGatePermitResult(true, null, null, activeValid.get());
+        }
+
+        // Always block if worker's latest authorization for an active shift was explicitly REVOKED
+        Optional<WorkerShiftAuthorization> latestForActiveShift = candidates.stream()
+            .filter(a -> a.getShift() != null && a.getShift().isEligibleAt(now))
+            .findFirst();
+        if (latestForActiveShift.isPresent() && latestForActiveShift.get().getStatus() == KycAuthorizationStatus.REVOKED) {
+            return new SiteGatePermitResult(
+                false,
+                SiteBlockingReason.PRE_SHIFT_KYC_REVOKED,
+                "Site entry BLOCKED: Pre-shift authorization " + latestForActiveShift.get().getPublicReference() + " was REVOKED.",
+                null
+            );
+        }
+
+        if (!policyRequired) {
+            return new SiteGatePermitResult(true, null, null, null);
+        }
+
+        if (!candidates.isEmpty()) {
+            WorkerShiftAuthorization latest = candidates.get(0);
+            if (latest.getStatus() == KycAuthorizationStatus.REVOKED) {
+                return new SiteGatePermitResult(
+                    false,
+                    SiteBlockingReason.PRE_SHIFT_KYC_REVOKED,
+                    "Site entry BLOCKED: Worker shift authorization " + latest.getPublicReference() + " was REVOKED.",
+                    null
+                );
+            }
+            return new SiteGatePermitResult(
+                false,
+                SiteBlockingReason.PRE_SHIFT_KYC_EXPIRED,
+                "Site entry BLOCKED: Pre-shift verification/authorization has EXPIRED (" + latest.getPublicReference() + "). Re-verify via Video KYC before site entry.",
+                null
+            );
+        }
+
+        return new SiteGatePermitResult(
+            false,
+            SiteBlockingReason.PRE_SHIFT_KYC_REQUIRED,
+            "Site entry BLOCKED: Pre-shift Video KYC verification is required for Zone " + effectiveZone.getZoneCode() + " before gate check-in.",
+            null
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public WorkerShiftAuthorization enforceEvidencePreShiftGate(
+        WorkAssignment assignment,
+        String explicitWorkerId,
+        String explicitShiftAuthRef
+    ) {
+        WorkerTrustPolicy policy = getPolicy();
+        boolean policyRequired = policy.isKycEnabled() && policy.isRequirePreShiftKycForEvidence();
+        boolean hasExplicitWorker = explicitWorkerId != null && !explicitWorkerId.isBlank();
+        boolean hasExplicitRef = explicitShiftAuthRef != null && !explicitShiftAuthRef.isBlank();
+
+        if (!policyRequired && !hasExplicitWorker && !hasExplicitRef) {
+            return null;
+        }
+
+        Project project = assignment.getProject();
+        WorkZone zone = assignment.getWorkZone();
+        Vendor assignmentVendor = assignment.getVendor();
+        Instant now = Instant.now();
+
+        if (hasExplicitRef) {
+            WorkerShiftAuthorization auth = resolveStrictTokenOrRef(explicitShiftAuthRef);
+            if (auth == null) {
+                throw new BadRequestException("Evidence submission blocked: Unrecognized or invalid shift authorization credential.");
+            }
+            if (!auth.getProject().getId().equals(project.getId()) || !auth.getWorkZone().getId().equals(zone.getId())) {
+                throw new BadRequestException("Evidence submission blocked: Shift authorization " + auth.getPublicReference()
+                    + " is not bound to Project " + project.getProjectCode() + " / Zone " + zone.getZoneCode() + ".");
+            }
+            if (hasExplicitWorker) {
+                Worker requestedWorker = resolveWorker(explicitWorkerId);
+                if (!auth.getWorker().getId().equals(requestedWorker.getId())) {
+                    throw new BadRequestException("Evidence submission blocked: Shift authorization does not belong to specified worker " + requestedWorker.getWorkerCode());
+                }
+            }
+            validateVendorAndWorkerEligibilityForGate(auth, assignmentVendor, "Evidence submission");
+            if (!isCurrentlyValidAuthorization(auth, now)) {
+                throw new BadRequestException("Evidence submission blocked: Shift authorization " + auth.getPublicReference()
+                    + " is " + resolveEffectiveFailureLabel(auth, now) + ".");
+            }
+            return auth;
+        }
+
+        if (hasExplicitWorker) {
+            Worker worker = resolveWorker(explicitWorkerId);
+            SiteGatePermitResult permit = evaluateSiteEntryPreShiftPermit(worker, project, zone, null);
+            if (!permit.permitted() || permit.authorization() == null) {
+                String msg = permit.blockingDetail() != null
+                    ? permit.blockingDetail()
+                    : "Evidence submission blocked: Worker " + worker.getWorkerCode() + " lacks an active pre-shift KYC authorization for Zone " + zone.getZoneCode();
+                throw new BadRequestException(msg);
+            }
+            validateVendorAndWorkerEligibilityForGate(permit.authorization(), assignmentVendor, "Evidence submission");
+            return permit.authorization();
+        }
+
+        // Policy enabled without explicit workerId/ref: verify at least one active zone authorization for this vendor's crew
+        return requireActiveZoneVendorAuthorization(project, zone, assignmentVendor, now)
+            .orElseThrow(() -> new BadRequestException(
+                "Pre-shift Video KYC gate blocked evidence upload for Assignment " + assignment.getAssignmentCode()
+                    + " (Zone " + zone.getZoneCode() + "): No worker assigned to vendor holds an active verified shift authorization."
+            ));
+    }
+
+    @Transactional(readOnly = true)
+    public WorkerShiftAuthorization enforceWorkExecutionPreShiftGate(
+        WorkAssignment assignment,
+        String explicitShiftAuthRef,
+        String operationName
+    ) {
+        WorkerTrustPolicy policy = getPolicy();
+        boolean policyRequired = policy.isKycEnabled() && policy.isRequirePreShiftKycForWorkExecution();
+        boolean hasExplicitRef = explicitShiftAuthRef != null && !explicitShiftAuthRef.isBlank();
+
+        if (!policyRequired && !hasExplicitRef) {
+            return null;
+        }
+
+        Project project = assignment.getProject();
+        WorkZone zone = assignment.getWorkZone();
+        Vendor vendor = assignment.getVendor();
+        Instant now = Instant.now();
+
+        if (hasExplicitRef) {
+            WorkerShiftAuthorization auth = resolveStrictTokenOrRef(explicitShiftAuthRef);
+            if (auth == null || !auth.getProject().getId().equals(project.getId()) || !auth.getWorkZone().getId().equals(zone.getId())
+                || !isCurrentlyValidAuthorization(auth, now) || !isWorkerVendorEligible(auth.getWorker(), vendor)) {
+                throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "Pre-shift Video KYC gate blocked " + operationName + " on assignment " + assignment.getAssignmentCode()
+                        + ": shift authorization is missing, expired, revoked, or bound to a different zone/vendor.",
+                    java.util.Map.of("gateBlocked", "PRE_SHIFT_KYC_INVALID", "workZoneId", zone.getId())
+                );
+            }
+            return auth;
+        }
+
+        return requireActiveZoneVendorAuthorization(project, zone, vendor, now)
+            .orElseThrow(() -> new ApiException(
+                HttpStatus.BAD_REQUEST,
+                "Pre-shift Video KYC gate blocked " + operationName + " on assignment " + assignment.getAssignmentCode()
+                    + " (Zone " + zone.getZoneCode() + "): an active authorized worker verification is required before work execution.",
+                java.util.Map.of("gateBlocked", "PRE_SHIFT_KYC_REQUIRED", "workZoneId", zone.getId())
+            ));
+    }
+
+    private Optional<WorkerShiftAuthorization> requireActiveZoneVendorAuthorization(
+        Project project,
+        WorkZone zone,
+        Vendor vendor,
+        Instant now
+    ) {
+        List<WorkerShiftAuthorization> zoneAuths = authorizationRepository
+            .findByProjectIdAndWorkZoneIdOrderByIssuedAtDesc(project.getId(), zone.getId());
+        return zoneAuths.stream()
+            .filter(a -> isCurrentlyValidAuthorization(a, now))
+            .filter(a -> isWorkerVendorEligible(a.getWorker(), vendor))
+            .filter(a -> assignmentRepository.findActiveAssignmentForWorkerAndProjectAndZone(
+                a.getWorker().getId(), project.getId(), zone.getId(), LocalDate.now()).isPresent())
+            .findFirst();
+    }
+
+    private SiteGatePermitResult validateExplicitAuthorizationForWorkerZone(
+        Worker worker,
+        Project project,
+        WorkZone zone,
+        String refOrJwt,
+        Instant now
+    ) {
+        WorkerShiftAuthorization auth = resolveStrictTokenOrRef(refOrJwt);
+        if (auth == null) {
+            return new SiteGatePermitResult(
+                false,
+                SiteBlockingReason.PRE_SHIFT_KYC_REQUIRED,
+                "Invalid or unrecognized shift authorization credential.",
+                null
+            );
+        }
+        if (!auth.getWorker().getId().equals(worker.getId())) {
+            return new SiteGatePermitResult(
+                false,
+                SiteBlockingReason.ACCESS_POLICY_VIOLATION,
+                "Shift authorization " + auth.getPublicReference() + " does not belong to worker " + worker.getWorkerCode() + ".",
+                null
+            );
+        }
+        if (!auth.getProject().getId().equals(project.getId())) {
+            return new SiteGatePermitResult(
+                false,
+                SiteBlockingReason.WRONG_PROJECT,
+                "Shift authorization " + auth.getPublicReference() + " belongs to a different project.",
+                null
+            );
+        }
+        if (!auth.getWorkZone().getId().equals(zone.getId())) {
+            return new SiteGatePermitResult(
+                false,
+                SiteBlockingReason.WRONG_WORK_ZONE,
+                "Shift authorization " + auth.getPublicReference() + " is bound to Zone " + auth.getWorkZone().getZoneCode()
+                    + " and cannot be used at Zone " + zone.getZoneCode() + ".",
+                null
+            );
+        }
+        if (auth.getStatus() == KycAuthorizationStatus.REVOKED) {
+            return new SiteGatePermitResult(
+                false,
+                SiteBlockingReason.PRE_SHIFT_KYC_REVOKED,
+                "Shift authorization " + auth.getPublicReference() + " was REVOKED.",
+                null
+            );
+        }
+        if (auth.getStatus() != KycAuthorizationStatus.AUTHORIZED || auth.isEffectivelyExpired(now)
+            || auth.getShift() == null || !auth.getShift().isEligibleAt(now)) {
+            return new SiteGatePermitResult(
+                false,
+                SiteBlockingReason.PRE_SHIFT_KYC_EXPIRED,
+                "Shift authorization " + auth.getPublicReference() + " has EXPIRED or belongs to an ended shift.",
+                null
+            );
+        }
+        return new SiteGatePermitResult(true, null, null, auth);
+    }
+
+    private WorkerShiftAuthorization resolveStrictTokenOrRef(String refOrJwt) {
+        String trimmed = refOrJwt.trim();
+        if (trimmed.contains(".") && trimmed.startsWith("eyJ")) {
+            WorkerShiftJwtProvider.VerificationOutcome outcome = jwtProvider.parseAndValidate(trimmed);
+            if (!outcome.valid()) {
+                return null;
+            }
+            Optional<WorkerShiftAuthorization> found = authorizationRepository.findByJwtJti(outcome.jti());
+            if (found.isEmpty() || !HashUtil.sha256(trimmed).equals(found.get().getTokenHash())) {
+                return null;
+            }
+            return found.get();
+        }
+        return authorizationRepository.findByPublicReference(trimmed)
+            .or(() -> authorizationRepository.findById(trimmed))
+            .orElse(null);
+    }
+
+    private boolean isCurrentlyValidAuthorization(WorkerShiftAuthorization auth, Instant now) {
+        return auth != null
+            && auth.getStatus() == KycAuthorizationStatus.AUTHORIZED
+            && !auth.isEffectivelyExpired(now)
+            && auth.getShift() != null
+            && auth.getShift().isEligibleAt(now);
+    }
+
+    private boolean isWorkerVendorEligible(Worker worker, Vendor vendor) {
+        if (worker == null || worker.isArchived() || worker.getCurrentStatus() == WorkerStatus.SUSPENDED
+            || suspensionRepository.existsByWorkerIdAndSuspensionStatus(worker.getId(), SuspensionStatus.ACTIVE)) {
+            return false;
+        }
+        if (vendor == null) {
+            return true;
+        }
+        return associationRepository.existsByWorkerIdAndVendorIdAndAssociationStatus(worker.getId(), vendor.getId(), "ACTIVE");
+    }
+
+    private void validateVendorAndWorkerEligibilityForGate(WorkerShiftAuthorization auth, Vendor vendor, String gateName) {
+        Worker worker = auth.getWorker();
+        if (worker.isArchived() || worker.getCurrentStatus() == WorkerStatus.SUSPENDED
+            || suspensionRepository.existsByWorkerIdAndSuspensionStatus(worker.getId(), SuspensionStatus.ACTIVE)) {
+            throw new BadRequestException(gateName + " blocked: Worker " + worker.getWorkerCode() + " is suspended or archived.");
+        }
+        if (vendor != null && !associationRepository.existsByWorkerIdAndVendorIdAndAssociationStatus(
+                worker.getId(), vendor.getId(), "ACTIVE")) {
+            throw new BadRequestException(gateName + " blocked: Worker " + worker.getWorkerCode() + " does not belong to assigned vendor " + vendor.getCompanyName());
+        }
+    }
+
+    private String resolveEffectiveFailureLabel(WorkerShiftAuthorization auth, Instant now) {
+        if (auth.getStatus() == KycAuthorizationStatus.REVOKED) {
+            return "REVOKED";
+        }
+        if (auth.isEffectivelyExpired(now) || (auth.getShift() != null && !auth.getShift().isEligibleAt(now))) {
+            return "EXPIRED";
+        }
+        return auth.getStatus().name();
     }
 
     // ---- Internal Helpers ----
@@ -653,6 +980,9 @@ public class WorkerAuthorizationService {
             p.getKycPolicyVersion(),
             p.getActiveSigningKeyVersion(),
             jwtProvider.getPublicKeySha256Fingerprint(),
+            p.isRequirePreShiftKycForSiteEntry(),
+            p.isRequirePreShiftKycForEvidence(),
+            p.isRequirePreShiftKycForWorkExecution(),
             p.getUpdatedAt()
         );
     }

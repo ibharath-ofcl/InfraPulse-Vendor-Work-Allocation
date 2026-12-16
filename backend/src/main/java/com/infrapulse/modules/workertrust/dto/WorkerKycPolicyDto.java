@@ -15,5 +15,8 @@ public record WorkerKycPolicyDto(
     String kycPolicyVersion,
     String activeSigningKeyVersion,
     String publicKeyFingerprintSha256,
+    boolean requirePreShiftKycForSiteEntry,
+    boolean requirePreShiftKycForEvidence,
+    boolean requirePreShiftKycForWorkExecution,
     Instant updatedAt
 ) {}

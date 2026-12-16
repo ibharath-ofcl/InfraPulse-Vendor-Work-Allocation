@@ -26,6 +26,12 @@ public interface WorkerShiftAuthorizationRepository extends JpaRepository<Worker
         String workerId, String projectId, String workZoneId, String shiftId, KycAuthorizationStatus status
     );
 
+    List<WorkerShiftAuthorization> findByProjectIdAndWorkZoneIdOrderByIssuedAtDesc(String projectId, String workZoneId);
+
+    List<WorkerShiftAuthorization> findByWorkerIdAndProjectIdAndWorkZoneIdOrderByIssuedAtDesc(
+        String workerId, String projectId, String workZoneId
+    );
+
     Page<WorkerShiftAuthorization> findByProjectIdOrderByIssuedAtDesc(String projectId, Pageable pageable);
 
     Page<WorkerShiftAuthorization> findByStatusOrderByIssuedAtDesc(KycAuthorizationStatus status, Pageable pageable);

@@ -61,6 +61,13 @@ public class WorkerSiteAccess {
     @Column(name = "location_source", length = 50, nullable = false)
     private String locationSource = "NOT_PROVIDED";
 
+    @Column(name = "shift_authorization_ref", length = 64)
+    private String shiftAuthorizationRef;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shift_id")
+    private WorkerShift shift;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -132,6 +139,12 @@ public class WorkerSiteAccess {
 
     public String getLocationSource() { return locationSource; }
     public void setLocationSource(String locationSource) { this.locationSource = locationSource; }
+
+    public String getShiftAuthorizationRef() { return shiftAuthorizationRef; }
+    public void setShiftAuthorizationRef(String shiftAuthorizationRef) { this.shiftAuthorizationRef = shiftAuthorizationRef; }
+
+    public WorkerShift getShift() { return shift; }
+    public void setShift(WorkerShift shift) { this.shift = shift; }
 
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }

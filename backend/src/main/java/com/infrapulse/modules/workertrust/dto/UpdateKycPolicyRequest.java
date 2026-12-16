@@ -14,5 +14,8 @@ public record UpdateKycPolicyRequest(
     @Min(30) @Max(600) Integer kycChallengeTtlSeconds,
     @Min(15) @Max(1440) Integer kycAuthExpiryMinutes,
     @Min(0) @Max(3600) Integer kycTempRetentionSeconds,
-    String activeSigningKeyVersion
+    String activeSigningKeyVersion,
+    Boolean requirePreShiftKycForSiteEntry,
+    Boolean requirePreShiftKycForEvidence,
+    Boolean requirePreShiftKycForWorkExecution
 ) {}

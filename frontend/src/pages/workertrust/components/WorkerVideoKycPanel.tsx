@@ -53,6 +53,9 @@ interface CapturedFrameItem {
   label: string;
 }
 
+const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_KYC_IMAGE_BYTES = 10 * 1024 * 1024;
+
 const DOC_CATEGORY_OPTIONS: { value: KycDocumentCategory; label: string }[] = [
   { value: 'PAN', label: 'PAN Card (Masked Tax ID Extraction)' },
   { value: 'AADHAAR_OFFLINE', label: 'Aadhaar Offline / Masked Copy' },
@@ -444,21 +447,38 @@ export const WorkerVideoKycPanel: React.FC<WorkerVideoKycPanelProps> = ({
   const handleUploadSelfieFallback = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     const added: CapturedFrameItem[] = [];
-    Array.from(fileList).forEach((file, idx) => {
-      if (!file.type.startsWith('image/')) return;
+    for (const file of Array.from(fileList)) {
+      if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
+        onError(`Unsupported selfie format for "${file.name}". Only JPEG, PNG, and WebP images are accepted.`);
+        continue;
+      }
+      if (file.size > MAX_KYC_IMAGE_BYTES || file.size === 0) {
+        onError(`Selfie file "${file.name}" must be non-empty and under 10 MB.`);
+        continue;
+      }
       added.push({
-        id: `${Date.now()}-${idx}-${file.name}`,
+        id: `${Date.now()}-${added.length}-${file.name}`,
         blob: file,
         previewUrl: URL.createObjectURL(file),
         label: file.name,
       });
-    });
+    }
     if (added.length > 0) {
       setFrames((prev) => [...prev, ...added].slice(-5));
     }
   };
 
   const handleIdFileChange = (file: File | null) => {
+    if (file) {
+      if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
+        onError(`Unsupported ID image format (${file.type || 'unknown'}). Upload JPEG, PNG, or WebP.`);
+        return;
+      }
+      if (file.size > MAX_KYC_IMAGE_BYTES || file.size === 0) {
+        onError('ID card image must be non-empty and under 10 MB.');
+        return;
+      }
+    }
     if (idPreviewRef.current) URL.revokeObjectURL(idPreviewRef.current);
     setIdImageFile(file);
     setIdImagePreviewUrl(file ? URL.createObjectURL(file) : null);
@@ -523,10 +543,13 @@ export const WorkerVideoKycPanel: React.FC<WorkerVideoKycPanelProps> = ({
 
   const handleSubmitVerification = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingVerify) return;
     if (!idImageFile || !challenge || frames.length < 2) {
       onError('Select scope, record consent, generate challenge, upload ID image, and capture at least 2 live selfie frames.');
       return;
     }
+    const wasCameraActive = cameraActive;
+    stopCamera();
     setSubmittingVerify(true);
     try {
       const result = await workertrustService.verifyWorkerPreShift({
@@ -543,7 +566,7 @@ export const WorkerVideoKycPanel: React.FC<WorkerVideoKycPanelProps> = ({
         gpsLng: gpsCoords?.lng,
         gpsAccuracy: gpsCoords?.accuracy,
         captureMetadata: JSON.stringify({
-          source: cameraActive ? 'WEBCAM_CANVAS_CAPTURE' : 'FALLBACK_FRAME_UPLOAD',
+          source: wasCameraActive ? 'WEBCAM_CANVAS_CAPTURE' : 'FALLBACK_FRAME_UPLOAD',
           frameCount: frames.length,
           capturedAt: new Date().toISOString(),
         }),
@@ -552,6 +575,9 @@ export const WorkerVideoKycPanel: React.FC<WorkerVideoKycPanelProps> = ({
       setChallenge(null);
       await refreshWorkerContext();
       if (result.overallStatus === 'AUTHORIZED' || result.overallStatus === 'VERIFIED') {
+        framesRef.current.forEach((f) => URL.revokeObjectURL(f.previewUrl));
+        setFrames([]);
+        handleIdFileChange(null);
         onSuccess(
           `Pre-Shift Video KYC AUTHORIZED (${result.publicAuthorizationReference || result.sessionReference}).`,
         );
@@ -588,7 +614,10 @@ export const WorkerVideoKycPanel: React.FC<WorkerVideoKycPanelProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setSubTab('governance')}
+            onClick={() => {
+              stopCamera();
+              setSubTab('governance');
+            }}
             className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition-colors ${
               subTab === 'governance'
                 ? 'bg-[#2563EB] text-white shadow-sm'

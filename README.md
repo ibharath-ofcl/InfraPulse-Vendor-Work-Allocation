@@ -229,11 +229,12 @@ A reproducible walkthrough scenario is documented in [`docs/FINAL_DEMO_GUIDE.md`
 | **Operations** | [Production Monitoring & Operations Guide](docs/MONITORING_AND_OPERATIONS.md) |
 | **Release Notes** | [Official Release Notes (v1.0.0 GA)](docs/RELEASE_NOTES_v1.0.0.md) |
 | **Demo Guide** | [Final Technical Demonstration Walkthrough](docs/FINAL_DEMO_GUIDE.md) |
-| **WorkerTrust Core & Implementation** | [WorkerTrust Architecture & Implementation Guide](docs/WORKERTRUST_IMPLEMENTATION.md) |
-| **Video KYC Architecture** | [Worker KYC Microservice, Models & Dependency Guide](docs/VIDEO_KYC_ARCHITECTURE.md) |
+| **WorkerTrust Core & Implementation** | [WorkerTrust Architecture & Implementation Guide](docs/WORKERTRUST_IMPLEMENTATION.md) & [Video KYC Gate Overview](docs/WORKERTRUST_VIDEO_KYC_OVERVIEW.md) |
+| **Video KYC Architecture** | [Worker KYC Microservice](docs/VIDEO_KYC_ARCHITECTURE.md) & [Model/Dependency Guide](docs/VIDEO_KYC_MODEL_AND_DEPENDENCY_GUIDE.md) |
 | **Pre-Shift KYC & Geofence** | [Pre-Shift Verification API](docs/WORKER_PRE_SHIFT_VERIFICATION.md) & [EPSG:4326 Geofencing](docs/WORKER_GEOFENCE_VALIDATION.md) |
+| **Tokens, Audit & Biometric Privacy** | [Shift Authorization Token](docs/WORKER_AUTHORIZATION_TOKEN.md), [SHA-256 Audit Integration](docs/WORKER_KYC_AUDIT_INTEGRATION.md), & [Biometric Privacy & DPDP Controls](docs/WORKER_BIOMETRIC_PRIVACY.md) |
 | **Authorizations, Gates & UI** | [RS256 Auth & SHA-256 Ledger](docs/WORKER_AUTHORIZATION_AND_LEDGER.md), [Gate Enforcement](docs/WORKER_GATE_ENFORCEMENT.md), & [Video KYC UI](docs/WORKER_VIDEO_KYC_UI.md) |
-| **Stage 7 QA Report** | [WorkerTrust Video KYC End-to-End QA Report](docs/WORKER_VIDEO_KYC_QA_REPORT.md) |
+| **KYC QA & Test Reports** | [Worker KYC Final Test Report](docs/WORKER_KYC_TEST_REPORT.md) & [Stage 7 E2E QA Report](docs/WORKER_VIDEO_KYC_QA_REPORT.md) |
 | **Handover** | [Final Release Report & Project Handover](docs/FINAL_RELEASE_REPORT.md) |
 
 ---

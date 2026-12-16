@@ -47,6 +47,8 @@ public record WorkerVerifyResponse(
     boolean manualFallbackAvailable,
     boolean manualReviewRequired,
     String authorizationStatusHint,
+    String publicAuthorizationReference,
+    VerificationReceiptDto verificationReceipt,
     String failureSummary,
     List<String> blockingOrReviewReasons,
     List<String> disclaimers,

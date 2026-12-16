@@ -81,6 +81,10 @@ public class WorkerKycService {
     private final AuditService auditService;
 
     private WorkerNotificationService notificationService;
+    private WorkerAuthorizationService authorizationService;
+    private WorkerShiftAuthorizationRepository authorizationRepository;
+    private WorkerVerificationAuditEventRepository verificationAuditRepository;
+    private WorkerVerificationAuditService verificationAuditService;
 
     @Value("${worker-kyc.max-image-size-mb:5}")
     private int maxImageSizeMb = 5;
@@ -132,6 +136,26 @@ public class WorkerKycService {
     @Autowired(required = false)
     public void setNotificationService(WorkerNotificationService notificationService) {
         this.notificationService = notificationService;
+    }
+
+    @Autowired(required = false)
+    public void setAuthorizationService(WorkerAuthorizationService authorizationService) {
+        this.authorizationService = authorizationService;
+    }
+
+    @Autowired(required = false)
+    public void setAuthorizationRepository(WorkerShiftAuthorizationRepository authorizationRepository) {
+        this.authorizationRepository = authorizationRepository;
+    }
+
+    @Autowired(required = false)
+    public void setVerificationAuditRepository(WorkerVerificationAuditEventRepository verificationAuditRepository) {
+        this.verificationAuditRepository = verificationAuditRepository;
+    }
+
+    @Autowired(required = false)
+    public void setVerificationAuditService(WorkerVerificationAuditService verificationAuditService) {
+        this.verificationAuditService = verificationAuditService;
     }
 
     public PythonKycHealthDto getServiceHealth() {
@@ -493,12 +517,20 @@ public class WorkerKycService {
             dispatchManualReviewAlert(worker, project, workZone, savedSession);
         }
 
+        WorkerAuthorizationService.IssuedAuthorizationBundle issuedBundle = null;
+        if (decision.overallStatus() == KycAuthorizationStatus.VERIFIED && authorizationService != null) {
+            issuedBundle = authorizationService.issueForVerifiedSession(savedSession, savedResult, currentUser);
+            savedSession = issuedBundle.authorization().getSession();
+        }
+
         return buildVerifyResponse(
             savedSession,
             savedResult,
             geofenceResult,
             pyResult.processingDurationMs(),
-            decision.reasons()
+            decision.reasons(),
+            issuedBundle != null ? issuedBundle.authorization().getPublicReference() : null,
+            issuedBundle != null ? issuedBundle.receipt() : null
         );
     }
 
@@ -1134,12 +1166,28 @@ public class WorkerKycService {
             0
         );
 
+        String publicAuthRef = null;
+        VerificationReceiptDto receipt = null;
+        if (authorizationRepository != null) {
+            Optional<WorkerShiftAuthorization> authOpt = authorizationRepository.findFirstBySessionIdOrderByIssuedAtDesc(s.getId());
+            if (authOpt.isPresent()) {
+                WorkerShiftAuthorization auth = authOpt.get();
+                publicAuthRef = auth.getPublicReference();
+                if (verificationAuditRepository != null && verificationAuditService != null) {
+                    WorkerVerificationAuditEvent ev = verificationAuditRepository.findFirstByAuthorizationIdOrderByCreatedAtDesc(auth.getId()).orElse(null);
+                    receipt = verificationAuditService.buildReceipt(auth, ev);
+                }
+            }
+        }
+
         return buildVerifyResponse(
             s,
             resultOpt.orElse(null),
             syntheticGeo,
             latestAttempt != null ? latestAttempt.getProcessingDurationMs() : null,
-            reasons
+            reasons,
+            publicAuthRef,
+            receipt
         );
     }
 
@@ -1148,11 +1196,15 @@ public class WorkerKycService {
         WorkerKycResult r,
         GeofenceVerificationService.DetailedGeofenceResult geo,
         Long durationMs,
-        List<String> reasons
+        List<String> reasons,
+        String publicAuthorizationReference,
+        VerificationReceiptDto verificationReceipt
     ) {
-        String authHint = s.getStatus() == KycAuthorizationStatus.VERIFIED
-            ? "PRE_SHIFT_BIOMETRIC_AND_GEOFENCE_VERIFIED"
-            : "MANUAL_VERIFICATION_OR_REVERIFY_REQUIRED";
+        String authHint = (s.getStatus() == KycAuthorizationStatus.AUTHORIZED || publicAuthorizationReference != null)
+            ? "SHIFT_AUTHORIZATION_ISSUED_AND_LEDGER_SIGNED"
+            : (s.getStatus() == KycAuthorizationStatus.VERIFIED
+                ? "PRE_SHIFT_BIOMETRIC_AND_GEOFENCE_VERIFIED"
+                : "MANUAL_VERIFICATION_OR_REVERIFY_REQUIRED");
 
         List<String> disclaimers = List.of(
             "Browser GPS coordinates indicate device-reported location and do not cryptographically prove physical presence.",
@@ -1198,6 +1250,8 @@ public class WorkerKycService {
             true,
             s.isManualReviewRequested(),
             authHint,
+            publicAuthorizationReference,
+            verificationReceipt,
             s.getFailureSummary(),
             reasons != null ? reasons : List.of(),
             disclaimers,

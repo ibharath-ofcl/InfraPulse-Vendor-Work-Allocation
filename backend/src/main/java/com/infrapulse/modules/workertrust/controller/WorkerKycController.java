@@ -4,6 +4,7 @@ import com.infrapulse.common.ApiResponse;
 import com.infrapulse.modules.workertrust.dto.*;
 import com.infrapulse.modules.workertrust.enums.KycAuthorizationStatus;
 import com.infrapulse.modules.workertrust.enums.KycDocumentCategory;
+import com.infrapulse.modules.workertrust.service.WorkerAuthorizationService;
 import com.infrapulse.modules.workertrust.service.WorkerKycService;
 import com.infrapulse.security.UserPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,9 +25,14 @@ import java.util.List;
 public class WorkerKycController {
 
     private final WorkerKycService workerKycService;
+    private final WorkerAuthorizationService workerAuthorizationService;
 
-    public WorkerKycController(WorkerKycService workerKycService) {
+    public WorkerKycController(
+        WorkerKycService workerKycService,
+        WorkerAuthorizationService workerAuthorizationService
+    ) {
         this.workerKycService = workerKycService;
+        this.workerAuthorizationService = workerAuthorizationService;
     }
 
     @PostMapping(
@@ -216,6 +222,112 @@ public class WorkerKycController {
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER')")
     public ResponseEntity<ApiResponse<PythonKycHealthDto>> getServiceHealth() {
         return ResponseEntity.ok(ApiResponse.success("Worker KYC engine health status retrieved", workerKycService.getServiceHealth()));
+    }
+
+    // ---- Stage 4: Shift Authorizations, Manual Review Decisions, Revocation & Audit Receipts ----
+
+    @PostMapping({"/api/v1/workertrust/kyc/sessions/{sessionId}/manual-decision", "/api/workertrust/kyc/sessions/{sessionId}/manual-decision"})
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER')")
+    public ResponseEntity<ApiResponse<WorkerShiftAuthorizationDto>> processManualDecision(
+        @PathVariable String sessionId,
+        @Valid @RequestBody ManualKycReviewRequest request,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        WorkerShiftAuthorizationDto auth = workerAuthorizationService.processManualReviewDecision(sessionId, request, principal.getUser());
+        return ResponseEntity.ok(ApiResponse.success(
+            auth != null ? "Supervisor approved verification and issued shift authorization" : "Supervisor rejected verification session",
+            auth
+        ));
+    }
+
+    @PostMapping({"/api/v1/workertrust/kyc/authorizations/{referenceOrId}/revoke", "/api/workertrust/kyc/authorizations/{referenceOrId}/revoke"})
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER')")
+    public ResponseEntity<ApiResponse<WorkerShiftAuthorizationDto>> revokeAuthorization(
+        @PathVariable String referenceOrId,
+        @Valid @RequestBody RevokeAuthorizationRequest request,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        WorkerShiftAuthorizationDto revoked = workerAuthorizationService.revokeAuthorization(referenceOrId, request, principal.getUser());
+        return ResponseEntity.ok(ApiResponse.success("Shift authorization revoked", revoked));
+    }
+
+    @PostMapping({"/api/v1/workertrust/kyc/authorizations/validate", "/api/workertrust/kyc/authorizations/validate"})
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER', 'VENDOR')")
+    public ResponseEntity<ApiResponse<ShiftAuthorizationValidationResponse>> validateShiftAuthorization(
+        @Valid @RequestBody ValidateShiftAuthorizationRequest request,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        ShiftAuthorizationValidationResponse outcome = workerAuthorizationService.validateShiftAuthorization(request, principal.getUser());
+        return ResponseEntity.ok(ApiResponse.success("Shift authorization validation evaluated", outcome));
+    }
+
+    @GetMapping({"/api/v1/workertrust/kyc/authorizations/{referenceOrId}", "/api/workertrust/kyc/authorizations/{referenceOrId}"})
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER', 'VENDOR')")
+    public ResponseEntity<ApiResponse<WorkerShiftAuthorizationDto>> getAuthorization(
+        @PathVariable String referenceOrId,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+            "Shift authorization retrieved",
+            workerAuthorizationService.getAuthorization(referenceOrId, principal.getUser())
+        ));
+    }
+
+    @GetMapping({"/api/v1/workertrust/workers/{workerId}/kyc/authorizations", "/api/workertrust/workers/{workerId}/kyc/authorizations"})
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER', 'VENDOR')")
+    public ResponseEntity<ApiResponse<List<WorkerShiftAuthorizationDto>>> listWorkerAuthorizations(
+        @PathVariable String workerId,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+            "Worker shift authorizations retrieved",
+            workerAuthorizationService.listWorkerAuthorizations(workerId, principal.getUser())
+        ));
+    }
+
+    @GetMapping({"/api/v1/workertrust/kyc/authorizations", "/api/workertrust/kyc/authorizations"})
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER', 'VENDOR')")
+    public ResponseEntity<ApiResponse<Page<WorkerShiftAuthorizationDto>>> listAuthorizations(
+        @RequestParam(required = false) String projectId,
+        @RequestParam(required = false) KycAuthorizationStatus status,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "15") int size,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+            "Shift authorizations retrieved",
+            workerAuthorizationService.listAuthorizations(projectId, status, page, size, principal.getUser())
+        ));
+    }
+
+    @GetMapping({"/api/v1/workertrust/kyc/receipts/{sessionOrAuthRef}", "/api/workertrust/kyc/receipts/{sessionOrAuthRef}"})
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER', 'VENDOR')")
+    public ResponseEntity<ApiResponse<VerificationReceiptDto>> getVerificationReceipt(
+        @PathVariable String sessionOrAuthRef,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+            "SHA-256 verification audit receipt retrieved",
+            workerAuthorizationService.getVerificationReceipt(sessionOrAuthRef, principal.getUser())
+        ));
+    }
+
+    @GetMapping({"/api/v1/workertrust/kyc/policy", "/api/workertrust/kyc/policy"})
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER', 'VENDOR')")
+    public ResponseEntity<ApiResponse<WorkerKycPolicyDto>> getKycPolicy() {
+        return ResponseEntity.ok(ApiResponse.success("Worker KYC policy retrieved", workerAuthorizationService.getKycPolicy()));
+    }
+
+    @PutMapping({"/api/v1/workertrust/kyc/policy", "/api/workertrust/kyc/policy"})
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    public ResponseEntity<ApiResponse<WorkerKycPolicyDto>> updateKycPolicy(
+        @Valid @RequestBody UpdateKycPolicyRequest request,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+            "Worker KYC policy updated",
+            workerAuthorizationService.updateKycPolicy(request, principal.getUser())
+        ));
     }
 
     private String firstNonBlank(String... candidates) {

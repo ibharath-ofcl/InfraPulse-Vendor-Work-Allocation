@@ -90,6 +90,9 @@ public class WorkerKycControllerIntegrationTest {
     @Autowired private WorkerKycAttemptRepository attemptRepository;
     @Autowired private WorkerKycResultRepository resultRepository;
     @Autowired private WorkerNotificationRepository notificationRepository;
+    @Autowired private WorkerVerificationAuditEventRepository verificationAuditRepository;
+    @Autowired private WorkerAuthorizationRevocationRepository revocationRepository;
+    @Autowired private WorkerShiftAuthorizationRepository authorizationRepository;
     @Autowired private com.infrapulse.common.audit.AuditEventRepository auditEventRepository;
 
     @MockBean
@@ -106,6 +109,9 @@ public class WorkerKycControllerIntegrationTest {
 
     @AfterEach
     void tearDown() {
+        revocationRepository.deleteAll();
+        verificationAuditRepository.deleteAll();
+        authorizationRepository.deleteAll();
         resultRepository.deleteAll();
         attemptRepository.deleteAll();
         sessionRepository.deleteAll();
@@ -353,19 +359,21 @@ public class WorkerKycControllerIntegrationTest {
         JsonNode chNode = objectMapper.readTree(challengeRes.getResponse().getContentAsString()).path("data");
         String challengeId = chNode.path("challengeId").asText();
 
-        // 4. POST /api/workers/verify inside polygon boundary
+        // 4. POST /api/workers/verify inside polygon boundary -> issues AUTHORIZED shift token & SHA-256 receipt
         mockMvc.perform(buildVerifyMultipart(
                 eligibleWorker.getId(), project.getId(), assignedZone.getId(), activeShift.getId(),
                 challengeId, "12.9730", "77.5950", "12.0", true,
                 validJpeg("id_image", "id.jpg"), validJpeg("selfie_frames", "f1.jpg"), validJpeg("selfie_frames", "f2.jpg"))
                 .header("Authorization", "Bearer " + fieldToken))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.overallStatus").value("VERIFIED"))
+            .andExpect(jsonPath("$.data.overallStatus").value("AUTHORIZED"))
             .andExpect(jsonPath("$.data.geofenceStatus").value("VERIFIED"))
             .andExpect(jsonPath("$.data.geofenceMode").value("POLYGON_EPSG_4326"))
             .andExpect(jsonPath("$.data.faceMatchTier").value("STRONG_MATCH"))
             .andExpect(jsonPath("$.data.maskedDocumentReference").value("XXXX-XXXX-4321"))
-            .andExpect(jsonPath("$.data.sessionReference").value(startsWith("INF-KYC-")));
+            .andExpect(jsonPath("$.data.sessionReference").value(startsWith("INF-KYC-")))
+            .andExpect(jsonPath("$.data.publicAuthorizationReference").value(startsWith("WORKER-AUTH-")))
+            .andExpect(jsonPath("$.data.verificationReceipt.auditIntegrityVerified").value(true));
 
         verify(workerKycClient, times(1)).verify(any(), any(), any(), any(), any(), any(), any(), any(), any());
 
@@ -374,7 +382,7 @@ public class WorkerKycControllerIntegrationTest {
                 .header("Authorization", "Bearer " + vendorToken1))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data", hasSize(1)))
-            .andExpect(jsonPath("$.data[0].overallStatus").value("VERIFIED"));
+            .andExpect(jsonPath("$.data[0].overallStatus").value("AUTHORIZED"));
 
         // 6. Challenge replay attempt is rejected before calling Python again
         mockMvc.perform(buildVerifyMultipart(

@@ -1,0 +1,56 @@
+package com.infrapulse.modules.workertrust.dto;
+
+import com.infrapulse.modules.evidence.model.GeofenceStatus;
+import com.infrapulse.modules.workertrust.enums.KycAuthorizationStatus;
+import com.infrapulse.modules.workertrust.enums.KycDocumentCategory;
+import com.infrapulse.modules.workertrust.enums.KycReviewDecisionStatus;
+import com.infrapulse.modules.workertrust.enums.KycStageStatus;
+
+import java.time.Instant;
+import java.util.List;
+
+public record WorkerVerifyResponse(
+    String sessionId,
+    String sessionReference,
+    String workerId,
+    String workerCode,
+    String workerName,
+    String projectId,
+    String projectCode,
+    String workZoneId,
+    String zoneCode,
+    String shiftId,
+    String shiftCode,
+    KycAuthorizationStatus overallStatus,
+    GeofenceStatus geofenceStatus,
+    Double distanceMeters,
+    String geofenceMode,
+    String coordinateReferenceSystem,
+    String geofenceMessage,
+    Double reportedLat,
+    Double reportedLng,
+    Double reportedAccuracyMeters,
+    KycDocumentCategory documentType,
+    String maskedDocumentReference,
+    KycStageStatus ocrStatus,
+    Double ocrConfidence,
+    KycStageStatus faceMatchStatus,
+    String faceMatchTier,
+    Double faceMatchScore,
+    KycStageStatus livenessStatus,
+    Double livenessScore,
+    String livenessMethod,
+    String enhancementBackend,
+    String modelVersion,
+    String policyVersion,
+    KycReviewDecisionStatus reviewStatus,
+    boolean manualFallbackAvailable,
+    boolean manualReviewRequired,
+    String authorizationStatusHint,
+    String failureSummary,
+    List<String> blockingOrReviewReasons,
+    List<String> disclaimers,
+    Long processingDurationMs,
+    Instant createdAt,
+    Instant completedAt
+) {}

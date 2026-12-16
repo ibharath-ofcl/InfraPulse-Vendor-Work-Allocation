@@ -20,6 +20,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -48,6 +49,7 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
     private final WorkerAccessSuspensionRepository suspensionRepository;
     private final WorkerNotificationRepository notificationRepository;
     private final WorkerTrustPolicyRepository policyRepository;
+    private final WorkerShiftRepository shiftRepository;
     private final VendorRepository vendorRepository;
     private final ProjectRepository projectRepository;
     private final WorkZoneRepository workZoneRepository;
@@ -71,6 +73,7 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
         WorkerAccessSuspensionRepository suspensionRepository,
         WorkerNotificationRepository notificationRepository,
         WorkerTrustPolicyRepository policyRepository,
+        WorkerShiftRepository shiftRepository,
         VendorRepository vendorRepository,
         ProjectRepository projectRepository,
         WorkZoneRepository workZoneRepository,
@@ -90,6 +93,7 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
         this.suspensionRepository = suspensionRepository;
         this.notificationRepository = notificationRepository;
         this.policyRepository = policyRepository;
+        this.shiftRepository = shiftRepository;
         this.vendorRepository = vendorRepository;
         this.projectRepository = projectRepository;
         this.workZoneRepository = workZoneRepository;
@@ -97,6 +101,7 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
     }
 
     @Override
+    @Transactional
     public void run(ApplicationArguments args) {
         if (!seedDemoData) {
             log.info("Demo data seeding is disabled by configuration");
@@ -119,7 +124,8 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
         }
 
         if (workerRepository.count() > 0) {
-            log.info("WorkerTrust demonstration records already seeded. Skipping initialization.");
+            seedWorkZonePolygonsAndShifts();
+            log.info("WorkerTrust demonstration records already seeded. Verified polygon/shift backfill.");
             return;
         }
 
@@ -384,7 +390,72 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
             ))
         );
 
+        seedWorkZonePolygonsAndShifts();
         log.info("Successfully seeded 5 realistic WorkerTrust demonstration records across various lifecycles!");
+    }
+
+    private void seedWorkZonePolygonsAndShifts() {
+        List<WorkZone> zones = workZoneRepository.findAll();
+        for (WorkZone zone : zones) {
+            if ((zone.getBoundaryPolygonJson() == null || zone.getBoundaryPolygonJson().isBlank())
+                && zone.getCenterLatitude() != null && zone.getCenterLongitude() != null) {
+                double lat = zone.getCenterLatitude().doubleValue();
+                double lng = zone.getCenterLongitude().doubleValue();
+                double dLat = 0.0020;
+                double dLng = 0.0022;
+                String geoJson = String.format(
+                    java.util.Locale.US,
+                    "{\"type\":\"Polygon\",\"coordinates\":[[[%.6f,%.6f],[%.6f,%.6f],[%.6f,%.6f],[%.6f,%.6f],[%.6f,%.6f]]]}",
+                    lng - dLng, lat - dLat,
+                    lng + dLng, lat - dLat,
+                    lng + dLng, lat + dLat,
+                    lng - dLng, lat + dLat,
+                    lng - dLng, lat - dLat
+                );
+                zone.setBoundaryPolygonJson(geoJson);
+                workZoneRepository.save(zone);
+            }
+        }
+
+        if (shiftRepository.count() == 0) {
+            List<WorkerProjectAssignment> assignments = assignmentRepository.findAll();
+            User adminUser = userRepository.findAll().stream().findFirst().orElse(null);
+            Instant now = Instant.now();
+            int counter = 1;
+            for (WorkerProjectAssignment assignment : assignments) {
+                if (assignment.getAssignmentStatus() != AssignmentStatus.ACTIVE) {
+                    continue;
+                }
+                WorkerShift shift = new WorkerShift();
+                shift.setShiftCode(String.format("INF-SHF-%d-%06d", LocalDate.now().getYear(), counter++));
+                shift.setProject(assignment.getProject());
+                shift.setWorkZone(assignment.getWorkZone());
+                shift.setVendor(assignment.getVendor());
+                shift.setWorkerAssignment(assignment);
+                shift.setShiftName("Day Operations Shift — " + assignment.getWorkZone().getZoneCode());
+                shift.setShiftDate(LocalDate.now());
+                shift.setStartTime(now.minus(2, ChronoUnit.HOURS));
+                shift.setEndTime(now.plus(10, ChronoUnit.HOURS));
+                shift.setShiftStatus("ACTIVE");
+                shift.setCreatedBy(adminUser);
+                shiftRepository.save(shift);
+            }
+            if (counter == 1 && !zones.isEmpty()) {
+                WorkZone z = zones.get(0);
+                WorkerShift fallbackShift = new WorkerShift();
+                fallbackShift.setShiftCode(String.format("INF-SHF-%d-%06d", LocalDate.now().getYear(), 1));
+                fallbackShift.setProject(z.getProject());
+                fallbackShift.setWorkZone(z);
+                fallbackShift.setVendor(vendorRepository.findAll().stream().findFirst().orElse(null));
+                fallbackShift.setShiftName("Morning Field Shift — " + z.getZoneCode());
+                fallbackShift.setShiftDate(LocalDate.now());
+                fallbackShift.setStartTime(now.minus(2, ChronoUnit.HOURS));
+                fallbackShift.setEndTime(now.plus(10, ChronoUnit.HOURS));
+                fallbackShift.setShiftStatus("ACTIVE");
+                fallbackShift.setCreatedBy(adminUser);
+                shiftRepository.save(fallbackShift);
+            }
+        }
     }
 }
 

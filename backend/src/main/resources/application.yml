@@ -92,5 +92,5 @@ worker-kyc:
   auth-token-audience: ${WORKER_AUTH_TOKEN_AUDIENCE:infrapulse-site-gate}
   auth-expiry-minutes: ${WORKER_AUTH_EXPIRY_MINUTES:480}
   signing:
-    private-key-pem: ${WORKER_AUTH_PRIVATE_KEY_PEM:}
-    public-key-pem: ${WORKER_AUTH_PUBLIC_KEY_PEM:}
+    private-key-pem: ${WORKER_AUTH_PRIVATE_KEY_PEM:${WORKER_AUTH_SIGNING_KEY:}}
+    public-key-pem: ${WORKER_AUTH_PUBLIC_KEY_PEM:${WORKER_AUTH_PUBLIC_KEY:}}

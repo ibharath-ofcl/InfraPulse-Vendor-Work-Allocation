@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.0] - 2026-12-16
+
+### WorkerTrust — Video KYC & Pre-Shift Identity Verification Gate (Stages 1–7)
+
+#### Added
+- **CPU-First Python Video KYC Microservice (`ai-service/app/worker_kyc`)**: Adapted verified OCR, face matching, and challenge-response liveness pipelines cleanly with strict `len == 1` face multiplicity enforcement, calibrated match tiers (`0.62` strong / `[0.48, 0.62)` weak manual review band), multi-frame L1 anti-replay checks, EasyOCR PII masking (`utils/privacy.py`), optional local ESRGAN / OpenCV CLAHE fallback, bounded processing timeouts, `X-Worker-KYC-Secret` authentication, and `chmod 0700` ephemeral scratch directory cleanup (`TEMP_RETENTION_SECONDS=0`).
+- **Pre-Shift KYC Verification API & PostGIS `EPSG:4326` Polygon Geofencing**: Added `V19__workertrust_video_kyc.sql`, `WorkerKycController`, `WorkerKycService`, DPDP biometric consent disclosure/withdrawal, randomized single-use challenges (`BLINK`, `TURN_LEFT`, `TURN_RIGHT`, `LOOK_CENTER`), 10-point pre-biometric worker/shift/assignment/cert eligibility enforcement, and sub-meter `EPSG:4326` GeoJSON containment validation in `GeofenceVerificationService`.
+- **Shift-Bound Asymmetric `RS256` Credentials & Deterministic SHA-256 Receipts**: Added `WorkerShiftJwtProvider` (`WORKER-AUTH-YYYY-######`, key version tracking, PII/biometric exclusion) and `WorkerVerificationAuditService` linked into InfraPulse's `GLOBAL` hash-chained audit ledger (`AuditService` + `AuditIntegrityService`), plus supervisor manual fallback review (`MANUAL_REVIEW_REQUIRED` / `INCONCLUSIVE`) and authorization revocation.
+- **Backend Enforcement Gates (`V20__workertrust_gate_enforcement.sql`)**: Configurable policy controls in `WorkerAuthorizationService` gating site check-in (`PRE_SHIFT_KYC_REQUIRED` / `EXPIRED` / `REVOKED`), geo-tagged evidence submission (`EvidenceService`), and work execution / prerequisite release (`WorkAssignmentService`).
+- **React Liquid Glass Video KYC Gate UI**: Added `WorkerVideoKycPanel` (scope + inline shift scheduler, eligibility checklist, DPDP consent, countdown challenge, `getUserMedia` `<video>`/`<canvas>` frame capture + file upload fallback), `WorkerKycGovernancePanel` (review queue, shift authorizations validator & revocation), native `<dialog>` `WorkerKycReceiptDialog`, Gate Terminal & Evidence Upload `shiftAuthorizationRef` wiring, Admin Video KYC policy controls, and Vitest tests (`workerKyc.test.tsx`).
+
+#### Fixed & Hardened
+- Aligned `WORKER_AUTH_PRIVATE_KEY_PEM` and `WORKER_AUTH_PUBLIC_KEY_PEM` across `.env.example`, `docker-compose.yml`, `docker-compose.prod.yml`, and `application.yml` (with backwards-compatible fallback from `WORKER_AUTH_SIGNING_KEY`).
+- Increased Nginx `/api/` `proxy_read_timeout` and `proxy_send_timeout` in `frontend/nginx.conf` from `60s` to `75s` to give safe headroom above Spring Boot's `60s` CPU KYC inference budget.
+
+---
+
 ## [1.1.0] - 2026-11-01
 
 ### Use Case 2 Verification Enhancements & Master Five-Role Browser Automation

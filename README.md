@@ -1,7 +1,7 @@
 # InfraPulse AI — Intelligent Infrastructure Lifecycle, Vendor Coordination & Quality Assurance Platform
 
-[![Release: v1.1.0](https://img.shields.io/badge/Release-v1.1.0%20GA-brightgreen)](docs/FINAL_FIVE_ROLE_BROWSER_TEST_REPORT.md)
-[![Verification: Use Case 2 & 5-Role Automated QA](https://img.shields.io/badge/Verification-Use%20Case%202%20%26%205--Role%20QA%20Complete-brightgreen)](docs/FINAL_FIVE_ROLE_BROWSER_TEST_REPORT.md)
+[![Release: v1.2.0](https://img.shields.io/badge/Release-v1.2.0-brightgreen)](CHANGELOG.md)
+[![Verification: Tri-Layer Automated QA](https://img.shields.io/badge/Verification-Tri--Layer%20Automated%20QA-brightgreen)](docs/WORKER_VIDEO_KYC_QA_REPORT.md)
 [![Java](https://img.shields.io/badge/Java-21%20LTS-orange)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen)](https://spring.io/projects/spring-boot)
 [![React](https://img.shields.io/badge/React-18.3-blue)](https://react.dev/)
@@ -28,7 +28,8 @@ In modern metropolitan areas, telecommunications providers, gas distribution uti
 3. **AI Vision Evidence Verification**: Field contractors submit geo-tagged photographs; computer vision analyzes excavation depth, trench width, and conduit placement.
 4. **Authoritative Human Quality Gate**: Quality inspectors verify physical ground measurements and AI findings; unverified work cannot unlock downstream permits.
 5. **Quality-Gated Milestone Disbursements**: Multi-point invoice verification automatically validates completed work before releasing digital payment authorization certificates (`PAY-xxxx`, `AUTH-SIM-xxxx`).
-6. **Cryptographic SHA-256 Audit Trail**: An append-only blockchain-style hash chain guarantees that inspection records and financial approvals cannot be altered or deleted.
+6. **WorkerTrust & Pre-Shift Video KYC Gate**: Consented worker onboarding, opaque QR credentials, CPU-first ID OCR / face comparison / challenge liveness (`worker_kyc`), `EPSG:4326` polygon geofencing, `RS256` shift authorizations (`WORKER-AUTH-...`), and gate enforcement across check-in, evidence upload, and work execution.
+7. **Cryptographic SHA-256 Audit Trail**: An append-only hash chain guarantees that inspection records, KYC authorizations, and financial approvals remain tamper-evident.
 
 ---
 
@@ -228,6 +229,11 @@ A reproducible walkthrough scenario is documented in [`docs/FINAL_DEMO_GUIDE.md`
 | **Operations** | [Production Monitoring & Operations Guide](docs/MONITORING_AND_OPERATIONS.md) |
 | **Release Notes** | [Official Release Notes (v1.0.0 GA)](docs/RELEASE_NOTES_v1.0.0.md) |
 | **Demo Guide** | [Final Technical Demonstration Walkthrough](docs/FINAL_DEMO_GUIDE.md) |
+| **WorkerTrust Core & Implementation** | [WorkerTrust Architecture & Implementation Guide](docs/WORKERTRUST_IMPLEMENTATION.md) |
+| **Video KYC Architecture** | [Worker KYC Microservice, Models & Dependency Guide](docs/VIDEO_KYC_ARCHITECTURE.md) |
+| **Pre-Shift KYC & Geofence** | [Pre-Shift Verification API](docs/WORKER_PRE_SHIFT_VERIFICATION.md) & [EPSG:4326 Geofencing](docs/WORKER_GEOFENCE_VALIDATION.md) |
+| **Authorizations, Gates & UI** | [RS256 Auth & SHA-256 Ledger](docs/WORKER_AUTHORIZATION_AND_LEDGER.md), [Gate Enforcement](docs/WORKER_GATE_ENFORCEMENT.md), & [Video KYC UI](docs/WORKER_VIDEO_KYC_UI.md) |
+| **Stage 7 QA Report** | [WorkerTrust Video KYC End-to-End QA Report](docs/WORKER_VIDEO_KYC_QA_REPORT.md) |
 | **Handover** | [Final Release Report & Project Handover](docs/FINAL_RELEASE_REPORT.md) |
 
 ---

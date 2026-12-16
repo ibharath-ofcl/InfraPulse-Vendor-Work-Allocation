@@ -1136,3 +1136,14 @@ html.dark .hover\:text-purple-800:hover {
 :where(html:not([data-reduce-motion="true"])) textarea {
   transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
+
+/* Native <dialog> modal scroll containment (Modern Web Guidance baseline) */
+dialog.infrapulse-native-dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog.infrapulse-native-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

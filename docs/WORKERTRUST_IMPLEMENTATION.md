@@ -131,3 +131,10 @@ flowchart TD
   - Full existing regression suite across auth, projects, vendors, work zones, work assignments, dependency engine, evidence, quality review, milestones/finance, analytics, and audit integrity.
 - **Frontend (`npm --prefix frontend run build && npm --prefix frontend test -- --run`):** `tsc && vite build` succeeded cleanly and **11 Vitest files / 124 tests** passed (including 21 tests in `workertrust.test.ts`).
 - **Live Browser Multi-Role Check:** Verified against live Vite (`:3000`) and Spring Boot (`:8080`) servers in headless Chrome across Vendor, Platform Admin, Field Engineer, and Finance profiles (role-scoped tabs, registration form, scannable QR badge generation, gate scanner, and Finance least-privilege view).
+
+---
+
+## 9. Video KYC & Pre-Shift Gate Documentation (Stages 1–6)
+- Stage 1–2 Python FastAPI & Preprocessing: [VIDEO_KYC_ARCHITECTURE.md](VIDEO_KYC_ARCHITECTURE.md), [VIDEO_KYC_MODEL_AND_DEPENDENCY_GUIDE.md](VIDEO_KYC_MODEL_AND_DEPENDENCY_GUIDE.md)
+- Stage 3–5 Spring Boot Verification, PostGIS EPSG:4326 Geofencing, RS256 Shift Authorizations, SHA-256 Audit Ledger & API Gate Enforcement: [WORKER_PRE_SHIFT_VERIFICATION.md](WORKER_PRE_SHIFT_VERIFICATION.md), [WORKER_GEOFENCE_VALIDATION.md](WORKER_GEOFENCE_VALIDATION.md), [WORKER_AUTHORIZATION_AND_LEDGER.md](WORKER_AUTHORIZATION_AND_LEDGER.md), [WORKER_GATE_ENFORCEMENT.md](WORKER_GATE_ENFORCEMENT.md)
+- Stage 6 React Frontend Integration & Video KYC Gate UI: [WORKER_VIDEO_KYC_UI.md](WORKER_VIDEO_KYC_UI.md)

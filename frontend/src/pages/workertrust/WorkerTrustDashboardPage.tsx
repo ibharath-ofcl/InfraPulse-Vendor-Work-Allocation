@@ -25,6 +25,7 @@ import {
   History,
   Bell,
   DollarSign,
+  Video,
 } from 'lucide-react';
 import {
   WorkerSummaryResponse,
@@ -65,6 +66,7 @@ import {
   WorkerAdminAuditPolicyPanel,
   FinanceWorkforcePanel,
 } from './components/WorkerAdminFinancePanels';
+import { WorkerVideoKycPanel } from './components/WorkerVideoKycPanel';
 import { CustomSelect } from '../../components/common/CustomSelect';
 import {
   APPLE_EASE,
@@ -90,6 +92,7 @@ type WorkerTrustTab =
   | 'identity'
   | 'documents'
   | 'verification'
+  | 'video-kyc'
   | 'certifications'
   | 'assignments'
   | 'site-access'
@@ -136,6 +139,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
 
   // Gate Scanner State
   const [scannerInput, setScannerInput] = useState('');
+  const [gateShiftAuthRef, setGateShiftAuthRef] = useState('');
   const [selectedScanProject, setSelectedScanProject] = useState('');
   const [selectedScanZone, setSelectedScanZone] = useState('');
   const [scanResult, setScanResult] = useState<SiteAccessScanResult | null>(null);
@@ -176,6 +180,11 @@ export const WorkerTrustDashboardPage: React.FC = () => {
   const isFinance = user?.role === 'FINANCE_OFFICER';
 
   useEffect(() => {
+    const queryTab = new URLSearchParams(window.location.search).get('tab');
+    if (queryTab === 'video-kyc' && !isFinance) {
+      setActiveTab('video-kyc');
+      return;
+    }
     if (isVendor) {
       setActiveTab((prev) => (prev === 'overview' ? 'directory' : prev));
     } else if (isField) {
@@ -307,6 +316,9 @@ export const WorkerTrustDashboardPage: React.FC = () => {
       } else if (activeTab === 'attendance') {
         const res = await workertrustService.getAttendanceHistory(undefined, 0, 50);
         setAttendanceLogs(res.content || []);
+      } else if (activeTab === 'video-kyc') {
+        const res = await workertrustService.listWorkers({ size: 50 });
+        setWorkers(res.content || []);
       }
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
@@ -348,6 +360,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
         tokenOrWorkerCode: scannerInput.trim(),
         projectId: selectedScanProject,
         workZoneId: selectedScanZone || undefined,
+        shiftAuthorizationRef: gateShiftAuthRef.trim() || undefined,
       });
       setScanResult(result);
       if (result.allowed) {
@@ -377,6 +390,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
         gpsLatitude: gps?.lat,
         gpsLongitude: gps?.lng,
         locationSource: gps ? 'DEVICE_REPORTED' : 'NOT_PROVIDED',
+        shiftAuthorizationRef: gateShiftAuthRef.trim() || undefined,
       });
       setScanResult(result);
       if (result.allowed) {
@@ -483,6 +497,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
     { id: 'identity', label: 'Identity Verification', icon: Shield, visible: isAdmin || isPM || isVendor },
     { id: 'documents', label: 'Document Review', icon: FileText, visible: isAdmin || isPM || isVendor },
     { id: 'verification', label: 'Approval Queue', icon: UserCheck, visible: isAdmin || isPM },
+    { id: 'video-kyc', label: 'Video KYC Gate', icon: Video, visible: isAdmin || isPM || isVendor || isField },
     { id: 'certifications', label: 'Certifications', icon: Award, visible: !isFinance },
     { id: 'assignments', label: 'Project Assignments', icon: MapPin, visible: isAdmin || isPM || isVendor },
     { id: 'site-access', label: 'QR Gate Terminal', icon: QrCode, visible: isAdmin || isPM || isField },
@@ -1274,6 +1289,21 @@ export const WorkerTrustDashboardPage: React.FC = () => {
         <WorkerApprovalQueuePanel workers={workers} onInspectWorker={handleOpenWorkerModal} />
       )}
 
+      {/* TAB 6B: VIDEO KYC & PRE-SHIFT VERIFICATION GATE */}
+      {activeTab === 'video-kyc' && !isFinance && (
+        <WorkerVideoKycPanel
+          workers={workers}
+          projects={projects}
+          canCheckEngineHealth={isAdmin || isPM || isField}
+          canReviewOrRevoke={isAdmin || isPM || isField}
+          onSuccess={(m) => {
+            setSuccessMsg(m);
+            setErrorMsg(null);
+          }}
+          onError={(m) => setErrorMsg(m)}
+        />
+      )}
+
       {/* TAB 7: SAFETY CERTIFICATIONS */}
       {activeTab === 'certifications' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -1368,6 +1398,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
           selectedProject={selectedScanProject}
           selectedZone={selectedScanZone}
           scannerInput={scannerInput}
+          shiftAuthorizationRef={gateShiftAuthRef}
           scanResult={scanResult}
           scanning={scanning}
           headcount={headcount}
@@ -1377,6 +1408,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
           }}
           onZoneChange={setSelectedScanZone}
           onScannerInputChange={setScannerInput}
+          onShiftAuthRefChange={setGateShiftAuthRef}
           onValidateOnly={handleValidateQrOnly}
           onCheckIn={handleGateCheckIn}
           onCheckOut={handleCheckOut}

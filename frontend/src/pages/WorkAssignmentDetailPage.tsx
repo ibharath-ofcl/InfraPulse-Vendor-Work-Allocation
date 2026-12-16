@@ -47,6 +47,7 @@ export const WorkAssignmentDetailPage: React.FC = () => {
   const [actionReason, setActionReason] = useState('');
   const [actionSubmitting, setActionSubmitting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [shiftAuthRef, setShiftAuthRef] = useState('');
 
   // Stage 6 Prerequisite Release Modal State
   const [isReleaseModalOpen, setIsReleaseModalOpen] = useState(false);
@@ -96,15 +97,24 @@ export const WorkAssignmentDetailPage: React.FC = () => {
         if (newStatus === 'CANCELLED') {
           await workAssignmentService.cancelAssignment(id, { reason: reason || 'Administrative schedule cancellation' });
         } else {
-          await workAssignmentService.updateAssignmentStatus(id, { status: newStatus, reason });
+          await workAssignmentService.updateAssignmentStatus(id, {
+            status: newStatus,
+            reason,
+            shiftAuthorizationRef: shiftAuthRef.trim() || undefined,
+          });
         }
         setIsActionModalOpen(false);
         setActionReason('');
         setActionType(null);
         await fetchAssignment();
         return;
-      } catch {
-        // Fallback local persistence for demo / local assignments
+      } catch (err: unknown) {
+        const ax = err as { response?: { status?: number; data?: { message?: string } } };
+        if (ax?.response && ax.response.status !== 404) {
+          setActionError(ax.response.data?.message || 'Work status update rejected by backend policy.');
+          return;
+        }
+        // Fallback local persistence only when offline or non-DB demo ID (404)
       }
 
       const nowIso = new Date().toISOString();
@@ -278,7 +288,17 @@ export const WorkAssignmentDetailPage: React.FC = () => {
         </Link>
 
         {/* Operational Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {isVendor && (assignment.status === 'ACCEPTED' || assignment.status === 'IN_PROGRESS') && (
+            <input
+              type="text"
+              value={shiftAuthRef}
+              onChange={(e) => setShiftAuthRef(e.target.value)}
+              placeholder="Shift KYC Ref (optional)"
+              aria-label="Pre-shift KYC authorization reference"
+              className="px-3 py-2 text-xs font-mono rounded-lg border border-surface-border bg-surface-card text-ink-primary w-48"
+            />
+          )}
           {/* Vendor Actions */}
           {isVendor && assignment.status === 'ASSIGNED' && (
             <>
@@ -356,6 +376,22 @@ export const WorkAssignmentDetailPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {actionError && !isActionModalOpen && (
+        <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2 text-xs text-rose-700">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{actionError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            className="text-rose-700 font-semibold underline shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Main Header */}
       <div className="bg-white rounded-xl border border-surface-border p-6 shadow-card mb-6">

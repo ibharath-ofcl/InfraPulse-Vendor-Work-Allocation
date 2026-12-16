@@ -58,6 +58,7 @@ export interface WorkAssignmentItem {
   releasedBy?: UserSummary | null;
   releasedAt?: string | null;
   releaseNotes?: string | null;
+  shiftAuthorizationRef?: string | null;
   createdBy: UserSummary;
   createdAt: string;
   updatedAt: string;
@@ -88,6 +89,7 @@ export interface UpdateWorkAssignmentPayload {
 export interface UpdateAssignmentStatusPayload {
   status: AssignmentStatusEnum;
   reason?: string;
+  shiftAuthorizationRef?: string;
 }
 
 export interface CancelAssignmentPayload {

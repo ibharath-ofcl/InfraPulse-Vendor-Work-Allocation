@@ -35,12 +35,14 @@ interface GateTerminalPanelProps {
   selectedProject: string;
   selectedZone: string;
   scannerInput: string;
+  shiftAuthorizationRef?: string;
   scanResult: SiteAccessScanResult | null;
   scanning: boolean;
   headcount: EmergencyHeadcountResponse | null;
   onProjectChange: (v: string) => void;
   onZoneChange: (v: string) => void;
   onScannerInputChange: (v: string) => void;
+  onShiftAuthRefChange?: (v: string) => void;
   onValidateOnly: () => void;
   onCheckIn: (e: React.FormEvent, gps?: { lat: number; lng: number }) => void;
   onCheckOut: (id: string) => void;
@@ -54,12 +56,14 @@ export const GateTerminalPanel: React.FC<GateTerminalPanelProps> = ({
   selectedProject,
   selectedZone,
   scannerInput,
+  shiftAuthorizationRef = '',
   scanResult,
   scanning,
   headcount,
   onProjectChange,
   onZoneChange,
   onScannerInputChange,
+  onShiftAuthRefChange,
   onValidateOnly,
   onCheckIn,
   onCheckOut,
@@ -157,6 +161,21 @@ export const GateTerminalPanel: React.FC<GateTerminalPanelProps> = ({
             />
           </div>
 
+          {onShiftAuthRefChange && (
+            <div>
+              <label className="block text-[11px] font-bold text-ink-primary mb-1">
+                Pre-Shift KYC Authorization Ref (Optional)
+              </label>
+              <input
+                type="text"
+                value={shiftAuthorizationRef}
+                onChange={(e) => onShiftAuthRefChange(e.target.value)}
+                placeholder="WORKER-AUTH-2026-XXXXXX (auto-checked if active)"
+                className="w-full text-xs font-mono rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2"
+              />
+            </div>
+          )}
+
           {/* Optional Device-Reported GPS */}
           <div className="p-2.5 rounded-lg border border-surface-border bg-surface-hover/40 flex items-center justify-between gap-2 text-[11px]">
             <div className="flex items-center gap-1.5 text-ink-secondary">
@@ -213,6 +232,8 @@ export const GateTerminalPanel: React.FC<GateTerminalPanelProps> = ({
               <p>Worker: {scanResult.fullName} ({scanResult.workerCode})</p>
               <p>Contractor: {scanResult.vendorName}</p>
               {scanResult.workZoneName && <p>Zone: {scanResult.workZoneName}</p>}
+              {scanResult.shiftAuthorizationRef && <p>Shift Auth: {scanResult.shiftAuthorizationRef}</p>}
+              {scanResult.blockingReason && <p>Policy Reason: {scanResult.blockingReason}</p>}
             </div>
           </div>
         )}

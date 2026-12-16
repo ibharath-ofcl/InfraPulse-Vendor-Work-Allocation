@@ -40,6 +40,8 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
   const [description, setDescription] = useState('');
   const [latitude, setLatitude] = useState<string>('');
   const [longitude, setLongitude] = useState<string>('');
+  const [shiftAuthorizationRef, setShiftAuthorizationRef] = useState<string>('');
+  const [workerId, setWorkerId] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -116,7 +118,9 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
         description.trim() || undefined,
         undefined,
         parsedLat,
-        parsedLng
+        parsedLng,
+        workerId.trim() || undefined,
+        shiftAuthorizationRef.trim() || undefined
       );
 
       setSuccessMessage(`Successfully uploaded ${uploaded.length} photo evidence record(s).`);
@@ -126,6 +130,8 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
       setDescription('');
       setLatitude('');
       setLongitude('');
+      setShiftAuthorizationRef('');
+      setWorkerId('');
 
       if (onUploadSuccess) {
         onUploadSuccess();
@@ -295,6 +301,31 @@ export const EvidenceUploadPanel: React.FC<EvidenceUploadPanelProps> = ({
               placeholder="Longitude (e.g. 78.486671)"
               className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15"
               id="evidence-longitude-input"
+            />
+          </div>
+        </div>
+
+        {/* Optional Pre-Shift Video KYC Authorization Ref */}
+        <div className="p-3.5 bg-white rounded-lg border border-slate-200 space-y-2">
+          <span className="text-xs font-semibold text-slate-700 block">
+            Worker Pre-Shift KYC Authorization (Optional unless enforced by site policy)
+          </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              type="text"
+              value={shiftAuthorizationRef}
+              onChange={(e) => setShiftAuthorizationRef(e.target.value)}
+              placeholder="Shift Auth Ref (e.g. WORKER-AUTH-2026-000001)"
+              className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15"
+              id="evidence-shift-auth-ref-input"
+            />
+            <input
+              type="text"
+              value={workerId}
+              onChange={(e) => setWorkerId(e.target.value)}
+              placeholder="Worker Code / ID (optional e.g. INF-WRK-...)"
+              className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15"
+              id="evidence-worker-id-input"
             />
           </div>
         </div>

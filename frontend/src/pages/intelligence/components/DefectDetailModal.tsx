@@ -17,6 +17,8 @@ interface DefectDetailModalProps {
   onClose: () => void;
   onSuccess: () => void;
   defect: InfrastructureDefect | null;
+  canUpdateStatus?: boolean;
+  canConfirmRecurrence?: boolean;
 }
 
 export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
@@ -24,6 +26,8 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
   onClose,
   onSuccess,
   defect,
+  canUpdateStatus = true,
+  canConfirmRecurrence = true,
 }) => {
   const [candidates, setCandidates] = useState<DefectRecurrenceCandidate[]>([]);
   const [loadingCandidates, setLoadingCandidates] = useState(false);
@@ -223,7 +227,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
                         <span className="px-2 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg text-[10px] font-bold flex items-center gap-1">
                           <CheckCircle className="w-3 h-3" /> Confirmed
                         </span>
-                      ) : (
+                      ) : canConfirmRecurrence ? (
                         <>
                           <button
                             type="button"
@@ -241,6 +245,10 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
                             <XCircle className="w-4 h-4" />
                           </button>
                         </>
+                      ) : (
+                        <span className="px-2 py-1 bg-slate-100 text-slate-600 border border-slate-200 rounded-lg text-[10px] font-semibold">
+                          Pending QA Confirmation
+                        </span>
                       )}
                     </div>
                   </div>
@@ -250,69 +258,84 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
           </div>
 
           {/* Lifecycle Status Transition */}
-          <form onSubmit={handleStatusUpdate} className="pt-4 border-t border-surface-border space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-ink-secondary">
-              Update Defect Lifecycle Status
-            </h4>
+          {canUpdateStatus ? (
+            <form onSubmit={handleStatusUpdate} className="pt-4 border-t border-surface-border space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-secondary">
+                Update Defect Lifecycle Status
+              </h4>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-ink-primary mb-1">Target Status</label>
-                <CustomSelect
-                  value={newStatus}
-                  onChange={(e) => setNewStatus(e.target.value as DefectStatus)}
-                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                >
-                  <option value="DETECTED">DETECTED (New Discovery)</option>
-                  <option value="UNDER_REVIEW">UNDER_REVIEW (QA Verification)</option>
-                  <option value="CONFIRMED">CONFIRMED (Contractor Liable)</option>
-                  <option value="CORRECTIVE_ACTION_REQUIRED">CORRECTIVE_ACTION_REQUIRED (Issue Punchlist)</option>
-                  <option value="REWORK_SUBMITTED">REWORK_SUBMITTED (Awaiting Inspection)</option>
-                  <option value="REINSPECTION">REINSPECTION (Field Re-test)</option>
-                  <option value="RESOLVED">RESOLVED (Closed & Approved)</option>
-                </CustomSelect>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-ink-primary mb-1">Target Status</label>
+                  <CustomSelect
+                    value={newStatus}
+                    onChange={(e) => setNewStatus(e.target.value as DefectStatus)}
+                    className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  >
+                    <option value="DETECTED">DETECTED (New Discovery)</option>
+                    <option value="UNDER_REVIEW">UNDER_REVIEW (QA Verification)</option>
+                    <option value="CONFIRMED">CONFIRMED (Contractor Liable)</option>
+                    <option value="CORRECTIVE_ACTION_REQUIRED">CORRECTIVE_ACTION_REQUIRED (Issue Punchlist)</option>
+                    <option value="REWORK_SUBMITTED">REWORK_SUBMITTED (Awaiting Inspection)</option>
+                    <option value="REINSPECTION">REINSPECTION (Field Re-test)</option>
+                    <option value="RESOLVED">RESOLVED (Closed & Approved)</option>
+                  </CustomSelect>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-ink-primary mb-1">Action / Resolution Reference</label>
+                  <input
+                    type="text"
+                    value={actionTaken}
+                    onChange={(e) => setActionTaken(e.target.value)}
+                    placeholder="e.g. Cold milling, bitumen tack coat, hot mix re-roll"
+                    className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink-primary mb-1">Action / Resolution Reference</label>
-                <input
-                  type="text"
-                  value={actionTaken}
-                  onChange={(e) => setActionTaken(e.target.value)}
-                  placeholder="e.g. Cold milling, bitumen tack coat, hot mix re-roll"
-                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                <label className="block text-xs font-semibold text-ink-primary mb-1">Review Notes & Instructions</label>
+                <textarea
+                  rows={2}
+                  value={reviewNotes}
+                  onChange={(e) => setReviewNotes(e.target.value)}
+                  placeholder="Direct contractor on required mitigation standards..."
+                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary placeholder-ink-muted focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-ink-primary mb-1">Review Notes & Instructions</label>
-              <textarea
-                rows={2}
-                value={reviewNotes}
-                onChange={(e) => setReviewNotes(e.target.value)}
-                placeholder="Direct contractor on required mitigation standards..."
-                className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary placeholder-ink-muted focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-              />
-            </div>
-
-            <div className="pt-3 flex justify-end gap-2 border-t border-surface-border">
+              <div className="pt-3 flex justify-end gap-2 border-t border-surface-border">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-lg text-xs font-medium text-ink-secondary hover:text-ink-primary bg-white border border-surface-border hover:bg-slate-50 transition"
+                >
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  disabled={isUpdating}
+                  className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition flex items-center gap-1.5 shadow-xs"
+                >
+                  {isUpdating ? 'Saving...' : 'Update Defect Status'}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="pt-4 border-t border-surface-border flex items-center justify-between gap-3">
+              <p className="text-xs text-ink-secondary">
+                Read-only defect summary. Engineering and contractor roles manage remediation lifecycle updates.
+              </p>
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-ink-secondary hover:text-ink-primary bg-white border border-surface-border hover:bg-slate-50 transition"
+                className="px-4 py-2 rounded-lg text-xs font-medium text-ink-secondary hover:text-ink-primary bg-white border border-surface-border hover:bg-slate-50 transition shrink-0"
               >
                 Close
               </button>
-              <button
-                type="submit"
-                disabled={isUpdating}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition flex items-center gap-1.5 shadow-xs"
-              >
-                {isUpdating ? 'Saving...' : 'Update Defect Status'}
-              </button>
             </div>
-          </form>
+          )}
         </div>
       </div>
     </div>

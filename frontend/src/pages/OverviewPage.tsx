@@ -82,7 +82,7 @@ interface CachedOverviewResolved {
 
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   const { siteSettings } = useTheme();
   const cacheScope = buildAuthCacheScope(user?.id, user?.role);
   const initialCached = getRouteCache<CachedOverviewResolved>(cacheScope, 'overview:resolved:ALL');
@@ -535,7 +535,7 @@ export const OverviewPage: React.FC = () => {
                 subtitle="Qualified contractors"
                 icon={HardHat}
                 accentColor="amber"
-                onClick={() => navigate('/vendors')}
+                onClick={() => navigate(hasPermission('VENDOR_VIEW') ? '/vendors' : '/projects')}
               />
             </MotionStaggerCard>
 
@@ -546,7 +546,15 @@ export const OverviewPage: React.FC = () => {
                 subtitle="Field work orders"
                 icon={Sliders}
                 accentColor="blue"
-                onClick={() => navigate('/work-allocation')}
+                onClick={() =>
+                  navigate(
+                    isVendorRole
+                      ? '/my-work'
+                      : hasPermission('VIEW_ASSIGNED_WORK')
+                      ? '/work-allocation'
+                      : '/projects'
+                  )
+                }
               />
             </MotionStaggerCard>
 
@@ -562,7 +570,13 @@ export const OverviewPage: React.FC = () => {
                     ? 'Review'
                     : undefined
                 }
-                onClick={() => navigate('/quality-inspection')}
+                onClick={() =>
+                  navigate(
+                    hasPermission('REVIEW_EVIDENCE')
+                      ? '/human-review'
+                      : '/quality-inspection'
+                  )
+                }
               />
             </MotionStaggerCard>
 

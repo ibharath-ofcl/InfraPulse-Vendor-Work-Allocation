@@ -678,7 +678,17 @@ export const WorkerVideoKycPanel: React.FC<WorkerVideoKycPanelProps> = ({
                   <CustomSelect
                     aria-label="Select worker for Pre-Shift Video KYC"
                     value={selectedWorkerId}
-                    onChange={(e) => setSelectedWorkerId(e.target.value)}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      setSelectedWorkerId(nextId);
+                      const picked = workers.find((w) => w.id === nextId);
+                      if (picked?.activeProjectId && projects.some((p) => p.id === picked.activeProjectId)) {
+                        setSelectedProjectId(picked.activeProjectId);
+                      }
+                      if (picked?.activeWorkZoneId) {
+                        setSelectedZoneId(picked.activeWorkZoneId);
+                      }
+                    }}
                     className="w-full text-xs rounded-xl border border-surface-border bg-surface-card text-ink-primary p-2"
                   >
                     <option value="">Choose approved worker...</option>

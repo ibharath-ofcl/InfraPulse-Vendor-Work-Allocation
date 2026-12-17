@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   ShieldAlert, 
   CheckCircle2, 
@@ -72,6 +72,9 @@ function getDurationDays(startStr: string, endStr: string): number | null {
 
 export const WorkAllocationPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialStatusParam = (searchParams.get('status') as AssignmentStatusEnum) || 'ALL';
+  const initialProjectParam = searchParams.get('projectId') || searchParams.get('project') || 'ALL';
   const { user, hasPermission } = useAuth();
 
   const canAllocate = user?.role === 'PLATFORM_ADMIN' || user?.role === 'PROJECT_MANAGER' || hasPermission('WORK_ASSIGNMENT_CREATE') || hasPermission('ALLOCATE_WORK');
@@ -125,11 +128,11 @@ export const WorkAllocationPage: React.FC = () => {
   const [totalElements, setTotalElements] = useState(0);
 
   // Table Filters
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<AssignmentStatusEnum | 'ALL'>('ALL');
+  const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [statusFilter, setStatusFilter] = useState<AssignmentStatusEnum | 'ALL'>(initialStatusParam);
   const [workTypeFilter, setWorkTypeFilter] = useState<WorkTypeEnum | 'ALL'>('ALL');
   const [priorityFilter, setPriorityFilter] = useState<AssignmentPriorityEnum | 'ALL'>('ALL');
-  const [projectFilter, setProjectFilter] = useState<string>('ALL');
+  const [projectFilter, setProjectFilter] = useState<string>(initialProjectParam);
 
   // Cancellation Modal State
   const [cancelModalAssignment, setCancelModalAssignment] = useState<WorkAssignmentItem | null>(null);

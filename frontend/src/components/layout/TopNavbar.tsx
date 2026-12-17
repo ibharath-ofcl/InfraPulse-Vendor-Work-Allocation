@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -12,15 +12,62 @@ import {
   Check,
   Layers,
   Clock,
-  Settings
+  Settings,
+  ArrowRight
 } from 'lucide-react';
-import { mockProjects } from '../../data/mockProjects';
+import { projectService } from '../../services/projectService';
+import { commandCenterService } from '../../services/commandCenterService';
+import { FALLBACK_PROJECTS } from '../../data/fallbackProjects';
+import { OperationalAlertItem } from '../../types/commandCenter';
+import { Permission } from '../../types';
 import { useAuth } from '../../auth/useAuth';
 import { BrandLogo } from '../common/BrandLogo';
 import { AnimatedDropdown, AnimatedModalShell, APPLE_EASE } from '../common/MotionPrimitives';
 import { useTheme } from '../../context/ThemeContext';
 import { getIndianLanguageMeta } from '../../i18n/indianLanguages';
 import { formatSiteTimestamp } from '../../utils/settingsFormatters';
+
+interface HeaderProjectItem {
+  id: string;
+  projectCode: string;
+  projectName: string;
+  primaryPincode: string;
+  state?: string;
+}
+
+interface QuickJumpItem {
+  label: string;
+  badge: string;
+  path: string;
+  keywords: string;
+  permission?: Permission;
+  roles?: string[];
+}
+
+const QUICK_JUMP_ROUTES: QuickJumpItem[] = [
+  { label: 'Operations Dashboard', badge: 'Overview', path: '/overview', keywords: 'dashboard home overview metrics', permission: 'VIEW_OVERVIEW' },
+  { label: 'InfraPulse Command Center', badge: 'Command', path: '/command-center', keywords: 'command center alerts telemetry map' },
+  { label: 'Projects Portfolio', badge: 'Projects', path: '/projects', keywords: 'projects corridor fiber road', permission: 'VIEW_PROJECTS' },
+  { label: 'Contractors Directory', badge: 'Vendors', path: '/vendors', keywords: 'vendors contractors apex', permission: 'VENDOR_VIEW' },
+  { label: 'Geographical Work Zones', badge: 'Zones', path: '/work-zones', keywords: 'work zones pincode map geofence 560001', permission: 'VIEW_WORK_ZONES' },
+  { label: 'Vendor Work Allocation', badge: 'Work Orders', path: '/work-allocation', keywords: 'work allocation assignments', permission: 'ALLOCATE_WORK' },
+  { label: 'My Assigned Work Orders', badge: 'Contractor', path: '/my-work', keywords: 'my work orders vendor assignments', roles: ['VENDOR', 'PLATFORM_ADMIN'] },
+  { label: 'DAG Dependency Engine', badge: 'DAG', path: '/work-dependencies', keywords: 'dag dependencies blocked prerequisites', permission: 'DEPENDENCY_VIEW' },
+  { label: 'Intelligence Suite & QA Gates', badge: 'AI Suite', path: '/intelligence', keywords: 'intelligence contracts defects predictive risk', permission: 'INTELLIGENCE_VIEW' },
+  { label: 'Nano Visual Studio & Blueprints', badge: 'Studio', path: '/nano-studio', keywords: 'nano studio banana visual blueprint' },
+  { label: 'WorkerTrust Workforce & Video KYC', badge: 'WorkerTrust', path: '/workertrust', keywords: 'workertrust video kyc qr gate attendance safety', permission: 'WORKER_VIEW' },
+  { label: 'Human Review Queue', badge: 'Inspection', path: '/human-review', keywords: 'human review queue qa', permission: 'REVIEW_EVIDENCE' },
+  { label: 'AI Quality Assurance', badge: 'Quality', path: '/quality-inspection', keywords: 'quality inspection checklist', roles: ['PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER'] },
+  { label: 'Photo Evidence Vault', badge: 'Evidence', path: '/evidence', keywords: 'photo evidence geotag vault' },
+  { label: 'Corrective Action & Rework Ledger', badge: 'Rework', path: '/corrective-actions', keywords: 'corrective actions rework', permission: 'REVIEW_EVIDENCE' },
+  { label: 'Vendor Remediation Portal', badge: 'Rework', path: '/my-corrective-actions', keywords: 'my corrective actions vendor remediation', roles: ['VENDOR', 'PLATFORM_ADMIN'] },
+  { label: 'Milestones & Payments', badge: 'Finance', path: '/milestones', keywords: 'milestones payments escrow disburse', permission: 'VIEW_MILESTONES' },
+  { label: 'Compliance Audit Trail', badge: 'Audit', path: '/audit-trail', keywords: 'audit trail sha256 compliance logs', permission: 'VIEW_AUDIT_TRAIL' },
+  { label: 'Enterprise Reports Export', badge: 'Reports', path: '/reports', keywords: 'reports csv export', permission: 'EXPORT_REPORTS' },
+  { label: 'Platform User Management', badge: 'Admin', path: '/users', keywords: 'users roles permissions', permission: 'MANAGE_USERS' },
+  { label: 'Operator Profile & Persona Switcher', badge: 'Profile', path: '/profile', keywords: 'profile role persona account' },
+  { label: 'Website Settings & Appearance', badge: 'Settings', path: '/settings', keywords: 'settings liquid glass dark mode language' },
+];
 
 interface TopNavbarProps {
   onOpenMobile: () => void;
@@ -30,10 +77,20 @@ interface TopNavbarProps {
 export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, hasPermission, logout } = useAuth();
   const { resolvedTheme, siteSettings } = useTheme();
 
   const [selectedProjectId, setSelectedProjectId] = useState<string>('ALL');
+  const [headerProjects, setHeaderProjects] = useState<HeaderProjectItem[]>(() =>
+    FALLBACK_PROJECTS.map((p) => ({
+      id: p.id,
+      projectCode: p.projectCode,
+      projectName: p.projectName,
+      primaryPincode: p.primaryPincode,
+      state: p.state,
+    }))
+  );
+  const [headerAlerts, setHeaderAlerts] = useState<OperationalAlertItem[]>([]);
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -115,9 +172,85 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
     }
   };
 
+  useEffect(() => {
+    let active = true;
+    projectService
+      .getProjects({ size: 25 })
+      .then((res) => {
+        if (!active || !res?.content?.length) return;
+        setHeaderProjects(
+          res.content.map((p) => ({
+            id: p.id,
+            projectCode: p.projectCode,
+            projectName: p.projectName,
+            primaryPincode: p.primaryPincode,
+            state: p.state,
+          }))
+        );
+      })
+      .catch(() => {});
+
+    if (siteSettings.enableOperationalAlerts) {
+      commandCenterService
+        .getAlerts({})
+        .then((res) => {
+          if (active) setHeaderAlerts(Array.isArray(res) ? res.slice(0, 6) : []);
+        })
+        .catch(() => {
+          if (active) setHeaderAlerts([]);
+        });
+    } else {
+      setHeaderAlerts([]);
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id, user?.role, siteSettings.enableOperationalAlerts]);
+
   const selectedProjectName = selectedProjectId === 'ALL'
     ? 'All Active Projects'
-    : mockProjects.find(p => p.id === selectedProjectId)?.name || 'Project Scope';
+    : headerProjects.find((p) => p.id === selectedProjectId)?.projectName || 'Project Scope';
+
+  const permittedJumpRoutes = useMemo(() => {
+    return QUICK_JUMP_ROUTES.filter((item) => {
+      if (item.roles && (!user?.role || !item.roles.includes(user.role))) return false;
+      if (item.permission && !hasPermission(item.permission)) return false;
+      return true;
+    });
+  }, [hasPermission, user?.role]);
+
+  const filteredSearchProjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return headerProjects.slice(0, 3);
+    return headerProjects
+      .filter(
+        (p) =>
+          p.projectName.toLowerCase().includes(q) ||
+          p.projectCode.toLowerCase().includes(q) ||
+          p.primaryPincode.includes(q) ||
+          (p.state && p.state.toLowerCase().includes(q))
+      )
+      .slice(0, 5);
+  }, [headerProjects, searchQuery]);
+
+  const filteredJumpRoutes = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return permittedJumpRoutes.slice(0, 5);
+    return permittedJumpRoutes
+      .filter(
+        (item) =>
+          item.label.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q) ||
+          item.keywords.includes(q)
+      )
+      .slice(0, 6);
+  }, [permittedJumpRoutes, searchQuery]);
+
+  const activeAlertsCount = useMemo(
+    () => headerAlerts.filter((a) => a.status !== 'RESOLVED').length,
+    [headerAlerts]
+  );
 
   const handleSignOut = async () => {
     setProfileDropdownOpen(false);
@@ -141,7 +274,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
 
           <button
             type="button"
-            onClick={() => navigate('/overview')}
+            onClick={() => navigate(hasPermission('VIEW_OVERVIEW') ? '/overview' : '/command-center')}
             className="flex items-center text-left focus:outline-none group liquid-glass-pill-scrim px-2.5 py-1.5 rounded-2xl transition-colors"
           >
             <BrandLogo size="md" showText={true} showTagline={true} theme={resolvedTheme} />
@@ -211,7 +344,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                   <div className="flex flex-col gap-1.5 max-h-80 overflow-y-auto custom-scrollbar">
                     <button
                       type="button"
-                      onClick={() => { setSelectedProjectId('ALL'); setProjectDropdownOpen(false); }}
+                      onClick={() => {
+                        setSelectedProjectId('ALL');
+                        setProjectDropdownOpen(false);
+                        if (location.pathname.startsWith('/projects/')) {
+                          navigate('/projects');
+                        }
+                      }}
                       className={`w-full px-3 py-2.5 rounded-lg text-left flex items-center justify-between border transition-colors ${
                         selectedProjectId === 'ALL'
                           ? 'text-[#2563EB] font-semibold bg-blue-50/70 border-blue-200/80'
@@ -221,11 +360,15 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                       <span>All Active Projects</span>
                       {selectedProjectId === 'ALL' && <Check className="w-3.5 h-3.5 text-[#2563EB]" />}
                     </button>
-                    {mockProjects.map((proj) => (
+                    {headerProjects.map((proj) => (
                       <button
                         key={proj.id}
                         type="button"
-                        onClick={() => { setSelectedProjectId(proj.id); setProjectDropdownOpen(false); }}
+                        onClick={() => {
+                          setSelectedProjectId(proj.id);
+                          setProjectDropdownOpen(false);
+                          navigate(`/projects/${proj.id}`);
+                        }}
                         className={`w-full px-3 py-2.5 rounded-lg text-left flex items-center justify-between gap-2 border transition-colors ${
                           selectedProjectId === proj.id
                             ? 'text-[#2563EB] font-semibold bg-blue-50/70 border-blue-200/80'
@@ -233,8 +376,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                         }`}
                       >
                         <div className="min-w-0">
-                          <p className="font-medium leading-snug">{proj.name}</p>
-                          <p className="text-[11px] text-slate-500 mt-0.5">PIN {proj.pinCode} — {proj.code}</p>
+                          <p className="font-medium leading-snug">{proj.projectName}</p>
+                          <p className="text-[11px] text-slate-500 mt-0.5">PIN {proj.primaryPincode} — {proj.projectCode}</p>
                         </div>
                         {selectedProjectId === proj.id && <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />}
                       </button>
@@ -279,7 +422,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                 }
               >
                 <Bell className="w-3.5 h-3.5" />
-                {siteSettings.enableOperationalAlerts && (
+                {siteSettings.enableOperationalAlerts && activeAlertsCount > 0 && (
                   <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />
                 )}
               </button>
@@ -290,8 +433,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                   <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/70">
                     <span className="font-bold text-slate-900 dark:text-white">Operational Alerts</span>
                     {siteSettings.enableOperationalAlerts ? (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">
-                        2 Pending
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold border ${
+                        activeAlertsCount > 0
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      }`}>
+                        {activeAlertsCount} Active
                       </span>
                     ) : (
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700">
@@ -300,39 +447,56 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                     )}
                   </div>
                   {siteSettings.enableOperationalAlerts ? (
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNotificationOpen(false);
-                          navigate('/work-dependencies');
-                        }}
-                        className="w-full text-left p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                      >
-                        <p className="font-semibold text-rose-600 text-[11px]">
-                          Sequential Dependency Conflict
-                        </p>
-                        <p className="text-slate-600 dark:text-slate-300 mt-0.5 text-[11px]">
-                          Road Resurfacing blocked in WZ-002: Trenching requires prior QA sign-off.
-                        </p>
-                        <span className="text-[10px] text-slate-400 mt-1 block">Open DAG Dependencies</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNotificationOpen(false);
-                          navigate('/evidence');
-                        }}
-                        className="w-full text-left p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                      >
-                        <p className="font-semibold text-emerald-700 text-[11px]">
-                          Field Evidence Verified
-                        </p>
-                        <p className="text-slate-600 dark:text-slate-300 mt-0.5 text-[11px]">
-                          Apex Infra submitted 3 Trenching depth photos for PIN 560001.
-                        </p>
-                        <span className="text-[10px] text-slate-400 mt-1 block">Inspect Evidence Vault</span>
-                      </button>
+                    <div>
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto">
+                        {headerAlerts.length === 0 ? (
+                          <div className="p-4 text-center text-slate-500 dark:text-slate-400 text-[11px]">
+                            No active operational alerts in your scope.
+                          </div>
+                        ) : (
+                          headerAlerts.map((alert) => (
+                            <button
+                              key={alert.id}
+                              type="button"
+                              onClick={() => {
+                                setNotificationOpen(false);
+                                navigate('/command-center');
+                              }}
+                              className="w-full text-left p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <p className={`font-semibold text-[11px] truncate ${
+                                  alert.severity === 'CRITICAL' || alert.severity === 'HIGH'
+                                    ? 'text-rose-600 dark:text-rose-400'
+                                    : 'text-amber-700 dark:text-amber-400'
+                                }`}>
+                                  {alert.title}
+                                </p>
+                                <span className="text-[9.5px] font-mono text-slate-400 shrink-0">{alert.status}</span>
+                              </div>
+                              <p className="text-slate-600 dark:text-slate-300 mt-0.5 text-[11px] line-clamp-2">
+                                {alert.message}
+                              </p>
+                              <span className="text-[10px] text-blue-600 dark:text-blue-400 mt-1 block">
+                                {alert.projectName || 'System Scope'} &mdash; Open Command Center
+                              </span>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                      <div className="px-3 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNotificationOpen(false);
+                            navigate('/command-center');
+                          }}
+                          className="w-full py-1.5 rounded-lg bg-[#1F3FAC] hover:bg-[#1D4ED8] text-white font-semibold text-[11px] flex items-center justify-center gap-1 transition-colors"
+                        >
+                          <span>Open Live Alert Console</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     <div className="p-4 text-center space-y-2">
@@ -481,7 +645,17 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search PIN code (e.g. 560001), vendor name, or zone..."
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  const firstPath = filteredJumpRoutes[0]?.path || (filteredSearchProjects[0] ? `/projects/${filteredSearchProjects[0].id}` : null);
+                  if (firstPath) {
+                    setSearchModalOpen(false);
+                    setSearchQuery('');
+                    navigate(firstPath);
+                  }
+                }
+              }}
+              placeholder="Search pages, PIN code (e.g. 560001), or project..."
               className="w-full text-sm outline-none bg-transparent text-slate-900 dark:text-white placeholder-slate-400"
               autoFocus
             />
@@ -493,40 +667,69 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
               ESC
             </button>
           </div>
-          <div className="p-3.5 text-xs text-slate-600 dark:text-slate-300 max-h-60 overflow-y-auto">
-            <p className="text-[11px] font-bold text-slate-400 mb-2">
-              Quick Jump Targets
-            </p>
-            <div className="space-y-1">
-              <div
-                onClick={() => { setSearchModalOpen(false); navigate('/work-zones'); }}
-                className="p-2.5 rounded-xl hover:bg-blue-50/70 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer transition-colors"
-              >
-                <span className="font-semibold text-slate-800 dark:text-slate-100">Zone WZ-001 (PIN 560001) &mdash; MG Road</span>
-                <span className="text-[10px] text-blue-700 font-semibold bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">Trenching</span>
+          <div className="p-3.5 text-xs text-slate-600 dark:text-slate-300 max-h-80 overflow-y-auto space-y-3">
+            {filteredJumpRoutes.length > 0 && (
+              <div>
+                <p className="text-[11px] font-bold text-slate-400 mb-1.5">
+                  Authorized Modules &amp; Screens
+                </p>
+                <div className="space-y-1">
+                  {filteredJumpRoutes.map((item) => (
+                    <button
+                      key={item.path}
+                      type="button"
+                      onClick={() => {
+                        setSearchModalOpen(false);
+                        setSearchQuery('');
+                        navigate(item.path);
+                      }}
+                      className="w-full p-2.5 rounded-xl hover:bg-blue-50/70 dark:hover:bg-slate-800 flex items-center justify-between text-left transition-colors"
+                    >
+                      <span className="font-semibold text-slate-800 dark:text-slate-100">{item.label}</span>
+                      <span className="text-[10px] text-blue-700 font-semibold bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">
+                        {item.badge}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div
-                onClick={() => { setSearchModalOpen(false); navigate('/work-dependencies'); }}
-                className="p-2.5 rounded-xl hover:bg-blue-50/70 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer transition-colors"
-              >
-                <span className="font-semibold text-slate-800 dark:text-slate-100">Zone WZ-002 (PIN 560001) &mdash; Residency Rd</span>
-                <span className="text-[10px] text-rose-700 font-semibold bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">BLOCKED</span>
+            )}
+
+            {filteredSearchProjects.length > 0 && (
+              <div>
+                <p className="text-[11px] font-bold text-slate-400 mb-1.5">
+                  Active Projects Scope
+                </p>
+                <div className="space-y-1">
+                  {filteredSearchProjects.map((proj) => (
+                    <button
+                      key={proj.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedProjectId(proj.id);
+                        setSearchModalOpen(false);
+                        setSearchQuery('');
+                        navigate(`/projects/${proj.id}`);
+                      }}
+                      className="w-full p-2.5 rounded-xl hover:bg-blue-50/70 dark:hover:bg-slate-800 flex items-center justify-between text-left transition-colors"
+                    >
+                      <span className="font-semibold text-slate-800 dark:text-slate-100 truncate pr-2">
+                        {proj.projectName} ({proj.projectCode})
+                      </span>
+                      <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md shrink-0">
+                        PIN {proj.primaryPincode}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div
-                onClick={() => { setSearchModalOpen(false); navigate('/nano-studio'); }}
-                className="p-2.5 rounded-xl hover:bg-blue-50/70 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer transition-colors"
-              >
-                <span className="font-semibold text-slate-800 dark:text-slate-100">Nano Visual Studio — Site Remediation &amp; Blueprints</span>
-                <span className="text-[10px] text-blue-700 font-semibold bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">Studio</span>
+            )}
+
+            {filteredJumpRoutes.length === 0 && filteredSearchProjects.length === 0 && (
+              <div className="p-6 text-center text-slate-500 dark:text-slate-400">
+                No matching permitted modules or projects found for "{searchQuery}".
               </div>
-              <div
-                onClick={() => { setSearchModalOpen(false); navigate('/vendors'); }}
-                className="p-2.5 rounded-xl hover:bg-blue-50/70 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer transition-colors"
-              >
-                <span className="font-semibold text-slate-800 dark:text-slate-100">Vendor: Apex Infra Utilities Ltd</span>
-                <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">4 Zones</span>
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </AnimatedModalShell>

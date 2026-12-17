@@ -943,10 +943,22 @@ export const WorkerTrustDashboardPage: React.FC = () => {
                   </h3>
                   <button
                     type="button"
-                    onClick={() => setActiveTab(isAdmin || isPM || isField ? 'site-access' : 'emergency-headcount')}
+                    onClick={() =>
+                      setActiveTab(
+                        isAdmin || isPM || isField
+                          ? 'site-access'
+                          : isFinance
+                          ? 'emergency-headcount'
+                          : 'attendance'
+                      )
+                    }
                     className="text-xs font-semibold text-[#2563EB] dark:text-blue-400 hover:underline"
                   >
-                    Gate Terminal
+                    {isAdmin || isPM || isField
+                      ? 'Gate Terminal'
+                      : isFinance
+                      ? 'Emergency Headcount'
+                      : 'Attendance Log'}
                   </button>
                 </div>
 

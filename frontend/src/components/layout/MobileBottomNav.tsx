@@ -12,21 +12,37 @@ import { useAuth } from '../../auth/useAuth';
 import { APPLE_SPRING } from '../common/MotionPrimitives';
 
 export const MobileBottomNav: React.FC = () => {
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
 
-  const workRoute = user?.role === 'VENDOR' ? '/my-work' : '/work-allocation';
   const inspectionRoute =
-    user?.role === 'FIELD_ENGINEER' || user?.role === 'PLATFORM_ADMIN'
+    hasPermission('REVIEW_EVIDENCE') || user?.role === 'FIELD_ENGINEER' || user?.role === 'PLATFORM_ADMIN'
       ? '/human-review'
       : '/quality-inspection';
 
-  const navItems = [
-    { label: 'Overview', path: '/overview', icon: LayoutDashboard },
-    { label: 'Projects', path: '/projects', icon: FolderKanban },
-    { label: 'Work', path: workRoute, icon: HardHat },
-    { label: 'Quality', path: inspectionRoute, icon: ShieldCheck },
-    { label: 'Settings', path: '/settings', icon: Settings },
-  ];
+  const navItems =
+    user?.role === 'VENDOR'
+      ? [
+          { label: 'Projects', path: '/projects', icon: FolderKanban },
+          { label: 'My Work', path: '/my-work', icon: HardHat },
+          { label: 'WorkerTrust', path: '/workertrust', icon: ShieldCheck },
+          { label: 'Command', path: '/command-center', icon: LayoutDashboard },
+          { label: 'Settings', path: '/settings', icon: Settings },
+        ]
+      : user?.role === 'FINANCE_OFFICER'
+      ? [
+          { label: 'Command', path: '/command-center', icon: LayoutDashboard },
+          { label: 'Projects', path: '/projects', icon: FolderKanban },
+          { label: 'Milestones', path: '/milestones', icon: ShieldCheck },
+          { label: 'WorkerTrust', path: '/workertrust', icon: HardHat },
+          { label: 'Settings', path: '/settings', icon: Settings },
+        ]
+      : [
+          { label: hasPermission('VIEW_OVERVIEW') ? 'Overview' : 'Command', path: hasPermission('VIEW_OVERVIEW') ? '/overview' : '/command-center', icon: LayoutDashboard },
+          { label: 'Projects', path: '/projects', icon: FolderKanban },
+          { label: 'Work', path: hasPermission('VIEW_ASSIGNED_WORK') ? '/work-allocation' : '/work-zones', icon: HardHat },
+          { label: 'Quality', path: inspectionRoute, icon: ShieldCheck },
+          { label: 'Settings', path: '/settings', icon: Settings },
+        ];
 
   return (
     <nav

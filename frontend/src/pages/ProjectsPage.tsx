@@ -12,7 +12,9 @@ import {
   AlertCircle, 
   ChevronLeft,
   CheckCircle2,
-  Clock
+  Clock,
+  Box,
+  Layers
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
@@ -44,7 +46,9 @@ import {
   MotionStaggerGrid,
   scrollWorkspaceToTop,
 } from '../components/common/MotionPrimitives';
-import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
+import { buildAuthCacheScope, getRouteCache, invalidateRouteCachePrefix, setRouteCache } from '../utils/routeDataCache';
+import { publicVisionService } from '../services/publicVisionService';
+import { getCategoryDemoProfile } from '../utils/projectDemoCatalog';
 
 interface CachedProjectsPage {
   content: ProjectResponse[];
@@ -80,7 +84,7 @@ function getDurationDays(startStr: string, endStr: string): number | null {
 
 export const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user, hasPermission } = useAuth();
+  const { user } = useAuth();
   const cacheScope = buildAuthCacheScope(user?.id, user?.role);
   const initialCached = getRouteCache<CachedProjectsPage>(cacheScope, 'projects:ALL:ALL::0');
 
@@ -95,13 +99,15 @@ export const ProjectsPage: React.FC = () => {
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
   const [loading, setLoading] = useState(!initialCached);
   const [error, setError] = useState<string | null>(null);
-  const [successToast, setSuccessToast] = useState<{ code: string; message: string } | null>(null);
+  const [successToast, setSuccessToast] = useState<{ id?: string; code: string; message: string } | null>(null);
 
   // New Project Modal State
   const [newProjectModal, setNewProjectModal] = useState(false);
   const [availablePms, setAvailablePms] = useState<AuthUser[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [openDemoAfterCreate, setOpenDemoAfterCreate] = useState(true);
+  const [publishDemoPublic, setPublishDemoPublic] = useState(true);
 
   const [createForm, setCreateForm] = useState<CreateProjectPayload>({
     projectName: '',
@@ -166,13 +172,15 @@ export const ProjectsPage: React.FC = () => {
           const serverCodes = new Set(list.map(p => p.projectCode));
           const unsynced = stored.filter(s => !serverIds.has(s.id) && !serverCodes.has(s.projectCode));
           const merged = [...unsynced, ...list];
-          const computedPages = Math.max(1, Math.ceil(merged.length / pageSize));
+          const backendTotal = typeof res.totalElements === 'number' ? res.totalElements : list.length;
+          const totalCount = backendTotal + unsynced.length;
+          const computedPages = Math.max(res.totalPages || 1, Math.ceil(totalCount / pageSize), 1);
           setProjects(merged);
-          setTotalElements(merged.length);
+          setTotalElements(totalCount);
           setTotalPages(computedPages);
           setRouteCache<CachedProjectsPage>(cacheScope, cacheKey, {
             content: merged,
-            totalElements: merged.length,
+            totalElements: totalCount,
             totalPages: computedPages,
           });
           return;
@@ -200,7 +208,7 @@ export const ProjectsPage: React.FC = () => {
     return () => window.removeEventListener('infrapulse_projects_updated', handleUpdate);
   }, [fetchProjects]);
 
-  const canCreate = user?.role === 'PLATFORM_ADMIN' || hasPermission('PROJECT_CREATE') || user?.role === 'PROJECT_MANAGER';
+  const canCreate = user?.role === 'PLATFORM_ADMIN';
 
   // Date day details in modal
   const modalStartDay = useMemo(() => getDayDetails(createForm.startDate), [createForm.startDate]);
@@ -329,8 +337,20 @@ export const ProjectsPage: React.FC = () => {
         };
       }
 
-      // Persist to localStorage and replicate in website state
+      // Persist to localStorage and initialize interactive demonstration
       saveStoredProject(createdProject);
+      invalidateRouteCachePrefix('projects:');
+
+      let demoPublished = false;
+      try {
+        const pubCfg = await publicVisionService.initializeProjectDemonstration(
+          createdProject.id,
+          publishDemoPublic
+        );
+        demoPublished = pubCfg?.publicationStatus === 'PUBLISHED';
+      } catch (demoErr) {
+        console.warn('Public Vision demo initialization skipped or deferred:', demoErr);
+      }
 
       // Replicate to Centralized Enterprise Audit Trail
       recordAuditEvent({
@@ -349,21 +369,28 @@ export const ProjectsPage: React.FC = () => {
       }).catch(err => console.warn('Audit recording warning', err));
       setNewProjectModal(false);
 
-      setSuccessToast({
-        code: createdProject.projectCode,
-        message: `Project "${createdProject.projectName}" registered successfully in ${createdProject.district}, ${createdProject.state} (PIN: ${createdProject.primaryPincode}) with ₹${Number(createdProject.budget).toLocaleString('en-IN')} budget! Replicated in master portfolio.`,
-      });
-
       setStatusFilter('ALL');
       setTypeFilter('ALL');
       setSearch('');
       setPage(0);
+
+      if (openDemoAfterCreate) {
+        navigate(`/projects/${createdProject.id}?demo=1#project-demonstration`);
+        return;
+      }
+
+      setSuccessToast({
+        id: createdProject.id,
+        code: createdProject.projectCode,
+        message: `Project "${createdProject.projectName}" registered in ${createdProject.district}, ${createdProject.state} (PIN: ${createdProject.primaryPincode})${demoPublished ? ' and published to Public Vision!' : '.'}`,
+      });
+
       await fetchProjects();
 
       // Scroll to top to see newly created card
       scrollWorkspaceToTop('smooth');
 
-      setTimeout(() => setSuccessToast(null), 8000);
+      setTimeout(() => setSuccessToast(null), 10000);
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : 'Failed to register project');
     } finally {
@@ -394,9 +421,9 @@ export const ProjectsPage: React.FC = () => {
           canCreate ? (
             <button
               onClick={handleOpenCreateModal}
-              className="flex items-center gap-2 px-3.5 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold hover:bg-[#1D4ED8] transition-all shadow-sm"
+              className="flex items-center gap-2 px-4 py-2 bg-[#2563EB] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_14px_rgba(37,99,235,0.28)] rounded-full text-xs font-semibold hover:bg-[#1D4ED8] transition-all cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-blue-400" />
+              <Plus className="w-4 h-4 text-blue-100" />
               <span>Register Project</span>
             </button>
           ) : undefined
@@ -405,20 +432,32 @@ export const ProjectsPage: React.FC = () => {
 
       {/* Success Notification Banner */}
       {successToast && (
-        <div className="mb-6 p-4 bg-emerald-50 border border-emerald-300 rounded-xl shadow-sm text-emerald-900 flex items-start justify-between gap-3 animate-in fade-in">
+        <div className="mb-6 p-4 liquid-glass-panel border border-emerald-400/50 rounded-3xl shadow-sm text-ink-primary flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
             <div>
               <p className="font-bold text-sm">Project Registered: {successToast.code}</p>
-              <p className="text-xs text-emerald-800">{successToast.message}</p>
+              <p className="text-xs text-ink-secondary">{successToast.message}</p>
             </div>
           </div>
-          <button 
-            onClick={() => setSuccessToast(null)}
-            className="text-emerald-700 hover:text-emerald-900 text-xs font-semibold"
-          >
-            Dismiss
-          </button>
+          <div className="flex items-center gap-2">
+            {successToast.id && (
+              <button
+                type="button"
+                onClick={() => navigate(`/projects/${successToast.id}?demo=1#project-demonstration`)}
+                className="px-3.5 py-1.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Box className="w-3.5 h-3.5" />
+                <span>Open 3D &amp; Visual Demo</span>
+              </button>
+            )}
+            <button
+              onClick={() => setSuccessToast(null)}
+              className="liquid-glass-capsule px-3 py-1.5 rounded-full text-xs font-semibold text-ink-secondary hover:text-ink-primary cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
         </div>
       )}
 
@@ -490,29 +529,45 @@ export const ProjectsPage: React.FC = () => {
         <>
           {/* Project Cards Grid */}
           <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
-            {projects.map((project) => (
+            {projects.map((project) => {
+              const demoProfile = getCategoryDemoProfile(project.projectType);
+              return (
               <MotionStaggerCard
                 key={project.id}
                 onClick={() => navigate(`/projects/${project.id}`)}
-                className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:shadow-card-hover hover:border-blue-400/70 transition-all cursor-pointer flex flex-col justify-between group"
+                className="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-card hover:shadow-card-hover hover:border-blue-400/70 transition-all cursor-pointer flex flex-col justify-between group"
               >
-                <div>
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-mono text-blue-700 font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                          {project.projectCode}
-                        </span>
-                        <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
-                          {project.projectType}
-                        </span>
-                      </div>
-                      <h3 className="text-base font-bold text-ink-primary group-hover:text-blue-600 transition-colors">
-                        {project.projectName}
-                      </h3>
-                      <p className="text-[11px] text-ink-muted line-clamp-1">{project.clientName}</p>
-                    </div>
+                {/* Visual Corridor Demonstration Strip */}
+                <div className="relative h-36 bg-slate-900 overflow-hidden">
+                  <img
+                    src={demoProfile.cardCoverImage}
+                    alt={`${project.projectName} corridor preview`}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-slate-950/20" />
+                  <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono text-white font-bold bg-slate-950/75 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/20">
+                      {project.projectCode}
+                    </span>
                     <StatusBadge status={project.status} size="sm" />
+                  </div>
+                  <div className="absolute bottom-2.5 inset-x-3 flex items-center justify-between gap-2 text-[11px] text-white/95">
+                    <span className="inline-flex items-center gap-1 font-semibold bg-blue-600/80 backdrop-blur-md px-2.5 py-0.5 rounded-full">
+                      <Layers className="w-3 h-3" />
+                      <span>{demoProfile.cardAccentLabel}</span>
+                    </span>
+                    <span className="text-white/80 font-medium">{project.projectType.replace(/_/g, ' ')}</span>
+                  </div>
+                </div>
+
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <div className="space-y-1 mb-2">
+                    <h3 className="text-base font-bold text-ink-primary group-hover:text-blue-600 transition-colors">
+                      {project.projectName}
+                    </h3>
+                    <p className="text-[11px] text-ink-muted line-clamp-1">{project.clientName}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4 text-xs text-ink-secondary mt-3 mb-4">
@@ -527,7 +582,7 @@ export const ProjectsPage: React.FC = () => {
                   </div>
 
                   {/* Progress Bar Note */}
-                  <div className="space-y-1.5 mb-4 p-2.5 bg-slate-50 rounded-lg border border-slate-100 text-xs">
+                  <div className="space-y-1.5 mb-4 p-2.5 bg-slate-50 rounded-xl border border-slate-100 text-xs">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-ink-secondary font-medium">Work Progress</span>
                       <span className="font-bold text-ink-primary">{project.progressPercentage.toFixed(1)}%</span>
@@ -543,14 +598,14 @@ export const ProjectsPage: React.FC = () => {
                         ? 'All infrastructure work packages completed.'
                         : project.progressPercentage > 0
                           ? 'Calculated from active work package execution.'
-                          : 'Awaiting physical work package execution.'}
+                          : 'Planning & interactive demonstration stage ready.'}
                     </p>
                   </div>
                 </div>
 
                 {/* Bottom Card Footer */}
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-ink-secondary">
-                  <div className="flex items-center gap-4">
+                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
+                  <div className="flex items-center gap-3">
                     <span className="flex items-center gap-1">
                       <Users className="w-3.5 h-3.5 text-ink-muted" />
                       <span><strong>{project.associatedVendorsCount}</strong> Vendors</span>
@@ -560,12 +615,27 @@ export const ProjectsPage: React.FC = () => {
                       <span>₹{Number(project.budget).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
                     </span>
                   </div>
-                  <span className="text-blue-600 font-semibold text-xs">
-                    Inspect Corridor
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/projects/${project.id}#project-demonstration`);
+                      }}
+                      className="liquid-glass-capsule px-2.5 py-1 rounded-full text-[#1D4ED8] dark:text-blue-300 font-semibold text-[11px] inline-flex items-center gap-1 hover:bg-blue-500/15 cursor-pointer"
+                    >
+                      <Box className="w-3 h-3" />
+                      <span>3D Demo</span>
+                    </button>
+                    <span className="text-blue-600 font-semibold text-xs">
+                      Inspect Corridor
+                    </span>
+                  </div>
+                </div>
                 </div>
               </MotionStaggerCard>
-            ))}
+            );
+            })}
           </MotionStaggerGrid>
 
           {/* Pagination Controls */}
@@ -814,21 +884,53 @@ export const ProjectsPage: React.FC = () => {
             </CustomSelect>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          {/* Interactive Demonstration Activation Options */}
+          <div className="p-3.5 rounded-2xl bg-blue-500/8 dark:bg-blue-500/12 border border-blue-500/25 space-y-2">
+            <p className="text-[11px] font-bold text-[#1D4ED8] dark:text-blue-300 flex items-center gap-1.5">
+              <Box className="w-3.5 h-3.5" />
+              <span>Project Visual &amp; 3D Demonstration</span>
+            </p>
+            <label className="flex items-center gap-2 text-xs text-ink-primary cursor-pointer">
+              <input
+                type="checkbox"
+                checked={openDemoAfterCreate}
+                onChange={(e) => setOpenDemoAfterCreate(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              <span>Open interactive 3D &amp; stage demonstration immediately after saving</span>
+            </label>
+            <label className="flex items-center gap-2 text-xs text-ink-secondary cursor-pointer">
+              <input
+                type="checkbox"
+                checked={publishDemoPublic}
+                onChange={(e) => setPublishDemoPublic(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              <span>Initialize category-matched demo visuals &amp; publish to Public Vision</span>
+            </label>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-white/10">
             <button
               type="button"
               onClick={() => setNewProjectModal(false)}
-              className="px-3.5 py-2 text-ink-secondary hover:text-ink-primary font-medium text-xs"
+              className="liquid-glass-capsule px-4 py-2 rounded-full text-ink-secondary hover:text-ink-primary font-medium text-xs cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg font-semibold hover:bg-[#1D4ED8] disabled:opacity-50 flex items-center gap-1.5 shadow-sm text-xs"
+              className="px-4 py-2 bg-[#2563EB] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_12px_rgba(37,99,235,0.28)] rounded-full font-semibold hover:bg-[#1D4ED8] disabled:opacity-50 flex items-center gap-1.5 text-xs cursor-pointer"
             >
               {submitting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-              <span>{submitting ? 'Registering Corridor...' : 'Register Project'}</span>
+              <span>
+                {submitting
+                  ? 'Registering & Preparing Demo...'
+                  : openDemoAfterCreate
+                    ? 'Register & Launch Demo'
+                    : 'Register Project'}
+              </span>
             </button>
           </div>
         </form>

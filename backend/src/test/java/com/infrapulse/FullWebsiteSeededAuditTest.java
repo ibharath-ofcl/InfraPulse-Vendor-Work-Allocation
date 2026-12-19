@@ -127,6 +127,14 @@ public class FullWebsiteSeededAuditTest {
             check(role, token, "/api/v1/command-center/alerts", failures);
             check(role, token, "/api/v1/command-center/preferences", failures);
 
+            // SmartBid Procurement (visible to all 5 roles via SMARTBID_VIEW)
+            check(role, token, "/api/smartbid/tenders", failures);
+            check(role, token, "/api/smartbid/marketplace", failures);
+            check(role, token, "/api/smartbid/dashboard/overview", failures);
+            check(role, token, "/api/smartbid/dashboard/analytics", failures);
+            check(role, token, "/api/smartbid/execution-baselines", failures);
+            check(role, token, "/api/smartbid/audit-events", failures);
+
             // Intelligence Suite (allowed across all 5 roles with VIEW_PROJECTS / INTELLIGENCE_VIEW)
             check(role, token, "/api/v1/intelligence/overview?projectId=" + projectId, failures);
             check(role, token, "/api/v1/intelligence/contracts?projectId=" + projectId, failures);
@@ -285,6 +293,50 @@ public class FullWebsiteSeededAuditTest {
         ).andReturn();
         if (vendorRiskMut.getResponse().getStatus() != 403) {
             failures.add("[VENDOR] POST /api/v1/intelligence/risk/evaluate expected 403 but got " + vendorRiskMut.getResponse().getStatus());
+        }
+
+        // 4. End-to-End Add Project -> Initialize & Publish Demonstration -> Verify Internal + Public Vision
+        String createProjPayload = """
+            {
+              "projectName": "Mysuru Optical Smart Corridor",
+              "description": "High-capacity optical ducting and smart junction spine",
+              "projectType": "FIBER_OPTIC",
+              "clientName": "Mysuru Urban Development Authority",
+              "region": "Mysuru Ring Road",
+              "state": "Karnataka",
+              "district": "Mysuru",
+              "primaryPincode": "570001",
+              "startDate": "2026-12-19",
+              "targetEndDate": "2027-06-18",
+              "budget": 32000000
+            }
+            """;
+        MvcResult createRes = mockMvc.perform(
+            post("/api/v1/projects")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(createProjPayload)
+        ).andReturn();
+        if (createRes.getResponse().getStatus() != 201) {
+            failures.add("POST /api/v1/projects failed with HTTP " + createRes.getResponse().getStatus() + ": " + snippet(createRes));
+        } else {
+            JsonNode createdProj = objectMapper.readTree(createRes.getResponse().getContentAsString()).path("data");
+            String newProjId = createdProj.path("id").asText();
+            MvcResult demoInitRes = mockMvc.perform(
+                post("/api/v1/public-publications/project/" + newProjId + "/initialize-demo?publish=true")
+                    .header("Authorization", "Bearer " + adminToken)
+            ).andReturn();
+            if (demoInitRes.getResponse().getStatus() != 201) {
+                failures.add("POST initialize-demo failed with HTTP " + demoInitRes.getResponse().getStatus() + ": " + snippet(demoInitRes));
+            } else {
+                JsonNode demoData = objectMapper.readTree(demoInitRes.getResponse().getContentAsString()).path("data");
+                String newPubCode = demoData.path("publicCode").asText();
+                String mediaCode = demoData.path("mediaAssets").get(0).path("publicMediaCode").asText();
+                check("PLATFORM_ADMIN", adminToken, "/api/v1/projects/" + newProjId, failures);
+                checkPublic("/api/public/v1/overview", failures);
+                checkPublic("/api/public/v1/projects/" + newPubCode, failures);
+                checkPublic("/api/public/v1/media/" + mediaCode + "/content", failures);
+            }
         }
 
         if (!failures.isEmpty()) {

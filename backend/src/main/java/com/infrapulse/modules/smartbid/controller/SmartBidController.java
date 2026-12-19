@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/smartbid")
+@RequestMapping({"/api/smartbid", "/api/v1/smartbid"})
 public class SmartBidController {
 
     private final SmartBidTenderService tenderService;

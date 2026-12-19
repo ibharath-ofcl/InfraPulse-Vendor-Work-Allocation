@@ -26,11 +26,15 @@ import { CustomSelect } from '../common/CustomSelect';
 interface ProjectPublicVisionPanelProps {
   projectId: string;
   canManage: boolean;
+  externalConfig?: PublicPublicationConfig | null;
+  onConfigUpdated?: (config: PublicPublicationConfig) => void;
 }
 
 export const ProjectPublicVisionPanel: React.FC<ProjectPublicVisionPanelProps> = ({
   projectId,
   canManage,
+  externalConfig,
+  onConfigUpdated,
 }) => {
   const [config, setConfig] = useState<PublicPublicationConfig | null>(null);
   const [loading, setLoading] = useState(false);
@@ -81,16 +85,24 @@ export const ProjectPublicVisionPanel: React.FC<ProjectPublicVisionPanelProps> =
       const data = await publicVisionService.getPublicationConfig(projectId);
       setConfig(data);
       syncForm(data);
+      onConfigUpdated?.(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load Public Vision publication settings.');
     } finally {
       setLoading(false);
     }
-  }, [projectId, canManage]);
+  }, [projectId, canManage, onConfigUpdated]);
 
   useEffect(() => {
     loadConfig();
   }, [loadConfig]);
+
+  useEffect(() => {
+    if (externalConfig && externalConfig.projectId === projectId) {
+      setConfig(externalConfig);
+      syncForm(externalConfig);
+    }
+  }, [externalConfig, projectId]);
 
   if (!canManage) {
     return null;
@@ -115,6 +127,7 @@ export const ProjectPublicVisionPanel: React.FC<ProjectPublicVisionPanelProps> =
       });
       setConfig(updated);
       syncForm(updated);
+      onConfigUpdated?.(updated);
       setNotice('Public Vision metadata saved cleanly.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save Public Vision metadata.');
@@ -135,6 +148,7 @@ export const ProjectPublicVisionPanel: React.FC<ProjectPublicVisionPanelProps> =
       );
       setConfig(updated);
       syncForm(updated);
+      onConfigUpdated?.(updated);
       setTransitionReason('');
       setNotice(`Publication state updated to ${updated.publicationStatus}.`);
     } catch (err) {
@@ -232,6 +246,7 @@ export const ProjectPublicVisionPanel: React.FC<ProjectPublicVisionPanelProps> =
       const reason = target === 'REJECTED' ? 'Excluded from public release by reviewer' : undefined;
       const updated = await publicVisionService.transitionMediaStatus(mediaId, target, reason);
       setConfig(updated);
+      onConfigUpdated?.(updated);
       setNotice(`Updated visual status to ${target}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to moderate media visual.');

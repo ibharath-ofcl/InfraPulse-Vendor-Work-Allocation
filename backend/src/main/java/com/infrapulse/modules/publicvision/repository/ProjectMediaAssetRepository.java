@@ -16,6 +16,8 @@ public interface ProjectMediaAssetRepository extends JpaRepository<ProjectMediaA
 
     Optional<ProjectMediaAsset> findByPublicMediaCode(String publicMediaCode);
 
+    boolean existsByPublicMediaCode(String publicMediaCode);
+
     Optional<ProjectMediaAsset> findByPublicMediaCodeAndApprovalStatusAndPublicProfilePublicationStatus(
         String publicMediaCode,
         PublicMediaApprovalStatus approvalStatus,

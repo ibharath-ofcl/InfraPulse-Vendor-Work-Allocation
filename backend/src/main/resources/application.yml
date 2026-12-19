@@ -94,3 +94,10 @@ worker-kyc:
   signing:
     private-key-pem: ${WORKER_AUTH_PRIVATE_KEY_PEM:${WORKER_AUTH_SIGNING_KEY:}}
     public-key-pem: ${WORKER_AUTH_PUBLIC_KEY_PEM:${WORKER_AUTH_PUBLIC_KEY:}}
+
+smartbid:
+  storage:
+    local-dir: ${SMARTBID_LOCAL_DIR:uploads/smartbid}
+  validation:
+    max-file-size: 15728640 # 15MB
+    max-files-per-request: 10

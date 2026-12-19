@@ -34,7 +34,7 @@ import {
 import { useAuth } from '../../auth/useAuth';
 import { Permission } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
-import { APPLE_EASE, APPLE_SPRING } from '../common/MotionPrimitives';
+import { APPLE_EASE, APPLE_SNAPPY_SPRING, APPLE_SPRING } from '../common/MotionPrimitives';
 import { useTheme } from '../../context/ThemeContext';
 import { buildAuthCacheScope, prefetchSidebarRoute } from '../../utils/routeDataCache';
 
@@ -236,7 +236,13 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     const isMini = collapsed && !isMobileDrawer;
 
     return (
-      <div className="flex flex-col h-full bg-transparent">
+      <div
+        className={
+          isMobileDrawer
+            ? 'flex flex-col h-full bg-transparent'
+            : 'flex flex-col max-h-full min-h-0 bg-transparent'
+        }
+      >
         {/* Card Header */}
         <div
           className={`flex items-center justify-between px-3.5 py-3 border-b border-slate-900/10 dark:border-white/10 shrink-0 ${
@@ -277,7 +283,11 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         <LayoutGroup id={isMobileDrawer ? 'mobile-sidebar-nav' : 'desktop-sidebar-nav'}>
         <nav
           aria-label="Primary Sidebar Navigation"
-          className="flex-1 overflow-y-auto p-2 space-y-0.5 sidebar-scrollbar-light"
+          className={
+            isMobileDrawer
+              ? 'flex-1 overflow-y-auto p-2 space-y-0.5 sidebar-scrollbar-light'
+              : 'min-h-0 overflow-y-auto p-2 space-y-0.5 sidebar-scrollbar-light'
+          }
         >
           {visibleDirectItems.map((item) => {
             const Icon = item.icon;
@@ -356,20 +366,55 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   });
                 }
 
+                const groupPanelId = `sidebar-group-${cat.id}${isMobileDrawer ? '-mobile' : ''}`;
+                const totalSubCount = cat.items.length + (cat.id === 'identity-help' ? 1 : 0);
+
                 return (
                   <div key={cat.id} className="space-y-0.5">
                     <button
                       type="button"
                       onClick={() => toggleGroup(cat.id)}
-                      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-colors bg-white/20 dark:bg-slate-950/20 hover:bg-white/65 dark:hover:bg-white/15"
+                      aria-expanded={isOpen}
+                      aria-controls={groupPanelId}
+                      className={`group w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-all duration-200 ${
+                        isOpen || hasActiveChild
+                          ? 'bg-white/70 dark:bg-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_2px_10px_rgba(37,99,235,0.08)]'
+                          : 'bg-white/20 dark:bg-slate-950/20 hover:bg-white/65 dark:hover:bg-white/15'
+                      }`}
                     >
-                      <CatIcon className={`w-4 h-4 shrink-0 transition-colors ${hasActiveChild ? 'text-[#2563EB] dark:text-blue-400' : cat.iconColor}`} />
+                      <motion.span
+                        animate={{
+                          scale: isOpen ? 1.12 : 1,
+                          rotate: isOpen ? -6 : 0,
+                        }}
+                        transition={APPLE_SNAPPY_SPRING}
+                        className="shrink-0 flex items-center justify-center"
+                      >
+                        <CatIcon
+                          className={`w-4 h-4 transition-colors ${
+                            isOpen || hasActiveChild
+                              ? 'text-[#2563EB] dark:text-blue-400'
+                              : cat.iconColor
+                          }`}
+                        />
+                      </motion.span>
                       <span
-                        className={`truncate flex-1 text-[13px] ${
-                          hasActiveChild ? 'font-semibold text-[#1D4ED8] dark:text-blue-200' : 'font-medium text-slate-900 dark:text-slate-100'
+                        className={`truncate flex-1 text-[13px] transition-colors ${
+                          isOpen || hasActiveChild
+                            ? 'font-semibold text-[#1D4ED8] dark:text-blue-200'
+                            : 'font-medium text-slate-900 dark:text-slate-100'
                         }`}
                       >
                         {cat.label}
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded-md text-[10px] font-semibold tabular-nums transition-colors ${
+                          isOpen
+                            ? 'bg-blue-500/15 text-[#1D4ED8] dark:bg-blue-400/20 dark:text-blue-200'
+                            : 'bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        {totalSubCount}
                       </span>
                       <motion.span
                         animate={{ rotate: isOpen ? 90 : 0 }}
@@ -377,7 +422,11 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                         className="shrink-0"
                       >
                         <ChevronRight
-                          className={`w-3.5 h-3.5 text-slate-600 dark:text-slate-300 ${isOpen ? 'text-[#2563EB] dark:text-blue-400' : ''}`}
+                          className={`w-3.5 h-3.5 transition-colors ${
+                            isOpen
+                              ? 'text-[#2563EB] dark:text-blue-400'
+                              : 'text-slate-600 dark:text-slate-300'
+                          }`}
                         />
                       </motion.span>
                     </button>
@@ -385,57 +434,117 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                     <AnimatePresence initial={false}>
                       {isOpen && (
                         <motion.div
+                          id={groupPanelId}
                           initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.22, ease: APPLE_EASE }}
-                          className="pl-4 space-y-0.5 overflow-hidden"
+                          animate={{
+                            opacity: 1,
+                            height: 'auto',
+                            transition: {
+                              height: { duration: 0.28, ease: APPLE_EASE },
+                              opacity: { duration: 0.2 },
+                            },
+                          }}
+                          exit={{
+                            opacity: 0,
+                            height: 0,
+                            transition: {
+                              height: { duration: 0.22, ease: APPLE_EASE },
+                              opacity: { duration: 0.14 },
+                            },
+                          }}
+                          className="overflow-hidden"
                         >
-                          {cat.items.map((sub) => {
-                            const SubIcon = sub.icon;
-                            return (
-                              <NavLink
-                                key={sub.path}
-                                to={sub.path}
-                                onClick={onCloseMobile}
-                                onMouseEnter={() => prefetchSidebarRoute(sub.path, cacheScope)}
-                                onFocus={() => prefetchSidebarRoute(sub.path, cacheScope)}
-                                className={({ isActive }) => `
-                                  relative group flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] transition-colors
-                                  ${isActive
-                                    ? 'text-[#1D4ED8] dark:text-blue-200 font-semibold'
-                                    : 'bg-white/20 dark:bg-slate-950/20 text-slate-900 dark:text-slate-100 hover:text-slate-950 dark:hover:text-white hover:bg-white/65 dark:hover:bg-white/15 font-medium'
-                                  }
-                                `}
-                              >
-                                {({ isActive }) => (
-                                  <>
-                                    {isActive && (
-                                      <motion.span
-                                        layoutId={isMobileDrawer ? 'sidebar-pill-mobile' : 'sidebar-pill-desktop'}
-                                        transition={APPLE_SPRING}
-                                        className="absolute inset-0 rounded-lg bg-white/80 dark:bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] z-0"
-                                      />
-                                    )}
-                                    <SubIcon className={`relative z-10 w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:scale-110 ${isActive ? 'text-[#2563EB] dark:text-blue-400' : sub.iconColor}`} />
-                                    <span className="relative z-10 truncate flex-1 transition-transform duration-150 group-hover:translate-x-0.5">{sub.label}</span>
-                                  </>
-                                )}
-                              </NavLink>
-                            );
-                          })}
+                          <div className="relative pl-5 pr-1 py-1 space-y-1">
+                            {/* Animated vertical elaboration guide rail */}
+                            <motion.span
+                              aria-hidden="true"
+                              initial={{ scaleY: 0, opacity: 0 }}
+                              animate={{ scaleY: 1, opacity: 1 }}
+                              exit={{ scaleY: 0, opacity: 0 }}
+                              transition={{ duration: 0.26, ease: APPLE_EASE }}
+                              className="absolute left-3 top-2 bottom-2 w-[2px] rounded-full origin-top bg-gradient-to-b from-[#2563EB]/75 via-blue-400/45 to-transparent dark:from-blue-400/80 dark:via-indigo-400/40 dark:to-transparent"
+                            />
 
-                          {cat.id === 'identity-help' && (
-                            <a
-                              href="https://github.com/ibharath-ofcl/InfraPulse-Vendor-Work-Allocation"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] bg-white/20 dark:bg-slate-950/20 text-slate-800 dark:text-slate-200 hover:text-[#2563EB] hover:bg-white/65 dark:hover:bg-white/15 font-medium transition-colors"
-                            >
-                              <ExternalLink className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300 shrink-0" />
-                              <span className="truncate flex-1">System Docs</span>
-                            </a>
-                          )}
+                            {cat.items.map((sub, idx) => {
+                              const SubIcon = sub.icon;
+                              return (
+                                <motion.div
+                                  key={sub.path}
+                                  initial={{ opacity: 0, x: -12, y: -4, scale: 0.96 }}
+                                  animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                                  exit={{ opacity: 0, x: -8, scale: 0.97 }}
+                                  transition={{
+                                    duration: 0.22,
+                                    delay: Math.min(idx, 5) * 0.045,
+                                    ease: APPLE_EASE,
+                                  }}
+                                >
+                                  <NavLink
+                                    to={sub.path}
+                                    onClick={onCloseMobile}
+                                    onMouseEnter={() => prefetchSidebarRoute(sub.path, cacheScope)}
+                                    onFocus={() => prefetchSidebarRoute(sub.path, cacheScope)}
+                                    className={({ isActive }) => `
+                                      relative group flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] transition-colors
+                                      ${isActive
+                                        ? 'text-[#1D4ED8] dark:text-blue-200 font-semibold'
+                                        : 'bg-white/25 dark:bg-slate-950/20 text-slate-900 dark:text-slate-100 hover:text-slate-950 dark:hover:text-white hover:bg-white/75 dark:hover:bg-white/15 font-medium'
+                                      }
+                                    `}
+                                  >
+                                    {({ isActive }) => (
+                                      <>
+                                        {isActive && (
+                                          <motion.span
+                                            layoutId={isMobileDrawer ? 'sidebar-pill-mobile' : 'sidebar-pill-desktop'}
+                                            transition={APPLE_SPRING}
+                                            className="absolute inset-0 rounded-lg bg-white/85 dark:bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] z-0"
+                                          />
+                                        )}
+                                        <span
+                                          aria-hidden="true"
+                                          className={`relative z-10 w-1.5 h-1.5 rounded-full shrink-0 transition-transform duration-150 ${
+                                            isActive
+                                              ? 'bg-[#2563EB] dark:bg-blue-400 scale-125'
+                                              : 'bg-slate-400/70 dark:bg-slate-500 group-hover:bg-[#2563EB] group-hover:scale-110'
+                                          }`}
+                                        />
+                                        <SubIcon className={`relative z-10 w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:scale-110 ${isActive ? 'text-[#2563EB] dark:text-blue-400' : sub.iconColor}`} />
+                                        <span className="relative z-10 truncate flex-1 transition-transform duration-150 group-hover:translate-x-0.5">{sub.label}</span>
+                                      </>
+                                    )}
+                                  </NavLink>
+                                </motion.div>
+                              );
+                            })}
+
+                            {cat.id === 'identity-help' && (
+                              <motion.div
+                                initial={{ opacity: 0, x: -12, y: -4, scale: 0.96 }}
+                                animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, x: -8, scale: 0.97 }}
+                                transition={{
+                                  duration: 0.22,
+                                  delay: Math.min(cat.items.length, 5) * 0.045,
+                                  ease: APPLE_EASE,
+                                }}
+                              >
+                                <a
+                                  href="https://github.com/ibharath-ofcl/InfraPulse-Vendor-Work-Allocation"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="group flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] bg-white/25 dark:bg-slate-950/20 text-slate-800 dark:text-slate-200 hover:text-[#2563EB] hover:bg-white/75 dark:hover:bg-white/15 font-medium transition-colors"
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className="w-1.5 h-1.5 rounded-full shrink-0 bg-slate-400/70 dark:bg-slate-500 group-hover:bg-[#2563EB] group-hover:scale-110 transition-transform duration-150"
+                                  />
+                                  <ExternalLink className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300 shrink-0 transition-transform duration-150 group-hover:scale-110" />
+                                  <span className="truncate flex-1 transition-transform duration-150 group-hover:translate-x-0.5">System Docs</span>
+                                </a>
+                              </motion.div>
+                            )}
+                          </div>
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -476,9 +585,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Floating Rounded Apple Liquid Glass Sidebar Card */}
+      {/* Desktop Floating Rounded Adaptive Apple Liquid Glass Sidebar Card */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 h-full rounded-[24px] liquid-glass-panel overflow-hidden transition-[width] duration-300 ${
+        data-testid="desktop-sidebar-card"
+        className={`hidden lg:flex lg:self-start flex-col shrink-0 h-auto max-h-full rounded-[24px] liquid-glass-panel overflow-hidden transition-[width] duration-300 ${
           collapsed ? 'w-[76px]' : 'w-[258px]'
         }`}
       >

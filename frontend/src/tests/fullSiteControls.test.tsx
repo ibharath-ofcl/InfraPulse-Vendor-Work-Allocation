@@ -10,6 +10,7 @@ import { AuthContextType } from '../auth/authTypes';
 import { Permission, UserRole } from '../types';
 import { rolePermissionsMap } from '../services/authService';
 import { TopNavbar } from '../components/layout/TopNavbar';
+import { AppSidebar } from '../components/layout/AppSidebar';
 import { MobileBottomNav } from '../components/layout/MobileBottomNav';
 import { MilestonesPage } from '../pages/MilestonesPage';
 import { RiskAlertDetailModal } from '../pages/intelligence/components/RiskAlertDetailModal';
@@ -356,5 +357,48 @@ describe('Full Website Controls, Navigation, and Permission Verification', () =>
         b.textContent?.includes('Confirm Match')
     );
     expect(submitBtns.length).toBe(0);
+  });
+
+  it('AppSidebar adapts naturally to content height without empty bottom void and elaborates sub-options on click', async () => {
+    await renderWithProviders(
+      <AppSidebar
+        collapsed={false}
+        onToggleCollapse={vi.fn()}
+        mobileOpen={false}
+        onCloseMobile={vi.fn()}
+      />,
+      'PLATFORM_ADMIN',
+      '/overview'
+    );
+
+    const aside = container?.querySelector('[data-testid="desktop-sidebar-card"]') as HTMLElement;
+    expect(aside).toBeTruthy();
+    expect(aside.className).toContain('lg:self-start');
+    expect(aside.className).toContain('h-auto');
+    expect(aside.className).toContain('max-h-full');
+    expect(aside.className).not.toContain(' h-full ');
+
+    const qualityBtn = Array.from(container?.querySelectorAll('button') || []).find((b) =>
+      b.textContent?.includes('Quality & Evidence')
+    ) as HTMLButtonElement;
+    expect(qualityBtn).toBeTruthy();
+    expect(qualityBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(container?.textContent).not.toContain('Human Review');
+
+    await act(async () => {
+      qualityBtn.click();
+      await flushPromises();
+    });
+
+    expect(qualityBtn.getAttribute('aria-expanded')).toBe('true');
+    expect(container?.textContent).toContain('Quality Inspection');
+    expect(container?.textContent).toContain('Human Review');
+    expect(container?.textContent).toContain('Evidence Center');
+
+    await act(async () => {
+      qualityBtn.click();
+      await flushPromises();
+    });
+    expect(qualityBtn.getAttribute('aria-expanded')).toBe('false');
   });
 });

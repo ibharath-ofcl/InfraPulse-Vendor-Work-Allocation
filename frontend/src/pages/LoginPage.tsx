@@ -465,155 +465,158 @@ export const LoginPage: React.FC = () => {
             className="infra-login-pebble-mobile relative z-20 w-full rounded-[28px] p-5 sm:p-7 flex flex-col gap-4 lg:static lg:inset-0 lg:bg-transparent lg:border-0 lg:shadow-none lg:rounded-none lg:p-0 lg:pointer-events-none"
           >
             {/* Band 1: Top Utility Bar spanning broad upper arch (Authorized Portal left -> Settings tucked into upper-right shoulder) */}
-            <div className="relative z-50 lg:pointer-events-auto lg:absolute lg:top-[8.5%] lg:left-[23%] lg:w-[55%]">
+            <div className="relative z-50 lg:pointer-events-auto lg:absolute lg:top-[6.8%] lg:left-[23%] lg:w-[55%]">
               <LoginSettingsPopover />
             </div>
 
-            {/* Band 2: Centered Form Stack contoured to the deep central belly of the Left Pebble */}
-            <div className="lg:pointer-events-auto lg:absolute lg:left-[10.5%] lg:w-[44%] lg:top-[14.5%] flex flex-col space-y-2">
-              <div className="flex flex-col items-center text-center space-y-1">
-                <BrandLogo size="md" showText={true} showTagline={false} theme={resolvedTheme} />
-                <div className="space-y-0.5">
-                  <span className="inline-block text-[11px] font-semibold tracking-wide text-[#1F3FAC] dark:text-blue-400">
-                    Official Portal
-                  </span>
-                  <h2 className="heading-5 text-slate-900 dark:text-white text-balance">
-                    Welcome to InfraPulse
-                  </h2>
-                  <p className="caption-5 text-slate-600 dark:text-slate-300 text-pretty">
-                    Sign in with your departmental or contractor account
-                  </p>
-                </div>
+            {/* Upper-Right Wing Identity Plaque (Image 2 empty curve filled cleanly with Image 3 header!) */}
+            <div className="lg:pointer-events-auto lg:absolute lg:left-[49.5%] lg:w-[26%] lg:top-[13.5%] flex flex-col items-center text-center space-y-1.5 px-1">
+              <BrandLogo size="md" showText={true} showTagline={false} theme={resolvedTheme} />
+              <div className="space-y-0.5 pt-0.5">
+                <span className="inline-block text-[11px] font-semibold tracking-wide text-[#1F3FAC] dark:text-blue-400">
+                  Official Portal
+                </span>
+                <h2 className="text-lg xl:text-[21px] font-bold tracking-tight leading-tight text-slate-900 dark:text-white text-balance">
+                  Welcome to InfraPulse
+                </h2>
+                <p className="text-[11px] leading-snug text-slate-600 dark:text-slate-300 text-pretty max-w-[245px] mx-auto">
+                  Sign in with your departmental or contractor account
+                </p>
               </div>
+            </div>
 
-              {/* Error Banner */}
-              {errorMessage && (
-                <div
-                  role="alert"
-                  className="p-2.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/70 backdrop-blur-md border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 flex items-start gap-2.5"
-                >
-                  <PhWarningCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
-                  <div className="space-y-0.5">
-                    <p className="caption-3">Authentication denied</p>
-                    <p className="caption-5">{errorMessage}</p>
-                  </div>
-                </div>
-              )}
-
-              {/* Password Recovery Notice */}
-              {recoveryNotice && (
-                <div className="p-2.5 rounded-xl bg-blue-50/90 dark:bg-slate-800/80 backdrop-blur-md border border-blue-200 dark:border-white/15 text-blue-900 dark:text-blue-200 flex items-start justify-between gap-2.5">
-                  <div className="flex items-start gap-2.5">
-                    <PhInfo className="w-4 h-4 shrink-0 text-[#2563EB] dark:text-blue-400 mt-0.5" />
-                    <p className="caption-5 text-pretty">
-                      Credential recovery is managed by your Platform administrator, or select a role preset below.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setRecoveryNotice(false)}
-                    className="caption-3 underline shrink-0"
+            {/* Contour-Aligned Left Sign-In Flow (Single vertical stack with per-section padding hugging the pebble boundary) */}
+            <div className="flex flex-col space-y-3 lg:pointer-events-auto lg:absolute lg:left-[7%] lg:w-[49%] lg:top-[15%] lg:bottom-[6.5%] lg:justify-between">
+              {/* Upper-Left Belly: Error/Recovery Notices + Email/Password Sign-In Form */}
+              <div className="space-y-2.5 lg:pl-[12%] lg:pr-[16%]">
+                {/* Error Banner */}
+                {errorMessage && (
+                  <div
+                    role="alert"
+                    className="p-2.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/70 backdrop-blur-md border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 flex items-start gap-2"
                   >
-                    Dismiss
-                  </button>
-                </div>
-              )}
-
-              {/* Sign In Form (widest horizontal reach in middle belly: x 10.5%..54.5%) */}
-              <form onSubmit={handleSubmit} noValidate className="space-y-2.5 px-1 sm:px-2">
-                <div className="space-y-1">
-                  <label
-                    htmlFor="email"
-                    className="block caption-3 text-slate-700 dark:text-slate-200"
-                  >
-                    Official email address
-                  </label>
-                  <div className="relative">
-                    <PhEnvelope className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      autoComplete="username"
-                      spellCheck={false}
-                      enterKeyHint="next"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="admin@infrapulse.gov.in"
-                      required
-                      className="liquid-glass-pill-input w-full pl-10 pr-4 py-2 body-6 rounded-full text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                    />
+                    <PhWarningCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
+                    <div className="space-y-0.5 min-w-0">
+                      <p className="caption-3">Authentication denied</p>
+                      <p className="caption-5">{errorMessage}</p>
+                    </div>
                   </div>
-                </div>
+                )}
 
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between gap-2">
+                {/* Password Recovery Notice */}
+                {recoveryNotice && (
+                  <div className="p-2.5 rounded-xl bg-blue-50/90 dark:bg-slate-800/80 backdrop-blur-md border border-blue-200 dark:border-white/15 text-blue-900 dark:text-blue-200 flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2">
+                      <PhInfo className="w-4 h-4 shrink-0 text-[#2563EB] dark:text-blue-400 mt-0.5" />
+                      <p className="caption-5 text-pretty">
+                        Credential recovery is managed by your Platform administrator, or select a role preset below.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setRecoveryNotice(false)}
+                      className="caption-3 underline shrink-0"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                )}
+
+                <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
+                  <div className="space-y-1">
                     <label
-                      htmlFor="password"
+                      htmlFor="email"
                       className="block caption-3 text-slate-700 dark:text-slate-200"
                     >
-                      Password
+                      Official email address
                     </label>
-                    <button
-                      type="button"
-                      onClick={() => setRecoveryNotice((prev) => !prev)}
-                      className="caption-4 text-[#1F3FAC] dark:text-blue-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded px-1"
-                    >
-                      Forgot password
-                    </button>
-                  </div>
-                  <div className="relative">
-                    <PhLock className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      id="password"
-                      name="password"
-                      type={showPassword ? 'text' : 'password'}
-                      autoComplete="current-password"
-                      enterKeyHint="done"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••••••"
-                      required
-                      className="liquid-glass-pill-input w-full pl-10 pr-11 py-2 body-6 rounded-full text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="liquid-glass-circle absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white w-7 h-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showPassword ? <PhEyeSlash className="w-3.5 h-3.5" /> : <PhEye className="w-3.5 h-3.5" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-0.5 flex justify-center">
-                  {loading ? (
-                    <div
-                      role="status"
-                      aria-live="polite"
-                      className="w-full sm:w-64 py-2 px-4 rounded-full bg-[#1F3FAC] text-white button-sm flex items-center justify-center gap-2.5 shadow-[0_8px_24px_rgba(31,63,172,0.32)]"
-                    >
-                      <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                      <span>Verifying access</span>
+                    <div className="relative">
+                      <PhEnvelope className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        autoComplete="username"
+                        spellCheck={false}
+                        enterKeyHint="next"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="admin@infrapulse.gov.in"
+                        required
+                        className="liquid-glass-pill-input w-full pl-10 pr-4 py-2 body-6 rounded-full text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      />
                     </div>
-                  ) : (
-                    <LiquidSpotlightButton
-                      type="submit"
-                      hoverEffect="soft"
-                      spotlightTone="cobalt"
-                      spotlightSize={240}
-                      className="w-full sm:w-64 py-2 px-4 bg-[#1F3FAC]/[0.96] hover:bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(31,63,172,0.32)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_12px_28px_rgba(37,99,235,0.44)] text-white button-sm rounded-full transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1F3FAC] touch-target"
-                      contentClassName="relative z-10 w-full flex items-center justify-center"
-                    >
-                      Sign in to platform
-                    </LiquidSpotlightButton>
-                  )}
-                </div>
-              </form>
+                  </div>
 
-              {/* Public Portal Entry + Quick Role Presets Tapered to Lower Curve */}
-              <div className="space-y-2 pt-0.5 px-1 sm:px-3 lg:px-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="password"
+                        className="block caption-3 text-slate-700 dark:text-slate-200"
+                      >
+                        Password
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setRecoveryNotice((prev) => !prev)}
+                        className="caption-4 text-[#1F3FAC] dark:text-blue-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded px-1"
+                      >
+                        Forgot password
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <PhLock className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="password"
+                        name="password"
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        enterKeyHint="done"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••••••"
+                        required
+                        className="liquid-glass-pill-input w-full pl-10 pr-11 py-2 body-6 rounded-full text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="liquid-glass-circle absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white w-7 h-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? <PhEyeSlash className="w-3.5 h-3.5" /> : <PhEye className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="pt-1 flex justify-center">
+                    {loading ? (
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        className="w-full sm:w-60 py-2 px-4 rounded-full bg-[#1F3FAC] text-white button-sm flex items-center justify-center gap-2.5 shadow-[0_8px_24px_rgba(31,63,172,0.32)]"
+                      >
+                        <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                        <span>Verifying access</span>
+                      </div>
+                    ) : (
+                      <LiquidSpotlightButton
+                        type="submit"
+                        hoverEffect="soft"
+                        spotlightTone="cobalt"
+                        spotlightSize={240}
+                        className="w-full sm:w-60 py-2 px-4 bg-[#1F3FAC]/[0.96] hover:bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(31,63,172,0.32)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_12px_28px_rgba(37,99,235,0.44)] text-white button-sm rounded-full transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1F3FAC] touch-target"
+                        contentClassName="relative z-10 w-full flex items-center justify-center"
+                      >
+                        Sign in to platform
+                      </LiquidSpotlightButton>
+                    )}
+                  </div>
+                </form>
+              </div>
+
+              {/* Widest Mid-Belly Row: InfraPulse Public Vision Entry */}
+              <div className="lg:pl-[6%] lg:pr-[4%]">
                 <LiquidSpotlightCard
                   hoverEffect="soft"
                   spotlightTone="adaptive"
@@ -638,15 +641,17 @@ export const LoginPage: React.FC = () => {
                     <span>Explore Public Projects</span>
                   </Link>
                 </LiquidSpotlightCard>
+              </div>
 
+              {/* Lower Bowl: Tapered Role Presets Grid (well inside bottom curves!) */}
+              <div className="space-y-2 lg:pl-[15%] lg:pr-[7%]">
                 <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 px-3">
                   <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/12" />
                   <span>or select an official role preset</span>
                   <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/12" />
                 </div>
 
-                {/* Role Chips tapered cleanly inside the curving bottom cradle */}
-                <div className="liquid-glass-panel p-2 rounded-[26px] lg:ml-5 lg:mr-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <div className="liquid-glass-panel p-2 rounded-[26px] grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {DEMO_ROLES.map((role, idx) => {
                     const RoleIcon = role.icon;
                     const isPicked = selectedDemoRole === role.id;
@@ -702,45 +707,45 @@ export const LoginPage: React.FC = () => {
                   })}
                 </div>
               </div>
+
+              {/* Rounded Bottom Cradle Footer (cleanly below Role Presets and comfortably above bottom rim) */}
+              <footer className="space-y-1.5 pt-1 lg:pl-[25%] lg:pr-[6%]">
+                {policyNotice && (
+                  <div className="p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/90 backdrop-blur-md border border-white/75 dark:border-white/12 flex items-center justify-between gap-3 shadow-lg">
+                    <p className="text-[11px] text-slate-700 dark:text-slate-300">
+                      Access sessions use stateless JSON web tokens with role verified routes and encrypted WorkerTrust audit trails.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setPolicyNotice(false)}
+                      className="caption-3 text-[#1F3FAC] dark:text-blue-400 hover:underline shrink-0"
+                    >
+                      Close
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-center sm:justify-between gap-3 text-[11px] text-slate-700 dark:text-slate-300">
+                  <span>Stateless portal session</span>
+                  <div className="flex items-center gap-3.5">
+                    <button
+                      type="button"
+                      onClick={() => setPolicyNotice((p) => !p)}
+                      className="hover:text-slate-900 dark:hover:text-white transition-colors duration-200 rounded"
+                    >
+                      Privacy policy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPolicyNotice((p) => !p)}
+                      className="hover:text-slate-900 dark:hover:text-white transition-colors duration-200 rounded"
+                    >
+                      Access terms
+                    </button>
+                  </div>
+                </div>
+              </footer>
             </div>
-
-            {/* Band 3: Footer safely nested inside the rounded lower base arch */}
-            <footer className="space-y-2 lg:pointer-events-auto lg:absolute lg:left-[24%] lg:w-[31%] lg:bottom-[6.5%]">
-              {policyNotice && (
-                <div className="p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/90 backdrop-blur-md border border-white/75 dark:border-white/12 flex items-center justify-between gap-3 shadow-lg">
-                  <p className="text-[11px] text-slate-700 dark:text-slate-300">
-                    Access sessions use stateless JSON web tokens with role verified routes and encrypted WorkerTrust audit trails.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setPolicyNotice(false)}
-                    className="caption-3 text-[#1F3FAC] dark:text-blue-400 hover:underline shrink-0"
-                  >
-                    Close
-                  </button>
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center justify-center sm:justify-between gap-3 text-[11px] text-slate-700 dark:text-slate-300">
-                <span>Stateless portal session</span>
-                <div className="flex items-center gap-3.5">
-                  <button
-                    type="button"
-                    onClick={() => setPolicyNotice((p) => !p)}
-                    className="hover:text-slate-900 dark:hover:text-white transition-colors duration-200 rounded"
-                  >
-                    Privacy policy
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPolicyNotice((p) => !p)}
-                    className="hover:text-slate-900 dark:hover:text-white transition-colors duration-200 rounded"
-                  >
-                    Access terms
-                  </button>
-                </div>
-              </div>
-            </footer>
           </main>
 
           {/* RIGHT SMALLER SCULPTED FLAME / TEARDROP CONTENT: Tapered Into Upper Tip & Widened Through Belly */}

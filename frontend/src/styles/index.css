@@ -1398,3 +1398,13 @@ dialog.infrapulse-native-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
 }
+
+/* Sculptural interlocking twin-vessel login clip paths on desktop */
+@media (min-width: 1024px) {
+  .infra-sculpture-left-clip {
+    clip-path: url(#infra-left-pebble-clip);
+  }
+  .infra-sculpture-right-clip {
+    clip-path: url(#infra-right-teardrop-clip);
+  }
+}

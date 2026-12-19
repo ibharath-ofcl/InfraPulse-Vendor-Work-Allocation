@@ -56,6 +56,7 @@ const QUICK_JUMP_ROUTES: QuickJumpItem[] = [
   { label: 'Intelligence Suite & QA Gates', badge: 'AI Suite', path: '/intelligence', keywords: 'intelligence contracts defects predictive risk', permission: 'INTELLIGENCE_VIEW' },
   { label: 'Nano Visual Studio & Blueprints', badge: 'Studio', path: '/nano-studio', keywords: 'nano studio banana visual blueprint' },
   { label: 'WorkerTrust Workforce & Video KYC', badge: 'WorkerTrust', path: '/workertrust', keywords: 'workertrust video kyc qr gate attendance safety', permission: 'WORKER_VIEW' },
+  { label: 'InfraPulse SmartBid Procurement', badge: 'SmartBid', path: '/smartbid', keywords: 'smartbid tender bid evaluation marketplace contractor award', permission: 'SMARTBID_VIEW' },
   { label: 'Human Review Queue', badge: 'Inspection', path: '/human-review', keywords: 'human review queue qa', permission: 'REVIEW_EVIDENCE' },
   { label: 'AI Quality Assurance', badge: 'Quality', path: '/quality-inspection', keywords: 'quality inspection checklist', roles: ['PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER'] },
   { label: 'Photo Evidence Vault', badge: 'Evidence', path: '/evidence', keywords: 'photo evidence geotag vault' },
@@ -165,6 +166,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
       case '/intelligence': return 'Intelligence Suite & Quality Gates';
       case '/nano-studio': return 'Nano Visual Studio & Site Blueprints';
       case '/workertrust': return 'WorkerTrust Workforce & Site Safety';
+      case '/smartbid': return 'InfraPulse SmartBid Procurement';
       case '/users': return 'Platform User Management';
       case '/profile': return 'Operator Profile & Identity';
       case '/settings': return 'Website Settings & Preferences';

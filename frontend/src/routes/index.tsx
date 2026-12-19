@@ -36,6 +36,7 @@ import { ReportsPage } from '../pages/ReportsPage';
 import { AuditTrailPage } from '../pages/AuditTrailPage';
 import { WorkerTrustDashboardPage } from '../pages/workertrust/WorkerTrustDashboardPage';
 import { IntelligenceSuitePage } from '../pages/intelligence/IntelligenceSuitePage';
+import { SmartBidHubPage } from '../pages/smartbid/SmartBidHubPage';
 import { NanoStudioPage } from '../pages/NanoStudioPage';
 import { UserManagementPage } from '../pages/UserManagementPage';
 import { ProfilePage } from '../pages/ProfilePage';
@@ -385,6 +386,24 @@ export const AppRoutes: React.FC = () => {
                 <UserManagementPage />
               </PermissionGuard>
             } 
+          />
+
+          {/* SmartBid Procurement & Contractor Selection */}
+          <Route
+            path="smartbid"
+            element={
+              <PermissionGuard requiredPermission="SMARTBID_VIEW">
+                <SmartBidHubPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="smartbid/:tab"
+            element={
+              <PermissionGuard requiredPermission="SMARTBID_VIEW">
+                <SmartBidHubPage />
+              </PermissionGuard>
+            }
           />
 
           {/* Operator Profile & Website Settings */}

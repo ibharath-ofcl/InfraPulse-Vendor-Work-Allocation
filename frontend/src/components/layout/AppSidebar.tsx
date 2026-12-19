@@ -29,7 +29,8 @@ import {
   Award,
   FileText,
   HelpCircle,
-  Settings
+  Settings,
+  Gavel
 } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { Permission } from '../../types';
@@ -130,6 +131,13 @@ const directNavItems: NavItemDef[] = [
     icon: ShieldCheck,
     iconColor: 'text-emerald-600 dark:text-emerald-400',
     requiredPermission: 'WORKER_VIEW',
+  },
+  {
+    label: 'SmartBid Procurement',
+    path: '/smartbid',
+    icon: Gavel,
+    iconColor: 'text-indigo-600 dark:text-indigo-400',
+    requiredPermission: 'SMARTBID_VIEW',
   },
   {
     label: 'My Work Orders',

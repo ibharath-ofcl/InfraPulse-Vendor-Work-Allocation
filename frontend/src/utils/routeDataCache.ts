@@ -7,6 +7,7 @@ import { workAssignmentService } from '../services/workAssignmentService';
 import { workDependencyService } from '../services/workDependencyService';
 import { analyticsService } from '../services/analyticsService';
 import { workertrustService } from '../services/workertrustService';
+import { smartbidService } from '../services/smartbidService';
 
 interface CacheEntry<T> {
   value: T;
@@ -230,6 +231,20 @@ export function prefetchSidebarRoute(path: string, scopeKey: string): void {
           incidents: incidentsRes?.content || [],
           attendanceLogs: attendanceRes?.content || [],
         });
+      });
+      break;
+    }
+
+    case '/smartbid': {
+      const key = 'smartbid:overview';
+      if (getRouteCache(scopeKey, key, 30_000)) return;
+      void runDeduplicatedPrefetch(`${scopeKey}:${key}`, async () => {
+        const [overview, analytics, tenders] = await Promise.all([
+          smartbidService.getOverview().catch(() => null),
+          smartbidService.getAnalytics().catch(() => null),
+          smartbidService.listTenders().catch(() => []),
+        ]);
+        setRouteCache(scopeKey, key, { overview, analytics, tenders });
       });
       break;
     }

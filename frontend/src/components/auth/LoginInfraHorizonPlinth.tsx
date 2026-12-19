@@ -97,17 +97,17 @@ export const LoginInfraHorizonPlinth: React.FC<LoginInfraHorizonPlinthProps> = (
     <div
       onMouseEnter={() => onHoverChange?.(true)}
       onMouseLeave={() => onHoverChange?.(false)}
-      className="w-full max-w-[1060px] mx-auto"
+      className="w-full max-w-[920px] mx-auto"
     >
     <LiquidSpotlightCard
       hoverEffect="glow-only"
       spotlightTone="adaptive"
       spotlightSize={620}
-      className="w-full rounded-[32px] lg:rounded-[48px] liquid-glass-panel border border-white/70 dark:border-white/15 shadow-[0_22px_60px_rgba(10,26,64,0.18)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.58)] overflow-hidden"
+      className="w-full rounded-[28px] lg:rounded-[34px] liquid-glass-panel border border-white/70 dark:border-white/15 shadow-[0_22px_60px_rgba(10,26,64,0.18)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.58)] overflow-hidden"
       contentClassName="relative z-10 w-full flex flex-col"
     >
       {/* Panoramic Architectural City, Highways & Cable-Stayed Bridges Diorama */}
-      <div className="relative w-full h-[84px] sm:h-[94px] overflow-hidden">
+      <div className="relative w-full h-[66px] sm:h-[74px] overflow-hidden">
         <svg
           viewBox="0 0 1200 150"
           preserveAspectRatio="xMidYMax slice"
@@ -305,7 +305,7 @@ export const LoginInfraHorizonPlinth: React.FC<LoginInfraHorizonPlinthProps> = (
       </div>
 
       {/* Synchronized Live Information Bar integrated smoothly beneath the Skyline Horizon */}
-      <div className="px-5 sm:px-8 py-3 border-t border-white/60 dark:border-white/12 bg-white/55 dark:bg-slate-950/55 backdrop-blur-xl">
+      <div className="px-5 sm:px-7 py-2.5 border-t border-white/60 dark:border-white/12 bg-white/55 dark:bg-slate-950/55 backdrop-blur-xl">
         <motion.div
           key={activeSlideIndex}
           initial={{ opacity: 0, y: 6 }}

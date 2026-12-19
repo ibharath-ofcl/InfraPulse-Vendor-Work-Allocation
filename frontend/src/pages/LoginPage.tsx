@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Eye, GitBranch, Layers, MapPin, Settings, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, Layers, Settings } from 'lucide-react';
 import { LoginInfraHorizonPlinth } from '../components/auth/LoginInfraHorizonPlinth';
 import { useAuth } from '../auth/useAuth';
 import { UserRole } from '../types';
@@ -748,10 +748,10 @@ export const LoginPage: React.FC = () => {
             </div>
           </main>
 
-          {/* RIGHT SMALLER SCULPTED FLAME / TEARDROP CONTENT: Tapered Into Upper Tip & Widened Through Belly */}
+          {/* RIGHT SMALLER SCULPTED FLAME / TEARDROP CONTENT: Pure Floating Visual Showcase Inside Cobalt Teardrop */}
           <aside className="infra-login-petal-mobile relative z-10 w-full rounded-[28px] p-5 sm:p-7 text-white flex flex-col items-center text-center gap-3 lg:static lg:inset-0 lg:bg-transparent lg:border-0 lg:shadow-none lg:rounded-none lg:p-0 lg:pointer-events-none">
-            {/* Upper Tapered Neck Tag (sits inside the sloped upper flame cone: x 75%..91%, y 39.5%) */}
-            <div className="lg:pointer-events-auto lg:absolute lg:left-[75%] lg:w-[16%] lg:top-[39.5%] flex items-center justify-between gap-1.5 text-[10.5px] font-semibold text-blue-100">
+            {/* Upper Tapered Neck Tag (x 75%..91%, y 39%) */}
+            <div className="lg:pointer-events-auto lg:absolute lg:left-[75%] lg:w-[16%] lg:top-[39%] flex items-center justify-between gap-1.5 text-[10.5px] font-semibold text-blue-100">
               <span className="inline-flex items-center gap-1 truncate">
                 <Layers className="w-3 h-3 text-blue-200 shrink-0" />
                 <span>Showcase</span>
@@ -761,25 +761,25 @@ export const LoginPage: React.FC = () => {
               </span>
             </div>
 
-            {/* Interactive Contoured Image Frame (centered along x 68.5%..93%, y 44%) */}
+            {/* Dedicated Floating Image Carousel Centered in Widest Droplet Belly */}
             <div
-              className="lg:pointer-events-auto lg:absolute lg:left-[68.5%] lg:w-[24.5%] lg:top-[44%] flex flex-col items-center"
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[64.5%] lg:w-[29%] lg:top-[44.5%] lg:bottom-[15%] flex flex-col items-center justify-center"
               onMouseEnter={() => setCarouselPaused(true)}
               onMouseLeave={() => setCarouselPaused(false)}
             >
-              <div className="relative w-full max-w-[195px]">
+              <div className="relative w-full max-w-[232px]">
                 <LiquidSpotlightCard
                   hoverEffect="tilt"
                   spotlightTone="cobalt"
-                  spotlightSize={250}
-                  className="group w-full aspect-[4/3] rounded-[24px] lg:rounded-tl-[44px] lg:rounded-tr-[22px] lg:rounded-br-[22px] lg:rounded-bl-[36px] bg-[#1F3FAC] border border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_34px_rgba(6,16,52,0.4)] hover:shadow-[0_20px_42px_rgba(6,16,52,0.55)]"
+                  spotlightSize={280}
+                  className="group w-full aspect-square rounded-[28px] lg:rounded-tl-[64px] lg:rounded-tr-[28px] lg:rounded-br-[28px] lg:rounded-bl-[52px] bg-[#1F3FAC] border border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_16px_40px_rgba(6,16,52,0.45)] hover:shadow-[0_24px_52px_rgba(6,16,52,0.60)]"
                   contentClassName="relative z-10 w-full h-full"
                 >
                   <button
                     type="button"
                     onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
                     aria-label={`Advance project showcase (${currentSlide.title})`}
-                    className="relative w-full h-full overflow-hidden rounded-[24px] lg:rounded-tl-[44px] lg:rounded-tr-[22px] lg:rounded-br-[22px] lg:rounded-bl-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                    className="relative w-full h-full overflow-hidden rounded-[28px] lg:rounded-tl-[64px] lg:rounded-tr-[28px] lg:rounded-br-[28px] lg:rounded-bl-[52px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
                   >
                     {HERO_SLIDES.map((slide, idx) => (
                       <img
@@ -800,70 +800,27 @@ export const LoginPage: React.FC = () => {
                   </button>
                 </LiquidSpotlightCard>
 
-                {/* Prev / Next Orbs nested along frame sides */}
+                {/* Prev / Next Orbs perched cleanly inside curve bounds */}
                 <button
                   type="button"
                   onClick={() => setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
                   aria-label="Previous showcase slide"
-                  className="w-7 h-7 rounded-full bg-slate-950/55 hover:bg-slate-950/80 border border-white/30 flex items-center justify-center text-white transition-colors absolute -left-2.5 top-1/2 -translate-y-1/2 z-20 backdrop-blur-md"
+                  className="w-8 h-8 rounded-full bg-slate-950/60 hover:bg-slate-950/85 border border-white/30 flex items-center justify-center text-white transition-colors absolute left-2 top-1/2 -translate-y-1/2 z-20 backdrop-blur-md shadow-md"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
                   aria-label="Next showcase slide"
-                  className="w-7 h-7 rounded-full bg-slate-950/55 hover:bg-slate-950/80 border border-white/30 flex items-center justify-center text-white transition-colors absolute -right-2.5 top-1/2 -translate-y-1/2 z-20 backdrop-blur-md"
+                  className="w-8 h-8 rounded-full bg-slate-950/60 hover:bg-slate-950/85 border border-white/30 flex items-center justify-center text-white transition-colors absolute right-2 top-1/2 -translate-y-1/2 z-20 backdrop-blur-md shadow-md"
                 >
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Wide Belly Info Representation (x 64%..92%, y 65.5%) */}
-            <motion.div
-              key={activeSlide}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.24, ease: APPLE_EASE }}
-              className="w-full lg:pointer-events-auto lg:absolute lg:left-[64%] lg:w-[27.5%] lg:top-[65.5%] space-y-2 text-center"
-              onMouseEnter={() => setCarouselPaused(true)}
-              onMouseLeave={() => setCarouselPaused(false)}
-            >
-              <div className="space-y-1">
-                <h1 className="text-sm font-semibold leading-tight text-white text-balance">
-                  {currentSlide.title}
-                </h1>
-                <p className="text-[11px] leading-snug text-blue-100/95 line-clamp-2 text-pretty">
-                  {currentSlide.description}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-1.5 text-left">
-                {currentSlide.highlights.map((item, idx) => (
-                  <div
-                    key={item.label}
-                    className="px-2.5 py-1.5 rounded-xl bg-white/12 border border-white/20 backdrop-blur-md space-y-0.5"
-                  >
-                    <div className="flex items-center gap-1 text-[9.5px] font-semibold text-blue-200">
-                      {idx === 0 ? (
-                        <MapPin className="w-2.5 h-2.5 shrink-0" />
-                      ) : idx === 1 && activeSlide === 1 ? (
-                        <GitBranch className="w-2.5 h-2.5 shrink-0" />
-                      ) : (
-                        <ShieldCheck className="w-2.5 h-2.5 shrink-0" />
-                      )}
-                      <span className="truncate">{item.label}</span>
-                    </div>
-                    <p className="text-[10.5px] font-semibold text-white truncate">
-                      {item.detail}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Tapered Base Controls: Dots + Release pill inside bottom droplet base (x 66%..86%, bottom 8.5%) */}
+            {/* Tapered Base Controls: Dots + Release label inside lower droplet base (x 66.5%..85.5%, bottom 7.5%) */}
             <div className="lg:pointer-events-auto lg:absolute lg:left-[66.5%] lg:w-[19%] lg:bottom-[7.5%] flex flex-col items-center gap-1.5">
               <div
                 className="flex items-center justify-center gap-1.5"
@@ -897,8 +854,15 @@ export const LoginPage: React.FC = () => {
           </aside>
         </div>
 
-        {/* BOTTOM ARCHITECTURAL PEDESTAL: Fancy Urban Skyline, Highways & Cable-Stayed Bridges */}
-        <LoginInfraHorizonPlinth />
+        {/* BOTTOM ARCHITECTURAL PEDESTAL: Cities, Highways & Bridges + Live Synchronized Information Band */}
+        <LoginInfraHorizonPlinth
+          activeSlideIndex={activeSlide}
+          totalSlides={HERO_SLIDES.length}
+          slideTitle={currentSlide.title}
+          slideDescription={currentSlide.description}
+          highlights={currentSlide.highlights}
+          onHoverChange={setCarouselPaused}
+        />
       </motion.div>
     </div>
   );

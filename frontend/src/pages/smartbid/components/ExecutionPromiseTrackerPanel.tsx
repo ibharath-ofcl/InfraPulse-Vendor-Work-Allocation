@@ -131,7 +131,7 @@ export const ExecutionPromiseTrackerPanel: React.FC<ExecutionPromiseTrackerPanel
 
   return (
     <div className="space-y-5">
-      <div className="liquid-glass-panel rounded-[24px] p-5">
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5">
         <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <Activity className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           Bid-to-Execution Promise Verification Engine
@@ -157,12 +157,12 @@ export const ExecutionPromiseTrackerPanel: React.FC<ExecutionPromiseTrackerPanel
       )}
 
       {baselines.length === 0 ? (
-        <div className="liquid-glass-panel rounded-[24px] p-8 text-center text-sm text-slate-500">
+        <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-8 text-center text-sm text-slate-500">
           No awarded execution baselines found yet. Approve a tender award in Committee & Award to freeze a contract baseline.
         </div>
       ) : (
         <>
-          <div className="liquid-glass-panel rounded-[24px] p-5">
+          <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-3">
               Promised vs Actual Site Deployment Across Awarded Projects
             </h3>
@@ -185,7 +185,7 @@ export const ExecutionPromiseTrackerPanel: React.FC<ExecutionPromiseTrackerPanel
 
           <div className="space-y-4">
             {baselines.map((b) => (
-              <div key={b.baselineId} className="liquid-glass-panel rounded-[24px] p-5 space-y-4">
+              <div key={b.baselineId} className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 text-xs font-mono text-blue-600 dark:text-blue-400">
@@ -317,7 +317,7 @@ export const ExecutionPromiseTrackerPanel: React.FC<ExecutionPromiseTrackerPanel
 
       {/* Field Engineer / PM Record Deviation Form */}
       {canReportDeviation && baselines.length > 0 && (
-        <form onSubmit={handleRecordDeviation} className="liquid-glass-panel rounded-[24px] p-5 space-y-4">
+        <form onSubmit={handleRecordDeviation} className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-rose-600" />
             Report Field Execution Commitment Variance
@@ -328,6 +328,7 @@ export const ExecutionPromiseTrackerPanel: React.FC<ExecutionPromiseTrackerPanel
               <CustomSelect
                 value={selectedProjectId}
                 onChange={(e) => setSelectedProjectId(e.target.value)}
+                className="w-full min-w-0 rounded-[14px]"
                 options={baselines.map((b) => ({ value: b.projectId, label: `${b.projectCode} — ${b.projectName}` }))}
               />
             </div>
@@ -336,6 +337,7 @@ export const ExecutionPromiseTrackerPanel: React.FC<ExecutionPromiseTrackerPanel
               <CustomSelect
                 value={devType}
                 onChange={(e) => setDevType(e.target.value as DeviationType)}
+                className="w-full min-w-0 rounded-[14px]"
                 options={DEVIATION_TYPES}
               />
             </div>
@@ -344,6 +346,7 @@ export const ExecutionPromiseTrackerPanel: React.FC<ExecutionPromiseTrackerPanel
               <CustomSelect
                 value={devSeverity}
                 onChange={(e) => setDevSeverity(e.target.value as DeviationSeverity)}
+                className="w-full min-w-0 rounded-[14px]"
                 options={SEVERITIES}
               />
             </div>
@@ -409,6 +412,7 @@ export const ExecutionPromiseTrackerPanel: React.FC<ExecutionPromiseTrackerPanel
             <CustomSelect
               value={reviewStatus}
               onChange={(e) => setReviewStatus(e.target.value)}
+              className="w-full min-w-0 rounded-[14px]"
               options={[
                 { value: 'UNDER_INVESTIGATION', label: 'Under Investigation' },
                 { value: 'EXPLAINED', label: 'Explained by Contractor' },

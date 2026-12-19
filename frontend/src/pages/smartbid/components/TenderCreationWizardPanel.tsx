@@ -7,7 +7,7 @@ import {
   Trash2,
   Upload,
   FileSpreadsheet,
-  Sparkles,
+  ShieldCheck,
   Send,
 } from 'lucide-react';
 import { smartbidService } from '../../../services/smartbidService';
@@ -225,7 +225,7 @@ export const TenderCreationWizardPanel: React.FC<TenderCreationWizardPanelProps>
   };
 
   return (
-    <div className="liquid-glass-panel rounded-[24px] p-6 space-y-6">
+    <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-6 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">Create Infrastructure Tender</h2>
@@ -297,7 +297,7 @@ export const TenderCreationWizardPanel: React.FC<TenderCreationWizardPanelProps>
           </label>
           <div className="space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
             <span>Infrastructure Category</span>
-            <CustomSelect value={category} onChange={(e) => setCategory(e.target.value as InfrastructureCategory)}>
+            <CustomSelect value={category} onChange={(e) => setCategory(e.target.value as InfrastructureCategory)} className="w-full min-w-0 rounded-[14px]">
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>
               ))}
@@ -579,7 +579,7 @@ export const TenderCreationWizardPanel: React.FC<TenderCreationWizardPanelProps>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
               <span>Procurement Evaluation Method</span>
-              <CustomSelect value={policyType} onChange={(e) => setPolicyType(e.target.value as EvaluationPolicyType)}>
+              <CustomSelect value={policyType} onChange={(e) => setPolicyType(e.target.value as EvaluationPolicyType)} className="w-full min-w-0 rounded-[14px]">
                 <option value="QCBS">QCBS (Quality & Cost Based Selection)</option>
                 <option value="TECHNICAL_THRESHOLD_L1">Technical Threshold + Lowest Cost (L1)</option>
                 <option value="L1_LOWEST_COST">Strict L1 Lowest Evaluated Cost</option>
@@ -628,7 +628,7 @@ export const TenderCreationWizardPanel: React.FC<TenderCreationWizardPanelProps>
       {step === 6 && (
         <div className="p-5 rounded-[20px] bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-3 text-sm">
           <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-blue-600" /> Tender Publication Readiness Review
+            <ShieldCheck className="w-4 h-4 text-blue-600" /> Tender Publication Readiness Review
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <p><span className="text-slate-500">Title:</span> <strong>{title || 'Untitled Tender'}</strong></p>

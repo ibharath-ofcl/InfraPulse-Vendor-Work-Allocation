@@ -78,20 +78,20 @@ export const ResourceRealityCheckerPanel: React.FC<ResourceRealityCheckerPanelPr
 
   return (
     <div className="space-y-5">
-      <div className="liquid-glass-panel rounded-[24px] p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-bold text-ink-primary flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0" />
             Resource Reality Checker (WorkerTrust + Machinery Overlap Engine)
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-ink-secondary mt-1">
             Cross-checks proposed bid manpower against verified WorkerTrust pools and machinery rosters across competing tenders &amp; active projects.
           </p>
         </div>
 
         {bids.length > 0 && (
-          <div className="w-full md:w-72">
-            <CustomSelect value={selectedBidId} onChange={(e) => setSelectedBidId(e.target.value)}>
+          <div className="w-full md:w-72 min-w-0">
+            <CustomSelect value={selectedBidId} onChange={(e) => setSelectedBidId(e.target.value)} className="w-full min-w-0">
               {bids.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.contractorName} ({b.bidNumber})
@@ -103,34 +103,34 @@ export const ResourceRealityCheckerPanel: React.FC<ResourceRealityCheckerPanelPr
       </div>
 
       {loading ? (
-        <div className="liquid-glass-panel rounded-[24px] p-8 text-center text-sm text-slate-500">Running live Resource Reality analysis...</div>
+        <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-8 text-center text-sm text-slate-500">Running live Resource Reality analysis...</div>
       ) : !report ? (
-        <div className="liquid-glass-panel rounded-[24px] p-8 text-center text-sm text-slate-500">
+        <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-8 text-center text-sm text-slate-500">
           Select a tender with bid proposals to verify contractor workforce &amp; equipment readiness.
         </div>
       ) : (
         <div className="space-y-5">
           {/* Privacy-safe WorkerTrust + Equipment Summary */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="liquid-glass-panel rounded-[24px] p-4">
-              <span className="text-xs text-slate-500 flex items-center gap-1"><Users className="w-3.5 h-3.5 text-blue-600" /> Verified WorkerTrust Pool</span>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{report.verifiedApprovedWorkersCount}</p>
-              <span className="text-xs text-slate-500">{report.assignedWorkersOverlapCount} on overlapping projects</span>
+            <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-4">
+              <span className="text-xs text-ink-muted flex items-center gap-1"><Users className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" /> Verified WorkerTrust Pool</span>
+              <p className="text-2xl font-bold text-ink-primary mt-1">{report.verifiedApprovedWorkersCount}</p>
+              <span className="text-xs text-ink-secondary">{report.assignedWorkersOverlapCount} on overlapping projects</span>
             </div>
-            <div className="liquid-glass-panel rounded-[24px] p-4">
-              <span className="text-xs text-slate-500">Unallocated Available Crew</span>
+            <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-4">
+              <span className="text-xs text-ink-muted">Unallocated Available Crew</span>
               <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{report.availableVerifiedWorkersCount}</p>
-              <span className="text-xs text-slate-500">Free for this corridor schedule</span>
+              <span className="text-xs text-ink-secondary">Free for this corridor schedule</span>
             </div>
-            <div className="liquid-glass-panel rounded-[24px] p-4">
-              <span className="text-xs text-slate-500 flex items-center gap-1"><Truck className="w-3.5 h-3.5 text-amber-600" /> Verified Machinery Assets</span>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{report.verifiedOwnedOrLeasedEquipmentCount}</p>
-              <span className="text-xs text-slate-500">{report.equipmentAssets.length} total registered assets</span>
+            <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-4">
+              <span className="text-xs text-ink-muted flex items-center gap-1"><Truck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Verified Machinery Assets</span>
+              <p className="text-2xl font-bold text-ink-primary mt-1">{report.verifiedOwnedOrLeasedEquipmentCount}</p>
+              <span className="text-xs text-ink-secondary">{report.equipmentAssets.length} total registered assets</span>
             </div>
-            <div className="liquid-glass-panel rounded-[24px] p-4 flex flex-col justify-between">
-              <span className="text-xs text-slate-500">Reality Verdict</span>
+            <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-4 flex flex-col justify-between">
+              <span className="text-xs text-ink-muted">Reality Verdict</span>
               <div className="mt-2"><SmartBidBadge label={report.overallStatus} /></div>
-              <span className="text-[11px] text-slate-500 mt-1">{report.conflicts.length} active conflict(s)</span>
+              <span className="text-[11px] text-ink-secondary mt-1">{report.conflicts.length} active conflict(s)</span>
             </div>
           </div>
 
@@ -139,7 +139,7 @@ export const ResourceRealityCheckerPanel: React.FC<ResourceRealityCheckerPanelPr
           </div>
 
           {/* Adequacy Breakdown */}
-          <div className="liquid-glass-panel rounded-[24px] p-5 space-y-3">
+          <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-3">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">Resource Adequacy vs Tender Requirements</h3>
             <div className="space-y-2.5">
               {report.adequacyBreakdown.map((item, i) => {
@@ -162,7 +162,7 @@ export const ResourceRealityCheckerPanel: React.FC<ResourceRealityCheckerPanelPr
           </div>
 
           {/* Conflict Matrix */}
-          <div className="liquid-glass-panel rounded-[24px] p-5 space-y-3">
+          <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-3">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-rose-600" /> Cross-Project &amp; Competing Tender Conflicts ({tenderConflicts.length})
             </h3>
@@ -185,7 +185,7 @@ export const ResourceRealityCheckerPanel: React.FC<ResourceRealityCheckerPanelPr
           </div>
 
           {/* Equipment Roster & Registration */}
-          <div className="liquid-glass-panel rounded-[24px] p-5 space-y-3">
+          <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-3">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">Registered Equipment Inventory ({report.equipmentAssets.length})</h3>
             <div tabIndex={0} role="region" aria-label="Registered Contractor Machinery" className="overflow-x-auto">
               <table className="w-full text-xs text-left">
@@ -217,12 +217,18 @@ export const ResourceRealityCheckerPanel: React.FC<ResourceRealityCheckerPanelPr
                 <input value={eqName} onChange={(e) => setEqName(e.target.value)} required placeholder="Equipment model name" className="px-3 py-2 rounded-[14px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
                 <input value={eqCategory} onChange={(e) => setEqCategory(e.target.value)} placeholder="EXCAVATOR / ROAD_ROLLER" className="px-3 py-2 rounded-[14px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
                 <input value={eqReg} onChange={(e) => setEqReg(e.target.value)} placeholder="Serial / RC number" className="px-3 py-2 rounded-[14px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
-                <div className="flex gap-2">
-                  <select value={eqOwnership} onChange={(e) => setEqOwnership(e.target.value as 'OWNED' | 'LEASED')} className="px-2 py-2 rounded-[14px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                    <option value="OWNED">Owned</option>
-                    <option value="LEASED">Leased</option>
-                  </select>
-                  <button type="submit" className="px-3 py-2 rounded-[14px] bg-blue-600 text-white font-semibold inline-flex items-center gap-1">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex-1 min-w-0">
+                    <CustomSelect
+                      value={eqOwnership}
+                      onChange={(e) => setEqOwnership(e.target.value as 'OWNED' | 'LEASED')}
+                      className="w-full min-w-0 rounded-[14px]"
+                    >
+                      <option value="OWNED">Owned</option>
+                      <option value="LEASED">Leased</option>
+                    </CustomSelect>
+                  </div>
+                  <button type="submit" className="px-3 py-2 rounded-[14px] bg-blue-600 text-white font-semibold inline-flex items-center gap-1 shrink-0">
                     <Plus className="w-3.5 h-3.5" /> Add
                   </button>
                 </div>

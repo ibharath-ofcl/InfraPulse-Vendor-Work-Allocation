@@ -32,7 +32,7 @@ export const EvaluationIntelligencePanel: React.FC<EvaluationIntelligencePanelPr
 
   if (!intelligence) {
     return (
-      <div className="liquid-glass-panel rounded-[24px] p-8 text-center text-sm text-slate-500">
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-8 text-center text-sm text-slate-500">
         Select a tender with submitted proposals to view AI-Assisted Bid Intelligence, explainable scoring, and anomaly checks.
       </div>
     );
@@ -49,7 +49,7 @@ export const EvaluationIntelligencePanel: React.FC<EvaluationIntelligencePanelPr
   return (
     <div className="space-y-6">
       {/* Header Explanation Banner */}
-      <div className="liquid-glass-panel rounded-[24px] p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Brain className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -63,7 +63,7 @@ export const EvaluationIntelligencePanel: React.FC<EvaluationIntelligencePanelPr
       </div>
 
       {/* Comparison Matrix */}
-      <div className="liquid-glass-panel rounded-[24px] p-5">
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-3">
           Side-by-Side Bid Comparison Matrix
         </h3>
@@ -132,7 +132,7 @@ export const EvaluationIntelligencePanel: React.FC<EvaluationIntelligencePanelPr
 
       {/* AI Evidence-Grounded Findings & Per-Bid Summaries */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="liquid-glass-panel rounded-[24px] p-5 space-y-3">
+        <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">AI Decision-Support Findings</h3>
             <span className="text-[11px] font-mono text-slate-500">{intelligence.aiInsights.source}</span>
@@ -163,7 +163,7 @@ export const EvaluationIntelligencePanel: React.FC<EvaluationIntelligencePanelPr
         </div>
 
         {/* Anomaly Detection & Human Review Queue */}
-        <div className="liquid-glass-panel rounded-[24px] p-5 space-y-3">
+        <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-3">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-600" /> Price, Schedule &amp; Resource Anomalies ({intelligence.anomalies.length})
           </h3>

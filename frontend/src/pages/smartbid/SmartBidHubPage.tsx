@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { LayoutGroup, motion } from 'framer-motion';
 import {
   Gavel,
   LayoutDashboard,
@@ -26,6 +27,8 @@ import type {
   TenderDetailDto,
   TenderSummaryDto,
 } from '../../types/smartbid';
+import { PageContainer } from '../../components/layout/PageContainer';
+import { APPLE_SPRING } from '../../components/common/MotionPrimitives';
 import { CustomSelect } from '../../components/common/CustomSelect';
 import { SmartBidOverviewPanel } from './components/SmartBidOverviewPanel';
 import { TenderCreationWizardPanel } from './components/TenderCreationWizardPanel';
@@ -224,57 +227,77 @@ export const SmartBidHubPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5 pb-10">
-      {/* Header Surface */}
-      <div className="liquid-glass-panel rounded-[24px] p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400">
-              <Gavel className="w-4 h-4" />
-              <span>InfraPulse SmartBid — Intelligent Infrastructure Procurement & Execution Accountability</span>
+    <PageContainer className="space-y-5 pb-10">
+      {/* Unified Liquid Glass Header Band */}
+      <div className="liquid-glass-header-band flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+          <div className="p-2.5 rounded-[14px] bg-[#2563EB]/12 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400 shrink-0">
+            <Gavel className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-bold text-ink-primary tracking-tight">
+                InfraPulse SmartBid
+              </h1>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 whitespace-nowrap shrink-0">
+                Procurement Hub
+              </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
-              InfraPulse SmartBid
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-xs text-ink-secondary mt-0.5 font-medium">
               The Right Contractor. The Right Cost. The Right Infrastructure.
             </p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="w-full sm:w-80">
-              <CustomSelect
-                value={selectedTenderId}
-                onChange={(e) => handleSelectTender(e.target.value)}
-                options={
-                  tenders.length > 0
-                    ? tenders.map((t) => ({
-                        value: t.id,
-                        label: `${t.tenderNumber} — ${t.title} (${t.status.replace(/_/g, ' ')})`,
-                      }))
-                    : [{ value: '', label: 'No tenders found' }]
-                }
-                placeholder="Select active tender..."
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => loadGlobalData(true)}
-              disabled={refreshing}
-              className="px-3.5 py-2.5 rounded-[14px] text-xs font-semibold bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 flex items-center gap-1.5 transition"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
-          </div>
         </div>
 
-        {/* Accessible Scrollable Tabs */}
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full xl:w-auto min-w-0 shrink-0">
+          <div className="flex items-center gap-2 bg-surface-card border border-surface-border rounded-[14px] px-3 py-1.5 w-full sm:w-[270px] xl:w-[300px] min-w-0 overflow-hidden shadow-xs">
+            <Gavel className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 shrink-0" />
+            <CustomSelect
+              aria-label="Select Active Tender"
+              value={selectedTenderId}
+              onChange={(e) => handleSelectTender(e.target.value)}
+              className="w-full min-w-0 bg-transparent border-0 p-0 text-xs font-semibold text-ink-primary focus:outline-none truncate"
+              options={
+                tenders.length > 0
+                  ? tenders.map((t) => ({
+                      value: t.id,
+                      label: `${t.tenderNumber} — ${t.title} (${t.status.replace(/_/g, ' ')})`,
+                    }))
+                  : [{ value: '', label: 'No tenders found' }]
+              }
+              placeholder="Select active tender..."
+            />
+          </div>
+
+          {canCreate && resolvedTab !== 'create' && (
+            <button
+              type="button"
+              onClick={() => handleNavigateTab('create')}
+              className="px-3.5 py-2 rounded-[14px] text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs transition-colors"
+            >
+              <PlusCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>New Tender</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => loadGlobalData(true)}
+            disabled={refreshing}
+            className="px-3.5 py-2 rounded-[14px] text-xs font-semibold bg-surface-card border border-surface-border text-ink-primary hover:bg-surface-hover flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 ${refreshing ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Single-Row Scrollable Tab Bar Matching InfraPulse Shell */}
+      <LayoutGroup id="smartbid-hub-tabs">
         <div
           role="tablist"
           aria-label="SmartBid Procurement Sections"
-          className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/70"
+          className="bg-surface-card border border-surface-border rounded-xl p-1.5 flex items-center gap-1 overflow-x-auto custom-scrollbar shadow-card"
         >
           {visibleTabs.map((t, idx) => {
             const Icon = t.icon;
@@ -288,31 +311,38 @@ export const SmartBidHubPage: React.FC = () => {
                 tabIndex={active ? 0 : -1}
                 onClick={() => handleNavigateTab(t.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`px-3.5 py-2 rounded-[14px] text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap ${
+                className={`relative px-3 py-2 rounded-[14px] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'bg-white/60 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70'
+                    ? 'text-white'
+                    : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                {t.label}
+                {active && (
+                  <motion.span
+                    layoutId="smartbid-tab-pill"
+                    transition={APPLE_SPRING}
+                    className="absolute inset-0 rounded-[14px] bg-[#2563EB] shadow-sm z-0"
+                  />
+                )}
+                <Icon className="w-3.5 h-3.5 relative z-10 shrink-0" />
+                <span className="relative z-10">{t.label}</span>
               </button>
             );
           })}
         </div>
-      </div>
+      </LayoutGroup>
 
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-[16px] p-4 bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-200 text-sm"
+          className="rounded-xl p-4 bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-200 text-sm"
         >
           {errorMsg}
         </div>
       )}
 
       {loading ? (
-        <div className="liquid-glass-panel rounded-[24px] p-12 text-center text-sm text-slate-500">
+        <div className="bg-surface-card border border-surface-border rounded-xl p-12 text-center text-sm text-ink-secondary shadow-card">
           Loading InfraPulse SmartBid procurement workspace...
         </div>
       ) : (
@@ -409,6 +439,6 @@ export const SmartBidHubPage: React.FC = () => {
           {resolvedTab === 'audit' && <SmartBidAuditPanel tender={selectedTender} />}
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 };

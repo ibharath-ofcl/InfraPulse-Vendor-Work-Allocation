@@ -183,7 +183,7 @@ export const BidSubmissionWizardPanel: React.FC<BidSubmissionWizardPanelProps> =
 
   return (
     <div className="space-y-5">
-      <div className="liquid-glass-panel rounded-[24px] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
             {canSubmitBid ? 'My Bid Submissions & Two-Envelope Wizard' : 'Tender Bid Submissions Register'}
@@ -218,7 +218,7 @@ export const BidSubmissionWizardPanel: React.FC<BidSubmissionWizardPanelProps> =
 
       {/* Interactive Two-Envelope Wizard */}
       {wizardOpen && selectedTender && (
-        <div className="liquid-glass-panel rounded-[24px] p-6 space-y-5 border border-blue-500/30">
+        <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-6 space-y-5 border-blue-500/30">
           <div className="flex flex-wrap items-center gap-2">
             {WIZARD_STAGES.map((label, idx) => (
               <button
@@ -400,7 +400,7 @@ export const BidSubmissionWizardPanel: React.FC<BidSubmissionWizardPanelProps> =
       )}
 
       {/* Bids Table */}
-      <div className="liquid-glass-panel rounded-[24px] p-5">
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5">
         {displayedBids.length === 0 ? (
           <div className="p-6 text-center text-sm text-slate-500">
             No bid submissions recorded yet for this selection.

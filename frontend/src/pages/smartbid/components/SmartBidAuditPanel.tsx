@@ -62,13 +62,13 @@ export const SmartBidAuditPanel: React.FC<SmartBidAuditPanelProps> = ({ tender }
 
   return (
     <div className="space-y-5">
-      <div className="liquid-glass-panel rounded-[24px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Link2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-lg font-bold text-ink-primary flex items-center gap-2">
+            <Link2 className="w-5 h-5 text-[#2563EB] dark:text-blue-400 shrink-0" />
             Tamper-Evident SHA-256 Procurement Audit Ledger
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-ink-secondary mt-1">
             Append-only cryptographic hash chain recording tender publication, bid timestamps, COI declarations, envelope openings, evaluations, awards, and deviations.
           </p>
         </div>
@@ -105,7 +105,7 @@ export const SmartBidAuditPanel: React.FC<SmartBidAuditPanelProps> = ({ tender }
         </div>
       )}
 
-      <div className="liquid-glass-panel rounded-[24px] p-5 space-y-4">
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <input
             type="search"

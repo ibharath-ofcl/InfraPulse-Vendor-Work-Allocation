@@ -430,7 +430,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
           if (!disabled) setOpen((prev) => !prev);
         }}
         onKeyDown={handleTriggerKeyDown}
-        className={`infrapulse-select-trigger inline-flex items-center justify-between gap-2 text-left transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 ${defaultTokens} ${className} ${
+        className={`infrapulse-select-trigger inline-flex items-center justify-between gap-2 text-left max-w-full min-w-0 overflow-hidden transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 ${defaultTokens} ${className} ${
           open && !hasTransparentBg ? 'ring-2 ring-blue-500/20 border-blue-600' : ''
         }`}
       >

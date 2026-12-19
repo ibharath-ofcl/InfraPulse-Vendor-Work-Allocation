@@ -197,7 +197,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
 
   if (!tender) {
     return (
-      <div className="liquid-glass-panel rounded-[24px] p-8 text-center text-sm text-slate-500">
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-8 text-center text-sm text-slate-500">
         Select a tender from the top bar or Marketplace to manage the evaluation committee, envelope opening, and award authorization.
       </div>
     );
@@ -408,7 +408,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
       )}
 
       {/* Two-Envelope Status Header */}
-      <div className="liquid-glass-panel rounded-[24px] p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-mono text-blue-600 dark:text-blue-400">{tender.tenderNumber}</span>
@@ -457,7 +457,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
 
       {/* Committee Roster + COI Declaration */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <div className="liquid-glass-panel rounded-[24px] p-5 space-y-4">
+        <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Users className="w-4 h-4 text-blue-600" />
@@ -495,6 +495,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
                 <CustomSelect
                   value={newMemberUserId}
                   onChange={(e) => setNewMemberUserId(e.target.value)}
+                  className="w-full min-w-0 rounded-[14px]"
                   options={[
                     { value: '', label: 'Select staff member...' },
                     ...users.map((u) => ({ value: u.id, label: `${u.fullName} (${u.role})` })),
@@ -504,6 +505,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
                 <CustomSelect
                   value={newMemberRole}
                   onChange={(e) => setNewMemberRole(e.target.value as CommitteeRole)}
+                  className="w-full min-w-0 rounded-[14px]"
                   options={COMMITTEE_ROLE_OPTIONS}
                 />
               </div>
@@ -520,7 +522,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
 
         {/* COI Declaration + Award Status Card */}
         <div className="space-y-5">
-          <form onSubmit={handleDeclareCoi} className="liquid-glass-panel rounded-[24px] p-5 space-y-3">
+          <form onSubmit={handleDeclareCoi} className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-3">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-amber-600" />
               Conflict-of-Interest (COI) Self-Declaration
@@ -556,7 +558,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
           </form>
 
           {award && (
-            <div className="liquid-glass-panel rounded-[24px] p-5 space-y-2 border border-emerald-500/30 bg-emerald-500/5">
+            <div className="bg-surface-card rounded-xl shadow-card p-5 space-y-2 border border-emerald-500/35 bg-emerald-500/5">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <Gavel className="w-4 h-4 text-emerald-600" />
@@ -588,7 +590,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
       </div>
 
       {/* Technical & Financial Scoring Console */}
-      <div className="liquid-glass-panel rounded-[24px] p-5 space-y-4">
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -597,10 +599,11 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
             </h3>
             <p className="text-xs text-slate-500">Every scoring adjustment and override requires a documented reason.</p>
           </div>
-          <div className="w-full md:w-80">
+          <div className="w-full md:w-80 min-w-0">
             <CustomSelect
               value={selectedBidId}
               onChange={(e) => setSelectedBidId(e.target.value)}
+              className="w-full min-w-0 rounded-[14px]"
               options={
                 nonDraftBids.length > 0
                   ? nonDraftBids.map((b) => ({
@@ -623,6 +626,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
               <CustomSelect
                 value={techDecision}
                 onChange={(e) => setTechDecision(e.target.value as EvaluationDecision)}
+                className="w-full min-w-0 rounded-[14px]"
                 options={TECH_DECISION_OPTIONS}
               />
               <textarea
@@ -671,6 +675,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
                   <CustomSelect
                     value={finDecision}
                     onChange={(e) => setFinDecision(e.target.value as EvaluationDecision)}
+                    className="w-full min-w-0 rounded-[14px]"
                     options={FIN_DECISION_OPTIONS}
                   />
                   <textarea
@@ -739,7 +744,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
 
       {/* Human Award Decision Governance */}
       {(canManageAward || canEvaluateTechnical || canEvaluateFinancial) && nonDraftBids.length > 0 && (
-        <div className="liquid-glass-panel rounded-[24px] p-5 space-y-4">
+        <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-4">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Gavel className="w-4 h-4 text-blue-600" />
@@ -756,6 +761,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
               <CustomSelect
                 value={awardBidId}
                 onChange={(e) => setAwardBidId(e.target.value)}
+                className="w-full min-w-0 rounded-[14px]"
                 options={nonDraftBids.map((b) => ({
                   value: b.id,
                   label: `${b.bidNumber} — ${b.contractorName} (Tech: ${b.technicalTotalScore?.toFixed(1) ?? 'N/A'} | Fin: ${b.financialScore?.toFixed(1) ?? 'Sealed'})`,
@@ -769,6 +775,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
                 <CustomSelect
                   value={linkProjectId}
                   onChange={(e) => setLinkProjectId(e.target.value)}
+                  className="w-full min-w-0 rounded-[14px]"
                   options={[
                     { value: '', label: 'Auto-create or use Tender Project' },
                     ...projects.map((p) => ({ value: p.id, label: `${p.projectCode} — ${p.projectName}` })),
@@ -805,6 +812,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
                   <CustomSelect
                     value={awardDecision}
                     onChange={(e) => setAwardDecision(e.target.value as AwardDecisionStatus)}
+                    className="w-full min-w-0 rounded-[14px]"
                     options={[
                       { value: 'APPROVED', label: 'APPROVE AWARD' },
                       { value: 'CLARIFICATION_REQUESTED', label: 'REQUEST CLARIFICATION' },

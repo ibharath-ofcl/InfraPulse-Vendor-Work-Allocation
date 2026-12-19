@@ -260,6 +260,12 @@ describe('InfraPulse SmartBid UI Integration & RBAC Rendering Tests', () => {
     expect(text).toContain('AI Bid Intelligence');
     expect(text).toContain('Committee & Award');
     expect(text).toContain('Audit Ledger');
+
+    const tenderCombobox = container.querySelector('[aria-label="Select Active Tender"]');
+    expect(tenderCombobox?.className).toContain('max-w-full');
+    expect(tenderCombobox?.className).toContain('min-w-0');
+    expect(tenderCombobox?.className).toContain('overflow-hidden');
+    expect(tenderCombobox?.className).toContain('w-full');
   });
 
   it('restricts Vendor tabs strictly to Marketplace, My Bid Submissions, Resource Reality, Reputation & Tracker', async () => {

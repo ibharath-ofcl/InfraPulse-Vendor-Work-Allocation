@@ -8,7 +8,6 @@ import {
   MessageSquare,
   Send,
   ShieldCheck,
-  Sparkles,
   CheckCircle,
 } from 'lucide-react';
 import { smartbidService } from '../../../services/smartbidService';
@@ -132,7 +131,7 @@ export const TenderMarketplacePanel: React.FC<TenderMarketplacePanelProps> = ({
   return (
     <div className="space-y-5">
       {/* Filter Bar */}
-      <div className="liquid-glass-panel rounded-[24px] p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-4 flex flex-col lg:flex-row lg:items-center gap-3">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -142,8 +141,8 @@ export const TenderMarketplacePanel: React.FC<TenderMarketplacePanelProps> = ({
             className="w-full pl-10 pr-4 py-2.5 rounded-[14px] bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white"
           />
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:w-96">
-          <CustomSelect value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:w-96 min-w-0">
+          <CustomSelect value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="w-full min-w-0 rounded-[14px]">
             <option value="ALL">All Categories</option>
             <option value="ROAD_RESURFACING">Road Resurfacing</option>
             <option value="ROAD_CONSTRUCTION">Road Construction</option>
@@ -151,7 +150,7 @@ export const TenderMarketplacePanel: React.FC<TenderMarketplacePanelProps> = ({
             <option value="TRENCHING">Trenching</option>
             <option value="WATER_PIPELINE_INSTALLATION">Water Pipeline</option>
           </CustomSelect>
-          <CustomSelect value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <CustomSelect value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full min-w-0 rounded-[14px]">
             <option value="ALL">All Statuses</option>
             <option value="OPEN_FOR_BIDDING">Open For Bidding</option>
             <option value="UNDER_EVALUATION">Under Evaluation</option>
@@ -163,7 +162,7 @@ export const TenderMarketplacePanel: React.FC<TenderMarketplacePanelProps> = ({
 
       {/* Cards Grid */}
       {filtered.length === 0 ? (
-        <div className="liquid-glass-panel rounded-[24px] p-8 text-center text-sm text-slate-500">
+        <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-8 text-center text-sm text-slate-500">
           No tenders match the active filters.
         </div>
       ) : (
@@ -173,7 +172,7 @@ export const TenderMarketplacePanel: React.FC<TenderMarketplacePanelProps> = ({
             return (
               <div
                 key={t.id}
-                className={`liquid-glass-panel rounded-[24px] p-5 space-y-4 transition-all border ${
+                className={`bg-surface-card rounded-xl shadow-card p-5 space-y-4 transition-all border ${
                   selected ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-transparent'
                 }`}
               >
@@ -359,7 +358,7 @@ export const TenderMarketplacePanel: React.FC<TenderMarketplacePanelProps> = ({
             {/* Evaluation Criteria & Resource Floor */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div className="p-3 rounded-[14px] border border-slate-200 dark:border-slate-700 space-y-1.5">
-                <h4 className="font-bold flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5 text-blue-600" /> Evaluation Methodology ({detailModalTender.evaluationPolicyType})</h4>
+                <h4 className="font-bold flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-blue-600" /> Evaluation Methodology ({detailModalTender.evaluationPolicyType})</h4>
                 {detailModalTender.evaluationCriteria.map((ec) => (
                   <div key={ec.id} className="flex justify-between">
                     <span>{ec.criterionName}</span>

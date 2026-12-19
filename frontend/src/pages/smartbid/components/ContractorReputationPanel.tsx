@@ -10,24 +10,24 @@ interface ContractorReputationPanelProps {
 export const ContractorReputationPanel: React.FC<ContractorReputationPanelProps> = ({ reputations }) => {
   return (
     <div className="space-y-5">
-      <div className="liquid-glass-panel rounded-[24px] p-5">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <Award className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5">
+        <h2 className="text-lg font-bold text-ink-primary flex items-center gap-2">
+          <Award className="w-5 h-5 text-[#2563EB] dark:text-blue-400 shrink-0" />
           Contractor Digital Reputation (Verified InfraPulse Execution Records)
         </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs text-ink-secondary mt-1">
           Computed strictly from real completed projects, QA inspections, rework actions, WorkerTrust headcount, and incident logs. Absence of prior history is never penalized as poor performance.
         </p>
       </div>
 
       {reputations.length === 0 ? (
-        <div className="liquid-glass-panel rounded-[24px] p-8 text-center text-sm text-slate-500">
+        <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-8 text-center text-sm text-ink-muted">
           No contractor reputation records available.
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {reputations.map((rep) => (
-            <div key={rep.contractorId} className="liquid-glass-panel rounded-[24px] p-5 space-y-4">
+            <div key={rep.contractorId} className="bg-surface-card border border-surface-border rounded-xl shadow-card p-5 space-y-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <span className="text-xs font-mono text-blue-600 dark:text-blue-400">{rep.contractorCode}</span>

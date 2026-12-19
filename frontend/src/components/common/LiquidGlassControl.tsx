@@ -48,7 +48,7 @@ const GlassPaneIcon: React.FC<{ filled?: boolean; className?: string }> = ({
 );
 
 const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
-  const { glassTint, glassMode, resolvedTheme, setGlassTint } = useTheme();
+  const { glassTint, glassMode, resolvedTheme, setGlassTint, siteSettings } = useTheme();
   const t = glassTint / 100;
   const isDark = resolvedTheme === 'dark';
 
@@ -75,17 +75,23 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
 
   return (
     <div className="space-y-3.5">
-      {/* Live Visual Preview over InfraPulse Architectural Bridge Backdrop */}
+      {/* Live Visual Preview over InfraPulse Architectural Bridge Backdrop or Plain Readability Canvas */}
       <div
         className={`relative rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/15 shadow-inner ${
           compact ? 'h-36' : 'h-44 sm:h-48'
+        } ${
+          siteSettings.showBackgroundWallpaper
+            ? ''
+            : 'bg-gradient-to-br from-slate-200 via-slate-100 to-blue-100/75 dark:from-slate-900 dark:via-[#0B1222] dark:to-slate-950'
         }`}
       >
-        <img
-          src={infrapulseBackdrop}
-          alt="InfraPulse Liquid Glass preview"
-          className="w-full h-full object-cover object-center"
-        />
+        {siteSettings.showBackgroundWallpaper && (
+          <img
+            src={infrapulseBackdrop}
+            alt="InfraPulse Liquid Glass preview"
+            className="w-full h-full object-cover object-center"
+          />
+        )}
 
         {/* Floating Apple Liquid Glass Pills reacting live to Clear <-> Tinted slider */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">

@@ -15,7 +15,7 @@ import { useAuth } from '../auth/useAuth';
 import liquidBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
 
 export const PublicVisionLayout: React.FC = () => {
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme, siteSettings } = useTheme();
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -37,14 +37,24 @@ export const PublicVisionLayout: React.FC = () => {
       {/* Ambient architectural backdrop synchronized with Light & Dark Apple Liquid Glass */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 -z-20 pointer-events-none select-none overflow-hidden"
+        data-wallpaper-container="public"
+        className={`fixed inset-0 -z-20 pointer-events-none select-none overflow-hidden transition-colors duration-300 ${
+          siteSettings.showBackgroundWallpaper
+            ? ''
+            : 'bg-[#F1F5F9] dark:bg-[#090E1A]'
+        }`}
       >
-        <img
-          src={liquidBackdrop}
-          alt=""
-          className="w-full h-full object-cover scale-105 opacity-35 dark:opacity-30"
-        />
-        <div className="absolute inset-0 liquid-glass-backdrop-glaze" />
+        {siteSettings.showBackgroundWallpaper && (
+          <>
+            <img
+              src={liquidBackdrop}
+              alt=""
+              data-wallpaper-layer="true"
+              className="w-full h-full object-cover scale-105 opacity-35 dark:opacity-30"
+            />
+            <div className="absolute inset-0 liquid-glass-backdrop-glaze" />
+          </>
+        )}
       </div>
 
       {/* Top Glass Header */}

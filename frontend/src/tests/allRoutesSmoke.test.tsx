@@ -224,4 +224,43 @@ describe('Full Website All-Route Render Verification', () => {
     expect(container.textContent).toContain('InfraPulse');
     expect(container.textContent).toContain('Explore Public Projects');
   });
+
+  it('toggles DashboardLayout background wallpaper on and off from /settings', async () => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root?.render(
+        <MotionConfig reducedMotion="always">
+          <ThemeProvider>
+            <I18nProvider>
+              <AuthContext.Provider value={makeAuth('PLATFORM_ADMIN')}>
+                <MemoryRouter initialEntries={['/settings']}>
+                  <AppRoutes />
+                </MemoryRouter>
+              </AuthContext.Provider>
+            </I18nProvider>
+          </ThemeProvider>
+        </MotionConfig>
+      );
+      await flush();
+    });
+
+    expect(container.querySelector('[data-wallpaper-container="dashboard"]')).toBeTruthy();
+    expect(container.querySelector('img[data-wallpaper-layer="true"]')).toBeTruthy();
+
+    const wallpaperSwitch = Array.from(container.querySelectorAll('button[role="switch"]')).find(
+      (b) => b.getAttribute('aria-label') === 'Show Background Wallpaper'
+    ) as HTMLButtonElement | undefined;
+    expect(wallpaperSwitch).toBeTruthy();
+
+    await act(async () => {
+      wallpaperSwitch?.click();
+      await flush();
+    });
+
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('off');
+    expect(container.querySelector('img[data-wallpaper-layer="true"]')).toBeNull();
+  });
 });

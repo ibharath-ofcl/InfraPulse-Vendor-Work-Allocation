@@ -25,7 +25,7 @@ const formatRoleTitle = (role: string): string => {
 
 export const AuthTransitionOverlay: React.FC = () => {
   const { authTransition } = useAuth();
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme, siteSettings } = useTheme();
   const isDark = resolvedTheme === 'dark';
 
   const isSigningIn = authTransition?.phase === 'SIGNING_IN';
@@ -55,11 +55,14 @@ export const AuthTransitionOverlay: React.FC = () => {
             transition={{ duration: 1.05, ease: APPLE_EASE }}
             className="absolute inset-0 pointer-events-none"
           >
-            <img
-              src={infrapulseBackdrop}
-              alt=""
-              className="w-full h-full object-cover object-center brightness-95 dark:brightness-75 contrast-105 saturate-110"
-            />
+            {siteSettings.showBackgroundWallpaper && (
+              <img
+                src={infrapulseBackdrop}
+                alt=""
+                data-wallpaper-layer="true"
+                className="w-full h-full object-cover object-center brightness-95 dark:brightness-75 contrast-105 saturate-110"
+              />
+            )}
             <div
               className={`absolute inset-0 backdrop-blur-2xl backdrop-saturate-[185%] ${
                 isDark

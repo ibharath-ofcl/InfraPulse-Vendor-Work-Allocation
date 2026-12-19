@@ -17,6 +17,11 @@ import { SearchInput } from '../components/common/SearchInput';
 import { FilterBar } from '../components/common/FilterBar';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { Modal } from '../components/common/Modal';
+import { AuthContext } from '../auth/AuthContext';
+import { AuthContextType } from '../auth/authTypes';
+import { PublicVisionLayout } from '../layouts/PublicVisionLayout';
+import { LoginPage } from '../pages/LoginPage';
+import { AuthTransitionOverlay } from '../components/auth/AuthTransitionOverlay';
 import {
   formatDistanceFromKm,
   formatRadiusFromMeters,
@@ -54,6 +59,7 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     Object.defineProperty(globalThis, 'localStorage', { value: storageMock, configurable: true });
     Object.defineProperty(window, 'localStorage', { value: storageMock, configurable: true });
     document.documentElement.removeAttribute('data-glass-mode');
+    document.documentElement.removeAttribute('data-wallpaper');
     document.documentElement.style.cssText = '';
   });
 
@@ -396,5 +402,103 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     expect(host.querySelector('.liquid-glass-capsule')).toBeTruthy();
     expect(document.body.querySelector('button[aria-label="Close modal"].liquid-glass-circle')).toBeTruthy();
     expect(document.body.querySelector('.liquid-glass-panel.rounded-3xl')).toBeTruthy();
+  });
+
+  it('toggles Background Wallpaper on/off in Appearance Settings across Public Vision, Login, and Auth Transition overlay', () => {
+    const mockAuth: AuthContextType = {
+      user: null,
+      permissions: [],
+      isAuthenticated: false,
+      isLoading: false,
+      authTransition: {
+        phase: 'SIGNING_IN',
+        role: 'PLATFORM_ADMIN',
+        fullName: 'Platform Admin',
+      },
+      login: async () => ({
+        id: 'usr-admin',
+        fullName: 'Platform Admin',
+        email: 'admin@infrapulse.gov.in',
+        role: 'PLATFORM_ADMIN',
+        status: 'ACTIVE',
+      }),
+      logout: async () => {},
+      refreshSession: async () => false,
+      hasPermission: () => false,
+      updateUser: () => {},
+      switchRole: () => {},
+    };
+
+    const host = renderControl(
+      <MotionConfig reducedMotion="always">
+        <AuthContext.Provider value={mockAuth}>
+          <ThemeProvider>
+            <MemoryRouter>
+              <WebsiteSettingsPanel mode="internal" />
+              <PublicVisionLayout />
+              <LoginPage />
+              <AuthTransitionOverlay />
+            </MemoryRouter>
+          </ThemeProvider>
+        </AuthContext.Provider>
+      </MotionConfig>
+    );
+
+    // Default state renders wallpaper layers and sets data-wallpaper="on"
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('on');
+    expect(host.querySelectorAll('img[data-wallpaper-layer="true"]').length).toBeGreaterThanOrEqual(3);
+    expect(host.textContent).toContain('Wallpaper On');
+
+    // Toggle Background Wallpaper OFF in Appearance & Liquid Glass section
+    const wallpaperSwitch = Array.from(host.querySelectorAll('button[role="switch"]')).find(
+      (b) => b.getAttribute('aria-label') === 'Show Background Wallpaper'
+    ) as HTMLButtonElement | undefined;
+    expect(wallpaperSwitch).toBeTruthy();
+    expect(wallpaperSwitch?.getAttribute('aria-checked')).toBe('true');
+
+    act(() => {
+      wallpaperSwitch?.click();
+    });
+
+    expect(wallpaperSwitch?.getAttribute('aria-checked')).toBe('false');
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('off');
+    expect(localStorage.getItem('infrapulse-site-settings')).toContain('"showBackgroundWallpaper":false');
+    expect(host.textContent).toContain('Plain Canvas');
+    expect(host.querySelectorAll('img[data-wallpaper-layer="true"]').length).toBe(0);
+
+    // Re-enable wallpaper via same switch
+    act(() => {
+      wallpaperSwitch?.click();
+    });
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('on');
+    expect(localStorage.getItem('infrapulse-site-settings')).toContain('"showBackgroundWallpaper":true');
+    expect(host.querySelectorAll('img[data-wallpaper-layer="true"]').length).toBeGreaterThanOrEqual(3);
+
+    // Reset to Defaults restores wallpaper on
+    act(() => {
+      wallpaperSwitch?.click();
+    });
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('off');
+
+    const systemNav = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Preferences & Reset')
+    );
+    act(() => {
+      systemNav?.click();
+    });
+    const resetTrigger = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Reset to Defaults')
+    );
+    act(() => {
+      resetTrigger?.click();
+    });
+    const confirmBtn = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Confirm Reset')
+    );
+    act(() => {
+      confirmBtn?.click();
+    });
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('on');
+    expect(host.querySelectorAll('img[data-wallpaper-layer="true"]').length).toBeGreaterThanOrEqual(3);
   });
 });

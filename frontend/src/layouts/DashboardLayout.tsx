@@ -39,18 +39,28 @@ export const DashboardLayout: React.FC = () => {
       {/* Dual-Mode Civil Infrastructure Architecture Backdrop for Apple Liquid Glass */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#DCE6F5] dark:bg-[#050C1B] transition-colors duration-300"
+        data-wallpaper-container="dashboard"
+        className={`fixed inset-0 z-0 pointer-events-none select-none overflow-hidden transition-colors duration-300 ${
+          siteSettings.showBackgroundWallpaper
+            ? 'bg-[#DCE6F5] dark:bg-[#050C1B]'
+            : 'bg-[#F1F5F9] dark:bg-[#090E1A]'
+        }`}
       >
-        <img
-          src={infrapulseBackdrop}
-          alt=""
-          loading="eager"
-          decoding="async"
-          className="h-full w-full object-cover object-center transition-all duration-500 ease-out brightness-[1.08] contrast-[0.95] saturate-[1.04] dark:brightness-[0.80] dark:contrast-[1.06] dark:saturate-[1.12]"
-        />
+        {siteSettings.showBackgroundWallpaper && (
+          <>
+            <img
+              src={infrapulseBackdrop}
+              alt=""
+              data-wallpaper-layer="true"
+              loading="eager"
+              decoding="async"
+              className="h-full w-full object-cover object-center transition-all duration-500 ease-out brightness-[1.08] contrast-[0.95] saturate-[1.04] dark:brightness-[0.80] dark:contrast-[1.06] dark:saturate-[1.12]"
+            />
 
-        {/* Theme-Adaptive & Clarity-Adaptive Atmospheric Glaze */}
-        <div className="absolute inset-0 liquid-glass-backdrop-glaze" />
+            {/* Theme-Adaptive & Clarity-Adaptive Atmospheric Glaze */}
+            <div className="absolute inset-0 liquid-glass-backdrop-glaze" />
+          </>
+        )}
       </div>
 
       {/* Foreground Floating Liquid Glass Application Shell (viewport-pinned on desktop) */}

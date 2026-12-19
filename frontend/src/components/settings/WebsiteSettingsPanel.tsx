@@ -24,6 +24,7 @@ import {
 } from '../../context/ThemeContext';
 import { getIndianLanguageMeta } from '../../i18n/indianLanguages';
 import { ThemeSwitcher } from '../common/ThemeSwitcher';
+import { BackgroundWallpaperToggle } from './BackgroundWallpaperToggle';
 import { LanguageSelector } from './LanguageSelector';
 import { APPLE_EASE, APPLE_SPRING } from '../common/MotionPrimitives';
 import {
@@ -56,7 +57,7 @@ const SETTINGS_SECTIONS: SectionMeta[] = [
   {
     id: 'appearance',
     label: 'Appearance & Liquid Glass',
-    subtitle: 'Theme palette, Light/Dark mode, and Clear to Tinted glass clarity',
+    subtitle: 'Theme palette, Light/Dark mode, background wallpaper, and Clear to Tinted glass clarity',
     icon: Palette,
   },
   {
@@ -226,6 +227,12 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
             </span>
           </div>
           <div className="flex items-center justify-between">
+            <span>Wallpaper</span>
+            <span className="font-semibold text-slate-900 dark:text-white">
+              {siteSettings.showBackgroundWallpaper ? 'On' : 'Plain Canvas'}
+            </span>
+          </div>
+          <div className="flex items-center justify-between">
             <span>Density</span>
             <span className="font-semibold text-slate-900 dark:text-white capitalize">
               {siteSettings.density}
@@ -267,6 +274,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
           {activeSection === 'appearance' && (
             <div className="space-y-5">
               <ThemeSwitcher variant="cards" />
+              <BackgroundWallpaperToggle />
             </div>
           )}
 
@@ -548,7 +556,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
                   Active Workspace Configuration
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
                   <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
                     <span className="text-slate-500 dark:text-slate-400 block">Theme</span>
                     <span className="font-semibold text-slate-900 dark:text-white capitalize">
@@ -559,6 +567,12 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                     <span className="text-slate-500 dark:text-slate-400 block">Glass Surface</span>
                     <span className="font-semibold text-slate-900 dark:text-white capitalize">
                       {glassMode} ({glassTint}%)
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                    <span className="text-slate-500 dark:text-slate-400 block">Wallpaper</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                      {siteSettings.showBackgroundWallpaper ? 'Bridge Image' : 'Plain Canvas'}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
@@ -574,7 +588,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                       {siteSettings.timeFormat} {siteSettings.timezone} / {siteSettings.distanceUnit}
                     </span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 col-span-2 sm:col-span-1" data-i18n-skip="true">
+                  <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700" data-i18n-skip="true">
                     <span className="text-slate-500 dark:text-slate-400 block">Language</span>
                     <span className="font-semibold text-[#1F3FAC] dark:text-blue-400">
                       {activeLanguageMeta.nativeName}
@@ -616,7 +630,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                     Reset Website Settings
                   </p>
                   <p className="text-xs text-rose-800/85 dark:text-rose-300">
-                    Restores theme mode (System), glass style (Balanced 42%), comfortable spacing, expanded sidebar default, and metric regional clocks.
+                    Restores theme mode (System), glass style (Balanced 42%), background wallpaper on, comfortable spacing, expanded sidebar default, and metric regional clocks.
                   </p>
                 </div>
 

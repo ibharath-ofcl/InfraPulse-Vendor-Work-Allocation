@@ -6,6 +6,7 @@ import { useAuth } from '../auth/useAuth';
 import { UserRole } from '../types';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
+import { BackgroundWallpaperToggle } from '../components/settings/BackgroundWallpaperToggle';
 import { LanguageSelector } from '../components/settings/LanguageSelector';
 import {
   APPLE_EASE,
@@ -197,6 +198,7 @@ const LoginSettingsPopover: React.FC = () => {
                 </button>
               </div>
               <ThemeSwitcher variant="cards" />
+              <BackgroundWallpaperToggle compact />
               <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
                 <LanguageSelector variant="compact" />
               </div>
@@ -210,7 +212,7 @@ const LoginSettingsPopover: React.FC = () => {
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme, siteSettings } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -318,16 +320,26 @@ export const LoginPage: React.FC = () => {
       {/* Dual-Mode Civil Infrastructure Backdrop Matching Authenticated Shell */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#DCE6F5] dark:bg-[#050C1B] transition-colors duration-300"
+        data-wallpaper-container="login"
+        className={`fixed inset-0 z-0 pointer-events-none select-none overflow-hidden transition-colors duration-300 ${
+          siteSettings.showBackgroundWallpaper
+            ? 'bg-[#DCE6F5] dark:bg-[#050C1B]'
+            : 'bg-[#F1F5F9] dark:bg-[#090E1A]'
+        }`}
       >
-        <img
-          src={infrapulseBackdrop}
-          alt=""
-          loading="eager"
-          decoding="async"
-          className="h-full w-full object-cover object-center transition-all duration-500 ease-out brightness-[1.08] contrast-[0.95] saturate-[1.04] dark:brightness-[0.80] dark:contrast-[1.06] dark:saturate-[1.12]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#DCE8F8]/26 via-[#E8F0FB]/16 to-[#EEF3FB]/34 dark:from-[#040B1B]/52 dark:via-[#061128]/38 dark:to-[#040A18]/60 transition-colors duration-300" />
+        {siteSettings.showBackgroundWallpaper && (
+          <>
+            <img
+              src={infrapulseBackdrop}
+              alt=""
+              data-wallpaper-layer="true"
+              loading="eager"
+              decoding="async"
+              className="h-full w-full object-cover object-center transition-all duration-500 ease-out brightness-[1.08] contrast-[0.95] saturate-[1.04] dark:brightness-[0.80] dark:contrast-[1.06] dark:saturate-[1.12]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#DCE8F8]/26 via-[#E8F0FB]/16 to-[#EEF3FB]/34 dark:from-[#040B1B]/52 dark:via-[#061128]/38 dark:to-[#040A18]/60 transition-colors duration-300" />
+          </>
+        )}
       </div>
 
       <a

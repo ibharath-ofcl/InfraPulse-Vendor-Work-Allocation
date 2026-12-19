@@ -19,6 +19,7 @@ export interface WebsiteSettings {
   reduceMotion: boolean;
   sidebarDefaultCollapsed: boolean;
   showHeaderSubtitle: boolean;
+  showBackgroundWallpaper: boolean;
   timeFormat: TimeFormatPreference;
   timezone: TimezonePreference;
   distanceUnit: DistanceUnit;
@@ -33,6 +34,7 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   reduceMotion: false,
   sidebarDefaultCollapsed: false,
   showHeaderSubtitle: true,
+  showBackgroundWallpaper: true,
   timeFormat: '12h',
   timezone: 'LOCAL',
   distanceUnit: 'metric',
@@ -142,6 +144,7 @@ const sanitizeWebsiteSettings = (raw: unknown): WebsiteSettings => {
     reduceMotion: Boolean(obj.reduceMotion),
     sidebarDefaultCollapsed: Boolean(obj.sidebarDefaultCollapsed),
     showHeaderSubtitle: obj.showHeaderSubtitle !== false,
+    showBackgroundWallpaper: obj.showBackgroundWallpaper !== false,
     timeFormat: obj.timeFormat === '24h' ? '24h' : '12h',
     timezone: obj.timezone === 'UTC' ? 'UTC' : 'LOCAL',
     distanceUnit: obj.distanceUnit === 'imperial' ? 'imperial' : 'metric',
@@ -184,6 +187,7 @@ const applyThemeToDom = (
   root.setAttribute('data-glass-tint', String(clampGlassTint(glassTint)));
   root.setAttribute('data-density', siteSettings.density);
   root.setAttribute('data-reduce-motion', String(siteSettings.reduceMotion));
+  root.setAttribute('data-wallpaper', siteSettings.showBackgroundWallpaper ? 'on' : 'off');
 
   const langMeta = getIndianLanguageMeta(siteSettings.language);
   root.setAttribute('lang', langMeta.bcp47);

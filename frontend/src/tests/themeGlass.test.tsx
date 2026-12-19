@@ -501,4 +501,62 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     expect(document.documentElement.getAttribute('data-wallpaper')).toBe('on');
     expect(host.querySelectorAll('img[data-wallpaper-layer="true"]').length).toBeGreaterThanOrEqual(3);
   });
+
+  it('opens the bounded aligned Login Settings popover without truncating labels and toggles wallpaper cleanly', () => {
+    const mockAuth: AuthContextType = {
+      user: null,
+      permissions: [],
+      isAuthenticated: false,
+      isLoading: false,
+      authTransition: null,
+      login: async () => ({
+        id: 'usr-admin',
+        fullName: 'Platform Admin',
+        email: 'admin@infrapulse.gov.in',
+        role: 'PLATFORM_ADMIN',
+        status: 'ACTIVE',
+      }),
+      logout: async () => {},
+      refreshSession: async () => false,
+      hasPermission: () => false,
+      updateUser: () => {},
+      switchRole: () => {},
+    };
+
+    const host = renderControl(
+      <MotionConfig reducedMotion="always">
+        <AuthContext.Provider value={mockAuth}>
+          <ThemeProvider>
+            <MemoryRouter>
+              <LoginPage />
+            </MemoryRouter>
+          </ThemeProvider>
+        </AuthContext.Provider>
+      </MotionConfig>
+    );
+
+    const openBtn = host.querySelector('button[aria-label="Open Display Settings"]') as HTMLButtonElement | null;
+    expect(openBtn).toBeTruthy();
+
+    act(() => {
+      openBtn?.click();
+    });
+
+    const dialog = host.querySelector('[role="dialog"][aria-label="Portal Display Settings"]');
+    expect(dialog).toBeTruthy();
+    expect(dialog?.textContent).toContain('System Preference');
+    expect(dialog?.textContent).toContain('Background Wallpaper');
+    expect(dialog?.textContent).toContain('Language (All 22 Indian + English)');
+
+    const wallpaperSwitch = dialog?.querySelector(
+      'button[role="switch"][aria-label="Show Background Wallpaper"]'
+    ) as HTMLButtonElement | null;
+    expect(wallpaperSwitch).toBeTruthy();
+
+    act(() => {
+      wallpaperSwitch?.click();
+    });
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('off');
+    expect(host.querySelectorAll('img[data-wallpaper-layer="true"]').length).toBe(0);
+  });
 });

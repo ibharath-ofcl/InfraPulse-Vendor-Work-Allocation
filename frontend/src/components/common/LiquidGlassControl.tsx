@@ -7,6 +7,7 @@ import infrapulseBackdrop from '../../assets/infrapulse-liquid-backdrop.jpg';
 
 interface LiquidGlassControlProps {
   variant?: 'popover' | 'panel';
+  compactPreview?: boolean;
   className?: string;
 }
 
@@ -77,8 +78,8 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
     <div className="space-y-3.5">
       {/* Live Visual Preview over InfraPulse Architectural Bridge Backdrop or Plain Readability Canvas */}
       <div
-        className={`relative rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/15 shadow-inner ${
-          compact ? 'h-36' : 'h-44 sm:h-48'
+        className={`relative rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/15 shadow-inner ${
+          compact ? 'h-28' : 'h-44 sm:h-48'
         } ${
           siteSettings.showBackgroundWallpaper
             ? ''
@@ -225,6 +226,7 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
 
 export const LiquidGlassControl: React.FC<LiquidGlassControlProps> = ({
   variant = 'popover',
+  compactPreview = false,
   className = '',
 }) => {
   const { glassMode, glassTint } = useTheme();
@@ -251,7 +253,11 @@ export const LiquidGlassControl: React.FC<LiquidGlassControlProps> = ({
 
   if (variant === 'panel') {
     return (
-      <div className={`rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/60 p-4 space-y-3 ${className}`}>
+      <div
+        className={`rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 space-y-3 ${
+          compactPreview ? 'p-3.5' : 'p-4'
+        } ${className}`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
@@ -265,7 +271,7 @@ export const LiquidGlassControl: React.FC<LiquidGlassControlProps> = ({
             {glassMode}
           </span>
         </div>
-        <GlassStageBody compact={false} />
+        <GlassStageBody compact={compactPreview} />
       </div>
     );
   }

@@ -76,13 +76,16 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ variant = 'f
 
   if (variant === 'compact') {
     return (
-      <div className="space-y-3" data-i18n-skip="true">
-        <div className="flex items-center justify-between gap-2">
+      <div
+        className="rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-2.5"
+        data-i18n-skip="true"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
-            <Languages className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400" />
+            <Languages className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400 shrink-0" />
             <span>Language (All 22 Indian + English)</span>
           </div>
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/20 text-[#1F3FAC] dark:text-blue-300 border border-blue-200/80 dark:border-blue-400/30">
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/20 text-[#1F3FAC] dark:text-blue-300 border border-blue-200/80 dark:border-blue-400/30 shrink-0">
             {activeMeta.nativeName}
           </span>
         </div>
@@ -95,11 +98,11 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ variant = 'f
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search Hindi, Telugu, Tamil, Bengali, Urdu..."
             aria-label="Search Indian languages"
-            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-white/85 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
           />
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-44 overflow-y-auto custom-scrollbar pr-0.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto custom-scrollbar pr-1">
           {filteredLanguages.map((lang) => {
             const isSelected = lang.code === activeCode;
             return (

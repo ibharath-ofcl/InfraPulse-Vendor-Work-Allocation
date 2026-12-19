@@ -156,7 +156,11 @@ const LoginSettingsPopover: React.FC = () => {
   }, [open]);
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative w-full flex items-center justify-between gap-4" ref={ref}>
+      <span className="caption-4 text-slate-600 dark:text-slate-300">
+        Authorized operator portal
+      </span>
+
       <motion.button
         type="button"
         onClick={() => setOpen((p) => !p)}
@@ -174,32 +178,33 @@ const LoginSettingsPopover: React.FC = () => {
 
       <AnimatePresence>
         {open && (
-          <AnimatedDropdown className="absolute right-0 mt-2 w-[min(90vw,540px)] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/15 shadow-2xl p-4 sm:p-5 z-50 space-y-3">
+          <AnimatedDropdown className="absolute left-0 right-0 top-full mt-3 w-full max-h-[min(64vh,530px)] flex flex-col overflow-hidden rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/15 shadow-2xl z-50">
             <div
               role="dialog"
               aria-label="Portal Display Settings"
-              className="space-y-3"
+              className="flex flex-col min-h-0 flex-1"
             >
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
                     Portal Appearance &amp; Glass Settings
                   </h3>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                    Choose display theme and Clear to Tinted Liquid Glass style
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate">
+                    Choose display theme, glass clarity, wallpaper, and language
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="px-3 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-700 shrink-0"
                 >
                   Done
                 </button>
               </div>
-              <ThemeSwitcher variant="cards" />
-              <BackgroundWallpaperToggle compact />
-              <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
+
+              <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 space-y-3">
+                <ThemeSwitcher variant="cards" compact />
+                <BackgroundWallpaperToggle compact />
                 <LanguageSelector variant="compact" />
               </div>
             </div>
@@ -481,13 +486,8 @@ export const LoginPage: React.FC = () => {
             className="w-full h-full liquid-glass-login-surface transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
             contentClassName="relative z-10 h-full flex flex-col justify-between p-6 sm:p-10 lg:p-12"
           >
-          {/* Top Utility Row */}
-          <div className="flex items-center justify-between gap-4">
-            <span className="caption-4 text-slate-600 dark:text-slate-300">
-              Authorized operator portal
-            </span>
-            <LoginSettingsPopover />
-          </div>
+          {/* Top Utility Row & Full-Width Aligned Portal Settings Sheet */}
+          <LoginSettingsPopover />
 
           {/* Centered Sign In Block */}
           <div className="w-full max-w-[420px] mx-auto my-auto py-8 space-y-6">

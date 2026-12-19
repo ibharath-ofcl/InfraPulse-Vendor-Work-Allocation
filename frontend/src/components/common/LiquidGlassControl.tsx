@@ -183,9 +183,9 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
           </button>
         </div>
 
-        {/* Crisp Clickable Presets with spring pill */}
+        {/* Crisp Clickable Presets inside Apple Segmented Glass Capsule */}
         <LayoutGroup id={`glass-presets-${compact ? 'popover' : 'panel'}`}>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-1 liquid-glass-capsule p-1">
             {PRESETS.map((preset) => {
               const active = glassMode === preset.id;
               return (
@@ -193,17 +193,17 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
                   key={preset.id}
                   type="button"
                   onClick={() => setGlassTint(preset.value)}
-                  className={`relative py-1.5 px-2.5 rounded-xl text-xs font-semibold border transition-colors ${
+                  className={`relative py-1.5 px-2.5 rounded-full text-xs font-semibold transition-colors ${
                     active
-                      ? 'text-white border-transparent'
-                      : 'bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+                      ? 'text-white'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="glass-preset-pill"
                       transition={APPLE_SPRING}
-                      className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-xs z-0"
+                      className="absolute inset-0 rounded-full bg-[#1F3FAC] shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] z-0"
                     />
                   )}
                   <span className="relative z-10">{preset.label}</span>

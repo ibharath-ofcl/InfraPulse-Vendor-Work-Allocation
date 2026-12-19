@@ -64,11 +64,11 @@ export const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={APPLE_SPRING}
-            className={`w-full ${widthClasses} bg-white rounded-2xl shadow-modal border border-surface-border overflow-hidden flex flex-col max-h-[90vh]`}
+            className={`w-full ${widthClasses} liquid-glass-panel rounded-3xl shadow-modal overflow-hidden flex flex-col max-h-[90vh]`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-start justify-between px-6 py-4 border-b border-surface-border">
+            <div className="flex items-start justify-between px-6 py-4 border-b border-slate-900/10 dark:border-white/10">
               <div>
                 <h3 className="text-lg font-bold text-ink-primary">
                   {title}
@@ -83,7 +83,7 @@ export const Modal: React.FC<ModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="p-1.5 rounded-lg text-ink-muted hover:text-ink-primary hover:bg-slate-100 transition-colors"
+                className="w-8 h-8 liquid-glass-circle text-ink-secondary hover:text-ink-primary shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

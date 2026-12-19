@@ -77,7 +77,7 @@ export const SmartBidAuditPanel: React.FC<SmartBidAuditPanelProps> = ({ tender }
             type="button"
             onClick={handleVerifyChain}
             disabled={verifying}
-            className="px-4 py-2 rounded-[14px] text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shrink-0 transition"
+            className="px-4 py-2 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_12px_rgba(5,150,105,0.3)] flex items-center gap-1.5 shrink-0 transition cursor-pointer"
           >
             <ShieldCheck className="w-4 h-4" />
             {verifying ? 'Verifying Chain...' : `Verify ${tender.tenderNumber} Chain`}
@@ -87,7 +87,7 @@ export const SmartBidAuditPanel: React.FC<SmartBidAuditPanelProps> = ({ tender }
 
       {verifyReport && (
         <div
-          className={`rounded-[16px] p-4 text-xs border flex items-start gap-2.5 ${
+          className={`rounded-3xl p-4 text-xs border flex items-start gap-2.5 ${
             isChainValid
               ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border-emerald-500/30'
               : 'bg-rose-500/15 text-rose-800 dark:text-rose-200 border-rose-500/30'
@@ -112,7 +112,7 @@ export const SmartBidAuditPanel: React.FC<SmartBidAuditPanelProps> = ({ tender }
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
             placeholder="Filter by action, actor, or payload..."
-            className="w-full sm:w-80 px-3.5 py-2 rounded-[14px] text-xs bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+            className="liquid-glass-pill-input w-full sm:w-80 px-4 py-2 rounded-full text-xs text-ink-primary placeholder:text-ink-muted"
           />
           <span className="text-xs text-slate-500">{filtered.length} audit records</span>
         </div>

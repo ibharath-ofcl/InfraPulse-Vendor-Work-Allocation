@@ -36,8 +36,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   return (
     <div className={`inline-flex items-center gap-2 sm:gap-3 ${className}`}>
-      {/* Infrastructure Vector Shield & Pulse Emblem */}
-      <div className={`${iconDimensions} relative shrink-0 flex items-center justify-center`}>
+      {/* Infrastructure Vector Shield & Pulse Emblem inside Concentric Optical Lens Badge */}
+      <div className={`${iconDimensions} liquid-glass-lens-badge relative shrink-0 flex items-center justify-center`}>
         <svg
           viewBox="0 0 48 48"
           fill="none"

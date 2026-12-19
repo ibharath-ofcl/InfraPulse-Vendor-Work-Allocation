@@ -231,8 +231,8 @@ export const SmartBidHubPage: React.FC = () => {
       {/* Unified Liquid Glass Header Band */}
       <div className="liquid-glass-header-band flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-          <div className="p-2.5 rounded-[14px] bg-[#2563EB]/12 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400 shrink-0">
-            <Gavel className="w-5 h-5" />
+          <div className="liquid-glass-lens-badge w-11 h-11 rounded-full flex items-center justify-center text-[#2563EB] dark:text-blue-400 shrink-0">
+            <Gavel className="w-5 h-5 relative z-10" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
@@ -250,7 +250,7 @@ export const SmartBidHubPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full xl:w-auto min-w-0 shrink-0">
-          <div className="flex items-center gap-2 bg-surface-card border border-surface-border rounded-[14px] px-3 py-1.5 w-full sm:w-[270px] xl:w-[300px] min-w-0 overflow-hidden shadow-xs">
+          <div className="liquid-glass-capsule rounded-full flex items-center gap-2 px-3.5 py-1.5 w-full sm:w-[270px] xl:w-[300px] min-w-0 overflow-hidden">
             <Gavel className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 shrink-0" />
             <CustomSelect
               aria-label="Select Active Tender"
@@ -273,7 +273,7 @@ export const SmartBidHubPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleNavigateTab('create')}
-              className="px-3.5 py-2 rounded-[14px] text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs transition-colors"
+              className="px-4 py-2 rounded-full text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_12px_rgba(37,99,235,0.3)] transition-colors cursor-pointer"
             >
               <PlusCircle className="w-3.5 h-3.5 shrink-0" />
               <span>New Tender</span>
@@ -284,20 +284,21 @@ export const SmartBidHubPage: React.FC = () => {
             type="button"
             onClick={() => loadGlobalData(true)}
             disabled={refreshing}
-            className="px-3.5 py-2 rounded-[14px] text-xs font-semibold bg-surface-card border border-surface-border text-ink-primary hover:bg-surface-hover flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs transition-colors disabled:opacity-50"
+            title="Refresh SmartBid data"
+            aria-label="Refresh SmartBid"
+            className="liquid-glass-circle w-9 h-9 text-ink-primary shrink-0 cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 ${refreshing ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <RefreshCw className={`w-4 h-4 text-[#2563EB] dark:text-blue-400 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
 
-      {/* Single-Row Scrollable Tab Bar Matching InfraPulse Shell */}
+      {/* Single-Row Scrollable Optical Capsule Tab Bar */}
       <LayoutGroup id="smartbid-hub-tabs">
         <div
           role="tablist"
           aria-label="SmartBid Procurement Sections"
-          className="bg-surface-card border border-surface-border rounded-xl p-1.5 flex items-center gap-1 overflow-x-auto custom-scrollbar shadow-card"
+          className="liquid-glass-capsule rounded-full p-1.5 flex items-center gap-1 overflow-x-auto custom-scrollbar max-w-full"
         >
           {visibleTabs.map((t, idx) => {
             const Icon = t.icon;
@@ -311,17 +312,17 @@ export const SmartBidHubPage: React.FC = () => {
                 tabIndex={active ? 0 : -1}
                 onClick={() => handleNavigateTab(t.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`relative px-3 py-2 rounded-[14px] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                className={`relative px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
                     ? 'text-white'
-                    : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
+                    : 'text-ink-secondary hover:text-ink-primary hover:bg-white/60 dark:hover:bg-white/10'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="smartbid-tab-pill"
                     transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-[14px] bg-[#2563EB] shadow-sm z-0"
+                    className="absolute inset-0 rounded-full bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_14px_rgba(37,99,235,0.34)] z-0"
                   />
                 )}
                 <Icon className="w-3.5 h-3.5 relative z-10 shrink-0" />

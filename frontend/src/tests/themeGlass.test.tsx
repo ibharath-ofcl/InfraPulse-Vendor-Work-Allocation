@@ -13,6 +13,10 @@ import {
 import { LiquidGlassControl } from '../components/common/LiquidGlassControl';
 import { WebsiteSettingsPanel } from '../components/settings/WebsiteSettingsPanel';
 import { CommandRoleSummaryBanner } from '../components/commandcenter/CommandRoleSummaryBanner';
+import { SearchInput } from '../components/common/SearchInput';
+import { FilterBar } from '../components/common/FilterBar';
+import { BrandLogo } from '../components/common/BrandLogo';
+import { Modal } from '../components/common/Modal';
 import {
   formatDistanceFromKm,
   formatRadiusFromMeters,
@@ -363,5 +367,34 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     expect(localStorage.getItem('infrapulse-site-settings')).toContain('"distanceUnit":"imperial"');
     expect(host.textContent).toContain('820 ft');
     expect(host.textContent).toContain('UTC');
+  });
+
+  it('renders Apple Liquid Glass capsules, pill inputs, lens badges, and circular icon orbs across shared primitives', () => {
+    const host = renderControl(
+      <MotionConfig reducedMotion="always">
+        <ThemeProvider>
+          <BrandLogo />
+          <SearchInput value="NH-44" onChange={() => {}} placeholder="Search..." />
+          <FilterBar
+            options={[
+              { label: 'All', value: 'ALL' },
+              { label: 'Active', value: 'ACTIVE' },
+            ]}
+            selected="ALL"
+            onSelect={() => {}}
+          />
+          <Modal isOpen={true} onClose={() => {}} title="Inspect">
+            <div>Body</div>
+          </Modal>
+        </ThemeProvider>
+      </MotionConfig>
+    );
+
+    expect(host.querySelector('.liquid-glass-lens-badge')).toBeTruthy();
+    expect(host.querySelector('.liquid-glass-pill-input.rounded-full')).toBeTruthy();
+    expect(host.querySelector('button[aria-label="Clear search"].liquid-glass-circle')).toBeTruthy();
+    expect(host.querySelector('.liquid-glass-capsule')).toBeTruthy();
+    expect(document.body.querySelector('button[aria-label="Close modal"].liquid-glass-circle')).toBeTruthy();
+    expect(document.body.querySelector('.liquid-glass-panel.rounded-3xl')).toBeTruthy();
   });
 });

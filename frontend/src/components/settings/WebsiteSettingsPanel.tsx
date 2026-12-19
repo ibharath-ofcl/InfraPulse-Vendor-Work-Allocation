@@ -178,7 +178,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                   key={section.id}
                   type="button"
                   onClick={() => setActiveSection(section.id)}
-                  className={`relative w-full text-left px-3.5 py-2.5 rounded-2xl flex items-start gap-3 transition-colors ${
+                  className={`relative w-full text-left px-3.5 py-2.5 rounded-full flex items-start gap-3 transition-colors ${
                     selected
                       ? 'text-white'
                       : 'text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10'
@@ -188,7 +188,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                     <motion.span
                       layoutId="settings-rail-pill"
                       transition={APPLE_SPRING}
-                      className="absolute inset-0 rounded-2xl bg-[#1F3FAC] shadow-sm z-0"
+                      className="absolute inset-0 rounded-full bg-[#1F3FAC] shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] z-0"
                     />
                   )}
                   <Icon

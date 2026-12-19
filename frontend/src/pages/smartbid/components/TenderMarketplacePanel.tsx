@@ -131,18 +131,19 @@ export const TenderMarketplacePanel: React.FC<TenderMarketplacePanelProps> = ({
   return (
     <div className="space-y-5">
       {/* Filter Bar */}
-      <div className="bg-surface-card border border-surface-border rounded-xl shadow-card p-4 flex flex-col lg:flex-row lg:items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+      <div className="liquid-glass-panel rounded-3xl p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+        <div className="relative flex-1 min-w-0">
+          <Search className="w-4 h-4 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
           <input
+            type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search Tender ID, project title, corridor, or PIN code..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-[14px] bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white"
+            className="liquid-glass-pill-input w-full pl-11 pr-4 py-2.5 rounded-full text-sm text-ink-primary placeholder:text-ink-muted"
           />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:w-96 min-w-0">
-          <CustomSelect value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="w-full min-w-0 rounded-[14px]">
+          <CustomSelect value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="w-full min-w-0 rounded-full">
             <option value="ALL">All Categories</option>
             <option value="ROAD_RESURFACING">Road Resurfacing</option>
             <option value="ROAD_CONSTRUCTION">Road Construction</option>
@@ -150,7 +151,7 @@ export const TenderMarketplacePanel: React.FC<TenderMarketplacePanelProps> = ({
             <option value="TRENCHING">Trenching</option>
             <option value="WATER_PIPELINE_INSTALLATION">Water Pipeline</option>
           </CustomSelect>
-          <CustomSelect value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full min-w-0 rounded-[14px]">
+          <CustomSelect value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full min-w-0 rounded-full">
             <option value="ALL">All Statuses</option>
             <option value="OPEN_FOR_BIDDING">Open For Bidding</option>
             <option value="UNDER_EVALUATION">Under Evaluation</option>

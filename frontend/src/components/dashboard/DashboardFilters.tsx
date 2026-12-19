@@ -89,25 +89,25 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.03)] mb-6">
+    <div className="liquid-glass-panel rounded-3xl mb-6">
       {/* Primary Bar */}
       <form onSubmit={handleApply} className="p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-1 min-w-[260px]">
           {/* Global Search Bar */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
             <input
-              type="text"
+              type="search"
               placeholder="Search by assignment code, contractor name, work zone..."
               value={localFilters.search || ''}
               onChange={(e) => handleChange('search', e.target.value)}
-              className="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 font-medium text-slate-900"
+              className="liquid-glass-pill-input w-full text-xs pl-10 pr-4 py-2 rounded-full font-medium text-ink-primary placeholder:text-ink-muted focus:outline-none"
             />
           </div>
 
           {/* Quick Project Select */}
-          <div className="hidden sm:flex items-center gap-1.5 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 text-xs text-ink-primary">
-            <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <div className="hidden sm:flex items-center gap-1.5 liquid-glass-capsule rounded-full px-3 py-1.5 text-xs text-ink-primary">
+            <Building className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 shrink-0" />
             <CustomSelect
               value={localFilters.projectId || 'ALL'}
               onChange={(e) => {
@@ -131,10 +131,10 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
               isOpen || activeCount > 0
-                ? 'bg-blue-50 text-[#1D4ED8] border-blue-300'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                ? 'bg-blue-500/15 text-[#1D4ED8] dark:text-blue-300 border border-blue-400/50'
+                : 'liquid-glass-capsule text-ink-primary'
             }`}
           >
             <Filter className="w-3.5 h-3.5" />
@@ -149,7 +149,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
 
           <button
             type="submit"
-            className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold rounded-xl shadow-[0_2px_8px_rgba(37,99,235,0.24)] transition-all"
+            className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_12px_rgba(37,99,235,0.28)] transition-all cursor-pointer"
           >
             Apply
           </button>
@@ -158,7 +158,7 @@ export const DashboardFilters: React.FC<DashboardFiltersProps> = ({
             <button
               type="button"
               onClick={handleReset}
-              className="flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+              className="flex items-center gap-1 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-500/10 rounded-full transition-all cursor-pointer"
               title="Clear all filters"
             >
               <RotateCcw className="w-3.5 h-3.5" />

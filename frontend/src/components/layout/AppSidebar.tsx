@@ -274,7 +274,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="p-1.5 rounded-lg liquid-glass-pill-scrim text-slate-700 dark:text-slate-200 hover:text-[#2563EB] transition-colors shrink-0"
+              className="w-8 h-8 liquid-glass-circle text-slate-700 dark:text-slate-200 hover:text-[#2563EB] shrink-0"
               title={isMini ? 'Expand menu' : 'Collapse menu'}
               aria-label={isMini ? 'Expand sidebar' : 'Collapse sidebar'}
             >
@@ -308,10 +308,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 onFocus={() => prefetchSidebarRoute(item.path, cacheScope)}
                 title={isMini ? item.label : undefined}
                 className={({ isActive }) => `
-                  relative group flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors duration-150
+                  relative group flex items-center gap-2.5 px-3 py-2 rounded-full transition-colors duration-150
                   ${isActive
                     ? 'text-[#1D4ED8] dark:text-blue-200 font-semibold'
-                    : 'bg-white/25 dark:bg-slate-950/20 hover:bg-white/65 dark:hover:bg-white/15 text-slate-900 dark:text-slate-100 hover:text-slate-950 dark:hover:text-white font-medium'
+                    : 'hover:bg-white/65 dark:hover:bg-white/12 text-slate-900 dark:text-slate-100 hover:text-slate-950 dark:hover:text-white font-medium'
                   }
                   ${isMini ? 'justify-center px-1.5' : ''}
                 `}
@@ -322,7 +322,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                       <motion.span
                         layoutId={isMobileDrawer ? 'sidebar-pill-mobile' : 'sidebar-pill-desktop'}
                         transition={APPLE_SPRING}
-                        className="absolute inset-0 rounded-lg bg-white/80 dark:bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_2px_8px_rgba(37,99,235,0.12)] z-0"
+                        className="absolute inset-0 rounded-full bg-white/90 dark:bg-white/18 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.45),0_3px_12px_rgba(37,99,235,0.14)] z-0"
                       />
                     )}
                     <Icon
@@ -570,9 +570,9 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <NavLink
               to="/profile"
               onClick={onCloseMobile}
-              className="flex items-center gap-2.5 p-2 rounded-xl liquid-glass-pill-scrim hover:bg-white/85 dark:hover:bg-slate-800/80 transition-colors group"
+              className="flex items-center gap-2.5 px-3 py-2 rounded-full liquid-glass-capsule hover:opacity-95 transition-all group"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)]">
                 {user.fullName?.split(' ').map(n => n[0]).join('').slice(0, 2) || 'OP'}
               </div>
               <div className="min-w-0 flex-1">

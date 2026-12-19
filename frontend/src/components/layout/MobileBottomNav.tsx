@@ -47,7 +47,7 @@ export const MobileBottomNav: React.FC = () => {
   return (
     <nav
       aria-label="Mobile Bottom Navigation"
-      className="fixed bottom-0 left-0 right-0 z-30 lg:hidden liquid-glass-panel rounded-t-2xl border-t border-white/60 dark:border-white/15"
+      className="fixed bottom-2.5 left-3 right-3 z-30 lg:hidden liquid-glass-capsule rounded-full"
     >
       <div className="flex items-center justify-around h-16 px-2 max-w-lg mx-auto">
         {navItems.map((item) => {
@@ -57,7 +57,7 @@ export const MobileBottomNav: React.FC = () => {
               key={item.label}
               to={item.path}
               className={({ isActive }) =>
-                `relative flex flex-col items-center justify-center flex-1 py-1.5 px-1 rounded-xl transition-colors touch-target ${
+                `relative flex flex-col items-center justify-center flex-1 py-1.5 px-1 rounded-full transition-colors touch-target ${
                   isActive
                     ? 'text-[#2563EB] dark:text-blue-400 font-bold'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-medium'
@@ -70,7 +70,7 @@ export const MobileBottomNav: React.FC = () => {
                     <motion.span
                       layoutId="mobile-bottom-active-pill"
                       transition={APPLE_SPRING}
-                      className="absolute inset-x-2 inset-y-1 rounded-xl bg-blue-500/12 dark:bg-blue-400/15 z-0"
+                      className="absolute inset-x-1.5 inset-y-1 rounded-full bg-white/85 dark:bg-white/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)] z-0"
                     />
                   )}
                   <motion.span

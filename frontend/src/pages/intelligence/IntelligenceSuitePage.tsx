@@ -380,15 +380,15 @@ export const IntelligenceSuitePage: React.FC = () => {
               <button
                 onClick={handleEvaluateRisk}
                 disabled={loading}
-                className="px-3.5 py-2 bg-white hover:bg-blue-50/50 text-slate-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200 hover:border-blue-300 shadow-2xs cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                className="liquid-glass-capsule px-4 py-2 text-ink-primary rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
               >
-                <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 ${loading ? 'animate-spin' : ''}`} />
                 <span>Evaluate Project Risk</span>
               </button>
 
               <button
                 onClick={() => setIsContractModalOpen(true)}
-                className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-[0_2px_8px_rgba(37,99,235,0.28)] cursor-pointer whitespace-nowrap shrink-0"
+                className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_14px_rgba(37,99,235,0.32)] cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Upload className="w-3.5 h-3.5 text-blue-100" />
                 <span>Upload Contract / BOQ</span>
@@ -400,7 +400,7 @@ export const IntelligenceSuitePage: React.FC = () => {
 
       {/* Navigation Sub-Tabs */}
       <LayoutGroup id="intel-suite-tabs">
-        <div className="bg-white border border-surface-border rounded-xl p-1.5 flex flex-wrap gap-1.5 shadow-card">
+        <div className="liquid-glass-capsule rounded-full p-1.5 flex items-center gap-1.5 overflow-x-auto custom-scrollbar max-w-full">
           {[
             { id: 'overview', label: 'Suite Overview', icon: Cpu },
             { id: 'contracts', label: 'Module A: Contract Intelligence', icon: FileText, count: requirements.length },
@@ -413,17 +413,17 @@ export const IntelligenceSuitePage: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`relative flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
+                className={`relative flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   isActive
                     ? 'text-white'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                    : 'text-ink-secondary hover:text-ink-primary hover:bg-white/60 dark:hover:bg-white/10'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="intel-suite-pill"
                     transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-xl bg-[#2563EB] shadow-[0_2px_8px_rgba(37,99,235,0.25)] z-0"
+                    className="absolute inset-0 rounded-full bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_14px_rgba(37,99,235,0.34)] z-0"
                   />
                 )}
                 <Icon className={`relative z-10 w-4 h-4 ${isActive ? 'text-blue-100' : 'text-slate-400'}`} />

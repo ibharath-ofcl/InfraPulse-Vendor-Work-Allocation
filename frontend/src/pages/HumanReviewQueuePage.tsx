@@ -346,9 +346,10 @@ export const HumanReviewQueuePage: React.FC = () => {
           <button
             onClick={() => fetchQueue()}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-900 border border-slate-200/90 hover:border-slate-400 rounded-xl text-xs font-semibold transition shadow-xs cursor-pointer"
+            aria-label="Refresh Queue"
+            className="liquid-glass-capsule flex items-center gap-2 px-4 py-2 text-ink-primary rounded-full text-xs font-semibold transition cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#2563EB]' : 'text-slate-500'}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#2563EB] dark:text-blue-400' : 'text-ink-secondary'}`} />
             <span>Refresh</span>
           </button>
         </div>

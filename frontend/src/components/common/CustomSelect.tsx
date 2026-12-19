@@ -459,7 +459,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
               maxWidth: menuPosition.maxWidth,
               zIndex: 9999,
             }}
-            className="infrapulse-select-menu bg-surface-card border border-surface-border rounded-xl shadow-[0_16px_40px_-8px_rgba(15,23,42,0.28)] p-2 animate-in fade-in duration-100"
+            className="infrapulse-select-menu liquid-glass-panel rounded-2xl shadow-[0_20px_50px_-10px_rgba(15,23,42,0.32)] p-2 animate-in fade-in duration-100"
           >
             <div
               id={listboxId}
@@ -491,12 +491,12 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                         if (!option.disabled) setHighlightedIndex(idx);
                       }}
                       onClick={() => commitValue(option)}
-                      className={`w-full px-3.5 py-2.5 rounded-lg text-left text-sm leading-snug flex items-center justify-between gap-3 transition-colors border ${
+                      className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm leading-snug flex items-center justify-between gap-3 transition-colors border ${
                         isSelected
-                          ? 'bg-blue-50 text-blue-700 font-semibold border-blue-200/80'
+                          ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300 font-semibold border-blue-500/25'
                           : isHighlighted
-                            ? 'bg-surface-hover text-ink-primary border-transparent'
-                            : 'bg-transparent text-ink-primary border-transparent hover:bg-surface-hover'
+                            ? 'bg-black/[0.04] dark:bg-white/[0.08] text-ink-primary border-transparent'
+                            : 'bg-transparent text-ink-primary border-transparent hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
                       } ${option.disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'}`}
                     >
                       <div className="min-w-0 flex-1">

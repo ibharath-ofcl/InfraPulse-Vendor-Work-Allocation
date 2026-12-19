@@ -160,16 +160,17 @@ export const AnalyticsPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowConfigModal(true)}
-              className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 flex items-center gap-1.5"
+              className="liquid-glass-capsule px-3.5 py-1.5 text-xs font-semibold text-ink-primary rounded-full flex items-center gap-1.5 cursor-pointer"
             >
-              <Sliders className="w-3.5 h-3.5 text-blue-600" />
+              <Sliders className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
               Scoring Weights (v{activeConfig?.version ?? 1})
             </button>
             <button
               onClick={loadDashboard}
               disabled={loading}
-              className="p-1.5 text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50"
+              className="liquid-glass-circle w-9 h-9 text-ink-primary disabled:opacity-50 cursor-pointer"
               title="Refresh Telemetry"
+              aria-label="Refresh Telemetry"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>

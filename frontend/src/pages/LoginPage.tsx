@@ -549,7 +549,7 @@ export const LoginPage: React.FC = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@infrapulse.gov.in"
                     required
-                    className="w-full pl-10 pr-3 py-2 body-6 bg-white/80 dark:bg-white/[0.08] border border-slate-900/12 dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-none rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    className="liquid-glass-pill-input w-full pl-10 pr-4 py-2.5 body-6 rounded-full text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   />
                 </div>
               </div>
@@ -582,15 +582,15 @@ export const LoginPage: React.FC = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
                     required
-                    className="w-full pl-10 pr-10 py-2 body-6 bg-white/80 dark:bg-white/[0.08] border border-slate-900/12 dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-none rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    className="liquid-glass-pill-input w-full pl-10 pr-11 py-2.5 body-6 rounded-full text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="liquid-glass-circle absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white w-7 h-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPassword ? <PhEyeSlash className="w-4 h-4" /> : <PhEye className="w-4 h-4" />}
+                    {showPassword ? <PhEyeSlash className="w-3.5 h-3.5" /> : <PhEye className="w-3.5 h-3.5" />}
                   </button>
                 </div>
               </div>
@@ -626,7 +626,7 @@ export const LoginPage: React.FC = () => {
                 hoverEffect="soft"
                 spotlightTone="adaptive"
                 spotlightSize={300}
-                className="group p-4 rounded-2xl bg-blue-50/75 dark:bg-blue-950/35 hover:bg-blue-50/95 dark:hover:bg-blue-950/55 border border-blue-200/80 dark:border-blue-400/25 hover:border-[#1F3FAC]/45 dark:hover:border-blue-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-none hover:shadow-[0_12px_28px_rgba(31,63,172,0.14)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-colors"
+                className="group p-4 rounded-3xl bg-blue-50/75 dark:bg-blue-950/35 hover:bg-blue-50/95 dark:hover:bg-blue-950/55 border border-blue-200/80 dark:border-blue-400/25 hover:border-[#1F3FAC]/45 dark:hover:border-blue-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-none hover:shadow-[0_12px_28px_rgba(31,63,172,0.14)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-colors"
                 contentClassName="relative z-10 flex items-center justify-between gap-4"
               >
                 <div className="min-w-0">
@@ -640,7 +640,7 @@ export const LoginPage: React.FC = () => {
                 <Link
                   to="/public"
                   data-testid="explore-public-projects-link"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 dark:bg-slate-900 border border-[#1F3FAC]/30 dark:border-blue-400/40 text-xs font-semibold text-[#1F3FAC] dark:text-blue-300 hover:bg-[#1F3FAC] hover:text-white dark:hover:bg-blue-500 dark:hover:text-white hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 shrink-0 shadow-sm"
+                  className="liquid-glass-capsule inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-[#1F3FAC] dark:text-blue-300 hover:bg-[#1F3FAC] hover:text-white dark:hover:bg-blue-500 dark:hover:text-white hover:-translate-y-0.5 transition-all duration-200 shrink-0"
                 >
                   <Eye className="w-3.5 h-3.5 shrink-0" />
                   <span>Explore Public Projects</span>
@@ -653,7 +653,7 @@ export const LoginPage: React.FC = () => {
                 <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/12" />
               </div>
 
-              <div className="p-2 rounded-2xl bg-white/45 dark:bg-white/[0.04] border border-white/65 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] dark:shadow-none grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="liquid-glass-panel p-2.5 rounded-3xl grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {DEMO_ROLES.map((role, idx) => {
                   const RoleIcon = role.icon;
                   const isPicked = selectedDemoRole === role.id;
@@ -669,10 +669,10 @@ export const LoginPage: React.FC = () => {
                       spotlightTone="adaptive"
                       spotlightSize={220}
                       className={`group ${
-                        isFullRow ? 'sm:col-span-2' : ''
-                      } p-3 text-left rounded-xl border transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                        isFullRow ? 'sm:col-span-2 rounded-full' : 'rounded-full'
+                      } px-3.5 py-2.5 text-left border transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                         isPicked
-                          ? 'bg-white/95 dark:bg-blue-500/20 border-[#1F3FAC] dark:border-blue-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_20px_rgba(31,63,172,0.16)] text-slate-900 dark:text-white'
+                          ? 'bg-white/95 dark:bg-blue-500/25 border-[#1F3FAC] dark:border-blue-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_20px_rgba(31,63,172,0.16)] text-slate-900 dark:text-white'
                           : 'bg-white/65 dark:bg-white/[0.06] hover:bg-white/95 dark:hover:bg-white/[0.12] hover:border-blue-300/80 dark:hover:border-blue-400/35 border-white/75 dark:border-white/12 hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)] dark:hover:shadow-[0_12px_26px_rgba(0,0,0,0.36)] text-slate-900 dark:text-white'
                       }`}
                       contentClassName="relative z-10 w-full flex items-center gap-3"

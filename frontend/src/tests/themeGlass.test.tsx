@@ -544,7 +544,7 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
       nextSlideBtn?.click();
       await new Promise((resolve) => setTimeout(resolve, 350));
     });
-    expect(host.textContent).toContain('02 / 04');
+    expect(host.textContent).toContain('02/04');
     expect(host.textContent).toContain('Sequential dependency clearance');
 
     const openBtn = host.querySelector('button[aria-label="Open Display Settings"]') as HTMLButtonElement | null;

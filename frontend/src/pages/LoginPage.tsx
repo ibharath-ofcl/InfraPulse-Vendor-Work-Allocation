@@ -459,19 +459,19 @@ export const LoginPage: React.FC = () => {
             </svg>
           </div>
 
-          {/* LEFT BIG SCULPTURAL PEBBLE CONTENT: Authorized Portal Sign In & Role Presets */}
+          {/* LEFT BIG SCULPTURAL PEBBLE CONTENT: Adapted Row-by-Row to Follow Exact Curve Contour */}
           <main
             id="login-form"
-            className="relative z-20 w-full rounded-[28px] liquid-glass-login-surface border border-white/75 dark:border-white/18 p-5 sm:p-7 shadow-[0_24px_60px_rgba(8,24,64,0.20)] lg:shadow-none lg:border-0 lg:bg-transparent lg:backdrop-blur-none lg:rounded-none lg:p-0 lg:absolute lg:left-[15%] lg:w-[40%] lg:top-[8.5%] lg:bottom-[8.5%] flex flex-col justify-between"
+            className="infra-login-pebble-mobile relative z-20 w-full rounded-[28px] p-5 sm:p-7 flex flex-col gap-4 lg:static lg:inset-0 lg:bg-transparent lg:border-0 lg:shadow-none lg:rounded-none lg:p-0 lg:pointer-events-none"
           >
-            {/* Top Utility Row & Aligned Settings Popover (sits above clip-path so never clipped!) */}
-            <div className="relative z-50 lg:pl-[8%] lg:pr-[2%]">
+            {/* Band 1: Top Utility Bar spanning broad upper arch (Authorized Portal left -> Settings tucked into upper-right shoulder) */}
+            <div className="relative z-50 lg:pointer-events-auto lg:absolute lg:top-[8.5%] lg:left-[23%] lg:w-[55%]">
               <LoginSettingsPopover />
             </div>
 
-            {/* Centered Sign In Block safely within the Big Pebble core */}
-            <div className="w-full max-w-[440px] mx-auto my-auto py-2 space-y-3">
-              <div className="flex flex-col items-center text-center space-y-1.5">
+            {/* Band 2: Centered Form Stack contoured to the deep central belly of the Left Pebble */}
+            <div className="lg:pointer-events-auto lg:absolute lg:left-[10.5%] lg:w-[44%] lg:top-[14.5%] flex flex-col space-y-2">
+              <div className="flex flex-col items-center text-center space-y-1">
                 <BrandLogo size="md" showText={true} showTagline={false} theme={resolvedTheme} />
                 <div className="space-y-0.5">
                   <span className="inline-block text-[11px] font-semibold tracking-wide text-[#1F3FAC] dark:text-blue-400">
@@ -490,7 +490,7 @@ export const LoginPage: React.FC = () => {
               {errorMessage && (
                 <div
                   role="alert"
-                  className="p-3 rounded-xl bg-rose-50/90 dark:bg-rose-950/70 backdrop-blur-md border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 flex items-start gap-2.5"
+                  className="p-2.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/70 backdrop-blur-md border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 flex items-start gap-2.5"
                 >
                   <PhWarningCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
                   <div className="space-y-0.5">
@@ -502,7 +502,7 @@ export const LoginPage: React.FC = () => {
 
               {/* Password Recovery Notice */}
               {recoveryNotice && (
-                <div className="p-3 rounded-xl bg-blue-50/90 dark:bg-slate-800/80 backdrop-blur-md border border-blue-200 dark:border-white/15 text-blue-900 dark:text-blue-200 flex items-start justify-between gap-2.5">
+                <div className="p-2.5 rounded-xl bg-blue-50/90 dark:bg-slate-800/80 backdrop-blur-md border border-blue-200 dark:border-white/15 text-blue-900 dark:text-blue-200 flex items-start justify-between gap-2.5">
                   <div className="flex items-start gap-2.5">
                     <PhInfo className="w-4 h-4 shrink-0 text-[#2563EB] dark:text-blue-400 mt-0.5" />
                     <p className="caption-5 text-pretty">
@@ -519,8 +519,8 @@ export const LoginPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Sign In Form */}
-              <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
+              {/* Sign In Form (widest horizontal reach in middle belly: x 10.5%..54.5%) */}
+              <form onSubmit={handleSubmit} noValidate className="space-y-2.5 px-1 sm:px-2">
                 <div className="space-y-1">
                   <label
                     htmlFor="email"
@@ -587,7 +587,7 @@ export const LoginPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="pt-1 flex justify-center">
+                <div className="pt-0.5 flex justify-center">
                   {loading ? (
                     <div
                       role="status"
@@ -612,8 +612,8 @@ export const LoginPage: React.FC = () => {
                 </div>
               </form>
 
-              {/* Public Portal Entry + Quick Role Presets */}
-              <div className="space-y-2.5 pt-0.5">
+              {/* Public Portal Entry + Quick Role Presets Tapered to Lower Curve */}
+              <div className="space-y-2 pt-0.5 px-1 sm:px-3 lg:px-4">
                 <LiquidSpotlightCard
                   hoverEffect="soft"
                   spotlightTone="adaptive"
@@ -639,13 +639,14 @@ export const LoginPage: React.FC = () => {
                   </Link>
                 </LiquidSpotlightCard>
 
-                <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 px-3">
                   <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/12" />
                   <span>or select an official role preset</span>
                   <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/12" />
                 </div>
 
-                <div className="liquid-glass-panel p-2 rounded-3xl grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {/* Role Chips tapered cleanly inside the curving bottom cradle */}
+                <div className="liquid-glass-panel p-2 rounded-[26px] lg:ml-5 lg:mr-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {DEMO_ROLES.map((role, idx) => {
                     const RoleIcon = role.icon;
                     const isPicked = selectedDemoRole === role.id;
@@ -661,24 +662,24 @@ export const LoginPage: React.FC = () => {
                         spotlightTone="adaptive"
                         spotlightSize={200}
                         className={`group ${
-                          isFullRow ? 'sm:col-span-2 rounded-full' : 'rounded-full'
-                        } px-3 py-1.5 text-left border transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                          isFullRow ? 'sm:col-span-2 sm:w-3/4 sm:mx-auto rounded-full' : 'rounded-full'
+                        } px-3 py-1.5 text-left border transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                           isPicked
                             ? 'bg-white/95 dark:bg-blue-500/25 border-[#1F3FAC] dark:border-blue-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_20px_rgba(31,63,172,0.16)] text-slate-900 dark:text-white'
                             : 'bg-white/65 dark:bg-white/[0.06] hover:bg-white/95 dark:hover:bg-white/[0.12] hover:border-blue-300/80 dark:hover:border-blue-400/35 border-white/75 dark:border-white/12 hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)] dark:hover:shadow-[0_12px_26px_rgba(0,0,0,0.36)] text-slate-900 dark:text-white'
                         }`}
-                        contentClassName="relative z-10 w-full flex items-center gap-2.5"
+                        contentClassName="relative z-10 w-full flex items-center gap-2"
                       >
                         <motion.span
                           whileHover={{ rotate: -6, scale: 1.15 }}
                           transition={APPLE_SPRING}
                           className="shrink-0"
                         >
-                          <RoleIcon className={`w-4 h-4 ${role.iconColorClass}`} />
+                          <RoleIcon className={`w-3.5 h-3.5 ${role.iconColorClass}`} />
                         </motion.span>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <p className="text-[11.5px] font-semibold text-slate-900 dark:text-white truncate">
                               {role.label}
                             </p>
                             {isPicked && (
@@ -692,7 +693,7 @@ export const LoginPage: React.FC = () => {
                               </motion.span>
                             )}
                           </div>
-                          <p className="text-[11px] leading-tight text-slate-600 dark:text-slate-300 truncate">
+                          <p className="text-[10.5px] leading-tight text-slate-600 dark:text-slate-300 truncate">
                             {role.shortTag}
                           </p>
                         </div>
@@ -703,11 +704,11 @@ export const LoginPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Footer safely centered along the bottom curve */}
-            <footer className="space-y-2 lg:px-6">
+            {/* Band 3: Footer safely nested inside the rounded lower base arch */}
+            <footer className="space-y-2 lg:pointer-events-auto lg:absolute lg:left-[24%] lg:w-[31%] lg:bottom-[6.5%]">
               {policyNotice && (
-                <div className="p-3 rounded-xl bg-white/75 dark:bg-white/[0.06] backdrop-blur-md border border-white/75 dark:border-white/12 flex items-center justify-between gap-4">
-                  <p className="caption-5 text-slate-700 dark:text-slate-300">
+                <div className="p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/90 backdrop-blur-md border border-white/75 dark:border-white/12 flex items-center justify-between gap-3 shadow-lg">
+                  <p className="text-[11px] text-slate-700 dark:text-slate-300">
                     Access sessions use stateless JSON web tokens with role verified routes and encrypted WorkerTrust audit trails.
                   </p>
                   <button
@@ -720,9 +721,9 @@ export const LoginPage: React.FC = () => {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-center sm:justify-between gap-4 text-[11px] text-slate-600 dark:text-slate-300">
+              <div className="flex flex-wrap items-center justify-center sm:justify-between gap-3 text-[11px] text-slate-700 dark:text-slate-300">
                 <span>Stateless portal session</span>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3.5">
                   <button
                     type="button"
                     onClick={() => setPolicyNotice((p) => !p)}
@@ -742,37 +743,38 @@ export const LoginPage: React.FC = () => {
             </footer>
           </main>
 
-          {/* RIGHT SMALLER SCULPTED FLAME / TEARDROP CONTENT: Scrolling Image Carousel & Mini Info */}
-          <aside className="relative z-10 w-full rounded-[28px] bg-gradient-to-br from-[#183896]/[0.90] via-[#1C3FA8]/[0.85] to-[#11276E]/[0.92] dark:from-[#0E1E52]/[0.88] dark:via-[#112666]/[0.82] dark:to-[#09153D]/[0.92] backdrop-blur-2xl border border-white/30 dark:border-white/15 p-5 sm:p-7 text-white lg:border-0 lg:bg-transparent lg:backdrop-blur-none lg:rounded-none lg:p-0 lg:absolute lg:left-[64%] lg:w-[29%] lg:top-[41%] lg:bottom-[10%] flex flex-col justify-between items-center text-center">
-            <div className="w-full flex items-center justify-between gap-2 text-[11px] font-semibold text-blue-100 px-2 lg:pl-12 lg:pr-3">
-              <span className="inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-blue-200 shrink-0" />
-                <span>Corridor Showcase</span>
+          {/* RIGHT SMALLER SCULPTED FLAME / TEARDROP CONTENT: Tapered Into Upper Tip & Widened Through Belly */}
+          <aside className="infra-login-petal-mobile relative z-10 w-full rounded-[28px] p-5 sm:p-7 text-white flex flex-col items-center text-center gap-3 lg:static lg:inset-0 lg:bg-transparent lg:border-0 lg:shadow-none lg:rounded-none lg:p-0 lg:pointer-events-none">
+            {/* Upper Tapered Neck Tag (sits inside the sloped upper flame cone: x 75%..91%, y 39.5%) */}
+            <div className="lg:pointer-events-auto lg:absolute lg:left-[75%] lg:w-[16%] lg:top-[39.5%] flex items-center justify-between gap-1.5 text-[10.5px] font-semibold text-blue-100">
+              <span className="inline-flex items-center gap-1 truncate">
+                <Layers className="w-3 h-3 text-blue-200 shrink-0" />
+                <span>Showcase</span>
               </span>
-              <span className="font-mono text-blue-100/90">
-                0{activeSlide + 1} / 0{HERO_SLIDES.length}
+              <span className="font-mono text-blue-100/90 shrink-0">
+                0{activeSlide + 1}/0{HERO_SLIDES.length}
               </span>
             </div>
 
-            {/* Interactive Image Scroller + Compact Capability Readout */}
+            {/* Interactive Contoured Image Frame (centered along x 68.5%..93%, y 44%) */}
             <div
-              className="w-full my-auto py-2 flex flex-col items-center text-center space-y-2.5"
+              className="lg:pointer-events-auto lg:absolute lg:left-[68.5%] lg:w-[24.5%] lg:top-[44%] flex flex-col items-center"
               onMouseEnter={() => setCarouselPaused(true)}
               onMouseLeave={() => setCarouselPaused(false)}
             >
-              <div className="relative w-full max-w-[230px]">
+              <div className="relative w-full max-w-[195px]">
                 <LiquidSpotlightCard
                   hoverEffect="tilt"
                   spotlightTone="cobalt"
-                  spotlightSize={260}
-                  className="group w-full aspect-[4/3] rounded-[24px] bg-[#1F3FAC] border border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_34px_rgba(6,16,52,0.4)] hover:shadow-[0_20px_42px_rgba(6,16,52,0.55)]"
+                  spotlightSize={250}
+                  className="group w-full aspect-[4/3] rounded-[24px] lg:rounded-tl-[44px] lg:rounded-tr-[22px] lg:rounded-br-[22px] lg:rounded-bl-[36px] bg-[#1F3FAC] border border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_34px_rgba(6,16,52,0.4)] hover:shadow-[0_20px_42px_rgba(6,16,52,0.55)]"
                   contentClassName="relative z-10 w-full h-full"
                 >
                   <button
                     type="button"
                     onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
                     aria-label={`Advance project showcase (${currentSlide.title})`}
-                    className="relative w-full h-full overflow-hidden rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                    className="relative w-full h-full overflow-hidden rounded-[24px] lg:rounded-tl-[44px] lg:rounded-tr-[22px] lg:rounded-br-[22px] lg:rounded-bl-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
                   >
                     {HERO_SLIDES.map((slide, idx) => (
                       <img
@@ -793,12 +795,12 @@ export const LoginPage: React.FC = () => {
                   </button>
                 </LiquidSpotlightCard>
 
-                {/* Prev / Next Orbs */}
+                {/* Prev / Next Orbs nested along frame sides */}
                 <button
                   type="button"
                   onClick={() => setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
                   aria-label="Previous showcase slide"
-                  className="w-7 h-7 rounded-full bg-slate-950/55 hover:bg-slate-950/80 border border-white/30 flex items-center justify-center text-white transition-colors absolute left-2 top-1/2 -translate-y-1/2 z-20 backdrop-blur-md"
+                  className="w-7 h-7 rounded-full bg-slate-950/55 hover:bg-slate-950/80 border border-white/30 flex items-center justify-center text-white transition-colors absolute -left-2.5 top-1/2 -translate-y-1/2 z-20 backdrop-blur-md"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
@@ -806,56 +808,60 @@ export const LoginPage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
                   aria-label="Next showcase slide"
-                  className="w-7 h-7 rounded-full bg-slate-950/55 hover:bg-slate-950/80 border border-white/30 flex items-center justify-center text-white transition-colors absolute right-2 top-1/2 -translate-y-1/2 z-20 backdrop-blur-md"
+                  className="w-7 h-7 rounded-full bg-slate-950/55 hover:bg-slate-950/80 border border-white/30 flex items-center justify-center text-white transition-colors absolute -right-2.5 top-1/2 -translate-y-1/2 z-20 backdrop-blur-md"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
+            </div>
 
-              {/* Concise Slide Info Representation */}
-              <motion.div
-                key={activeSlide}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.24, ease: APPLE_EASE }}
-                className="w-full space-y-2"
-              >
-                <div className="space-y-1">
-                  <h1 className="text-sm sm:text-base font-semibold leading-tight text-white text-balance">
-                    {currentSlide.title}
-                  </h1>
-                  <p className="text-[11px] leading-snug text-blue-100/95 line-clamp-2 text-pretty">
-                    {currentSlide.description}
-                  </p>
-                </div>
+            {/* Wide Belly Info Representation (x 64%..92%, y 65.5%) */}
+            <motion.div
+              key={activeSlide}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: APPLE_EASE }}
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[64%] lg:w-[27.5%] lg:top-[65.5%] space-y-2 text-center"
+              onMouseEnter={() => setCarouselPaused(true)}
+              onMouseLeave={() => setCarouselPaused(false)}
+            >
+              <div className="space-y-1">
+                <h1 className="text-sm font-semibold leading-tight text-white text-balance">
+                  {currentSlide.title}
+                </h1>
+                <p className="text-[11px] leading-snug text-blue-100/95 line-clamp-2 text-pretty">
+                  {currentSlide.description}
+                </p>
+              </div>
 
-                <div className="grid grid-cols-2 gap-1.5 text-left">
-                  {currentSlide.highlights.map((item, idx) => (
-                    <div
-                      key={item.label}
-                      className="px-2.5 py-1.5 rounded-xl bg-white/12 border border-white/20 backdrop-blur-md space-y-0.5"
-                    >
-                      <div className="flex items-center gap-1 text-[10px] font-semibold text-blue-200">
-                        {idx === 0 ? (
-                          <MapPin className="w-2.5 h-2.5 shrink-0" />
-                        ) : idx === 1 && activeSlide === 1 ? (
-                          <GitBranch className="w-2.5 h-2.5 shrink-0" />
-                        ) : (
-                          <ShieldCheck className="w-2.5 h-2.5 shrink-0" />
-                        )}
-                        <span className="truncate">{item.label}</span>
-                      </div>
-                      <p className="text-[11px] font-semibold text-white truncate">
-                        {item.detail}
-                      </p>
+              <div className="grid grid-cols-2 gap-1.5 text-left">
+                {currentSlide.highlights.map((item, idx) => (
+                  <div
+                    key={item.label}
+                    className="px-2.5 py-1.5 rounded-xl bg-white/12 border border-white/20 backdrop-blur-md space-y-0.5"
+                  >
+                    <div className="flex items-center gap-1 text-[9.5px] font-semibold text-blue-200">
+                      {idx === 0 ? (
+                        <MapPin className="w-2.5 h-2.5 shrink-0" />
+                      ) : idx === 1 && activeSlide === 1 ? (
+                        <GitBranch className="w-2.5 h-2.5 shrink-0" />
+                      ) : (
+                        <ShieldCheck className="w-2.5 h-2.5 shrink-0" />
+                      )}
+                      <span className="truncate">{item.label}</span>
                     </div>
-                  ))}
-                </div>
-              </motion.div>
+                    <p className="text-[10.5px] font-semibold text-white truncate">
+                      {item.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
 
-              {/* Interactive Slide Dots Indicator */}
+            {/* Tapered Base Controls: Dots + Release pill inside bottom droplet base (x 66%..86%, bottom 8.5%) */}
+            <div className="lg:pointer-events-auto lg:absolute lg:left-[66.5%] lg:w-[19%] lg:bottom-[7.5%] flex flex-col items-center gap-1.5">
               <div
-                className="flex items-center justify-center gap-1.5 pt-0.5"
+                className="flex items-center justify-center gap-1.5"
                 role="tablist"
                 aria-label="Platform overview slides"
               >
@@ -879,10 +885,9 @@ export const LoginPage: React.FC = () => {
                   );
                 })}
               </div>
-            </div>
-
-            <div className="text-[10.5px] font-medium text-blue-100/80">
-              Release 1.1.0
+              <span className="text-[10px] font-medium text-blue-100/80">
+                Release 1.1.0
+              </span>
             </div>
           </aside>
         </div>

@@ -74,7 +74,7 @@ export const LoginInfraHorizonPlinth: React.FC = () => {
       hoverEffect="glow-only"
       spotlightTone="adaptive"
       spotlightSize={620}
-      className="w-full rounded-[32px] lg:rounded-[48px] liquid-glass-panel border border-white/70 dark:border-white/15 shadow-[0_22px_60px_rgba(10,26,64,0.18)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.58)] overflow-hidden"
+      className="w-full max-w-[1060px] mx-auto rounded-[32px] lg:rounded-[48px] liquid-glass-panel border border-white/70 dark:border-white/15 shadow-[0_22px_60px_rgba(10,26,64,0.18)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.58)] overflow-hidden"
       contentClassName="relative z-10 w-full flex flex-col"
     >
       {/* Panoramic Architectural City, Highways & Cable-Stayed Bridges Diorama */}

@@ -502,7 +502,7 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     expect(host.querySelectorAll('img[data-wallpaper-layer="true"]').length).toBeGreaterThanOrEqual(3);
   });
 
-  it('opens the bounded aligned Login Settings popover without truncating labels and toggles wallpaper cleanly', () => {
+  it('opens the bounded aligned Login Settings popover without truncating labels and toggles wallpaper cleanly', async () => {
     const mockAuth: AuthContextType = {
       user: null,
       permissions: [],
@@ -534,6 +534,18 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
         </AuthContext.Provider>
       </MotionConfig>
     );
+
+    const nextSlideBtn = host.querySelector('button[aria-label="Next showcase slide"]') as HTMLButtonElement | null;
+    expect(nextSlideBtn).toBeTruthy();
+    expect(host.textContent).toContain('InfraPulse Civic Infrastructure Pedestal');
+    expect(host.querySelector('[role="img"][aria-label*="cable-stayed bridges"]')).toBeTruthy();
+
+    await act(async () => {
+      nextSlideBtn?.click();
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    });
+    expect(host.textContent).toContain('02 / 04');
+    expect(host.textContent).toContain('Sequential dependency clearance');
 
     const openBtn = host.querySelector('button[aria-label="Open Display Settings"]') as HTMLButtonElement | null;
     expect(openBtn).toBeTruthy();

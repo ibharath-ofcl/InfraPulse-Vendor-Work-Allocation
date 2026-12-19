@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Eye, Layers, Settings } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, Settings } from 'lucide-react';
 import { LoginInfraHorizonPlinth } from '../components/auth/LoginInfraHorizonPlinth';
 import { useAuth } from '../auth/useAuth';
 import { UserRole } from '../types';
@@ -750,24 +750,13 @@ export const LoginPage: React.FC = () => {
 
           {/* RIGHT SMALLER SCULPTED FLAME / TEARDROP CONTENT: Pure Floating Visual Showcase Inside Cobalt Teardrop */}
           <aside className="infra-login-petal-mobile relative z-10 w-full rounded-[28px] p-5 sm:p-7 text-white flex flex-col items-center text-center gap-3 lg:static lg:inset-0 lg:bg-transparent lg:border-0 lg:shadow-none lg:rounded-none lg:p-0 lg:pointer-events-none">
-            {/* Upper Tapered Neck Tag (x 75%..91%, y 39%) */}
-            <div className="lg:pointer-events-auto lg:absolute lg:left-[75%] lg:w-[16%] lg:top-[39%] flex items-center justify-between gap-1.5 text-[10.5px] font-semibold text-blue-100">
-              <span className="inline-flex items-center gap-1 truncate">
-                <Layers className="w-3 h-3 text-blue-200 shrink-0" />
-                <span>Showcase</span>
-              </span>
-              <span className="font-mono text-blue-100/90 shrink-0">
-                0{activeSlide + 1}/0{HERO_SLIDES.length}
-              </span>
-            </div>
-
             {/* Dedicated Floating Image Carousel Centered in Widest Droplet Belly */}
             <div
-              className="w-full lg:pointer-events-auto lg:absolute lg:left-[64.5%] lg:w-[29%] lg:top-[44.5%] lg:bottom-[15%] flex flex-col items-center justify-center"
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[65%] lg:w-[28%] lg:top-[41.5%] lg:bottom-[20%] flex flex-col items-center justify-center"
               onMouseEnter={() => setCarouselPaused(true)}
               onMouseLeave={() => setCarouselPaused(false)}
             >
-              <div className="relative w-full max-w-[232px]">
+              <div className="relative w-full max-w-[228px]">
                 <LiquidSpotlightCard
                   hoverEffect="tilt"
                   spotlightTone="cobalt"
@@ -820,8 +809,8 @@ export const LoginPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Tapered Base Controls: Dots + Release label inside lower droplet base (x 66.5%..85.5%, bottom 7.5%) */}
-            <div className="lg:pointer-events-auto lg:absolute lg:left-[66.5%] lg:w-[19%] lg:bottom-[7.5%] flex flex-col items-center gap-1.5">
+            {/* Tapered Base Controls raised cleanly inside deepest droplet floor (x 65.5%..84%, bottom 11.5%) */}
+            <div className="lg:pointer-events-auto lg:absolute lg:left-[65.5%] lg:w-[18.5%] lg:bottom-[11.5%] flex flex-col items-center gap-1.5">
               <div
                 className="flex items-center justify-center gap-1.5"
                 role="tablist"

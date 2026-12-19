@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from app.api.models import router as models_router
 from app.api.inference import router as inference_router
 from app.api.intelligence import router as intelligence_router
+from app.api.smartbid import router as smartbid_router
 from app.models.model_registry import list_models
 from app.worker_kyc.config import get_worker_kyc_settings
 from app.worker_kyc.routers.process import router as worker_kyc_router
@@ -77,6 +78,7 @@ def get_root():
 app.include_router(models_router)
 app.include_router(inference_router)
 app.include_router(intelligence_router)
+app.include_router(smartbid_router)
 app.include_router(worker_kyc_router)
 
 if __name__ == "__main__":

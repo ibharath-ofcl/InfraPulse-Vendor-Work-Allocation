@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { feedback } from '../context/FeedbackContext';
 import { 
   ArrowLeft, 
   HardHat, 
@@ -63,7 +64,7 @@ export const VendorPerformanceDetailPage: React.FC = () => {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Failed to export contractor report:', err);
-      alert('Failed to export contractor report');
+      feedback.error('Failed to export contractor report');
     } finally {
       setExporting(false);
     }

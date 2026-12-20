@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { feedback } from '../../context/FeedbackContext';
 import {
   X,
   Download,
@@ -73,7 +74,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
       setAiAnalysis(res);
       setAiLoaded(true);
     } catch (err: any) {
-      alert(err?.response?.data?.message || 'Failed to execute AI computer vision analysis.');
+      feedback.error(err?.response?.data?.message || 'Failed to execute AI computer vision analysis.');
     } finally {
       setAnalyzingAi(false);
     }

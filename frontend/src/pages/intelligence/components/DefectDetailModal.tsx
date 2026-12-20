@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { intelligenceService } from '../../../services/intelligenceService';
 import { InfrastructureDefect, DefectRecurrenceCandidate, DefectStatus } from '../../../types/intelligence';
+import { feedback } from '../../../context/FeedbackContext';
 import { CustomSelect } from '../../../components/common/CustomSelect';
 
 interface DefectDetailModalProps {
@@ -84,7 +85,7 @@ export const DefectDetailModal: React.FC<DefectDetailModalProps> = ({
       await loadCandidates();
       onSuccess();
     } catch (e: any) {
-      alert('Failed to update recurrence: ' + (e?.message || 'Unknown error'));
+      feedback.error('Failed to update recurrence: ' + (e?.message || 'Unknown error'));
     }
   };
 

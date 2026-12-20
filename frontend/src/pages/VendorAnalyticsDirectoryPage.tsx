@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { feedback } from '../context/FeedbackContext';
 import { 
   HardHat, 
   Search, 
@@ -68,7 +69,7 @@ export const VendorAnalyticsDirectoryPage: React.FC = () => {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Failed to export vendor performance report:', err);
-      alert('Failed to generate vendor performance report');
+      feedback.error('Failed to generate vendor performance report');
     } finally {
       setExporting(false);
     }

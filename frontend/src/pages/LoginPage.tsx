@@ -18,11 +18,11 @@ import {
   LiquidSpotlightCard,
 } from '../components/common/MotionPrimitives';
 import { useTheme } from '../context/ThemeContext';
-import heroIllustration from '../assets/login-hero-illustration.jpg';
-import heroDependencyClearance from '../assets/hero-dependency-clearance.jpg';
-import heroWorkerTrustQa from '../assets/hero-workertrust-qa.jpg';
-import heroCommandMilestones from '../assets/hero-command-milestones.jpg';
-import infrapulseBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
+import heroIllustration from '../assets/login-hero-illustration.webp';
+import heroDependencyClearance from '../assets/hero-dependency-clearance.webp';
+import heroWorkerTrustQa from '../assets/hero-workertrust-qa.webp';
+import heroCommandMilestones from '../assets/hero-command-milestones.webp';
+import infrapulseBackdrop from '../assets/infrapulse-liquid-backdrop.webp';
 import {
   PhEnvelope,
   PhLock,
@@ -796,6 +796,7 @@ export const LoginPage: React.FC = () => {
                         alt={slide.alt}
                         loading={idx === 0 ? 'eager' : 'lazy'}
                         decoding="async"
+                        {...({ fetchpriority: idx === 0 ? 'high' : 'low' } as React.ImgHTMLAttributes<HTMLImageElement>)}
                         className={`absolute inset-0 w-full h-full object-cover scale-[0.98] select-none transition-all duration-700 ease-out motion-reduce:transition-none group-hover:scale-[1.02] ${idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
                           }`}
                       />

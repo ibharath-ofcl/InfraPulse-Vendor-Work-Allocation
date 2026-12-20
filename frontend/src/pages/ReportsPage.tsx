@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { feedback } from '../context/FeedbackContext';
 import { 
   FileSpreadsheet, 
   Download, 
@@ -93,7 +94,7 @@ export const ReportsPage: React.FC = () => {
       await fetchJobs();
     } catch (err) {
       console.error('Failed to generate report:', err);
-      alert('Failed to generate report export');
+      feedback.error('Failed to generate report export');
     } finally {
       setExporting(false);
     }
@@ -113,7 +114,7 @@ export const ReportsPage: React.FC = () => {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Failed to download report content:', err);
-      alert('Failed to download report file');
+      feedback.error('Failed to download report file');
     } finally {
       setDownloadingId(null);
     }

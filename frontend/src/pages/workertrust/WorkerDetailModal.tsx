@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { feedback } from '../../context/FeedbackContext';
 import {
   X,
   Shield,
@@ -181,13 +182,21 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
   };
 
   const handleReviewDoc = async (docId: string, status: 'VERIFIED' | 'REJECTED' | 'REQUIRES_CORRECTION') => {
+    let notes = 'Document verified manually by reviewer';
+    if (status !== 'VERIFIED') {
+      const entered = await feedback.prompt({
+        title: 'Document Review Notes',
+        message: 'Enter mandatory review observations for this document decision.',
+        label: 'Review Notes',
+        placeholder: 'Correction requested by reviewer',
+        confirmLabel: 'Submit Review',
+      });
+      if (entered === null) return;
+      notes = entered || 'Correction requested by reviewer';
+    }
     setLoadingAction(true);
     setErrorMsg(null);
     try {
-      const notes =
-        status === 'VERIFIED'
-          ? 'Document verified manually by reviewer'
-          : window.prompt('Enter mandatory document review notes:', '') || 'Correction requested by reviewer';
       await workertrustService.reviewDocument(docId, status, notes);
       setSuccessMsg(`Document marked ${status}.`);
       onRefresh();
@@ -323,7 +332,13 @@ export const WorkerDetailModal: React.FC<WorkerDetailModalProps> = ({ worker, on
   };
 
   const handleRevokeQr = async () => {
-    if (!window.confirm('Revoke current QR badge immediately? Worker will be blocked at site gates until regenerated.')) return;
+    const confirmed = await feedback.confirm({
+      title: 'Revoke QR Credential',
+      message: 'Revoke current QR badge immediately? Worker will be blocked at site gates until regenerated.',
+      confirmLabel: 'Revoke Badge',
+      destructive: true,
+    });
+    if (!confirmed) return;
     setLoadingAction(true);
     setErrorMsg(null);
     try {

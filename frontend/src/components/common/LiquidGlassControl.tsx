@@ -3,7 +3,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { Layers, MoreHorizontal, Search, Share } from 'lucide-react';
 import { useTheme, GlassMode } from '../../context/ThemeContext';
 import { APPLE_SPRING, AnimatedDropdown } from './MotionPrimitives';
-import infrapulseBackdrop from '../../assets/infrapulse-liquid-backdrop.jpg';
+import infrapulseBackdrop from '../../assets/infrapulse-liquid-backdrop.webp';
 
 interface LiquidGlassControlProps {
   variant?: 'popover' | 'panel';

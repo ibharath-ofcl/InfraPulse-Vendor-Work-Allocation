@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { LayoutGroup, motion } from 'framer-motion';
+import { feedback } from '../../context/FeedbackContext';
 import {
   FileText,
   AlertTriangle,
@@ -295,7 +296,7 @@ export const IntelligenceSuitePage: React.FC = () => {
       const ov = await intelligenceService.getOverview(selectedProjectId);
       setOverview(ov);
     } catch (e) {
-      alert('Risk evaluation completed with heuristic update.');
+      feedback.info('Risk evaluation completed with heuristic update.');
     } finally {
       setLoading(false);
     }

@@ -4,7 +4,7 @@ import { Lock, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { useTheme } from '../../context/ThemeContext';
 import { APPLE_EASE, APPLE_SPRING } from '../common/MotionPrimitives';
-import infrapulseBackdrop from '../../assets/infrapulse-liquid-backdrop.jpg';
+import infrapulseBackdrop from '../../assets/infrapulse-liquid-backdrop.webp';
 
 const formatRoleTitle = (role: string): string => {
   switch (role) {

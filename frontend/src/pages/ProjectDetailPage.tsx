@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { feedback } from '../context/FeedbackContext';
 import { 
   ArrowLeft, 
   Calendar, 
@@ -194,7 +195,7 @@ export const ProjectDetailPage: React.FC = () => {
       const updated = await publicVisionService.initializeProjectDemonstration(project.id, true);
       setPublicConfig(updated);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Unable to publish demonstration to Public Vision');
+      feedback.error(err instanceof Error ? err.message : 'Unable to publish demonstration to Public Vision');
     } finally {
       setPublishingDemo(false);
     }
@@ -224,7 +225,7 @@ export const ProjectDetailPage: React.FC = () => {
       setIsAssignModalOpen(false);
       await fetchProjectDetails();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Failed to assign project manager');
+      feedback.error(err instanceof Error ? err.message : 'Failed to assign project manager');
     } finally {
       setAssignSubmitting(false);
     }
@@ -244,7 +245,7 @@ export const ProjectDetailPage: React.FC = () => {
       setStatusReason('');
       await fetchProjectDetails();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Failed to update project status');
+      feedback.error(err instanceof Error ? err.message : 'Failed to update project status');
     } finally {
       setStatusSubmitting(false);
     }
@@ -277,7 +278,7 @@ export const ProjectDetailPage: React.FC = () => {
       setAssociationNotes('');
       await fetchProjectDetails();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Failed to associate vendor');
+      feedback.error(err instanceof Error ? err.message : 'Failed to associate vendor');
     } finally {
       setAssociateSubmitting(false);
     }
@@ -291,7 +292,7 @@ export const ProjectDetailPage: React.FC = () => {
       setVendorToRemove(null);
       await fetchProjectDetails();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Failed to deactivate vendor association');
+      feedback.error(err instanceof Error ? err.message : 'Failed to deactivate vendor association');
     } finally {
       setRemoveSubmitting(false);
     }
@@ -306,7 +307,7 @@ export const ProjectDetailPage: React.FC = () => {
       setIsEditModalOpen(false);
       await fetchProjectDetails();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Failed to update project');
+      feedback.error(err instanceof Error ? err.message : 'Failed to update project');
     } finally {
       setEditSubmitting(false);
     }

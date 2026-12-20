@@ -1,9 +1,9 @@
 import { backendClient } from './api';
-import trenchBeforeImg from '../assets/nano/trench-before.jpg';
-import trenchCompliantImg from '../assets/nano/trench-compliant.jpg';
-import roadCompliantImg from '../assets/nano/road-compliant.jpg';
-import corridorBlueprintImg from '../assets/nano/corridor-blueprint.jpg';
-import civicVectorImg from '../assets/login-hero-illustration.jpg';
+import trenchBeforeImg from '../assets/nano/trench-before.webp';
+import trenchCompliantImg from '../assets/nano/trench-compliant.webp';
+import roadCompliantImg from '../assets/nano/road-compliant.webp';
+import corridorBlueprintImg from '../assets/nano/corridor-blueprint.webp';
+import civicVectorImg from '../assets/login-hero-illustration.webp';
 
 interface ApiResponse<T> {
   success: boolean;

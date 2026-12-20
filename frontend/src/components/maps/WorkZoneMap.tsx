@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useEffect, useRef, useMemo, useCallback, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Maximize2, MapPin, RotateCcw } from 'lucide-react';
+import { Maximize2, MapPin, RotateCcw, WifiOff } from 'lucide-react';
 import { DistanceUnit, useTheme } from '../../context/ThemeContext';
 import { formatRadiusFromMeters } from '../../utils/settingsFormatters';
+import { ErrorBoundary } from '../common/ErrorBoundary';
 
 export interface MapZoneData {
   id: string;
@@ -251,7 +252,10 @@ const createPopupElement = (
   return div;
 };
 
-export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
+const PRIMARY_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const FALLBACK_TILE_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+
+const WorkZoneMapInner: React.FC<WorkZoneMapProps> = ({
   zones,
   selectedZoneId,
   onSelectZone,
@@ -265,6 +269,7 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
   const markersLayerRef = useRef<L.FeatureGroup | null>(null);
   const markersMapRef = useRef<{ [key: string]: L.Marker }>({});
   const lastZoneIdsRef = useRef<string>('');
+  const [tileStatus, setTileStatus] = useState<'primary' | 'fallback' | 'offline'>('primary');
 
   // Filter only zones that have valid numerical coordinates
   const validZones = useMemo(() => {
@@ -306,25 +311,57 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
       zoomAnimation: false,
     });
 
-    // Standard OpenStreetMap Tile Source with buffer preservation
-    const osmTileLayer = L.tileLayer(
-      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      {
+    // Primary OpenStreetMap Tile Source with automatic fallback to CartoDB Voyager & offline notice
+    let activeTileLayer: L.TileLayer | null = null;
+    let usingFallback = false;
+    let consecutiveErrors = 0;
+
+    const attachTileLayer = (url: string, attribution: string, isBackup: boolean) => {
+      const layer = L.tileLayer(url, {
         maxZoom: 19,
         minZoom: 3,
-        keepBuffer: 6, // Keeps off-screen tiles in memory so panning does not show grey gaps
-        updateWhenIdle: true, // Loads new tiles only after panning/zooming stabilizes
-        updateWhenZooming: false, // Prevents excessive tile churn during zoom animations
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
-      }
+        keepBuffer: 6,
+        updateWhenIdle: true,
+        updateWhenZooming: false,
+        attribution,
+      });
+
+      layer.on('tileload', () => {
+        consecutiveErrors = 0;
+        setTileStatus(isBackup ? 'fallback' : 'primary');
+      });
+
+      layer.on('tileerror', () => {
+        consecutiveErrors += 1;
+        if (!isBackup && !usingFallback && consecutiveErrors >= 4) {
+          usingFallback = true;
+          consecutiveErrors = 0;
+          try {
+            map.removeLayer(layer);
+          } catch {
+            // Ignore remove errors during unmount
+          }
+          setTileStatus('fallback');
+          activeTileLayer = attachTileLayer(
+            FALLBACK_TILE_URL,
+            '&copy; OpenStreetMap contributors &copy; CARTO',
+            true
+          );
+          activeTileLayer.addTo(map);
+        } else if (isBackup && consecutiveErrors >= 4) {
+          setTileStatus('offline');
+        }
+      });
+
+      return layer;
+    };
+
+    activeTileLayer = attachTileLayer(
+      PRIMARY_TILE_URL,
+      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+      false
     );
-
-    osmTileLayer.on('tileerror', (e) => {
-      console.warn('OpenStreetMap tile request notice:', e);
-    });
-
-    osmTileLayer.addTo(map);
+    activeTileLayer.addTo(map);
 
     // Create a dedicated feature group for markers to avoid touching tile layers
     const markersLayer = L.featureGroup().addTo(map);
@@ -526,6 +563,8 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
 
   return (
     <div
+      role="region"
+      aria-label="Infrastructure Work Zones Map"
       className={`relative rounded-xl overflow-hidden border border-surface-border bg-slate-100 shadow-card ${
         isFillHeight ? 'flex-1 h-full min-h-[380px] flex flex-col' : ''
       } ${className}`}
@@ -574,6 +613,30 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
           </div>
         </div>
       )}
+      {/* Offline / Fallback Tile Status Pill */}
+      {tileStatus !== 'primary' && (
+        <div
+          role="status"
+          className="absolute bottom-3 left-3 z-[400] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/85 text-white text-[11px] font-medium backdrop-blur border border-white/15 shadow-sm"
+        >
+          {tileStatus === 'offline' && <WifiOff className="w-3 h-3 text-amber-400" aria-hidden="true" />}
+          <span>
+            {tileStatus === 'offline'
+              ? 'Map tiles unavailable offline — geofence markers remain active'
+              : 'Using redundant basemap tile mirror'}
+          </span>
+        </div>
+      )}
     </div>
   );
 };
+
+export const WorkZoneMap: React.FC<WorkZoneMapProps> = (props) => (
+  <ErrorBoundary
+    variant="widget"
+    fallbackTitle="Infrastructure Map Unavailable"
+    fallbackDescription="The geospatial map viewer encountered an unexpected rendering issue."
+  >
+    <WorkZoneMapInner {...props} />
+  </ErrorBoundary>
+);

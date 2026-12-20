@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { feedback } from '../context/FeedbackContext';
 import { 
   BarChart, 
   Bar, 
@@ -107,7 +108,7 @@ export const AnalyticsPage: React.FC = () => {
     e.preventDefault();
     const sum = newQualityWeight + newOnTimeWeight + newEvidenceWeight + newReworkWeight + newCompletionWeight;
     if (sum !== 100) {
-      alert(`Weights must sum to 100%. Current sum: ${sum}%`);
+      feedback.warning(`Weights must sum to 100%. Current sum: ${sum}%`);
       return;
     }
     setConfigSaving(true);
@@ -126,7 +127,7 @@ export const AnalyticsPage: React.FC = () => {
       await loadDashboard();
     } catch (err) {
       console.error('Failed to save scoring configuration:', err);
-      alert('Failed to save scoring configuration');
+      feedback.error('Failed to save scoring configuration');
     } finally {
       setConfigSaving(false);
     }

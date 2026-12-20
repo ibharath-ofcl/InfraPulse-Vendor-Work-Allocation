@@ -12,7 +12,7 @@ import {
 } from '../components/common/MotionPrimitives';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../auth/useAuth';
-import liquidBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
+import liquidBackdrop from '../assets/infrapulse-liquid-backdrop.webp';
 
 export const PublicVisionLayout: React.FC = () => {
   const { resolvedTheme, siteSettings } = useTheme();
@@ -50,6 +50,8 @@ export const PublicVisionLayout: React.FC = () => {
               src={liquidBackdrop}
               alt=""
               data-wallpaper-layer="true"
+              loading="eager"
+              decoding="async"
               className="w-full h-full object-cover object-center origin-top-left scale-[1.07] opacity-60 dark:opacity-50 brightness-[1.06] dark:brightness-[0.85]"
             />
             <div className="absolute inset-0 liquid-glass-backdrop-glaze" />

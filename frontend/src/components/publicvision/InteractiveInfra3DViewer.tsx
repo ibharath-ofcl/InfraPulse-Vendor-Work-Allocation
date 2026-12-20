@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { ErrorBoundary } from '../common/ErrorBoundary';
 import {
   APPLE_EASE,
   APPLE_SPRING,
@@ -66,7 +67,7 @@ interface TaggedPart {
   hideOnCompleted?: boolean;
 }
 
-export const InteractiveInfra3DViewer: React.FC<InteractiveInfra3DViewerProps> = ({
+const InteractiveInfra3DViewerInner: React.FC<InteractiveInfra3DViewerProps> = ({
   projectPublicId,
   projectTitle,
   category,
@@ -955,3 +956,13 @@ export const InteractiveInfra3DViewer: React.FC<InteractiveInfra3DViewerProps> =
     </div>
   );
 };
+
+export const InteractiveInfra3DViewer: React.FC<InteractiveInfra3DViewerProps> = (props) => (
+  <ErrorBoundary
+    variant="widget"
+    fallbackTitle="Interactive 3D Viewer Unavailable"
+    fallbackDescription="WebGL or 3D scene rendering encountered an unexpected error on this device."
+  >
+    <InteractiveInfra3DViewerInner {...props} />
+  </ErrorBoundary>
+);

@@ -1,11 +1,11 @@
-import corridorBlueprintImg from '../assets/nano/corridor-blueprint.jpg';
-import roadCompliantImg from '../assets/nano/road-compliant.jpg';
-import trenchBeforeImg from '../assets/nano/trench-before.jpg';
-import trenchCompliantImg from '../assets/nano/trench-compliant.jpg';
-import heroCommandMilestones from '../assets/hero-command-milestones.jpg';
-import heroDependencyClearance from '../assets/hero-dependency-clearance.jpg';
-import heroWorkerTrustQa from '../assets/hero-workertrust-qa.jpg';
-import heroIllustration from '../assets/login-hero-illustration.jpg';
+import corridorBlueprintImg from '../assets/nano/corridor-blueprint.webp';
+import roadCompliantImg from '../assets/nano/road-compliant.webp';
+import trenchBeforeImg from '../assets/nano/trench-before.webp';
+import trenchCompliantImg from '../assets/nano/trench-compliant.webp';
+import heroCommandMilestones from '../assets/hero-command-milestones.webp';
+import heroDependencyClearance from '../assets/hero-dependency-clearance.webp';
+import heroWorkerTrustQa from '../assets/hero-workertrust-qa.webp';
+import heroIllustration from '../assets/login-hero-illustration.webp';
 import { ProjectResponse, ProjectType } from '../types/project';
 import { PublicPublicationConfig } from '../types/publicVision';
 

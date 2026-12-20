@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { feedback } from '../context/FeedbackContext';
 import { 
   FolderKanban, 
   Search, 
@@ -51,7 +52,7 @@ export const ProjectAnalyticsPage: React.FC = () => {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Failed to export project analytics CSV:', err);
-      alert('Failed to export project analytics CSV');
+      feedback.error('Failed to export project analytics CSV');
     } finally {
       setExporting(false);
     }

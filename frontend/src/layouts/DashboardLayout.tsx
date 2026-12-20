@@ -4,7 +4,7 @@ import { TopNavbar } from '../components/layout/TopNavbar';
 import { MobileBottomNav } from '../components/layout/MobileBottomNav';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../auth/useAuth';
-import infrapulseBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
+import infrapulseBackdrop from '../assets/infrapulse-liquid-backdrop.webp';
 import { AnimatedRouteOutlet } from '../components/common/MotionPrimitives';
 import { buildAuthCacheScope, warmPrimaryRoutesOnce } from '../utils/routeDataCache';
 

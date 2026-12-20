@@ -27,10 +27,12 @@ EXPOSE 8001
 
 ENV ENVIRONMENT=production
 ENV PYTHONUNBUFFERED=1
+ENV WORKER_KYC_PORT=8001
+ENV WORKER_KYC_WORKERS=2
 ENV WORKER_KYC_CPU_ONLY=true
 ENV WORKER_KYC_MODEL_DIR=/app/models/worker_kyc
 
 HEALTHCHECK --interval=20s --timeout=5s --start-period=15s --retries=3 \
-  CMD curl -f http://localhost:8001/health || exit 1
+  CMD curl -f http://localhost:${WORKER_KYC_PORT}/ready || exit 1
 
-CMD ["uvicorn", "app.worker_kyc.main:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "2", "--no-access-log"]
+CMD ["sh", "-c", "exec uvicorn app.worker_kyc.main:app --host 0.0.0.0 --port ${WORKER_KYC_PORT:-8001} --workers ${WORKER_KYC_WORKERS:-${AI_SERVICE_WORKERS:-2}} --no-access-log"]

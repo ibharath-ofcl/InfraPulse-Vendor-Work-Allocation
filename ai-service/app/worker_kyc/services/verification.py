@@ -6,6 +6,7 @@ import time
 from typing import List, Optional, Tuple
 from fastapi import UploadFile
 
+from app.core.runtime import read_upload_bounded
 from app.worker_kyc.config import WorkerKycSettings
 from app.worker_kyc.schemas.requests import WorkerKycVerifyMetadata
 from app.worker_kyc.schemas.responses import (
@@ -52,6 +53,22 @@ class WorkerKycVerificationOrchestrator:
         logger.info("Worker KYC orchestrator startup initialized (cpu_only=%s).", self.settings.cpu_only)
 
     def health_summary(self) -> WorkerKycHealthResponse:
+        degraded: List[str] = []
+        if not self.ocr_service.is_ready:
+            degraded.append(f"OCR:{self.ocr_service.backend_name}")
+        if not self.face_service.is_ready:
+            degraded.append(f"FACE_MATCH:{self.face_service.model_name}")
+        liveness_model_loaded = self.liveness_service.has_landmark_model
+        if not liveness_model_loaded:
+            degraded.append(f"LIVENESS:{self.liveness_service.backend_name}")
+
+        if self.ocr_service.is_ready and self.face_service.is_ready and liveness_model_loaded:
+            inference_mode = "BIOMETRIC_AND_OCR_READY"
+        elif self.ocr_service.is_ready or self.face_service.is_ready or liveness_model_loaded:
+            inference_mode = "PARTIAL_BIOMETRIC_MANUAL_REVIEW"
+        else:
+            inference_mode = "FALLBACK_MANUAL_REVIEW_ONLY"
+
         return WorkerKycHealthResponse(
             status="UP" if self.settings.enabled else "DISABLED",
             service="InfraPulse WorkerTrust Video KYC Service",
@@ -66,6 +83,15 @@ class WorkerKycVerificationOrchestrator:
             liveness_backend=self.liveness_service.backend_name,
             liveness_ready=self.liveness_service.is_ready,
             temp_retention_seconds=self.settings.temp_retention_seconds,
+            liveness_model_loaded=liveness_model_loaded,
+            inference_mode=inference_mode,
+            model_dir=self.settings.model_dir,
+            model_dir_exists=os.path.isdir(self.settings.model_dir),
+            allow_runtime_downloads=self.settings.allow_runtime_model_downloads,
+            processing_timeout_seconds=self.settings.processing_timeout_seconds,
+            max_image_size_mb=self.settings.max_image_size_mb,
+            workers_configured=self.settings.workers,
+            degraded_components=degraded,
         )
 
     async def process_verification(
@@ -86,10 +112,21 @@ class WorkerKycVerificationOrchestrator:
                 f"Too many live frames ({len(selfie_frame_files)}); maximum permitted is {self.settings.max_selfie_frames}."
             )
 
-        id_bytes = await id_card_file.read()
+        id_bytes = await read_upload_bounded(
+            id_card_file,
+            self.settings.max_image_bytes,
+            empty_detail="Empty image payload supplied.",
+            oversized_label="ID image payload",
+        )
         selfie_payloads: List[Tuple[bytes, Optional[str]]] = []
-        for frame_file in selfie_frame_files:
-            selfie_payloads.append((await frame_file.read(), frame_file.content_type))
+        for idx, frame_file in enumerate(selfie_frame_files, start=1):
+            frame_bytes = await read_upload_bounded(
+                frame_file,
+                self.settings.max_image_bytes,
+                empty_detail=f"Empty selfie frame payload supplied (frame {idx}).",
+                oversized_label=f"Selfie frame {idx}",
+            )
+            selfie_payloads.append((frame_bytes, frame_file.content_type))
 
         cancel_event = threading.Event()
 

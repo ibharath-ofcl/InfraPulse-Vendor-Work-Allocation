@@ -1,12 +1,16 @@
 package com.infrapulse.modules.smartbid.service;
 
+import com.infrapulse.common.exception.ForbiddenException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
+import com.infrapulse.common.tx.TransactionHelper;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.smartbid.dto.SmartBidIntelligenceDtos.*;
 import com.infrapulse.modules.smartbid.entity.*;
 import com.infrapulse.modules.smartbid.enums.*;
 import com.infrapulse.modules.smartbid.repository.*;
+import com.infrapulse.security.TenantAccessGuard;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +38,18 @@ public class SmartBidIntelligenceService {
     private final SmartBidValidationService validationService;
     private final SmartBidAiClient aiClient;
     private final SmartBidAuditService auditService;
+    private TenantAccessGuard tenantAccessGuard;
+    private TransactionHelper transactionHelper;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
+
+    @Autowired(required = false)
+    public void setTransactionHelper(TransactionHelper transactionHelper) {
+        this.transactionHelper = transactionHelper;
+    }
 
     public SmartBidIntelligenceService(
         TenderRepository tenderRepository,
@@ -71,8 +87,73 @@ public class SmartBidIntelligenceService {
         this.auditService = auditService;
     }
 
-    @Transactional
+    private record PreparedIntelligenceEval(
+        String tenderId,
+        String tenderNumber,
+        String tenderTitle,
+        EvaluationPolicyType policyType,
+        BigDecimal visibleBudget,
+        boolean financialOpened,
+        String methodologyNote,
+        boolean callerAllowedFinancial,
+        List<BidComparisonRowDto> rows,
+        List<BidAnomalyDto> anomalies,
+        List<Map<String, Object>> aiProfiles
+    ) {}
+
     public BidIntelligenceSummaryDto evaluateAndBuildIntelligence(String tenderId, User actor) {
+        if (actor != null && actor.getRole() == UserRole.VENDOR) {
+            throw new ForbiddenException("Comparative bid intelligence and evaluation workspace are restricted to authorized procurement evaluators.");
+        }
+        PreparedIntelligenceEval prepared = writeTx(() -> prepareIntelligenceSnapshot(tenderId, actor, true));
+        AiInsightsReportDto aiReport = aiClient.analyzeBidsWithAiFallback(
+            prepared.tenderNumber(),
+            prepared.tenderTitle(),
+            prepared.policyType().name(),
+            prepared.callerAllowedFinancial(),
+            prepared.aiProfiles()
+        );
+        return new BidIntelligenceSummaryDto(
+            prepared.tenderId(),
+            prepared.tenderNumber(),
+            prepared.tenderTitle(),
+            prepared.policyType(),
+            prepared.visibleBudget(),
+            prepared.financialOpened(),
+            prepared.methodologyNote(),
+            prepared.rows(),
+            prepared.anomalies(),
+            aiReport
+        );
+    }
+
+    public BidIntelligenceSummaryDto getTenderIntelligenceReadOnly(String tenderId, User actor) {
+        if (actor != null && actor.getRole() == UserRole.VENDOR) {
+            throw new ForbiddenException("Comparative bid intelligence and evaluation workspace are restricted to authorized procurement evaluators.");
+        }
+        PreparedIntelligenceEval prepared = readTx(() -> prepareIntelligenceSnapshot(tenderId, actor, false));
+        AiInsightsReportDto aiReport = aiClient.analyzeBidsWithAiFallback(
+            prepared.tenderNumber(),
+            prepared.tenderTitle(),
+            prepared.policyType().name(),
+            prepared.callerAllowedFinancial(),
+            prepared.aiProfiles()
+        );
+        return new BidIntelligenceSummaryDto(
+            prepared.tenderId(),
+            prepared.tenderNumber(),
+            prepared.tenderTitle(),
+            prepared.policyType(),
+            prepared.visibleBudget(),
+            prepared.financialOpened(),
+            prepared.methodologyNote(),
+            prepared.rows(),
+            prepared.anomalies(),
+            aiReport
+        );
+    }
+
+    private PreparedIntelligenceEval prepareIntelligenceSnapshot(String tenderId, User actor, boolean persistUpdates) {
         Tender tender = tenderRepository.findById(tenderId)
             .orElseThrow(() -> new ResourceNotFoundException("Tender not found: " + tenderId));
 
@@ -89,16 +170,21 @@ public class SmartBidIntelligenceService {
         Map<String, ContractorReputationDto> reputations = new LinkedHashMap<>();
 
         for (ContractorBid bid : bids) {
-            if (validationResultRepository.findByBidIdOrderByCreatedAtAsc(bid.getId()).isEmpty()) {
-                validationService.validateBidInternal(bid);
+            if (persistUpdates) {
+                if (validationResultRepository.findByBidIdOrderByCreatedAtAsc(bid.getId()).isEmpty()) {
+                    validationService.validateBidInternal(bid);
+                }
+                ResourceRealityReportDto rr = resourceRealityService.analyzeBidResources(bid.getId());
+                realityReports.put(bid.getId(), rr);
+                reputations.put(bid.getContractor().getId(), reputationService.getContractorReputation(bid.getContractor().getId()));
+                detectAndPersistAnomalies(tender, bid, rr);
+            } else {
+                ResourceRealityReportDto rr = resourceRealityService.analyzeBidResourcesReadOnly(bid.getId());
+                realityReports.put(bid.getId(), rr);
+                reputations.put(bid.getContractor().getId(), reputationService.getContractorReputation(bid.getContractor().getId()));
             }
-            ResourceRealityReportDto rr = resourceRealityService.analyzeBidResources(bid.getId());
-            realityReports.put(bid.getId(), rr);
-            reputations.put(bid.getContractor().getId(), reputationService.getContractorReputation(bid.getContractor().getId()));
-            detectAndPersistAnomalies(tender, bid, rr);
         }
 
-        // Determine lowest quoted valid bid only if financial envelope is opened
         BigDecimal lowestQuotedAmount = null;
         if (callerAllowedFinancial) {
             lowestQuotedAmount = bids.stream()
@@ -122,12 +208,10 @@ public class SmartBidIntelligenceService {
             List<BidAnomaly> anomalies = anomalyRepository.findByBidIdOrderByCreatedAtDesc(bid.getId());
             anomalies.forEach(a -> allAnomalies.add(toAnomalyDto(a)));
 
-            // Deterministic scoring strictly aligned to pre-published criteria
             List<ExplainableCriterionDto> breakdown = computeExplainableCriteria(
                 tender, bid, tech, fin, rr, rep, criteria, lowestQuotedAmount, callerAllowedFinancial
             );
 
-            // Apply saved evaluator overrides if present
             Optional<BidEvaluation> latestTechEval = evaluationRepository.findByBidIdAndEvaluationStage(bid.getId(), EnvelopeType.TECHNICAL)
                 .stream().findFirst();
             if (latestTechEval.isPresent()) {
@@ -173,7 +257,6 @@ public class SmartBidIntelligenceService {
                 : computeFallbackTechnicalScore(tech, rr);
 
             if (!callerAllowedFinancial) {
-                // Exclude unreleased financial contribution from public/pre-opening weighted ranking
                 overallWeighted = normalizedTechScore;
             } else if (tender.getEvaluationPolicyType() == EvaluationPolicyType.L1_LOWEST_COST && lowestQuotedAmount != null && fin != null && fin.getTotalAmount().compareTo(BigDecimal.ZERO) > 0) {
                 finScoreVal = lowestQuotedAmount.multiply(new BigDecimal("100")).divide(fin.getTotalAmount(), 2, RoundingMode.HALF_UP);
@@ -182,14 +265,19 @@ public class SmartBidIntelligenceService {
                 overallWeighted = overallWeighted.setScale(2, RoundingMode.HALF_UP);
             }
 
-            bid.setTechnicalTotalScore(normalizedTechScore);
-            if (callerAllowedFinancial) {
-                bid.setFinancialScore(finWeight.compareTo(BigDecimal.ZERO) > 0 ? finScoreVal : computeFinancialCompetitiveness(fin, tender, lowestQuotedAmount));
-                bid.setWeightedTotalScore(overallWeighted);
-            } else {
-                bid.setWeightedTotalScore(normalizedTechScore);
+            BigDecimal effectiveFinScore = callerAllowedFinancial
+                ? (finWeight.compareTo(BigDecimal.ZERO) > 0 ? finScoreVal : computeFinancialCompetitiveness(fin, tender, lowestQuotedAmount))
+                : bid.getFinancialScore();
+            BigDecimal effectiveWeighted = callerAllowedFinancial ? overallWeighted : normalizedTechScore;
+
+            if (persistUpdates) {
+                bid.setTechnicalTotalScore(normalizedTechScore);
+                if (callerAllowedFinancial) {
+                    bid.setFinancialScore(effectiveFinScore);
+                }
+                bid.setWeightedTotalScore(effectiveWeighted);
+                bidRepository.save(bid);
             }
-            bidRepository.save(bid);
 
             int failCount = (int) vals.stream().filter(v -> v.getStatus() == ValidationResultStatus.FAIL).count();
             int warnCount = (int) vals.stream().filter(v -> v.getStatus() == ValidationResultStatus.WARNING || v.getStatus() == ValidationResultStatus.REQUIRES_REVIEW).count();
@@ -211,7 +299,7 @@ public class SmartBidIntelligenceService {
             }
 
             String rankBasis = callerAllowedFinancial
-                ? "Policy " + tender.getEvaluationPolicyType() + ": weighted score " + bid.getWeightedTotalScore() + " (Technical " + normalizedTechScore + ", Financial " + bid.getFinancialScore() + ")"
+                ? "Policy " + tender.getEvaluationPolicyType() + ": weighted score " + effectiveWeighted + " (Technical " + normalizedTechScore + ", Financial " + effectiveFinScore + ")"
                 : "Pre-opening ranking reflects ONLY Technical & Resource evaluation (" + normalizedTechScore + "/100); Financial envelope sealed.";
 
             rows.add(new BidComparisonRowDto(
@@ -226,8 +314,8 @@ public class SmartBidIntelligenceService {
                 redactionReason,
                 tech != null ? tech.getProposedDurationDays() : null,
                 normalizedTechScore,
-                callerAllowedFinancial ? bid.getFinancialScore() : null,
-                bid.getWeightedTotalScore(),
+                callerAllowedFinancial ? effectiveFinScore : null,
+                effectiveWeighted,
                 rr.overallStatus(),
                 failCount,
                 warnCount,
@@ -262,30 +350,31 @@ public class SmartBidIntelligenceService {
 
         rows.sort(Comparator.comparing((BidComparisonRowDto r) -> r.weightedTotalScore() != null ? r.weightedTotalScore() : BigDecimal.ZERO).reversed());
 
-        AiInsightsReportDto aiReport = aiClient.analyzeBidsWithAiFallback(
-            tender.getTenderNumber(),
-            tender.getTitle(),
-            tender.getEvaluationPolicyType().name(),
-            callerAllowedFinancial,
-            aiProfiles
-        );
-
         String methodologyNote = "Scoring follows tender's pre-published " + tender.getEvaluationPolicyType()
             + " policy (v" + (tender.getPublishedVersion() != null ? tender.getPublishedVersion() : 1)
             + "). Lowest price alone never triggers automatic award without mandatory resource checks and human authority approval.";
 
-        return new BidIntelligenceSummaryDto(
+        return new PreparedIntelligenceEval(
             tender.getId(),
             tender.getTenderNumber(),
             tender.getTitle(),
             tender.getEvaluationPolicyType(),
-            callerAllowedFinancial || actor.getRole() != UserRole.VENDOR || tender.isBudgetPublic() ? tender.getEstimatedBudget() : null,
+            (callerAllowedFinancial || actor.getRole() != UserRole.VENDOR || tender.isBudgetPublic()) ? tender.getEstimatedBudget() : null,
             tender.isFinancialEnvelopeOpened(),
             methodologyNote,
+            callerAllowedFinancial,
             rows,
             allAnomalies,
-            aiReport
+            aiProfiles
         );
+    }
+
+    private <T> T writeTx(java.util.function.Supplier<T> supplier) {
+        return transactionHelper != null ? transactionHelper.write(supplier) : supplier.get();
+    }
+
+    private <T> T readTx(java.util.function.Supplier<T> supplier) {
+        return transactionHelper != null ? transactionHelper.readOnly(supplier) : supplier.get();
     }
 
     @Transactional
@@ -357,14 +446,95 @@ public class SmartBidIntelligenceService {
         }
     }
 
+    public BidIntelligenceSummaryDto getBidInsights(String bidId, User actor) {
+        ContractorBid bid = readTx(() -> bidRepository.findById(bidId)
+            .orElseThrow(() -> new ResourceNotFoundException("Bid not found: " + bidId)));
+        if (actor != null && actor.getRole() == UserRole.VENDOR) {
+            return readTx(() -> {
+                ContractorBid scopedBid = bidRepository.findById(bidId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Bid not found: " + bidId));
+                assertBidOwnedByVendor(scopedBid, actor);
+                Tender tender = scopedBid.getTender();
+                ResourceRealityReportDto rr = resourceRealityService.analyzeBidResourcesReadOnly(scopedBid.getId());
+                ContractorReputationDto rep = reputationService.getContractorReputation(scopedBid.getContractor().getId());
+
+                BidTechnicalProposal tech = technicalProposalRepository.findByBidId(scopedBid.getId()).orElse(null);
+                BidFinancialProposal fin = financialProposalRepository.findByBidId(scopedBid.getId()).orElse(null);
+                List<BidValidationResult> vals = validationResultRepository.findByBidIdOrderByCreatedAtAsc(scopedBid.getId());
+                List<BidAnomalyDto> anomalies = anomalyRepository.findByBidIdOrderByCreatedAtDesc(scopedBid.getId()).stream()
+                    .map(this::toAnomalyDto)
+                    .toList();
+                List<TenderEvaluationCriterion> criteria = evaluationCriterionRepository.findByTenderId(tender.getId());
+                List<ExplainableCriterionDto> breakdown = computeExplainableCriteria(
+                    tender, scopedBid, tech, fin, rr, rep, criteria, null, false
+                );
+                int failCount = (int) vals.stream().filter(v -> v.getStatus() == ValidationResultStatus.FAIL).count();
+                int warnCount = (int) vals.stream().filter(v -> v.getStatus() == ValidationResultStatus.WARNING || v.getStatus() == ValidationResultStatus.REQUIRES_REVIEW).count();
+                BidComparisonRowDto ownRow = new BidComparisonRowDto(
+                    scopedBid.getId(),
+                    scopedBid.getBidNumber(),
+                    scopedBid.getContractor().getId(),
+                    scopedBid.getContractor().getCompanyName(),
+                    scopedBid.getStatus(),
+                    fin != null ? fin.getTotalAmount() : null,
+                    null,
+                    false,
+                    "Contractor view displays only your own bid readiness; competitor financial comparisons remain sealed.",
+                    tech != null ? tech.getProposedDurationDays() : null,
+                    scopedBid.getTechnicalTotalScore(),
+                    null,
+                    scopedBid.getWeightedTotalScore(),
+                    rr.overallStatus(),
+                    failCount,
+                    warnCount,
+                    anomalies.size(),
+                    rr.conflicts().size(),
+                    tech != null ? tech.getRelevantExperienceYears() : 0,
+                    rep.totalAssociatedProjects(),
+                    "Self-service contractor readiness view.",
+                    breakdown
+                );
+                return new BidIntelligenceSummaryDto(
+                    tender.getId(),
+                    tender.getTenderNumber(),
+                    tender.getTitle(),
+                    tender.getEvaluationPolicyType(),
+                    tender.isBudgetPublic() ? tender.getEstimatedBudget() : null,
+                    tender.isFinancialEnvelopeOpened(),
+                    "Contractor view shows only your own bid validation, resource readiness, and anomaly clarifications.",
+                    List.of(ownRow),
+                    anomalies,
+                    new AiInsightsReportDto(
+                        "CONTRACTOR_SCOPED_VIEW",
+                        "Contractor Self-Readiness Summary (" + scopedBid.getBidNumber() + "): Own-bid checks completed (" + failCount + " validation failure(s), " + anomalies.size() + " anomaly notice(s)). Competitor scores and comparative rankings are omitted.",
+                        failCount > 0 || !anomalies.isEmpty(),
+                        List.of("Own-bid validation failures: " + failCount + ", open anomaly notices: " + anomalies.size()),
+                        List.of()
+                    )
+                );
+            });
+        }
+        return getTenderIntelligenceReadOnly(bid.getTender().getId(), actor);
+    }
+
     @Transactional
     public BidAnomalyDto reviewAnomaly(String anomalyId, AnomalyReviewRequest req, User actor) {
         BidAnomaly a = anomalyRepository.findById(anomalyId)
             .orElseThrow(() -> new ResourceNotFoundException("Anomaly not found: " + anomalyId));
-        if (req.reviewStatus() != null) a.setReviewStatus(req.reviewStatus());
-        if (req.officerRemarks() != null) a.setOfficerRemarks(req.officerRemarks());
-        if (req.contractorExplanation() != null) a.setContractorExplanation(req.contractorExplanation());
-        a.setReviewedBy(actor);
+        if (actor != null && actor.getRole() == UserRole.VENDOR) {
+            assertBidOwnedByVendor(a.getBid(), actor);
+            if (req.reviewStatus() != null || (req.officerRemarks() != null && !req.officerRemarks().isBlank())) {
+                throw new ForbiddenException("Contractors may only submit an explanation; evaluator review status and officer remarks are restricted.");
+            }
+            if (req.contractorExplanation() != null) {
+                a.setContractorExplanation(req.contractorExplanation());
+            }
+        } else {
+            if (req.reviewStatus() != null) a.setReviewStatus(req.reviewStatus());
+            if (req.officerRemarks() != null) a.setOfficerRemarks(req.officerRemarks());
+            if (req.contractorExplanation() != null) a.setContractorExplanation(req.contractorExplanation());
+            a.setReviewedBy(actor);
+        }
         BidAnomaly saved = anomalyRepository.save(a);
 
         auditService.recordTenderEvent(saved.getBid().getTender(), saved.getBid().getId(), actor, "ANOMALY_REVIEWED", Map.of(
@@ -373,6 +543,20 @@ public class SmartBidIntelligenceService {
         ), "Anomaly " + saved.getAnomalyCode() + " updated to " + saved.getReviewStatus());
 
         return toAnomalyDto(saved);
+    }
+
+    private void assertBidOwnedByVendor(ContractorBid bid, User actor) {
+        String contractorVendorId = bid.getContractor() != null ? bid.getContractor().getId() : null;
+        if (tenantAccessGuard != null) {
+            tenantAccessGuard.assertVendorOwnsVendorId(contractorVendorId, actor);
+            return;
+        }
+        boolean owns = bid.getContractor() != null
+            && bid.getContractor().getUser() != null
+            && bid.getContractor().getUser().getId().equals(actor.getId());
+        if (!owns) {
+            throw new ForbiddenException("Vendors may only access insights or anomalies for their own bids.");
+        }
     }
 
     private List<ExplainableCriterionDto> computeExplainableCriteria(

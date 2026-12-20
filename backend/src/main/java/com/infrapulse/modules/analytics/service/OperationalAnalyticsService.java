@@ -75,20 +75,14 @@ public class OperationalAnalyticsService {
     public OperationalDashboardDto getOperationalDashboardSummary(String projectId) {
         OperationalDashboardDto dto = new OperationalDashboardDto();
 
-        // 1. Projects & Vendors
-        long activeProjects = projectRepository.findAll().stream()
-                .filter(p -> p.getStatus() == ProjectStatus.ACTIVE)
-                .count();
-        dto.setActiveProjectsCount(activeProjects);
-
-        long activeVendors = vendorRepository.findAll().stream()
-                .filter(v -> v.getStatus() == VendorStatus.ACTIVE)
-                .count();
-        dto.setActiveVendorsCount(activeVendors);
+        // 1. Projects & Vendors (DB count queries)
+        dto.setActiveProjectsCount(projectRepository.countByStatus(ProjectStatus.ACTIVE));
+        dto.setActiveVendorsCount(vendorRepository.countByStatus(VendorStatus.ACTIVE));
 
         // 2. Work Assignments
-        List<WorkAssignment> assignments = (projectId != null && !projectId.isBlank())
-                ? assignmentRepository.findByProjectId(projectId)
+        String normalizedProjectId = (projectId != null && !projectId.isBlank()) ? projectId : null;
+        List<WorkAssignment> assignments = normalizedProjectId != null
+                ? assignmentRepository.findByProjectId(normalizedProjectId)
                 : assignmentRepository.findAll();
 
         dto.setTotalWorkAssignmentsCount(assignments.size());
@@ -96,13 +90,11 @@ public class OperationalAnalyticsService {
         long inProgress = 0;
         long overdue = 0;
         LocalDate today = LocalDate.now();
-
         Map<String, Long> statusDist = new HashMap<>();
 
         for (WorkAssignment a : assignments) {
             String s = a.getStatus() != null ? a.getStatus().name() : "ASSIGNED";
             statusDist.put(s, statusDist.getOrDefault(s, 0L) + 1);
-
             if (a.getStatus() == AssignmentStatus.IN_PROGRESS) {
                 inProgress++;
             }
@@ -115,84 +107,47 @@ public class OperationalAnalyticsService {
         dto.setOverdueAssignmentsCount(overdue);
         dto.setWorkStatusDistribution(statusDist);
 
-        // 3. Inspections & Quality
-        List<HumanInspectionReview> reviews = reviewRepository.findAll();
-        long pendingReviews = reviews.stream()
-                .filter(r -> r.getReviewStatus() == ReviewStatus.PENDING || r.getReviewStatus() == ReviewStatus.IN_REVIEW)
-                .count();
+        // 3. Inspections & Quality (SQL aggregations)
+        long pendingReviews = reviewRepository.countByReviewStatusIn(List.of(ReviewStatus.PENDING, ReviewStatus.IN_REVIEW));
         dto.setPendingHumanReviewsCount(pendingReviews);
+        dto.setQualityOutcomeDistribution(getQualityOutcomeDistribution());
 
-        Map<String, Long> qualityDist = new HashMap<>();
-        List<HumanInspectionDecision> decisions = decisionRepository.findAll();
-        for (HumanInspectionDecision d : decisions) {
-            String dt = d.getDecisionType() != null ? d.getDecisionType().name() : "APPROVED";
-            qualityDist.put(dt, qualityDist.getOrDefault(dt, 0L) + 1);
-        }
-        dto.setQualityOutcomeDistribution(qualityDist);
-
-        // 4. Corrective Actions
-        List<CorrectiveAction> cas = correctiveActionRepository.findAll();
-        long openCas = cas.stream()
-                .filter(ca -> ca.getStatus() == CorrectiveActionStatus.OPEN || ca.getStatus() == CorrectiveActionStatus.IN_PROGRESS)
-                .count();
+        // 4. Corrective Actions (SQL aggregations)
+        Map<String, Long> caDist = getCorrectiveActionTrends();
+        long openCas = caDist.getOrDefault(CorrectiveActionStatus.OPEN.name(), 0L)
+                + caDist.getOrDefault(CorrectiveActionStatus.IN_PROGRESS.name(), 0L);
         dto.setOpenCorrectiveActionsCount(openCas);
-
-        Map<String, Long> caDist = new HashMap<>();
-        for (CorrectiveAction ca : cas) {
-            String casName = ca.getStatus() != null ? ca.getStatus().name() : "OPEN";
-            caDist.put(casName, caDist.getOrDefault(casName, 0L) + 1);
-        }
         dto.setCorrectiveActionStatusDistribution(caDist);
 
-        // 5. Milestones & Financials
-        List<ProjectMilestone> milestones = milestoneRepository.findAll();
-        long eligibleMs = milestones.stream()
-                .filter(m -> m.getStatus() == MilestoneStatus.ELIGIBLE_FOR_PAYMENT)
-                .count();
-        dto.setMilestonesEligibleForPaymentCount(eligibleMs);
-
-        List<VendorPaymentRequest> prs = paymentRequestRepository.findAll();
-        long pendingPrs = prs.stream()
-                .filter(pr -> pr.getStatus() == PaymentRequestStatus.SUBMITTED || pr.getStatus() == PaymentRequestStatus.UNDER_FINANCIAL_REVIEW)
-                .count();
-        dto.setPendingPaymentRequestsCount(pendingPrs);
+        // 5. Milestones & Financials (SQL aggregations)
+        dto.setMilestonesEligibleForPaymentCount(milestoneRepository.countByStatus(MilestoneStatus.ELIGIBLE_FOR_PAYMENT));
 
         Map<String, Long> prDist = new HashMap<>();
-        for (VendorPaymentRequest pr : prs) {
-            String prStatus = pr.getStatus() != null ? pr.getStatus().name() : "SUBMITTED";
-            prDist.put(prStatus, prDist.getOrDefault(prStatus, 0L) + 1);
+        for (Object[] row : paymentRequestRepository.countGroupedByStatus()) {
+            Object st = row[0];
+            String prStatus = st != null ? st.toString() : "SUBMITTED";
+            prDist.put(prStatus, ((Number) row[1]).longValue());
         }
+        long pendingPrs = prDist.getOrDefault(PaymentRequestStatus.SUBMITTED.name(), 0L)
+                + prDist.getOrDefault(PaymentRequestStatus.UNDER_FINANCIAL_REVIEW.name(), 0L);
+        dto.setPendingPaymentRequestsCount(pendingPrs);
         dto.setPaymentStatusDistribution(prDist);
 
-        List<PaymentAuthorization> auths = authorizationRepository.findAll();
-        dto.setSimulatedAuthorizationsCount(auths.size());
-
-        BigDecimal authSum = auths.stream()
-                .map(PaymentAuthorization::getAuthorizedAmount)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal settledSum = auths.stream()
-                .filter(pa -> pa.getStatus() == PaymentAuthorizationStatus.SETTLED_SIMULATED)
-                .map(PaymentAuthorization::getAuthorizedAmount)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        dto.setTotalAuthorizedAmount(authSum);
-        dto.setTotalSimulatedSettledAmount(settledSum);
+        dto.setSimulatedAuthorizationsCount(authorizationRepository.count());
+        dto.setTotalAuthorizedAmount(authorizationRepository.sumTotalAuthorizedAmount());
+        dto.setTotalSimulatedSettledAmount(authorizationRepository.sumTotalSettledAmount());
 
         return dto;
     }
 
     @Transactional(readOnly = true)
     public Map<String, Long> getWorkStatusDistribution(String projectId) {
-        List<WorkAssignment> assignments = (projectId != null && !projectId.isBlank())
-                ? assignmentRepository.findByProjectId(projectId)
-                : assignmentRepository.findAll();
-
+        String normalizedProjectId = (projectId != null && !projectId.isBlank()) ? projectId : null;
         Map<String, Long> map = new HashMap<>();
-        for (WorkAssignment a : assignments) {
-            String s = a.getStatus() != null ? a.getStatus().name() : "ASSIGNED";
-            map.put(s, map.getOrDefault(s, 0L) + 1);
+        for (Object[] row : assignmentRepository.countGroupedByStatus(normalizedProjectId)) {
+            Object st = row[0];
+            String s = st != null ? st.toString() : "ASSIGNED";
+            map.put(s, ((Number) row[1]).longValue());
         }
         return map;
     }
@@ -200,10 +155,10 @@ public class OperationalAnalyticsService {
     @Transactional(readOnly = true)
     public Map<String, Long> getQualityOutcomeDistribution() {
         Map<String, Long> map = new HashMap<>();
-        List<HumanInspectionDecision> decisions = decisionRepository.findAll();
-        for (HumanInspectionDecision d : decisions) {
-            String type = d.getDecisionType() != null ? d.getDecisionType().name() : "APPROVED";
-            map.put(type, map.getOrDefault(type, 0L) + 1);
+        for (Object[] row : decisionRepository.countGroupedByDecisionType()) {
+            Object dt = row[0];
+            String type = dt != null ? dt.toString() : "APPROVED";
+            map.put(type, ((Number) row[1]).longValue());
         }
         return map;
     }
@@ -211,10 +166,10 @@ public class OperationalAnalyticsService {
     @Transactional(readOnly = true)
     public Map<String, Long> getCorrectiveActionTrends() {
         Map<String, Long> map = new HashMap<>();
-        List<CorrectiveAction> cas = correctiveActionRepository.findAll();
-        for (CorrectiveAction ca : cas) {
-            String s = ca.getStatus() != null ? ca.getStatus().name() : "OPEN";
-            map.put(s, map.getOrDefault(s, 0L) + 1);
+        for (Object[] row : correctiveActionRepository.countGroupedByStatus()) {
+            Object st = row[0];
+            String s = st != null ? st.toString() : "OPEN";
+            map.put(s, ((Number) row[1]).longValue());
         }
         return map;
     }
@@ -222,20 +177,15 @@ public class OperationalAnalyticsService {
     @Transactional(readOnly = true)
     public Map<String, Object> getFinancialSummaryDistribution() {
         Map<String, Object> map = new HashMap<>();
-        List<VendorPaymentRequest> prs = paymentRequestRepository.findAll();
         Map<String, Long> statusCounts = new HashMap<>();
-        for (VendorPaymentRequest pr : prs) {
-            String s = pr.getStatus() != null ? pr.getStatus().name() : "SUBMITTED";
-            statusCounts.put(s, statusCounts.getOrDefault(s, 0L) + 1);
+        for (Object[] row : paymentRequestRepository.countGroupedByStatus()) {
+            Object st = row[0];
+            String s = st != null ? st.toString() : "SUBMITTED";
+            statusCounts.put(s, ((Number) row[1]).longValue());
         }
         map.put("paymentRequestStatuses", statusCounts);
-
-        List<PaymentAuthorization> auths = authorizationRepository.findAll();
-        BigDecimal authTotal = auths.stream().map(PaymentAuthorization::getAuthorizedAmount).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal settledTotal = auths.stream().filter(pa -> pa.getStatus() == PaymentAuthorizationStatus.SETTLED_SIMULATED).map(PaymentAuthorization::getAuthorizedAmount).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        map.put("authorizedTotal", authTotal);
-        map.put("simulatedSettledTotal", settledTotal);
+        map.put("authorizedTotal", authorizationRepository.sumTotalAuthorizedAmount());
+        map.put("simulatedSettledTotal", authorizationRepository.sumTotalSettledAmount());
         map.put("simulationDisclaimer", "SIMULATED PAYMENT — NO REAL FUNDS TRANSFERRED");
 
         return map;

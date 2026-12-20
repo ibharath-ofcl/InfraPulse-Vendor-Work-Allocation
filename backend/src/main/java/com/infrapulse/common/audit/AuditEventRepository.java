@@ -41,4 +41,7 @@ public interface AuditEventRepository extends JpaRepository<AuditEvent, String>,
 
     @Query("SELECT COUNT(e) FROM AuditEvent e WHERE e.createdAt >= :since")
     long countEventsSince(@Param("since") Instant since);
+
+    @Query(value = "SELECT nextval('audit_seq')", nativeQuery = true)
+    Long getNextAuditSequence();
 }

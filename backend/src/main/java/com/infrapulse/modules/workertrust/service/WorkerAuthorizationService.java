@@ -25,11 +25,15 @@ import com.infrapulse.modules.workertrust.repository.*;
 import com.infrapulse.modules.workzone.entity.WorkZone;
 import com.infrapulse.modules.workzone.repository.WorkZoneRepository;
 import com.infrapulse.security.HashUtil;
+import com.infrapulse.security.TenantAccessGuard;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,9 +41,12 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Year;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class WorkerAuthorizationService {
@@ -75,6 +82,12 @@ public class WorkerAuthorizationService {
     private final WorkerVerificationAuditService verificationAuditService;
 
     private WorkerNotificationService notificationService;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
 
     public WorkerAuthorizationService(
         WorkerShiftAuthorizationRepository authorizationRepository,
@@ -484,28 +497,55 @@ public class WorkerAuthorizationService {
         int size,
         User currentUser
     ) {
-        Pageable pageable = PageRequest.of(Math.max(0, page), Math.min(100, Math.max(1, size)));
-        Page<WorkerShiftAuthorization> rawPage;
-        if (projectId != null && !projectId.isBlank()) {
-            rawPage = authorizationRepository.findByProjectIdOrderByIssuedAtDesc(projectId, pageable);
-        } else if (status != null) {
-            rawPage = authorizationRepository.findByStatusOrderByIssuedAtDesc(status, pageable);
-        } else {
-            rawPage = authorizationRepository.findAllByOrderByIssuedAtDesc(pageable);
+        Pageable pageable = PageRequest.of(Math.max(0, page), Math.min(100, Math.max(1, size)),
+            Sort.by(Sort.Direction.DESC, "issuedAt"));
+        if (projectId != null && !projectId.isBlank() && currentUser != null && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProjectId(projectId, currentUser, true, false);
         }
 
+        final Set<String> allowedWorkerIds;
         if (currentUser != null && currentUser.getRole() == UserRole.VENDOR) {
             Vendor callerVendor = vendorRepository.findByUserId(currentUser.getId())
                 .orElseThrow(() -> new ForbiddenException("No authorized vendor entity found"));
-            List<WorkerShiftAuthorizationDto> filtered = rawPage.getContent().stream()
-                .filter(a -> associationRepository.existsByWorkerIdAndVendorIdAndAssociationStatus(
-                    a.getWorker().getId(), callerVendor.getId(), "ACTIVE"))
-                .map(this::toAuthorizationDto)
-                .toList();
-            return new PageImpl<>(filtered, pageable, filtered.size());
+            allowedWorkerIds = associationRepository.findByVendorId(callerVendor.getId()).stream()
+                .filter(a -> "ACTIVE".equalsIgnoreCase(a.getAssociationStatus()))
+                .map(a -> a.getWorker().getId())
+                .collect(Collectors.toSet());
+            if (allowedWorkerIds.isEmpty()) {
+                return Page.empty(pageable);
+            }
+        } else {
+            allowedWorkerIds = null;
         }
 
-        return rawPage.map(this::toAuthorizationDto);
+        final Set<String> managedProjectIds;
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            managedProjectIds = tenantAccessGuard.resolveManagedProjectIds(currentUser);
+            if (managedProjectIds.isEmpty()) {
+                return Page.empty(pageable);
+            }
+        } else {
+            managedProjectIds = null;
+        }
+
+        Specification<WorkerShiftAuthorization> spec = (root, query, cb) -> {
+            List<Predicate> filters = new ArrayList<>();
+            if (projectId != null && !projectId.isBlank()) {
+                filters.add(cb.equal(root.get("project").get("id"), projectId));
+            }
+            if (status != null) {
+                filters.add(cb.equal(root.get("status"), status));
+            }
+            if (allowedWorkerIds != null) {
+                filters.add(root.get("worker").get("id").in(allowedWorkerIds));
+            }
+            if (managedProjectIds != null) {
+                filters.add(root.get("project").get("id").in(managedProjectIds));
+            }
+            return cb.and(filters.toArray(new Predicate[0]));
+        };
+
+        return authorizationRepository.findAll(spec, pageable).map(this::toAuthorizationDto);
     }
 
     @Transactional(readOnly = true)

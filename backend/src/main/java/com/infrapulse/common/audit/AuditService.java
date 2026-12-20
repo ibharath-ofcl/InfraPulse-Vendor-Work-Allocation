@@ -1,8 +1,10 @@
 package com.infrapulse.common.audit;
 
 import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.observability.InfraPulseMetricsRecorder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -16,18 +18,22 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class AuditService {
 
     private static final Logger log = LoggerFactory.getLogger(AuditService.class);
-    private static final AtomicLong IN_MEMORY_SEQ = new AtomicLong(1000);
 
     private final AuditEventRepository auditEventRepository;
     private final AuditChainHeadRepository chainHeadRepository;
     private final AuditIntegrityService integrityService;
     private final com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+    private InfraPulseMetricsRecorder metricsRecorder;
+
+    @Autowired(required = false)
+    public void setMetricsRecorder(InfraPulseMetricsRecorder metricsRecorder) {
+        this.metricsRecorder = metricsRecorder;
+    }
 
     public AuditService(
             AuditEventRepository auditEventRepository,
@@ -202,7 +208,9 @@ public class AuditService {
         event.setChainScope(scope);
 
         if (event.getEventCode() == null) {
-            event.setEventCode("AUD-" + IN_MEMORY_SEQ.incrementAndGet());
+            Long nextCode = auditEventRepository.getNextAuditSequence();
+            long seqVal = (nextCode != null && nextCode > 0) ? nextCode : System.currentTimeMillis();
+            event.setEventCode("AUD-" + seqVal);
         }
 
         AuditChainHead head = chainHeadRepository.findByChainScopeWithLock(scope)
@@ -211,9 +219,8 @@ public class AuditService {
                         AuditChainHead newHead = new AuditChainHead(scope, 0L, AuditIntegrityService.GENESIS_HASH);
                         return chainHeadRepository.saveAndFlush(newHead);
                     } catch (Exception e) {
-                        return chainHeadRepository.findByChainScope(scope)
-                                .orElseGet(() -> chainHeadRepository.findByChainScopeWithLock(scope)
-                                        .orElseThrow(() -> new IllegalStateException("Failed to acquire chain head for scope " + scope)));
+                        return chainHeadRepository.findByChainScopeWithLock(scope)
+                                .orElseThrow(() -> new IllegalStateException("Failed to acquire chain head for scope " + scope));
                     }
                 });
 
@@ -231,6 +238,13 @@ public class AuditService {
         head.setLastSequence(nextSequence);
         head.setLastEventHash(computedHash);
         chainHeadRepository.save(head);
+
+        if (metricsRecorder != null) {
+            metricsRecorder.recordAuditEvent(
+                saved.getEventCategory() != null ? saved.getEventCategory().name() : "SYSTEM",
+                saved.getOutcome() != null ? saved.getOutcome().name() : "SUCCESS"
+            );
+        }
 
         return saved;
     }
@@ -282,6 +296,28 @@ public class AuditService {
             Instant endDate,
             Pageable pageable
     ) {
+        return searchAuditEvents(
+                query, category, eventType, actorId, projectId, vendorId,
+                entityType, outcome, startDate, endDate, null, null, pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<AuditEvent> searchAuditEvents(
+            String query,
+            AuditCategory category,
+            String eventType,
+            String actorId,
+            String projectId,
+            String vendorId,
+            String entityType,
+            AuditOutcome outcome,
+            Instant startDate,
+            Instant endDate,
+            java.util.Collection<String> allowedProjectIds,
+            String scopedActorId,
+            Pageable pageable
+    ) {
         Specification<AuditEvent> spec = (root, q, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
@@ -296,6 +332,17 @@ public class AuditService {
             }
             if (projectId != null && !projectId.isBlank()) {
                 predicates.add(cb.equal(root.get("projectId"), projectId));
+            } else if (allowedProjectIds != null) {
+                if (allowedProjectIds.isEmpty()) {
+                    predicates.add(cb.equal(root.get("actorId"), scopedActorId != null ? scopedActorId : "__NONE__"));
+                } else if (scopedActorId != null && !scopedActorId.isBlank()) {
+                    predicates.add(cb.or(
+                            root.get("projectId").in(allowedProjectIds),
+                            cb.equal(root.get("actorId"), scopedActorId)
+                    ));
+                } else {
+                    predicates.add(root.get("projectId").in(allowedProjectIds));
+                }
             }
             if (vendorId != null && !vendorId.isBlank()) {
                 predicates.add(cb.equal(root.get("vendorId"), vendorId));

@@ -9,7 +9,10 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
 
 import java.security.KeyFactory;
@@ -64,15 +67,27 @@ public class WorkerShiftJwtProvider {
     private final String audience;
 
     public WorkerShiftJwtProvider(
+        String issuer,
+        String audience,
+        String privateKeyPem,
+        String publicKeyPem
+    ) {
+        this(issuer, audience, privateKeyPem, publicKeyPem, null);
+    }
+
+    @Autowired
+    public WorkerShiftJwtProvider(
         @Value("${worker-kyc.auth-token-issuer:InfraPulse WorkerTrust}") String issuer,
         @Value("${worker-kyc.auth-token-audience:infrapulse-site-gate}") String audience,
         @Value("${worker-kyc.signing.private-key-pem:}") String privateKeyPem,
-        @Value("${worker-kyc.signing.public-key-pem:}") String publicKeyPem
+        @Value("${worker-kyc.signing.public-key-pem:}") String publicKeyPem,
+        Environment environment
     ) {
         this.issuer = (issuer != null && !issuer.isBlank()) ? issuer.trim() : "InfraPulse WorkerTrust";
         this.audience = (audience != null && !audience.isBlank()) ? audience.trim() : "infrapulse-site-gate";
 
-        KeyPair pair = resolveOrGenerateKeyPair(privateKeyPem, publicKeyPem);
+        boolean strictProfile = environment != null && environment.acceptsProfiles(Profiles.of("prod", "staging"));
+        KeyPair pair = resolveOrGenerateKeyPair(privateKeyPem, publicKeyPem, strictProfile);
         this.privateKey = pair.getPrivate();
         this.publicKey = pair.getPublic();
     }
@@ -182,7 +197,7 @@ public class WorkerShiftJwtProvider {
         }
     }
 
-    private KeyPair resolveOrGenerateKeyPair(String privPem, String pubPem) {
+    private KeyPair resolveOrGenerateKeyPair(String privPem, String pubPem, boolean strictProfile) {
         if (privPem != null && !privPem.isBlank() && pubPem != null && !pubPem.isBlank()) {
             try {
                 KeyFactory kf = KeyFactory.getInstance("RSA");
@@ -195,6 +210,11 @@ public class WorkerShiftJwtProvider {
             } catch (Exception ex) {
                 throw new IllegalStateException("Failed to load configured WORKER_AUTH RSA PEM keys", ex);
             }
+        }
+        if (strictProfile) {
+            throw new IllegalStateException(
+                "WORKER_AUTH_PRIVATE_KEY_PEM and WORKER_AUTH_PUBLIC_KEY_PEM must both be configured in prod/staging profiles."
+            );
         }
 
         try {

@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { feedback } from '../context/FeedbackContext';
 import { 
   ArrowLeft, 
   Building2, 
@@ -152,7 +153,7 @@ export const VendorDetailPage: React.FC = () => {
         setStatusReason('');
         return;
       }
-      alert(err instanceof Error ? err.message : 'Failed to change vendor status');
+      feedback.error(err instanceof Error ? err.message : 'Failed to change vendor status');
     } finally {
       setStatusSubmitting(false);
     }
@@ -178,7 +179,7 @@ export const VendorDetailPage: React.FC = () => {
         setIsEditModalOpen(false);
         return;
       }
-      alert(err instanceof Error ? err.message : 'Failed to update vendor');
+      feedback.error(err instanceof Error ? err.message : 'Failed to update vendor');
     } finally {
       setEditSubmitting(false);
     }

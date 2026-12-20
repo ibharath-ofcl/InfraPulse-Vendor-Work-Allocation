@@ -11,6 +11,7 @@ import com.infrapulse.modules.evidence.model.EvidenceReviewStatus;
 import com.infrapulse.modules.evidence.model.StorageProvider;
 import com.infrapulse.modules.evidence.repository.WorkEvidenceRepository;
 import com.infrapulse.modules.evidence.storage.EvidenceStorageService;
+import com.infrapulse.modules.evidence.storage.FileRegistryService;
 import com.infrapulse.modules.vendor.entity.Vendor;
 import com.infrapulse.modules.vendor.repository.VendorRepository;
 import com.infrapulse.modules.workassignment.entity.WorkAssignment;
@@ -18,12 +19,15 @@ import com.infrapulse.modules.workassignment.enums.AssignmentStatus;
 import com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository;
 import com.infrapulse.modules.workertrust.entity.WorkerShiftAuthorization;
 import com.infrapulse.modules.workertrust.service.WorkerAuthorizationService;
+import com.infrapulse.security.TenantAccessGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +60,16 @@ public class EvidenceService {
     private final DuplicateEvidenceDetectionService duplicateService;
 
     private WorkerAuthorizationService authorizationService;
+    private FileRegistryService fileRegistryService;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
+
+    @Value("${evidence.storage.provider:LOCAL}")
+    private StorageProvider configuredStorageProvider = StorageProvider.LOCAL;
 
     public EvidenceService(
             WorkEvidenceRepository evidenceRepository,
@@ -84,6 +98,11 @@ public class EvidenceService {
     @Autowired(required = false)
     public void setAuthorizationService(WorkerAuthorizationService authorizationService) {
         this.authorizationService = authorizationService;
+    }
+
+    @Autowired(required = false)
+    public void setFileRegistryService(FileRegistryService fileRegistryService) {
+        this.fileRegistryService = fileRegistryService;
     }
 
     @Transactional
@@ -156,7 +175,7 @@ public class EvidenceService {
             evidence.setOriginalFileName(stored.originalFileName());
             evidence.setStorageKey(stored.storageKey());
             evidence.setPreviewStorageKey(previewKey);
-            evidence.setStorageProvider(StorageProvider.LOCAL);
+            evidence.setStorageProvider(configuredStorageProvider != null ? configuredStorageProvider : StorageProvider.LOCAL);
             evidence.setMimeType(stored.mimeType());
             evidence.setFileSize(stored.fileSize());
             evidence.setChecksumSha256(stored.sha256Checksum());
@@ -239,6 +258,27 @@ public class EvidenceService {
 
             WorkEvidence saved = evidenceRepository.save(evidence);
 
+            if (fileRegistryService != null) {
+                try {
+                    fileRegistryService.registerFile(
+                        saved.getOriginalFileName(),
+                        saved.getStorageProvider(),
+                        saved.getStorageKey(),
+                        saved.getMimeType(),
+                        saved.getFileSize(),
+                        saved.getChecksumSha256(),
+                        "EVIDENCE",
+                        saved.getId(),
+                        saved.getProject() != null ? saved.getProject().getId() : null,
+                        currentUser != null ? currentUser.getId() : null,
+                        "INTERNAL_RESTRICTED",
+                        false
+                    );
+                } catch (Exception regEx) {
+                    log.debug("Deferred evidence file registry entry {}: {}", saved.getEvidenceCode(), regEx.getMessage());
+                }
+            }
+
             // Audit Event: Base Evidence Upload
             auditService.logEvent(
                     currentUser,
@@ -282,6 +322,65 @@ public class EvidenceService {
         }
 
         return results;
+    }
+
+    @Transactional(readOnly = true)
+    public EvidenceListResponse listEvidence(
+            String projectId,
+            String assignmentId,
+            EvidenceCategory category,
+            EvidenceReviewStatus reviewStatus,
+            GeofenceStatus geofenceStatus,
+            String search,
+            Pageable pageable,
+            User currentUser
+    ) {
+        Specification<WorkEvidence> spec = (root, query, cb) -> {
+            List<jakarta.persistence.criteria.Predicate> preds = new ArrayList<>();
+            preds.add(cb.isFalse(root.get("isDeleted")));
+
+            if (currentUser != null && currentUser.getRole() == UserRole.VENDOR) {
+                Optional<Vendor> vendorOpt = vendorRepository.findByUserId(currentUser.getId());
+                if (vendorOpt.isEmpty()) {
+                    return cb.disjunction();
+                }
+                preds.add(cb.equal(root.get("vendor").get("id"), vendorOpt.get().getId()));
+            } else if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER) {
+                preds.add(cb.equal(root.get("project").get("projectManager").get("id"), currentUser.getId()));
+            }
+
+            if (projectId != null && !projectId.isBlank()) {
+                preds.add(cb.equal(root.get("project").get("id"), projectId));
+            }
+            if (assignmentId != null && !assignmentId.isBlank()) {
+                preds.add(cb.equal(root.get("workAssignment").get("id"), assignmentId));
+            }
+            if (category != null) {
+                preds.add(cb.equal(root.get("evidenceCategory"), category));
+            }
+            if (reviewStatus != null) {
+                preds.add(cb.equal(root.get("reviewStatus"), reviewStatus));
+            }
+            if (geofenceStatus != null) {
+                preds.add(cb.equal(root.get("geofenceStatus"), geofenceStatus));
+            }
+            if (search != null && !search.isBlank()) {
+                String pattern = "%" + search.trim().toLowerCase() + "%";
+                preds.add(cb.or(
+                    cb.like(cb.lower(root.get("evidenceCode")), pattern),
+                    cb.like(cb.lower(root.get("originalFileName")), pattern),
+                    cb.like(cb.lower(root.get("workZone").get("zoneName")), pattern),
+                    cb.like(cb.lower(root.get("workAssignment").get("assignmentCode")), pattern)
+                ));
+            }
+            return cb.and(preds.toArray(new jakarta.persistence.criteria.Predicate[0]));
+        };
+
+        Page<WorkEvidence> page = evidenceRepository.findAll(spec, pageable);
+        List<EvidenceDetailResponse> dtoList = page.getContent().stream()
+                .map(EvidenceDetailResponse::fromEntity)
+                .toList();
+        return new EvidenceListResponse(dtoList, page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
     }
 
     @Transactional(readOnly = true)
@@ -482,7 +581,11 @@ public class EvidenceService {
         }
 
         if (currentUser.getRole() == UserRole.PROJECT_MANAGER) {
-            if (assignment.getProject().getProjectManager() != null &&
+            if (tenantAccessGuard != null) {
+                tenantAccessGuard.assertCanAccessProject(assignment.getProject(), currentUser, true, false);
+                return;
+            }
+            if (assignment.getProject().getProjectManager() == null ||
                 !assignment.getProject().getProjectManager().getId().equals(currentUser.getId())) {
                 throw new AccessDeniedException("Project Managers cannot upload evidence for projects they do not manage.");
             }
@@ -510,7 +613,11 @@ public class EvidenceService {
         }
 
         if (currentUser.getRole() == UserRole.PROJECT_MANAGER) {
-            if (assignment.getProject().getProjectManager() != null &&
+            if (tenantAccessGuard != null) {
+                tenantAccessGuard.assertCanAccessProject(assignment.getProject(), currentUser, true, false);
+                return;
+            }
+            if (assignment.getProject().getProjectManager() == null ||
                 !assignment.getProject().getProjectManager().getId().equals(currentUser.getId())) {
                 throw new AccessDeniedException("Project Managers cannot access evidence for projects they do not manage.");
             }

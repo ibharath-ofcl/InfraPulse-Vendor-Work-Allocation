@@ -16,6 +16,7 @@ import { MilestonesPage } from '../pages/MilestonesPage';
 import { RiskAlertDetailModal } from '../pages/intelligence/components/RiskAlertDetailModal';
 import { DefectDetailModal } from '../pages/intelligence/components/DefectDetailModal';
 import { projectService } from '../services/projectService';
+import { milestoneService } from '../services/milestoneService';
 import { commandCenterService } from '../services/commandCenterService';
 import { intelligenceService } from '../services/intelligenceService';
 import { I18nProvider } from '../i18n/DomTranslationObserver';
@@ -269,7 +270,77 @@ describe('Full Website Controls, Navigation, and Permission Verification', () =>
   });
 
   it('MilestonesPage computes dynamic blocked total and hides Authorize Release from FIELD_ENGINEER', async () => {
+    vi.spyOn(milestoneService, 'listMilestones').mockResolvedValueOnce({
+      content: [
+        {
+          id: 'ms-1',
+          milestoneCode: 'MLS-503',
+          projectId: 'p1',
+          projectName: 'Chennai Fiber Corridor',
+          agreementId: 'agr-1',
+          agreementCode: 'AGR-001',
+          vendorId: 'v1',
+          vendorCode: 'VND-001',
+          vendorName: 'TransGrid Power Infrastructure',
+          name: 'Primary Conduit Laying',
+          sequenceNumber: 1,
+          milestoneValue: 2950000,
+          currency: 'INR',
+          status: 'ELIGIBLE_FOR_PAYMENT',
+          paymentPolicy: 'SINGLE_PAYMENT',
+          authorizedAmount: 0,
+          settledAmount: 0,
+          remainingBalance: 2950000,
+          eligibleForPayment: true,
+          assignmentCount: 1,
+        },
+        {
+          id: 'ms-2',
+          milestoneCode: 'MLS-504',
+          projectId: 'p1',
+          projectName: 'Chennai Fiber Corridor',
+          agreementId: 'agr-1',
+          agreementCode: 'AGR-001',
+          vendorId: 'v2',
+          vendorCode: 'VND-002',
+          vendorName: 'Vanguard Civil Engineering',
+          name: 'Sub-base Compaction',
+          sequenceNumber: 2,
+          milestoneValue: 1400000,
+          currency: 'INR',
+          status: 'VERIFICATION_FAILED',
+          paymentPolicy: 'SINGLE_PAYMENT',
+          authorizedAmount: 0,
+          settledAmount: 0,
+          remainingBalance: 1400000,
+          eligibleForPayment: false,
+          assignmentCount: 1,
+        },
+      ],
+      totalElements: 2,
+      totalPages: 1,
+      size: 100,
+      number: 0,
+    });
+    vi.spyOn(milestoneService, 'listPaymentRequests').mockResolvedValueOnce({
+      content: [],
+      totalElements: 0,
+      totalPages: 0,
+      size: 100,
+      number: 0,
+    });
+    vi.spyOn(projectService, 'getProjects').mockResolvedValueOnce({
+      content: [],
+      totalElements: 0,
+      totalPages: 0,
+      size: 50,
+      number: 0,
+    } as any);
+
     await renderWithProviders(<MilestonesPage />, 'FIELD_ENGINEER', '/milestones');
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+    });
     const text = container?.textContent || '';
     expect(text).toContain('locked or rejected quality gate');
     expect(text).not.toContain('₹ 14.0 Lakh');

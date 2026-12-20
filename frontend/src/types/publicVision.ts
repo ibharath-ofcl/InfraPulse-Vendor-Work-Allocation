@@ -285,3 +285,67 @@ export interface PublicPublicationConfig {
   mediaAssets: MediaCurationItem[];
   evidenceCandidates: EvidenceCandidateItem[];
 }
+
+export type CitizenReportCategory =
+  | 'ROAD_DAMAGE'
+  | 'WATER_LEAK'
+  | 'SAFETY_HAZARD'
+  | 'DRAINAGE_BLOCK'
+  | 'SIGNAL_OUTAGE'
+  | 'NOISE_DUST'
+  | 'GENERAL_FEEDBACK';
+
+export type CitizenReportStatus =
+  | 'SUBMITTED'
+  | 'ACKNOWLEDGED'
+  | 'IN_REVIEW'
+  | 'ACTION_ASSIGNED'
+  | 'RESOLVED'
+  | 'CLOSED'
+  | 'REJECTED';
+
+export type CitizenReportPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+export interface SubmitCitizenReportPayload {
+  publicProjectId?: string;
+  workZoneId?: string;
+  category: CitizenReportCategory;
+  title: string;
+  description: string;
+  locality?: string;
+  pinCode?: string;
+  latitude?: number;
+  longitude?: number;
+  reporterName?: string;
+  reporterContact?: string;
+  priority?: CitizenReportPriority;
+}
+
+export interface PublicCitizenReport {
+  id: string;
+  reportCode: string;
+  publicProjectId: string | null;
+  projectTitle: string | null;
+  category: CitizenReportCategory;
+  title: string;
+  description: string;
+  locality: string | null;
+  pinCode: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  reporterDisplay: string;
+  status: CitizenReportStatus;
+  priority: CitizenReportPriority;
+  resolutionNotes: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CitizenReportPage {
+  content: PublicCitizenReport[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}

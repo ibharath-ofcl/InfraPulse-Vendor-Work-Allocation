@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { feedback } from '../context/FeedbackContext';
 import { 
   FolderKanban, 
   Plus, 
@@ -392,7 +393,7 @@ export const ProjectsPage: React.FC = () => {
 
       setTimeout(() => setSuccessToast(null), 10000);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Failed to register project');
+      feedback.error(err instanceof Error ? err.message : 'Failed to register project');
     } finally {
       setSubmitting(false);
     }

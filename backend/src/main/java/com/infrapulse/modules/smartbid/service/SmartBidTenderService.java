@@ -5,6 +5,7 @@ import com.infrapulse.common.exception.ForbiddenException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.auth.model.UserRole;
+import com.infrapulse.modules.notifications.service.PlatformNotificationService;
 import com.infrapulse.modules.project.entity.Project;
 import com.infrapulse.modules.project.repository.ProjectRepository;
 import com.infrapulse.modules.smartbid.dto.SmartBidTenderDtos.*;
@@ -14,6 +15,7 @@ import com.infrapulse.modules.smartbid.repository.*;
 import com.infrapulse.modules.vendor.entity.Vendor;
 import com.infrapulse.modules.vendor.repository.VendorRepository;
 import com.infrapulse.modules.workertrust.service.WorkerNotificationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,6 +48,12 @@ public class SmartBidTenderService {
     private final SmartBidAuditService auditService;
     private final WorkerNotificationService notificationService;
     private final SmartBidMarketplaceService marketplaceService;
+    private PlatformNotificationService platformNotificationService;
+
+    @Autowired(required = false)
+    public void setPlatformNotificationService(PlatformNotificationService platformNotificationService) {
+        this.platformNotificationService = platformNotificationService;
+    }
 
     public SmartBidTenderService(
         TenderRepository tenderRepository,
@@ -271,6 +279,20 @@ public class SmartBidTenderService {
             "TENDER",
             saved.getId()
         );
+        if (platformNotificationService != null) {
+            platformNotificationService.publishSafeToRoles(
+                List.of(UserRole.VENDOR, UserRole.PROJECT_MANAGER, UserRole.FIELD_ENGINEER, UserRole.FINANCE_OFFICER),
+                "SMARTBID",
+                "INFO",
+                "SMARTBID_TENDER_PUBLISHED",
+                "Tender Published: " + saved.getTenderNumber(),
+                saved.getTitle() + " is now open for competitive bidding.",
+                "TENDER",
+                saved.getId(),
+                "/smartbid/tenders/" + saved.getId(),
+                "tender-pub:" + saved.getId() + ":v" + nextVersion
+            );
+        }
 
         return getTenderDetail(saved.getId(), actor);
     }
@@ -323,10 +345,18 @@ public class SmartBidTenderService {
 
     @Transactional(readOnly = true)
     public DocumentDownload loadTenderDocument(String tenderId, String docId) {
+        return loadTenderDocument(tenderId, docId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public DocumentDownload loadTenderDocument(String tenderId, String docId, User actor) {
         TenderDocument doc = tenderDocumentRepository.findById(docId)
             .orElseThrow(() -> new ResourceNotFoundException("Tender document not found"));
         if (!doc.getTender().getId().equals(tenderId)) {
             throw new ForbiddenException("Document does not belong to requested tender");
+        }
+        if (actor != null && actor.getRole() == UserRole.VENDOR && doc.getTender().getStatus() == TenderStatus.DRAFT) {
+            throw new ForbiddenException("Draft tender documents are not visible to external contractors");
         }
         return new DocumentDownload(doc.getFileName(), doc.getContentType(), documentStorageService.loadAsResource(doc.getFileReference()));
     }

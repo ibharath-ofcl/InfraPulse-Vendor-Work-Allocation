@@ -3,7 +3,9 @@ package com.infrapulse.modules.smartbid.repository;
 import com.infrapulse.modules.smartbid.entity.Tender;
 import com.infrapulse.modules.smartbid.enums.InfrastructureCategory;
 import com.infrapulse.modules.smartbid.enums.TenderStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -46,4 +48,8 @@ public interface TenderRepository extends JpaRepository<Tender, String> {
 
     @Query(value = "SELECT nextval('smartbid_tender_seq')", nativeQuery = true)
     Long getNextTenderSequence();
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM Tender t WHERE t.id = :id")
+    Optional<Tender> findByIdWithLock(@Param("id") String id);
 }

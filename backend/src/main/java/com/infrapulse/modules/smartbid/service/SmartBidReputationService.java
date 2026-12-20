@@ -1,6 +1,9 @@
 package com.infrapulse.modules.smartbid.service;
 
+import com.infrapulse.common.exception.ForbiddenException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
+import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.humanreview.entity.CorrectiveAction;
 import com.infrapulse.modules.humanreview.model.CorrectiveActionStatus;
 import com.infrapulse.modules.humanreview.repository.CorrectiveActionRepository;
@@ -40,6 +43,12 @@ public class SmartBidReputationService {
     private final WorkerIncidentRepository workerIncidentRepository;
     private final WorkerVendorAssociationRepository workerVendorAssociationRepository;
     private final VendorEquipmentAssetRepository equipmentAssetRepository;
+    private com.infrapulse.security.TenantAccessGuard tenantAccessGuard;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setTenantAccessGuard(com.infrapulse.security.TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
 
     public SmartBidReputationService(
         VendorRepository vendorRepository,
@@ -59,6 +68,22 @@ public class SmartBidReputationService {
         this.workerIncidentRepository = workerIncidentRepository;
         this.workerVendorAssociationRepository = workerVendorAssociationRepository;
         this.equipmentAssetRepository = equipmentAssetRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public ContractorReputationDto getContractorReputation(String vendorId, User actor) {
+        if (actor != null && actor.getRole() == UserRole.VENDOR) {
+            if (tenantAccessGuard != null) {
+                tenantAccessGuard.assertVendorOwnsVendorId(vendorId, actor);
+            } else {
+                Vendor ownVendor = vendorRepository.findByUserId(actor.getId())
+                    .orElseThrow(() -> new ForbiddenException("No vendor linked to caller"));
+                if (!ownVendor.getId().equals(vendorId)) {
+                    throw new ForbiddenException("Contractors may only view their own reputation profile");
+                }
+            }
+        }
+        return getContractorReputation(vendorId);
     }
 
     @Transactional(readOnly = true)
@@ -199,5 +224,15 @@ public class SmartBidReputationService {
         return vendorRepository.findAll().stream()
             .map(v -> getContractorReputation(v.getId()))
             .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ContractorReputationDto> listAllContractorReputations(User actor) {
+        if (actor != null && actor.getRole() == UserRole.VENDOR) {
+            return vendorRepository.findByUserId(actor.getId())
+                .map(v -> List.of(getContractorReputation(v.getId())))
+                .orElse(List.of());
+        }
+        return listAllContractorReputations();
     }
 }

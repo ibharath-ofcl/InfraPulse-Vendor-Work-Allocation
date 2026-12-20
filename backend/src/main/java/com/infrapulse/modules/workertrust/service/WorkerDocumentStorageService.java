@@ -2,10 +2,15 @@ package com.infrapulse.modules.workertrust.service;
 
 import com.infrapulse.common.exception.BadRequestException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
+import com.infrapulse.modules.evidence.model.StorageProvider;
+import com.infrapulse.modules.evidence.storage.FileRegistryService;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
@@ -14,13 +19,12 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.MalformedURLException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
-import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.*;
@@ -45,24 +49,59 @@ public class WorkerDocumentStorageService {
 
     private static final int GCM_IV_LENGTH = 12;
     private static final int GCM_TAG_BITS = 128;
+    private static final byte[] ENCRYPTED_FILE_MAGIC = new byte[]{'I', 'P', 'E', 'N', 'C', '0', '1', 0};
+    private static final String DEFAULT_LOCAL_DEV_SEED = "infrapulse-local-dev-only-workertrust-vault-seed-do-not-use-in-prod";
 
     private final Path rootLocation;
     private final byte[] aesKeyBytes;
+    private final boolean encryptAtRest;
     private final SecureRandom secureRandom = new SecureRandom();
+    private FileRegistryService fileRegistryService;
 
+    @Autowired
     public WorkerDocumentStorageService(
         @Value("${workertrust.storage.local-dir:uploads/workertrust}") String localDir,
-        @Value("${security.jwt.secret:infrapulse-super-secure-production-jwt-signing-secret-key-256-bits-minimum!}") String encryptionSeed
+        @Value("${workertrust.storage.encryption-key:}") String dedicatedEncryptionKey,
+        @Value("${workertrust.storage.encrypt-at-rest:true}") boolean encryptAtRest,
+        Environment environment
     ) {
         this.rootLocation = Paths.get(localDir).toAbsolutePath().normalize();
-        this.aesKeyBytes = deriveAes256Key(encryptionSeed);
+        this.encryptAtRest = encryptAtRest;
+        boolean prodOrStaging = environment != null && Arrays.stream(environment.getActiveProfiles())
+            .anyMatch(p -> "prod".equalsIgnoreCase(p) || "staging".equalsIgnoreCase(p));
+
+        String seed = dedicatedEncryptionKey != null ? dedicatedEncryptionKey.trim() : "";
+        if (seed.isEmpty()) {
+            if (prodOrStaging) {
+                throw new IllegalStateException(
+                    "WORKERTRUST_STORAGE_ENCRYPTION_KEY is mandatory in staging/prod profiles and must not rely on default secrets."
+                );
+            }
+            seed = DEFAULT_LOCAL_DEV_SEED;
+            log.warn("workertrust.storage.encryption-key not set; using non-JWT local development vault seed.");
+        }
+        this.aesKeyBytes = deriveAes256Key(seed);
+    }
+
+    public WorkerDocumentStorageService(String localDir, String dedicatedEncryptionKey) {
+        this.rootLocation = Paths.get(localDir).toAbsolutePath().normalize();
+        this.encryptAtRest = true;
+        String seed = (dedicatedEncryptionKey != null && !dedicatedEncryptionKey.isBlank())
+            ? dedicatedEncryptionKey.trim()
+            : DEFAULT_LOCAL_DEV_SEED;
+        this.aesKeyBytes = deriveAes256Key(seed);
+    }
+
+    @Autowired(required = false)
+    public void setFileRegistryService(FileRegistryService fileRegistryService) {
+        this.fileRegistryService = fileRegistryService;
     }
 
     @PostConstruct
     public void init() {
         try {
             Files.createDirectories(rootLocation);
-            log.info("Initialized WorkerTrust document vault directory at: {}", rootLocation);
+            log.info("Initialized WorkerTrust document vault directory at: {} (encryptAtRest={})", rootLocation, encryptAtRest);
         } catch (IOException e) {
             throw new RuntimeException("Could not initialize WorkerTrust storage directory", e);
         }
@@ -101,21 +140,42 @@ public class WorkerDocumentStorageService {
                 throw new BadRequestException("Invalid target storage path");
             }
 
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            long bytesWritten;
-            try (InputStream is = file.getInputStream();
-                 DigestInputStream dis = new DigestInputStream(is, md);
-                 OutputStream os = Files.newOutputStream(targetPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
-                bytesWritten = dis.transferTo(os);
+            byte[] plainBytes;
+            try (InputStream is = file.getInputStream()) {
+                plainBytes = is.readAllBytes();
+            }
+            String sha256 = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(plainBytes));
+            byte[] payloadToWrite = encryptAtRest ? encryptBytes(plainBytes) : plainBytes;
+            Files.write(targetPath, payloadToWrite, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+
+            String safeOriginal = sanitizeOriginalFilename(file.getOriginalFilename());
+            if (fileRegistryService != null) {
+                try {
+                    fileRegistryService.registerFile(
+                        safeOriginal,
+                        StorageProvider.LOCAL,
+                        "workertrust/" + relativePath,
+                        contentType,
+                        plainBytes.length,
+                        sha256,
+                        "WORKERTRUST",
+                        safeCode,
+                        null,
+                        null,
+                        "CONFIDENTIAL_PII",
+                        encryptAtRest
+                    );
+                } catch (Exception regEx) {
+                    log.debug("Deferred file registry entry for workertrust key={}: {}", relativePath, regEx.getMessage());
+                }
             }
 
-            String sha256 = HexFormat.of().formatHex(md.digest());
             return new StoredDocument(
                 relativePath,
                 sha256,
-                bytesWritten,
+                plainBytes.length,
                 contentType,
-                sanitizeOriginalFilename(file.getOriginalFilename())
+                safeOriginal
             );
         } catch (BadRequestException e) {
             throw e;
@@ -125,13 +185,18 @@ public class WorkerDocumentStorageService {
     }
 
     public Resource loadAsResource(String storageKey) {
-        if (storageKey == null || storageKey.isBlank()) {
+        if (storageKey == null || storageKey.isBlank() || storageKey.contains("..")) {
             throw new ResourceNotFoundException("Stored document binary not available");
         }
         try {
             Path filePath = rootLocation.resolve(storageKey).normalize();
             if (!filePath.startsWith(rootLocation) || !Files.exists(filePath)) {
                 throw new ResourceNotFoundException("Stored document file does not exist");
+            }
+            byte[] raw = Files.readAllBytes(filePath);
+            if (isEncryptedPayload(raw)) {
+                byte[] decrypted = decryptBytes(raw);
+                return new ByteArrayResource(decrypted);
             }
             Resource resource = new UrlResource(filePath.toUri());
             if (!resource.exists() || !resource.isReadable()) {
@@ -140,6 +205,8 @@ public class WorkerDocumentStorageService {
             return resource;
         } catch (MalformedURLException e) {
             throw new ResourceNotFoundException("Invalid stored document location");
+        } catch (IOException e) {
+            throw new ResourceNotFoundException("Unable to read stored document file");
         }
     }
 
@@ -162,6 +229,48 @@ public class WorkerDocumentStorageService {
         }
     }
 
+    private byte[] encryptBytes(byte[] plainBytes) {
+        try {
+            byte[] iv = new byte[GCM_IV_LENGTH];
+            secureRandom.nextBytes(iv);
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(aesKeyBytes, "AES"), new GCMParameterSpec(GCM_TAG_BITS, iv));
+            byte[] cipherBytes = cipher.doFinal(plainBytes);
+            ByteArrayOutputStream out = new ByteArrayOutputStream(ENCRYPTED_FILE_MAGIC.length + iv.length + cipherBytes.length);
+            out.writeBytes(ENCRYPTED_FILE_MAGIC);
+            out.writeBytes(iv);
+            out.writeBytes(cipherBytes);
+            return out.toByteArray();
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed encrypting worker document binary", e);
+        }
+    }
+
+    private byte[] decryptBytes(byte[] encrypted) {
+        try {
+            int headerLen = ENCRYPTED_FILE_MAGIC.length;
+            byte[] iv = Arrays.copyOfRange(encrypted, headerLen, headerLen + GCM_IV_LENGTH);
+            byte[] cipherBytes = Arrays.copyOfRange(encrypted, headerLen + GCM_IV_LENGTH, encrypted.length);
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(aesKeyBytes, "AES"), new GCMParameterSpec(GCM_TAG_BITS, iv));
+            return cipher.doFinal(cipherBytes);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed decrypting worker document binary", e);
+        }
+    }
+
+    private boolean isEncryptedPayload(byte[] bytes) {
+        if (bytes == null || bytes.length <= ENCRYPTED_FILE_MAGIC.length + GCM_IV_LENGTH) {
+            return false;
+        }
+        for (int i = 0; i < ENCRYPTED_FILE_MAGIC.length; i++) {
+            if (bytes[i] != ENCRYPTED_FILE_MAGIC[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private byte[] deriveAes256Key(String seed) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
@@ -173,7 +282,7 @@ public class WorkerDocumentStorageService {
 
     private String sanitizeOriginalFilename(String raw) {
         if (raw == null || raw.isBlank()) return "document.bin";
-        return Paths.get(raw).getFileName().toString().replaceAll("[^a-zA-Z0-9._-]", "_");
+        return Paths.get(raw.replace('\\', '/')).getFileName().toString().replaceAll("[^a-zA-Z0-9._-]", "_");
     }
 
     private String extensionFor(String originalFilename, String contentType) {

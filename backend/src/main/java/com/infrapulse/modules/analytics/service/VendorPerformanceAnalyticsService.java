@@ -214,22 +214,49 @@ public class VendorPerformanceAnalyticsService {
         long totalEligible = eligibleAssignments.size();
         dto.getSampleCounts().put("totalEligibleAssignments", totalEligible);
 
-        // 2. Identify human review approved assignments
+        // 2. Identify human review approved assignments (batched to avoid per-assignment/per-review N+1 queries)
+        Set<String> assignmentIds = eligibleAssignments.stream().map(WorkAssignment::getId).collect(Collectors.toSet());
+        Map<String, HumanInspectionDecision> latestDecisionByAssignment = new HashMap<>();
+        Map<String, List<HumanInspectionReview>> reviewsByAssignment = new HashMap<>();
+        Map<String, HumanInspectionDecision> latestDecisionByReview = new HashMap<>();
+        if (!assignmentIds.isEmpty()) {
+            for (HumanInspectionDecision dec : decisionRepository.findByAssignmentIdInOrderByDecidedAtDesc(assignmentIds)) {
+                if (dec.getAssignment() != null) {
+                    latestDecisionByAssignment.putIfAbsent(dec.getAssignment().getId(), dec);
+                }
+            }
+            List<HumanInspectionReview> allReviews = reviewRepository.findByAssignmentIdInOrderByCreatedAtDesc(assignmentIds);
+            Set<String> reviewIds = new HashSet<>();
+            for (HumanInspectionReview rev : allReviews) {
+                if (rev.getAssignment() != null) {
+                    reviewsByAssignment.computeIfAbsent(rev.getAssignment().getId(), k -> new ArrayList<>()).add(rev);
+                }
+                reviewIds.add(rev.getId());
+            }
+            if (!reviewIds.isEmpty()) {
+                for (HumanInspectionDecision dec : decisionRepository.findByReviewIdInOrderByDecidedAtDesc(reviewIds)) {
+                    if (dec.getReview() != null) {
+                        latestDecisionByReview.putIfAbsent(dec.getReview().getId(), dec);
+                    }
+                }
+            }
+        }
+
         Set<String> approvedAssignmentIds = new HashSet<>();
         long approvedOnTimeCount = 0;
         long totalTurnaroundHours = 0;
         long turnaroundCases = 0;
 
         for (WorkAssignment a : eligibleAssignments) {
-            Optional<HumanInspectionDecision> latestDecision = decisionRepository.findFirstByAssignmentIdOrderByDecidedAtDesc(a.getId());
-            if (latestDecision.isPresent() && latestDecision.get().getDecisionType() == ReviewDecisionType.APPROVED) {
+            HumanInspectionDecision latestDecision = latestDecisionByAssignment.get(a.getId());
+            if (latestDecision != null && latestDecision.getDecisionType() == ReviewDecisionType.APPROVED) {
                 if (a.getStatus() == AssignmentStatus.COMPLETED && a.getReleaseStatus() == ReleaseStatus.RELEASED) {
                     approvedAssignmentIds.add(a.getId());
 
                     // Check On-Time: finished on or before targetEndDate
                     LocalDate finishDate = a.getActualEndDate();
-                    if (finishDate == null && latestDecision.get().getDecidedAt() != null) {
-                        finishDate = LocalDate.ofInstant(latestDecision.get().getDecidedAt(), ZoneOffset.UTC);
+                    if (finishDate == null && latestDecision.getDecidedAt() != null) {
+                        finishDate = LocalDate.ofInstant(latestDecision.getDecidedAt(), ZoneOffset.UTC);
                     }
                     if (finishDate != null && a.getTargetEndDate() != null && !finishDate.isAfter(a.getTargetEndDate())) {
                         approvedOnTimeCount++;
@@ -238,8 +265,8 @@ public class VendorPerformanceAnalyticsService {
             }
 
             // Inspection turnaround calculation
-            if (latestDecision.isPresent() && latestDecision.get().getDecidedAt() != null && a.getCreatedAt() != null) {
-                long hours = Duration.between(a.getCreatedAt(), latestDecision.get().getDecidedAt()).toHours();
+            if (latestDecision != null && latestDecision.getDecidedAt() != null && a.getCreatedAt() != null) {
+                long hours = Duration.between(a.getCreatedAt(), latestDecision.getDecidedAt()).toHours();
                 if (hours >= 0) {
                     totalTurnaroundHours += hours;
                     turnaroundCases++;
@@ -264,17 +291,16 @@ public class VendorPerformanceAnalyticsService {
         dto.getSampleCounts().put("approvedOnTimeAssignments", approvedOnTimeCount);
 
         // 3. Quality Pass Rate (Human Inspection Reviews)
-        Set<String> assignmentIds = eligibleAssignments.stream().map(WorkAssignment::getId).collect(Collectors.toSet());
         long completedReviewsCount = 0;
         long approvedReviewsCount = 0;
 
         for (WorkAssignment a : eligibleAssignments) {
-            List<HumanInspectionReview> reviews = reviewRepository.findByAssignmentIdOrderByCreatedAtDesc(a.getId());
+            List<HumanInspectionReview> reviews = reviewsByAssignment.getOrDefault(a.getId(), List.of());
             for (HumanInspectionReview r : reviews) {
-                Optional<HumanInspectionDecision> dec = decisionRepository.findFirstByReviewIdOrderByDecidedAtDesc(r.getId());
-                if (r.getReviewStatus() == ReviewStatus.COMPLETED || dec.isPresent()) {
+                HumanInspectionDecision dec = latestDecisionByReview.get(r.getId());
+                if (r.getReviewStatus() == ReviewStatus.COMPLETED || dec != null) {
                     completedReviewsCount++;
-                    if (dec.isPresent() && dec.get().getDecisionType() == ReviewDecisionType.APPROVED) {
+                    if (dec != null && dec.getDecisionType() == ReviewDecisionType.APPROVED) {
                         approvedReviewsCount++;
                     }
                 }
@@ -297,7 +323,7 @@ public class VendorPerformanceAnalyticsService {
                 .collect(Collectors.toSet());
 
         long inspectedAssignmentsCount = completedReviewsCount > 0 ? eligibleAssignments.stream()
-                .filter(a -> !reviewRepository.findByAssignmentIdOrderByCreatedAtDesc(a.getId()).isEmpty())
+                .filter(a -> !reviewsByAssignment.getOrDefault(a.getId(), List.of()).isEmpty())
                 .count() : 0;
 
         long reworkCount = distinctAssignmentsWithRework.size();

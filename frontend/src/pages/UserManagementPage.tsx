@@ -24,59 +24,6 @@ import {
 } from 'lucide-react';
 import { CustomSelect } from '../components/common/CustomSelect';
 
-const mockSeedUsers: AuthUser[] = [
-  {
-    id: 'user-001',
-    fullName: 'Platform Administrator',
-    email: 'admin@infrapulse.gov.in',
-    phoneNumber: '+91 80 2297 5000',
-    role: 'PLATFORM_ADMIN',
-    status: 'ACTIVE',
-    createdAt: '2026-01-10T08:00:00Z',
-    lastLoginAt: '2026-10-31T09:30:00Z',
-  },
-  {
-    id: 'user-002',
-    fullName: 'Priya Sharma (PM)',
-    email: 'pm@infrapulse.gov.in',
-    phoneNumber: '+91 98450 11223',
-    role: 'PROJECT_MANAGER',
-    status: 'ACTIVE',
-    createdAt: '2026-02-15T10:00:00Z',
-    lastLoginAt: '2026-10-30T16:45:00Z',
-  },
-  {
-    id: 'user-003',
-    fullName: 'Apex Infrastructure Ltd (Vendor)',
-    email: 'vendor@infrapulse.gov.in',
-    phoneNumber: '+91 99801 44556',
-    role: 'VENDOR',
-    status: 'ACTIVE',
-    createdAt: '2026-03-01T11:20:00Z',
-    lastLoginAt: '2026-10-31T08:15:00Z',
-  },
-  {
-    id: 'user-004',
-    fullName: 'Kavita Reddy (Field QA)',
-    email: 'field@infrapulse.gov.in',
-    phoneNumber: '+91 97410 77889',
-    role: 'FIELD_ENGINEER',
-    status: 'ACTIVE',
-    createdAt: '2026-03-12T09:10:00Z',
-    lastLoginAt: '2026-10-29T14:30:00Z',
-  },
-  {
-    id: 'user-005',
-    fullName: 'Rohan Mehta (Finance)',
-    email: 'finance@infrapulse.gov.in',
-    phoneNumber: '+91 96112 33445',
-    role: 'FINANCE_OFFICER',
-    status: 'ACTIVE',
-    createdAt: '2026-04-05T12:00:00Z',
-    lastLoginAt: '2026-10-28T11:00:00Z',
-  },
-];
-
 export const UserManagementPage: React.FC = () => {
   const [users, setUsers] = useState<AuthUser[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -99,16 +46,22 @@ export const UserManagementPage: React.FC = () => {
   const [targetRole, setTargetRole] = useState<UserRole>('VENDOR');
   const [targetStatus, setTargetStatus] = useState<UserStatus>('ACTIVE');
   const [actionError, setActionError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const fetchUsers = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const data = await userService.getUsers();
-      setUsers(data && data.length > 0 ? data : mockSeedUsers);
-    } catch {
-      // Graceful fallback to initial mock seed users if offline
-      setUsers(mockSeedUsers);
+      setUsers(Array.isArray(data) ? data : []);
+    } catch (err: unknown) {
+      setUsers([]);
+      const message =
+        err && typeof err === 'object' && 'response' in err
+          ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+          : undefined;
+      setLoadError(message || 'Unable to load operator accounts from backend service.');
     } finally {
       setLoading(false);
     }
@@ -162,18 +115,7 @@ export const UserManagementPage: React.FC = () => {
         const ax = err as { response?: { data?: { message?: string } } };
         setActionError(ax.response?.data?.message || 'Failed to create user.');
       } else {
-        // Local simulation fallback
-        const newUser: AuthUser = {
-          id: `usr-${Date.now()}`,
-          fullName: newFullName,
-          email: newEmail.toLowerCase(),
-          phoneNumber: newPhone,
-          role: newRole,
-          status: 'ACTIVE',
-          createdAt: new Date().toISOString(),
-        };
-        setUsers([newUser, ...users]);
-        setAddModalOpen(false);
+        setActionError('Network error: Unable to provision operator account on backend.');
       }
     } finally {
       setSubmitting(false);
@@ -194,8 +136,7 @@ export const UserManagementPage: React.FC = () => {
         const ax = err as { response?: { data?: { message?: string } } };
         setActionError(ax.response?.data?.message || 'Failed to update role.');
       } else {
-        setUsers(users.map((u) => (u.id === selectedUser.id ? { ...u, role: targetRole } : u)));
-        setEditRoleModalOpen(false);
+        setActionError('Network error: Unable to update operator role on backend.');
       }
     } finally {
       setSubmitting(false);
@@ -216,8 +157,7 @@ export const UserManagementPage: React.FC = () => {
         const ax = err as { response?: { data?: { message?: string } } };
         setActionError(ax.response?.data?.message || 'Failed to update account status.');
       } else {
-        setUsers(users.map((u) => (u.id === selectedUser.id ? { ...u, status: targetStatus } : u)));
-        setStatusModalOpen(false);
+        setActionError('Network error: Unable to update operator status on backend.');
       }
     } finally {
       setSubmitting(false);
@@ -301,6 +241,23 @@ export const UserManagementPage: React.FC = () => {
           </div>
         }
       />
+
+      {/* Error banner if backend unavailable */}
+      {loadError && (
+        <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-rose-800">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
+            <span>{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={fetchUsers}
+            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-rose-300 text-rose-700 hover:bg-rose-100 shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* KPI Overview Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

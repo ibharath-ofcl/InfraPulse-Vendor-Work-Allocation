@@ -5,6 +5,7 @@ import com.infrapulse.common.dto.UserSummaryDto;
 import com.infrapulse.common.exception.ApiException;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.auth.model.UserRole;
+import com.infrapulse.modules.notifications.service.PlatformNotificationService;
 import com.infrapulse.modules.project.entity.Project;
 import com.infrapulse.modules.project.repository.ProjectRepository;
 import com.infrapulse.modules.vendor.entity.Vendor;
@@ -53,6 +54,12 @@ public class WorkAssignmentService {
     private final AuditService auditService;
 
     private WorkerAuthorizationService authorizationService;
+    private PlatformNotificationService platformNotificationService;
+
+    @Autowired(required = false)
+    public void setPlatformNotificationService(PlatformNotificationService platformNotificationService) {
+        this.platformNotificationService = platformNotificationService;
+    }
 
     public WorkAssignmentService(
         WorkAssignmentRepository workAssignmentRepository,
@@ -147,6 +154,28 @@ public class WorkAssignmentService {
             "Allocated " + saved.getWorkType().getDisplayName() + " (" + saved.getAssignmentCode() + ") to " + vendor.getCompanyName() + " in zone " + workZone.getZoneCode(),
             "Passed all dependency and conflict validations"
         );
+
+        if (platformNotificationService != null) {
+            List<String> targetUsers = new ArrayList<>();
+            if (vendor.getUser() != null) {
+                targetUsers.add(vendor.getUser().getId());
+            }
+            if (project.getProjectManager() != null) {
+                targetUsers.add(project.getProjectManager().getId());
+            }
+            platformNotificationService.publishSafeToUsers(
+                targetUsers,
+                "WORK_ASSIGNMENT",
+                "INFO",
+                "WORK_ASSIGNMENT_CREATED",
+                "New Work Assignment: " + saved.getAssignmentCode(),
+                saved.getTitle() + " assigned to " + vendor.getCompanyName() + " in zone " + workZone.getZoneCode() + ".",
+                "WORK_ASSIGNMENT",
+                saved.getId(),
+                "/work-allocations",
+                "wa-created:" + saved.getId()
+            );
+        }
 
         return mapToResponse(saved);
     }
@@ -250,7 +279,7 @@ public class WorkAssignmentService {
 
     @Transactional
     public WorkAssignmentResponse updateAssignment(String id, UpdateWorkAssignmentRequest request, User currentUser) {
-        WorkAssignment assignment = workAssignmentRepository.findById(id)
+        WorkAssignment assignment = workAssignmentRepository.findByIdWithLock(id)
             .orElseThrow(() -> new ApiException(
                 HttpStatus.NOT_FOUND,
                 "Work assignment not found with ID: " + id,
@@ -292,7 +321,7 @@ public class WorkAssignmentService {
 
     @Transactional
     public WorkAssignmentResponse updateAssignmentStatus(String id, UpdateAssignmentStatusRequest request, User currentUser) {
-        WorkAssignment assignment = workAssignmentRepository.findById(id)
+        WorkAssignment assignment = workAssignmentRepository.findByIdWithLock(id)
             .orElseThrow(() -> new ApiException(
                 HttpStatus.NOT_FOUND,
                 "Work assignment not found with ID: " + id,
@@ -392,12 +421,36 @@ public class WorkAssignmentService {
             request.reason()
         );
 
+        if (platformNotificationService != null) {
+            List<String> targetUsers = new ArrayList<>();
+            if (updated.getVendor() != null && updated.getVendor().getUser() != null) {
+                targetUsers.add(updated.getVendor().getUser().getId());
+            }
+            if (updated.getProject() != null && updated.getProject().getProjectManager() != null) {
+                targetUsers.add(updated.getProject().getProjectManager().getId());
+            }
+            String severity = targetStatus == AssignmentStatus.REJECTED ? "HIGH"
+                : targetStatus == AssignmentStatus.COMPLETED ? "SUCCESS" : "INFO";
+            platformNotificationService.publishSafeToUsers(
+                targetUsers,
+                "WORK_ASSIGNMENT",
+                severity,
+                eventType,
+                "Work Assignment " + updated.getAssignmentCode() + ": " + targetStatus.name(),
+                "Status changed from " + currentStatus + " to " + targetStatus + " for " + updated.getTitle() + ".",
+                "WORK_ASSIGNMENT",
+                updated.getId(),
+                "/work-allocations",
+                null
+            );
+        }
+
         return mapToResponse(updated);
     }
 
     @Transactional
     public WorkAssignmentResponse cancelAssignment(String id, CancelAssignmentRequest request, User currentUser) {
-        WorkAssignment assignment = workAssignmentRepository.findById(id)
+        WorkAssignment assignment = workAssignmentRepository.findByIdWithLock(id)
             .orElseThrow(() -> new ApiException(
                 HttpStatus.NOT_FOUND,
                 "Work assignment not found with ID: " + id,
@@ -481,7 +534,7 @@ public class WorkAssignmentService {
 
     @Transactional
     public WorkAssignmentResponse releasePrerequisite(String id, PrerequisiteReleaseRequest request, User currentUser) {
-        WorkAssignment assignment = workAssignmentRepository.findById(id)
+        WorkAssignment assignment = workAssignmentRepository.findByIdWithLock(id)
             .orElseThrow(() -> new ApiException(
                 HttpStatus.NOT_FOUND,
                 "Work assignment not found with ID: " + id,

@@ -3,6 +3,7 @@ package com.infrapulse.modules.finance.service;
 import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.common.exception.ApiException;
 import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.finance.dto.FinancialApprovalDecisionResponse;
 import com.infrapulse.modules.finance.dto.FinancialDecisionRequest;
 import com.infrapulse.modules.finance.dto.MilestoneEligibilityResponse;
@@ -20,10 +21,13 @@ import com.infrapulse.modules.finance.repository.InvoiceVerificationRepository;
 import com.infrapulse.modules.finance.repository.PaymentAuthorizationRepository;
 import com.infrapulse.modules.finance.repository.ProjectMilestoneRepository;
 import com.infrapulse.modules.finance.repository.VendorPaymentRequestRepository;
+import com.infrapulse.security.TenantAccessGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,6 +50,12 @@ public class FinanceApprovalService {
     private final MilestoneEligibilityService milestoneEligibilityService;
     private final VendorPaymentRequestService vendorPaymentRequestService;
     private final AuditService auditService;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
 
     public FinanceApprovalService(
             VendorPaymentRequestRepository paymentRequestRepository,
@@ -68,11 +78,28 @@ public class FinanceApprovalService {
 
     @Transactional(readOnly = true)
     public Page<VendorPaymentRequestResponse> getFinanceReviewQueue(Pageable pageable) {
+        return getFinanceReviewQueue(pageable, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<VendorPaymentRequestResponse> getFinanceReviewQueue(Pageable pageable, User currentUser) {
         List<PaymentRequestStatus> queueStatuses = Arrays.asList(
                 PaymentRequestStatus.SUBMITTED,
                 PaymentRequestStatus.UNDER_FINANCIAL_REVIEW,
                 PaymentRequestStatus.CLARIFICATION_REQUIRED
         );
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            var managedIds = tenantAccessGuard.resolveManagedProjectIds(currentUser);
+            if (managedIds.isEmpty()) {
+                return Page.empty(pageable);
+            }
+            Specification<VendorPaymentRequest> spec = (root, q, cb) -> cb.and(
+                    root.get("status").in(queueStatuses),
+                    root.get("project").get("id").in(managedIds)
+            );
+            return paymentRequestRepository.findAll(spec, pageable)
+                    .map(vendorPaymentRequestService::mapToResponse);
+        }
         return paymentRequestRepository.findByStatusIn(queueStatuses, pageable)
                 .map(vendorPaymentRequestService::mapToResponse);
     }
@@ -85,6 +112,9 @@ public class FinanceApprovalService {
 
         VendorPaymentRequest pr = paymentRequestRepository.findById(requestId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payment request not found with id: " + requestId));
+        if (reviewer != null && reviewer.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(pr.getProject(), reviewer, false, true);
+        }
 
         InvoiceVerification iv = new InvoiceVerification();
         iv.setPaymentRequest(pr);
@@ -119,6 +149,9 @@ public class FinanceApprovalService {
 
         VendorPaymentRequest pr = paymentRequestRepository.findById(requestId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payment request not found with id: " + requestId));
+        if (reviewer != null && reviewer.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(pr.getProject(), reviewer, false, true);
+        }
 
         // Separation of duties: Reviewer cannot approve their own submission
         if (pr.getCreatedBy() != null && pr.getCreatedBy().getId().equals(reviewer.getId())) {
@@ -207,6 +240,16 @@ public class FinanceApprovalService {
 
     @Transactional(readOnly = true)
     public List<FinancialApprovalDecisionResponse> getDecisionHistory(String requestId) {
+        return getDecisionHistory(requestId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<FinancialApprovalDecisionResponse> getDecisionHistory(String requestId, User currentUser) {
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            VendorPaymentRequest pr = paymentRequestRepository.findById(requestId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payment request not found with id: " + requestId));
+            tenantAccessGuard.assertCanAccessProject(pr.getProject(), currentUser, false, true);
+        }
         return decisionRepository.findByPaymentRequestIdOrderByDecidedAtDesc(requestId).stream().map(d -> {
             FinancialApprovalDecisionResponse dto = new FinancialApprovalDecisionResponse();
             dto.setId(d.getId());

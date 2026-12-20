@@ -3,6 +3,7 @@ package com.infrapulse.modules.finance.service;
 import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.common.exception.ApiException;
 import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.finance.dto.AuthorizePaymentRequest;
 import com.infrapulse.modules.finance.dto.FinancialTransactionResponse;
 import com.infrapulse.modules.finance.dto.MilestoneEligibilityResponse;
@@ -10,11 +11,17 @@ import com.infrapulse.modules.finance.dto.PaymentAuthorizationResponse;
 import com.infrapulse.modules.finance.entity.*;
 import com.infrapulse.modules.finance.enums.*;
 import com.infrapulse.modules.finance.repository.*;
+import com.infrapulse.modules.notifications.service.PlatformNotificationService;
+import com.infrapulse.modules.vendor.entity.Vendor;
+import com.infrapulse.modules.vendor.repository.VendorRepository;
+import com.infrapulse.security.TenantAccessGuard;
 import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,6 +47,24 @@ public class PaymentAuthorizationService {
     private final MilestoneEligibilityService milestoneEligibilityService;
     private final AuditService auditService;
     private final EntityManager entityManager;
+    private TenantAccessGuard tenantAccessGuard;
+    private VendorRepository vendorRepository;
+    private PlatformNotificationService platformNotificationService;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
+
+    @Autowired(required = false)
+    public void setVendorRepository(VendorRepository vendorRepository) {
+        this.vendorRepository = vendorRepository;
+    }
+
+    @Autowired(required = false)
+    public void setPlatformNotificationService(PlatformNotificationService platformNotificationService) {
+        this.platformNotificationService = platformNotificationService;
+    }
 
     public PaymentAuthorizationService(
             PaymentAuthorizationRepository authorizationRepository,
@@ -72,8 +98,19 @@ public class PaymentAuthorizationService {
             }
         }
 
-        VendorPaymentRequest pr = paymentRequestRepository.findById(requestId)
+        VendorPaymentRequest pr = paymentRequestRepository.findByIdWithLock(requestId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payment request not found with id: " + requestId));
+
+        // Re-check idempotency inside lock and guard against duplicate concurrent authorizations
+        if (request.getIdempotencyKey() != null && !request.getIdempotencyKey().isBlank()) {
+            Optional<PaymentAuthorization> existingAuth = authorizationRepository.findByIdempotencyKey(request.getIdempotencyKey());
+            if (existingAuth.isPresent()) {
+                return mapToResponse(existingAuth.get());
+            }
+        }
+        if (!authorizationRepository.findByPaymentRequestId(pr.getId()).isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "Payment authorization already exists for payment request: " + pr.getPaymentRequestCode());
+        }
 
         if (pr.getStatus() != PaymentRequestStatus.APPROVED) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Payment request must be in APPROVED status to authorize payment (current: " + pr.getStatus() + ")");
@@ -84,7 +121,8 @@ public class PaymentAuthorizationService {
             throw new ApiException(HttpStatus.FORBIDDEN, "Separation of duties violation: You cannot authorize a payment request that you submitted");
         }
 
-        ProjectMilestone milestone = pr.getMilestone();
+        ProjectMilestone milestone = milestoneRepository.findByIdWithLock(pr.getMilestone().getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Milestone not found with id: " + pr.getMilestone().getId()));
 
         // Revalidate eligibility against persisted records
         MilestoneEligibilityResponse eligibility = milestoneEligibilityService.evaluateMilestoneEligibility(milestone.getId(), authorizer);
@@ -169,12 +207,34 @@ public class PaymentAuthorizationService {
         log.info("Simulated payment authorized: code={}, ref={}, amount={} {}, authorizer={}",
                 saved.getPaymentCode(), saved.getAuthorizationReference(), saved.getCurrency(), saved.getAuthorizedAmount(), authorizer.getEmail());
 
+        if (platformNotificationService != null) {
+            List<String> recipients = new ArrayList<>();
+            if (saved.getVendor() != null && saved.getVendor().getUser() != null) {
+                recipients.add(saved.getVendor().getUser().getId());
+            }
+            if (saved.getProject() != null && saved.getProject().getProjectManager() != null) {
+                recipients.add(saved.getProject().getProjectManager().getId());
+            }
+            platformNotificationService.publishSafeToUsers(
+                recipients,
+                "FINANCE",
+                "SUCCESS",
+                "PAYMENT_AUTHORIZED_SIMULATED",
+                "Payment Authorized: " + saved.getPaymentCode(),
+                "Milestone payment of " + saved.getCurrency() + " " + saved.getAuthorizedAmount() + " authorized (simulated).",
+                "PAYMENT_AUTHORIZATION",
+                saved.getId(),
+                "/milestones",
+                "pay-auth:" + saved.getId()
+            );
+        }
+
         return mapToResponse(saved);
     }
 
     @Transactional
     public PaymentAuthorizationResponse simulateSettlement(String paymentId, User currentUser) {
-        PaymentAuthorization pa = authorizationRepository.findById(paymentId)
+        PaymentAuthorization pa = authorizationRepository.findByIdWithLock(paymentId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payment authorization not found with id: " + paymentId));
 
         if (pa.getStatus() == PaymentAuthorizationStatus.SETTLED_SIMULATED) {
@@ -200,8 +260,9 @@ public class PaymentAuthorizationService {
         settleTxn.setSimulationMode(true);
         transactionRepository.save(settleTxn);
 
-        // Update Milestone status based on cumulative settled amount
-        ProjectMilestone milestone = updated.getMilestone();
+        // Update Milestone status based on cumulative settled amount under lock
+        ProjectMilestone milestone = milestoneRepository.findByIdWithLock(updated.getMilestone().getId())
+                .orElse(updated.getMilestone());
         BigDecimal totalSettled = authorizationRepository.sumSettledAmountByMilestoneId(milestone.getId());
 
         if (totalSettled.compareTo(milestone.getMilestoneValue()) >= 0) {
@@ -225,21 +286,86 @@ public class PaymentAuthorizationService {
 
     @Transactional(readOnly = true)
     public PaymentAuthorizationResponse getPaymentById(String paymentId) {
+        return getPaymentById(paymentId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public PaymentAuthorizationResponse getPaymentById(String paymentId, User currentUser) {
         PaymentAuthorization pa = authorizationRepository.findById(paymentId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payment authorization not found with id: " + paymentId));
+        if (currentUser != null) {
+            if (currentUser.getRole() == UserRole.VENDOR) {
+                Vendor callerVendor = resolveVendor(currentUser);
+                if (callerVendor == null || pa.getVendor() == null || !pa.getVendor().getId().equals(callerVendor.getId())) {
+                    throw new ApiException(HttpStatus.FORBIDDEN, "Vendors can only inspect their own payment authorizations");
+                }
+            } else if (currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+                tenantAccessGuard.assertCanAccessProject(pa.getProject(), currentUser, false, true);
+            }
+        }
         return mapToResponse(pa);
     }
 
     @Transactional(readOnly = true)
     public Page<PaymentAuthorizationResponse> getAllPayments(Pageable pageable) {
+        return getAllPayments(pageable, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PaymentAuthorizationResponse> getAllPayments(Pageable pageable, User currentUser) {
+        if (currentUser != null) {
+            if (currentUser.getRole() == UserRole.VENDOR) {
+                Vendor callerVendor = resolveVendor(currentUser);
+                if (callerVendor == null) {
+                    return Page.empty(pageable);
+                }
+                return authorizationRepository.findByVendorId(callerVendor.getId(), pageable).map(this::mapToResponse);
+            }
+            if (currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+                var managedIds = tenantAccessGuard.resolveManagedProjectIds(currentUser);
+                if (managedIds.isEmpty()) {
+                    return Page.empty(pageable);
+                }
+                Specification<PaymentAuthorization> spec = (root, q, cb) -> root.get("project").get("id").in(managedIds);
+                return authorizationRepository.findAll(spec, pageable).map(this::mapToResponse);
+            }
+        }
         return authorizationRepository.findAll(pageable).map(this::mapToResponse);
     }
 
     @Transactional(readOnly = true)
     public List<PaymentAuthorizationResponse> getPaymentsByMilestone(String milestoneId) {
+        return getPaymentsByMilestone(milestoneId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PaymentAuthorizationResponse> getPaymentsByMilestone(String milestoneId, User currentUser) {
+        if (currentUser != null) {
+            ProjectMilestone milestone = milestoneRepository.findById(milestoneId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Milestone not found with id: " + milestoneId));
+            if (currentUser.getRole() == UserRole.VENDOR) {
+                Vendor callerVendor = resolveVendor(currentUser);
+                if (callerVendor == null || milestone.getVendor() == null
+                        || !milestone.getVendor().getId().equals(callerVendor.getId())) {
+                    throw new ApiException(HttpStatus.FORBIDDEN, "Vendors can only inspect payments for their own milestones");
+                }
+            } else if (currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+                tenantAccessGuard.assertCanAccessProject(milestone.getProject(), currentUser, false, true);
+            }
+        }
         return authorizationRepository.findByMilestoneId(milestoneId).stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
+    }
+
+    private Vendor resolveVendor(User user) {
+        if (user == null) {
+            return null;
+        }
+        if (tenantAccessGuard != null) {
+            return tenantAccessGuard.findVendorOptional(user).orElse(null);
+        }
+        return vendorRepository != null ? vendorRepository.findByUserId(user.getId()).orElse(null) : null;
     }
 
     private String generatePaymentCode() {

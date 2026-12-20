@@ -124,6 +124,7 @@ const directNavItems: NavItemDef[] = [
     path: '/nano-studio',
     icon: ImageIcon,
     iconColor: 'text-violet-600 dark:text-violet-400',
+    requiredPermission: 'INTELLIGENCE_VIEW',
   },
   {
     label: 'WorkerTrust Safety',

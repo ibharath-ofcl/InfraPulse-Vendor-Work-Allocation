@@ -19,6 +19,12 @@ export type EvidenceReviewStatus =
   | 'APPROVED'
   | 'REJECTED';
 
+export type EvidenceGeofenceStatus =
+  | 'VERIFIED'
+  | 'OUT_OF_BOUNDS'
+  | 'LOW_ACCURACY'
+  | 'UNVERIFIED_NO_GPS';
+
 export interface EvidenceDetail {
   id: string;
   evidenceCode: string;

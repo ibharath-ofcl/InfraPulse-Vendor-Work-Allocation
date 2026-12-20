@@ -162,9 +162,10 @@ public class SmartBidController {
     @PreAuthorize("hasAuthority('SMARTBID_VIEW')")
     public ResponseEntity<org.springframework.core.io.Resource> downloadTenderDocument(
         @PathVariable String id,
-        @PathVariable String docId
+        @PathVariable String docId,
+        @AuthenticationPrincipal UserPrincipal principal
     ) {
-        var dl = tenderService.loadTenderDocument(id, docId);
+        var dl = tenderService.loadTenderDocument(id, docId, principal.getUser());
         MediaType mt = dl.contentType() != null ? MediaType.parseMediaType(dl.contentType()) : MediaType.APPLICATION_OCTET_STREAM;
         return ResponseEntity.ok()
             .contentType(mt)
@@ -395,9 +396,10 @@ public class SmartBidController {
     @GetMapping("/bids/{bidId}/validation")
     @PreAuthorize("hasAuthority('SMARTBID_VIEW')")
     public ResponseEntity<ApiResponse<List<BidValidationResultDto>>> getValidationResults(
-        @PathVariable String bidId
+        @PathVariable String bidId,
+        @AuthenticationPrincipal UserPrincipal principal
     ) {
-        return ResponseEntity.ok(ApiResponse.success(validationService.getValidationResults(bidId)));
+        return ResponseEntity.ok(ApiResponse.success(validationService.getValidationResults(bidId, principal.getUser())));
     }
 
     // ==================== 5. INTELLIGENCE, ANOMALIES, RESOURCES & REPUTATION ====================
@@ -408,7 +410,16 @@ public class SmartBidController {
         @PathVariable String tenderId,
         @AuthenticationPrincipal UserPrincipal principal
     ) {
-        return ResponseEntity.ok(ApiResponse.success(intelligenceService.evaluateAndBuildIntelligence(tenderId, principal.getUser())));
+        return ResponseEntity.ok(ApiResponse.success(intelligenceService.getTenderIntelligenceReadOnly(tenderId, principal.getUser())));
+    }
+
+    @PostMapping("/tenders/{tenderId}/intelligence/evaluate")
+    @PreAuthorize("hasAuthority('SMARTBID_EVALUATE_TECHNICAL') or hasAuthority('SMARTBID_EVALUATE_FINANCIAL') or hasAuthority('SMARTBID_AWARD_MANAGE')")
+    public ResponseEntity<ApiResponse<BidIntelligenceSummaryDto>> evaluateTenderIntelligence(
+        @PathVariable String tenderId,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success("Bid intelligence evaluation completed", intelligenceService.evaluateAndBuildIntelligence(tenderId, principal.getUser())));
     }
 
     @GetMapping("/tenders/{tenderId}/comparison")
@@ -417,7 +428,7 @@ public class SmartBidController {
         @PathVariable String tenderId,
         @AuthenticationPrincipal UserPrincipal principal
     ) {
-        return ResponseEntity.ok(ApiResponse.success(intelligenceService.evaluateAndBuildIntelligence(tenderId, principal.getUser())));
+        return ResponseEntity.ok(ApiResponse.success(intelligenceService.getTenderIntelligenceReadOnly(tenderId, principal.getUser())));
     }
 
     @GetMapping("/bids/{bidId}/insights")
@@ -426,8 +437,7 @@ public class SmartBidController {
         @PathVariable String bidId,
         @AuthenticationPrincipal UserPrincipal principal
     ) {
-        var bid = bidService.findBid(bidId);
-        return ResponseEntity.ok(ApiResponse.success(intelligenceService.evaluateAndBuildIntelligence(bid.getTender().getId(), principal.getUser())));
+        return ResponseEntity.ok(ApiResponse.success(intelligenceService.getBidInsights(bidId, principal.getUser())));
     }
 
     @PostMapping("/anomalies/{anomalyId}/review")
@@ -442,14 +452,20 @@ public class SmartBidController {
 
     @GetMapping("/bids/{bidId}/resource-analysis")
     @PreAuthorize("hasAuthority('SMARTBID_VIEW')")
-    public ResponseEntity<ApiResponse<ResourceRealityReportDto>> analyzeBidResources(@PathVariable String bidId) {
-        return ResponseEntity.ok(ApiResponse.success(resourceRealityService.analyzeBidResources(bidId)));
+    public ResponseEntity<ApiResponse<ResourceRealityReportDto>> analyzeBidResources(
+        @PathVariable String bidId,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(resourceRealityService.analyzeBidResources(bidId, principal.getUser())));
     }
 
     @GetMapping("/tenders/{tenderId}/resource-conflicts")
     @PreAuthorize("hasAuthority('SMARTBID_VIEW')")
-    public ResponseEntity<ApiResponse<List<ResourceConflictDto>>> listTenderResourceConflicts(@PathVariable String tenderId) {
-        return ResponseEntity.ok(ApiResponse.success(resourceRealityService.listTenderResourceConflicts(tenderId)));
+    public ResponseEntity<ApiResponse<List<ResourceConflictDto>>> listTenderResourceConflicts(
+        @PathVariable String tenderId,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(resourceRealityService.listTenderResourceConflicts(tenderId, principal.getUser())));
     }
 
     @PostMapping("/equipment")
@@ -472,14 +488,19 @@ public class SmartBidController {
 
     @GetMapping("/contractors/reputation")
     @PreAuthorize("hasAuthority('SMARTBID_VIEW')")
-    public ResponseEntity<ApiResponse<List<ContractorReputationDto>>> listReputations() {
-        return ResponseEntity.ok(ApiResponse.success(reputationService.listAllContractorReputations()));
+    public ResponseEntity<ApiResponse<List<ContractorReputationDto>>> listReputations(
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(reputationService.listAllContractorReputations(principal.getUser())));
     }
 
     @GetMapping("/contractors/{vendorId}/reputation")
     @PreAuthorize("hasAuthority('SMARTBID_VIEW')")
-    public ResponseEntity<ApiResponse<ContractorReputationDto>> getContractorReputation(@PathVariable String vendorId) {
-        return ResponseEntity.ok(ApiResponse.success(reputationService.getContractorReputation(vendorId)));
+    public ResponseEntity<ApiResponse<ContractorReputationDto>> getContractorReputation(
+        @PathVariable String vendorId,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(reputationService.getContractorReputation(vendorId, principal.getUser())));
     }
 
     // ==================== 6. EVALUATION COMMITTEE, FINANCIAL OPENING & AWARD ====================
@@ -490,7 +511,7 @@ public class SmartBidController {
         @PathVariable String tenderId,
         @AuthenticationPrincipal UserPrincipal principal
     ) {
-        return ResponseEntity.ok(ApiResponse.success(intelligenceService.evaluateAndBuildIntelligence(tenderId, principal.getUser())));
+        return ResponseEntity.ok(ApiResponse.success(intelligenceService.getTenderIntelligenceReadOnly(tenderId, principal.getUser())));
     }
 
     @PostMapping("/tenders/{tenderId}/committee")
@@ -515,8 +536,11 @@ public class SmartBidController {
 
     @GetMapping("/tenders/{tenderId}/committee")
     @PreAuthorize("hasAuthority('SMARTBID_VIEW')")
-    public ResponseEntity<ApiResponse<List<CommitteeMemberDto>>> listCommittee(@PathVariable String tenderId) {
-        return ResponseEntity.ok(ApiResponse.success(evaluationAwardService.listCommittee(tenderId)));
+    public ResponseEntity<ApiResponse<List<CommitteeMemberDto>>> listCommittee(
+        @PathVariable String tenderId,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(evaluationAwardService.listCommittee(tenderId, principal.getUser())));
     }
 
     @PostMapping("/bids/{bidId}/technical-evaluation")
@@ -580,14 +604,20 @@ public class SmartBidController {
 
     @GetMapping("/tenders/{tenderId}/award")
     @PreAuthorize("hasAuthority('SMARTBID_VIEW')")
-    public ResponseEntity<ApiResponse<TenderAwardDto>> getAward(@PathVariable String tenderId) {
-        return ResponseEntity.ok(ApiResponse.success(evaluationAwardService.getAward(tenderId)));
+    public ResponseEntity<ApiResponse<TenderAwardDto>> getAward(
+        @PathVariable String tenderId,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(evaluationAwardService.getAward(tenderId, principal.getUser())));
     }
 
     @GetMapping("/tenders/{tenderId}/award/summary-pdf")
     @PreAuthorize("hasAuthority('SMARTBID_VIEW')")
-    public ResponseEntity<byte[]> downloadAwardSummaryPdf(@PathVariable String tenderId) {
-        byte[] pdf = evaluationAwardService.generateAwardSummaryPdf(tenderId);
+    public ResponseEntity<byte[]> downloadAwardSummaryPdf(
+        @PathVariable String tenderId,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        byte[] pdf = evaluationAwardService.generateAwardSummaryPdf(tenderId, principal.getUser());
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_PDF)
             .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("smartbid-award-summary-" + tenderId + ".pdf").build().toString())
@@ -623,7 +653,7 @@ public class SmartBidController {
     }
 
     @PostMapping("/projects/{projectId}/deviations")
-    @PreAuthorize("hasAuthority('SMARTBID_EXECUTION_VERIFY')")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER')")
     public ResponseEntity<ApiResponse<ExecutionDeviationDto>> recordDeviation(
         @PathVariable String projectId,
         @Valid @RequestBody RecordExecutionDeviationRequest request,
@@ -663,15 +693,19 @@ public class SmartBidController {
     @GetMapping("/audit-events")
     @PreAuthorize("hasAuthority('SMARTBID_AUDIT_VIEW') or hasAuthority('SMARTBID_VIEW')")
     public ResponseEntity<ApiResponse<List<TenderAuditEventDto>>> listAuditEvents(
-        @RequestParam(required = false) String tenderId
+        @RequestParam(required = false) String tenderId,
+        @AuthenticationPrincipal UserPrincipal principal
     ) {
-        return ResponseEntity.ok(ApiResponse.success(analyticsService.listTenderAuditEvents(tenderId)));
+        return ResponseEntity.ok(ApiResponse.success(analyticsService.listTenderAuditEvents(tenderId, principal.getUser())));
     }
 
     @GetMapping("/tenders/{tenderId}/audit/verify")
     @PreAuthorize("hasAuthority('SMARTBID_AUDIT_VIEW') or hasAuthority('SMARTBID_VIEW')")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> verifyAuditChain(@PathVariable String tenderId) {
-        return ResponseEntity.ok(ApiResponse.success(auditService.verifyTenderAuditChain(tenderId)));
+    public ResponseEntity<ApiResponse<Map<String, Object>>> verifyAuditChain(
+        @PathVariable String tenderId,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(auditService.verifyTenderAuditChain(tenderId, principal.getUser())));
     }
 
     @PostMapping("/demo/reset")

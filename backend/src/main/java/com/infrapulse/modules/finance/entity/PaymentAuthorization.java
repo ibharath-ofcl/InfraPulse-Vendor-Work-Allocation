@@ -13,7 +13,12 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "payment_authorizations")
+@Table(
+    name = "payment_authorizations",
+    uniqueConstraints = {
+        @UniqueConstraint(name = "uk_pa_payment_request", columnNames = {"payment_request_id"})
+    }
+)
 public class PaymentAuthorization {
 
     @Id
@@ -76,6 +81,13 @@ public class PaymentAuthorization {
 
     @OneToMany(mappedBy = "paymentAuthorization", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FinancialTransaction> transactions = new ArrayList<>();
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version = 0L;
+
+    public Long getVersion() { return version; }
+    public void setVersion(Long version) { this.version = version; }
 
     public PaymentAuthorization() {
         this.id = UUID.randomUUID().toString();

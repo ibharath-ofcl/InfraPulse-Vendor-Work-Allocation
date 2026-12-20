@@ -47,9 +47,11 @@ public class PhysicalMeasurementController {
     @GetMapping("/api/v1/quality/assessments/{assessmentId}/measurements")
     @PreAuthorize("hasAnyAuthority('REVIEW_EVIDENCE', 'APPROVE_QUALITY_REVIEW', 'PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<List<PhysicalMeasurementDto>>> getMeasurements(
-            @PathVariable String assessmentId
+            @PathVariable String assessmentId,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        List<PhysicalMeasurementDto> list = physicalMeasurementService.getMeasurementsForAssessment(assessmentId);
+        User user = principal != null ? principal.getUser() : null;
+        List<PhysicalMeasurementDto> list = physicalMeasurementService.getMeasurementsForAssessment(assessmentId, user);
         return ResponseEntity.ok(ApiResponse.success("Physical measurements retrieved", list));
     }
 

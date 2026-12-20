@@ -405,9 +405,10 @@ public class WorkerTrustController {
         @RequestParam(required = false) IncidentSeverity severity,
         @RequestParam(required = false) String projectId,
         @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "15") int size
+        @RequestParam(defaultValue = "15") int size,
+        @AuthenticationPrincipal UserPrincipal principal
     ) {
-        Page<WorkerIncidentDto> response = incidentService.listIncidents(status, severity, projectId, page, size);
+        Page<WorkerIncidentDto> response = incidentService.listIncidents(status, severity, projectId, page, size, principal.getUser());
         return ResponseEntity.ok(ApiResponse.success("Incidents retrieved successfully", response));
     }
 
@@ -485,11 +486,12 @@ public class WorkerTrustController {
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'FINANCE_OFFICER', 'PROJECT_MANAGER')")
     public ResponseEntity<ApiResponse<List<FinanceWorkforceRecordDto>>> getFinanceWorkforceRecords(
         @RequestParam(required = false) String vendorId,
-        @RequestParam(required = false) String projectId
+        @RequestParam(required = false) String projectId,
+        @AuthenticationPrincipal UserPrincipal principal
     ) {
         return ResponseEntity.ok(ApiResponse.success(
             "Commercial workforce records retrieved",
-            analyticsService.getFinanceWorkforceRecords(vendorId, projectId)
+            analyticsService.getFinanceWorkforceRecords(vendorId, projectId, principal.getUser())
         ));
     }
 

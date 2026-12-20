@@ -2,12 +2,14 @@ package com.infrapulse.modules.workertrust.service;
 
 import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.common.exception.BadRequestException;
+import com.infrapulse.common.exception.ForbiddenException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.project.entity.Project;
 import com.infrapulse.modules.project.repository.ProjectRepository;
 import com.infrapulse.modules.vendor.entity.Vendor;
+import com.infrapulse.modules.vendor.repository.VendorRepository;
 import com.infrapulse.modules.workertrust.dto.*;
 import com.infrapulse.modules.workertrust.entity.*;
 import com.infrapulse.modules.workertrust.enums.*;
@@ -15,6 +17,7 @@ import com.infrapulse.modules.workertrust.repository.*;
 import com.infrapulse.modules.workzone.entity.WorkZone;
 import com.infrapulse.modules.workzone.repository.WorkZoneRepository;
 import com.infrapulse.security.HashUtil;
+import com.infrapulse.security.TenantAccessGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +54,8 @@ public class WorkerSiteAccessService {
     private WorkerTrustPolicyRepository policyRepository;
     private WorkerNotificationService notificationService;
     private WorkerAuthorizationService authorizationService;
+    private VendorRepository vendorRepository;
+    private TenantAccessGuard tenantAccessGuard;
 
     public WorkerSiteAccessService(
         WorkerRepository workerRepository,
@@ -91,6 +96,16 @@ public class WorkerSiteAccessService {
     @Autowired(required = false)
     public void setAuthorizationService(WorkerAuthorizationService authorizationService) {
         this.authorizationService = authorizationService;
+    }
+
+    @Autowired(required = false)
+    public void setVendorRepository(VendorRepository vendorRepository) {
+        this.vendorRepository = vendorRepository;
+    }
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
     }
 
     @Transactional
@@ -430,17 +445,32 @@ public class WorkerSiteAccessService {
     @Transactional(readOnly = true)
     public Page<WorkerSiteAccessDto> getAttendanceHistory(String vendorId, int page, int size, User currentUser) {
         Pageable pageable = PageRequest.of(page, size);
-        if (currentUser.getRole() == UserRole.VENDOR) {
-            Vendor vendor = associationRepository.findAll().stream()
-                .filter(a -> a.getVendor().getUser() != null && a.getVendor().getUser().getId().equals(currentUser.getId()))
-                .map(WorkerVendorAssociation::getVendor)
-                .findFirst()
-                .orElse(null);
-            if (vendor != null) {
-                return siteAccessRepository.findByVendorId(vendor.getId(), pageable).map(workerService::toSiteAccessDto);
+        if (currentUser != null && currentUser.getRole() == UserRole.VENDOR) {
+            Vendor vendor = vendorRepository != null
+                ? vendorRepository.findByUserId(currentUser.getId()).orElse(null)
+                : associationRepository.findAll().stream()
+                    .filter(a -> a.getVendor().getUser() != null && a.getVendor().getUser().getId().equals(currentUser.getId()))
+                    .map(WorkerVendorAssociation::getVendor)
+                    .findFirst()
+                    .orElse(null);
+            if (vendor == null) {
+                return Page.empty(pageable);
             }
+            if (vendorId != null && !vendorId.isBlank() && !vendorId.equals(vendor.getId())) {
+                throw new ForbiddenException("Vendors are only permitted to access their own attendance history.");
+            }
+            return siteAccessRepository.findByVendorId(vendor.getId(), pageable).map(workerService::toSiteAccessDto);
         } else if (vendorId != null && !vendorId.isBlank()) {
+            if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+                tenantAccessGuard.assertCanAccessVendor(vendorId, currentUser);
+            }
             return siteAccessRepository.findByVendorId(vendorId, pageable).map(workerService::toSiteAccessDto);
+        } else if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            Set<String> managedProjectIds = tenantAccessGuard.resolveManagedProjectIds(currentUser);
+            if (managedProjectIds.isEmpty()) {
+                return Page.empty(pageable);
+            }
+            return siteAccessRepository.findByProjectIdIn(managedProjectIds, pageable).map(workerService::toSiteAccessDto);
         }
 
         return siteAccessRepository.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "entryTime")))

@@ -36,7 +36,7 @@ import java.util.UUID;
 
 @Component
 @Order(3)
-@Profile("!test")
+@Profile("!prod & !staging & !test")
 public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(WorkerTrustDemoSeedRunner.class);
@@ -69,7 +69,7 @@ public class WorkerTrustDemoSeedRunner implements ApplicationRunner {
     private WorkerAuthorizationService authorizationService;
     private WorkerVerificationAuditService verificationAuditService;
 
-    @Value("${app.seed-demo-data:true}")
+    @Value("${app.seed-demo-data:false}")
     private boolean seedDemoData;
 
     @Autowired(required = false)

@@ -32,6 +32,7 @@ public class SmartBidAiClient {
         factory.setConnectTimeout(connectTimeoutMs);
         factory.setReadTimeout(readTimeoutMs);
         this.restTemplate = new RestTemplate(factory);
+        com.infrapulse.observability.CorrelationIdPropagationInterceptor.attach(this.restTemplate);
     }
 
     @SuppressWarnings("unchecked")

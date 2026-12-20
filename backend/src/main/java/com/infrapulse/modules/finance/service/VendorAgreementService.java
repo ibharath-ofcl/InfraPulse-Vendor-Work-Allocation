@@ -3,6 +3,7 @@ package com.infrapulse.modules.finance.service;
 import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.common.exception.ApiException;
 import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.finance.dto.*;
 import com.infrapulse.modules.finance.entity.VendorAgreement;
 import com.infrapulse.modules.finance.entity.VendorAgreementVersion;
@@ -14,11 +15,14 @@ import com.infrapulse.modules.project.repository.ProjectRepository;
 import com.infrapulse.modules.project.repository.ProjectVendorRepository;
 import com.infrapulse.modules.vendor.entity.Vendor;
 import com.infrapulse.modules.vendor.repository.VendorRepository;
+import com.infrapulse.security.TenantAccessGuard;
 import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +44,12 @@ public class VendorAgreementService {
     private final ProjectVendorRepository projectVendorRepository;
     private final AuditService auditService;
     private final EntityManager entityManager;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
 
     public VendorAgreementService(
             VendorAgreementRepository agreementRepository,
@@ -62,6 +72,9 @@ public class VendorAgreementService {
     public VendorAgreementResponse createAgreement(CreateAgreementRequest request, User currentUser) {
         Project project = projectRepository.findById(request.getProjectId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Project not found with id: " + request.getProjectId()));
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(project, currentUser, false, true);
+        }
 
         Vendor vendor = vendorRepository.findById(request.getVendorId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Vendor not found with id: " + request.getVendorId()));
@@ -189,8 +202,14 @@ public class VendorAgreementService {
 
     @Transactional(readOnly = true)
     public VendorAgreementResponse getAgreementById(String agreementId) {
+        return getAgreementById(agreementId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public VendorAgreementResponse getAgreementById(String agreementId, User currentUser) {
         VendorAgreement agreement = agreementRepository.findById(agreementId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Agreement not found with id: " + agreementId));
+        assertCanAccessAgreement(agreement, currentUser);
         return mapToResponse(agreement);
     }
 
@@ -210,14 +229,59 @@ public class VendorAgreementService {
 
     @Transactional(readOnly = true)
     public Page<VendorAgreementResponse> getAgreements(Pageable pageable) {
+        return getAgreements(pageable, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<VendorAgreementResponse> getAgreements(Pageable pageable, User currentUser) {
+        if (currentUser != null && currentUser.getRole() == UserRole.VENDOR) {
+            Vendor callerVendor = vendorRepository.findByUserId(currentUser.getId()).orElse(null);
+            if (callerVendor == null) {
+                return Page.empty(pageable);
+            }
+            return agreementRepository.findByVendorId(callerVendor.getId(), pageable).map(this::mapToResponse);
+        }
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            var managedIds = tenantAccessGuard.resolveManagedProjectIds(currentUser);
+            if (managedIds.isEmpty()) {
+                return Page.empty(pageable);
+            }
+            Specification<VendorAgreement> spec = (root, q, cb) -> root.get("project").get("id").in(managedIds);
+            return agreementRepository.findAll(spec, pageable).map(this::mapToResponse);
+        }
         return agreementRepository.findAll(pageable).map(this::mapToResponse);
     }
 
     @Transactional(readOnly = true)
     public List<VendorAgreementVersionResponse> getAgreementVersions(String agreementId) {
+        return getAgreementVersions(agreementId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<VendorAgreementVersionResponse> getAgreementVersions(String agreementId, User currentUser) {
+        if (currentUser != null) {
+            VendorAgreement agreement = agreementRepository.findById(agreementId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Agreement not found with id: " + agreementId));
+            assertCanAccessAgreement(agreement, currentUser);
+        }
         return versionRepository.findByAgreementIdOrderByVersionNumberDesc(agreementId).stream()
                 .map(this::mapVersionToResponse)
                 .collect(Collectors.toList());
+    }
+
+    private void assertCanAccessAgreement(VendorAgreement agreement, User currentUser) {
+        if (currentUser == null || agreement == null) {
+            return;
+        }
+        if (currentUser.getRole() == UserRole.VENDOR) {
+            Vendor ownVendor = vendorRepository.findByUserId(currentUser.getId()).orElse(null);
+            if (ownVendor == null || agreement.getVendor() == null
+                    || !agreement.getVendor().getId().equals(ownVendor.getId())) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "Vendors can only access their own commercial agreements");
+            }
+        } else if (currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(agreement.getProject(), currentUser, false, true);
+        }
     }
 
     private String generateAgreementCode() {

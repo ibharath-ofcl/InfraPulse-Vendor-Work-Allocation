@@ -4,6 +4,7 @@ import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.common.exception.BadRequestException;
 import com.infrapulse.common.exception.ForbiddenException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
+import com.infrapulse.common.tx.TransactionHelper;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.evidence.model.GeofenceStatus;
@@ -20,6 +21,8 @@ import com.infrapulse.modules.workertrust.repository.*;
 import com.infrapulse.modules.workzone.entity.WorkZone;
 import com.infrapulse.modules.workzone.repository.WorkZoneRepository;
 import com.infrapulse.security.HashUtil;
+import com.infrapulse.security.TenantAccessGuard;
+import jakarta.persistence.criteria.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +31,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -40,6 +45,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Year;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class WorkerKycService {
@@ -85,9 +91,17 @@ public class WorkerKycService {
     private WorkerShiftAuthorizationRepository authorizationRepository;
     private WorkerVerificationAuditEventRepository verificationAuditRepository;
     private WorkerVerificationAuditService verificationAuditService;
+    private TenantAccessGuard tenantAccessGuard;
+    private TransactionHelper transactionHelper;
+    private com.infrapulse.observability.InfraPulseMetricsRecorder metricsRecorder;
 
-    @Value("${worker-kyc.max-image-size-mb:5}")
-    private int maxImageSizeMb = 5;
+    @Autowired(required = false)
+    public void setMetricsRecorder(com.infrapulse.observability.InfraPulseMetricsRecorder metricsRecorder) {
+        this.metricsRecorder = metricsRecorder;
+    }
+
+    @Value("${worker-kyc.max-image-size-mb:10}")
+    private int maxImageSizeMb = 10;
 
     public WorkerKycService(
         WorkerRepository workerRepository,
@@ -156,6 +170,16 @@ public class WorkerKycService {
     @Autowired(required = false)
     public void setVerificationAuditService(WorkerVerificationAuditService verificationAuditService) {
         this.verificationAuditService = verificationAuditService;
+    }
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
+
+    @Autowired(required = false)
+    public void setTransactionHelper(TransactionHelper transactionHelper) {
+        this.transactionHelper = transactionHelper;
     }
 
     public PythonKycHealthDto getServiceHealth() {
@@ -360,7 +384,17 @@ public class WorkerKycService {
         );
     }
 
-    @Transactional
+    private record PreparedKycSession(
+        String sessionId,
+        String workerId,
+        String workerCode,
+        String workerFullName,
+        KycDocumentCategory effectiveDocType,
+        String challengeCode,
+        LivenessChallengeType challengeType,
+        GeofenceVerificationService.DetailedGeofenceResult geofenceResult
+    ) {}
+
     public WorkerVerifyResponse verifyWorkerPreShift(
         String workerIdOrCode,
         String projectId,
@@ -378,160 +412,214 @@ public class WorkerKycService {
         boolean clientSpoofAttemptDetected,
         User currentUser
     ) {
-        Worker worker = resolveWorker(workerIdOrCode);
-        workerService.assertVendorOwnershipIfVendor(worker, currentUser);
-
-        Project project = projectRepository.findById(projectId)
-            .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + projectId));
-        WorkZone workZone = workZoneRepository.findById(workZoneId)
-            .orElseThrow(() -> new ResourceNotFoundException("Work zone not found: " + workZoneId));
-        WorkerShift shift = resolveShift(shiftId);
-
-        WorkerTrustPolicy policy = getPolicy();
-        EligibilityEvaluation eligibility = evaluateEligibility(worker, project, workZone, shift, policy);
-        if (!eligibility.eligible()) {
-            throw new BadRequestException(
-                "Pre-shift verification blocked; worker ineligible: " + String.join("; ", eligibility.blockingReasons())
-            );
-        }
-
-        if (!Boolean.TRUE.equals(consentConfirmed)) {
-            throw new BadRequestException("Informed biometric verification consent must be confirmed before verification.");
-        }
-
-        Optional<WorkerVerificationConsent> activeConsentOpt = findLatestValidConsent(worker.getId());
-        if (policy.isRequireInformedConsent() && activeConsentOpt.isEmpty()) {
-            throw new BadRequestException("Active DPDP KYC consent record is missing or withdrawn for worker " + worker.getWorkerCode());
-        }
-
-        if (challengeIdOrCode == null || challengeIdOrCode.isBlank()) {
-            throw new BadRequestException("Server-issued liveness challenge ID is required.");
-        }
-        WorkerVerificationChallenge challenge = resolveChallenge(challengeIdOrCode);
-        validateChallengeBindingAndReplay(challenge, worker, project, workZone, shift);
-
-        WorkerKycClient.ImagePayload idPayload = validateAndReadImage(idImage, "id_image", policy);
-        List<WorkerKycClient.ImagePayload> framePayloads = validateAndReadSelfieFrames(selfieFrames, policy);
-
-        // Consume single-use server challenge before executing biometric verification
-        Instant now = Instant.now();
-        challenge.setConsumedAt(now);
-        challengeRepository.save(challenge);
-
-        // Create session record
-        WorkerKycSession session = new WorkerKycSession();
-        session.setSessionReference(generateSessionReference());
-        session.setWorker(worker);
-        session.setProject(project);
-        session.setWorkZone(workZone);
-        session.setShift(shift);
-        activeConsentOpt.ifPresent(session::setConsent);
-        session.setChallenge(challenge);
-        session.setInitiatedBy(currentUser);
-        session.setStatus(KycAuthorizationStatus.PENDING);
-        session.setGpsLat(gpsLat != null ? gpsLat.doubleValue() : null);
-        session.setGpsLng(gpsLng != null ? gpsLng.doubleValue() : null);
-        session.setGpsAccuracy(gpsAccuracy != null ? gpsAccuracy.doubleValue() : null);
-        session.setCaptureMetadataJson(captureMetadataJson);
-
-        // Run EPSG:4326 polygon / radius geofence check
-        GeofenceVerificationService.DetailedGeofenceResult geofenceResult = evaluatePreShiftGeofence(
-            gpsLat, gpsLng, gpsAccuracy, workZone, policy
-        );
-        session.setGeofenceStatus(geofenceResult.status());
-        session.setDistanceMeters(geofenceResult.distanceMeters() != null ? geofenceResult.distanceMeters().doubleValue() : null);
-        session.setGeofenceMessage(geofenceResult.message());
-
-        // Invoke Python CPU-first Video KYC service (never trusting client biometric claims)
+        WorkerTrustPolicy policySnapshot = readTx(this::getPolicy);
+        WorkerKycClient.ImagePayload idPayload = validateAndReadImage(idImage, "id_image", policySnapshot);
+        List<WorkerKycClient.ImagePayload> framePayloads = validateAndReadSelfieFrames(selfieFrames, policySnapshot);
         KycDocumentCategory effectiveDocType = documentType != null ? documentType : KycDocumentCategory.GOVT_ID;
-        PythonKycVerifyResult pyResult = workerKycClient.verify(
-            session.getId(),
-            worker.getId(),
-            worker.getWorkerCode(),
-            effectiveDocType,
-            challenge.getChallengeCode(),
-            challenge.getChallengeType(),
-            worker.getFullName(),
-            idPayload,
-            framePayloads
-        );
 
-        // Spring Boot authoritatively enforces WorkerTrustPolicy thresholds over raw Python scores
-        PolicyDecisionOutcome decision = evaluatePolicyDecision(pyResult, geofenceResult, policy, clientSpoofAttemptDetected);
+        // Phase 1 (short TX): verify eligibility, consent, consume single-use challenge, persist PENDING session
+        PreparedKycSession prepared = writeTx(() -> {
+            Worker worker = resolveWorker(workerIdOrCode);
+            workerService.assertVendorOwnershipIfVendor(worker, currentUser);
 
-        session.setStatus(decision.overallStatus());
-        session.setManualReviewRequested(decision.manualReviewRequired());
-        session.setFailureSummary(decision.failureSummary());
-        session.setCompletedAt(Instant.now());
-        WorkerKycSession savedSession = sessionRepository.save(session);
+            Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + projectId));
+            WorkZone workZone = workZoneRepository.findById(workZoneId)
+                .orElseThrow(() -> new ResourceNotFoundException("Work zone not found: " + workZoneId));
+            WorkerShift shift = resolveShift(shiftId);
 
-        long attemptNo = attemptRepository.countBySessionId(savedSession.getId()) + 1L;
-        WorkerKycAttempt attempt = new WorkerKycAttempt();
-        attempt.setSession(savedSession);
-        attempt.setAttemptNumber((int) attemptNo);
-        attempt.setStatus(decision.overallStatus());
-        attempt.setProcessingDurationMs(pyResult.processingDurationMs());
-        attempt.setServiceHttpStatus(pyResult.httpStatus());
-        attempt.setNotes(String.join(" | ", decision.reasons()));
-        WorkerKycAttempt savedAttempt = attemptRepository.save(attempt);
+            WorkerTrustPolicy policy = getPolicy();
+            EligibilityEvaluation eligibility = evaluateEligibility(worker, project, workZone, shift, policy);
+            if (!eligibility.eligible()) {
+                throw new BadRequestException(
+                    "Pre-shift verification blocked; worker ineligible: " + String.join("; ", eligibility.blockingReasons())
+                );
+            }
 
-        WorkerKycResult resultEntity = new WorkerKycResult();
-        resultEntity.setSession(savedSession);
-        resultEntity.setAttempt(savedAttempt);
-        resultEntity.setDocumentType(effectiveDocType);
-        resultEntity.setMaskedDocumentReference(sanitizeMaskedRef(pyResult.maskedDocumentReference()));
-        resultEntity.setOcrStatus(pyResult.ocrStatus());
-        resultEntity.setOcrConfidence(pyResult.ocrConfidence());
-        resultEntity.setFaceMatchStatus(decision.effectiveFaceMatchStatus());
-        resultEntity.setFaceMatchTier(pyResult.faceMatchTier());
-        resultEntity.setFaceMatchScore(pyResult.faceMatchScore());
-        resultEntity.setLivenessStatus(decision.effectiveLivenessStatus());
-        resultEntity.setLivenessScore(pyResult.livenessScore());
-        resultEntity.setLivenessMethod(pyResult.livenessMethod());
-        resultEntity.setGeofenceStatus(geofenceResult.status());
-        resultEntity.setEnhancementBackend(pyResult.enhancementBackend());
-        resultEntity.setModelVersion(pyResult.modelVersion() != null ? pyResult.modelVersion() : "worker-kyc-cpu-v1");
-        resultEntity.setPolicyVersion(policy.getKycPolicyVersion());
-        resultEntity.setReviewStatus(decision.reviewStatus());
-        WorkerKycResult savedResult = resultRepository.save(resultEntity);
+            if (!Boolean.TRUE.equals(consentConfirmed)) {
+                throw new BadRequestException("Informed biometric verification consent must be confirmed before verification.");
+            }
 
-        auditService.recordEvent(
-            currentUser != null ? currentUser.getId() : null,
-            "WORKER_PRE_SHIFT_KYC_" + decision.overallStatus().name(),
-            "WORKER_KYC_SESSION",
-            savedSession.getId(),
-            String.format("Pre-shift KYC %s for worker %s (%s) zone %s shift %s | geofence=%s face=%s liveness=%s docRef=%s",
-                decision.overallStatus().name(),
+            Optional<WorkerVerificationConsent> activeConsentOpt = findLatestValidConsent(worker.getId());
+            if (policy.isRequireInformedConsent() && activeConsentOpt.isEmpty()) {
+                throw new BadRequestException("Active DPDP KYC consent record is missing or withdrawn for worker " + worker.getWorkerCode());
+            }
+
+            if (challengeIdOrCode == null || challengeIdOrCode.isBlank()) {
+                throw new BadRequestException("Server-issued liveness challenge ID is required.");
+            }
+            WorkerVerificationChallenge challenge = resolveChallenge(challengeIdOrCode);
+            validateChallengeBindingAndReplay(challenge, worker, project, workZone, shift);
+
+            Instant now = Instant.now();
+            challenge.setConsumedAt(now);
+            challengeRepository.save(challenge);
+
+            WorkerKycSession session = new WorkerKycSession();
+            session.setSessionReference(generateSessionReference());
+            session.setWorker(worker);
+            session.setProject(project);
+            session.setWorkZone(workZone);
+            session.setShift(shift);
+            activeConsentOpt.ifPresent(session::setConsent);
+            session.setChallenge(challenge);
+            session.setInitiatedBy(currentUser);
+            session.setStatus(KycAuthorizationStatus.PENDING);
+            session.setGpsLat(gpsLat != null ? gpsLat.doubleValue() : null);
+            session.setGpsLng(gpsLng != null ? gpsLng.doubleValue() : null);
+            session.setGpsAccuracy(gpsAccuracy != null ? gpsAccuracy.doubleValue() : null);
+            session.setCaptureMetadataJson(captureMetadataJson);
+
+            GeofenceVerificationService.DetailedGeofenceResult geofenceResult = evaluatePreShiftGeofence(
+                gpsLat, gpsLng, gpsAccuracy, workZone, policy
+            );
+            session.setGeofenceStatus(geofenceResult.status());
+            session.setDistanceMeters(geofenceResult.distanceMeters() != null ? geofenceResult.distanceMeters().doubleValue() : null);
+            session.setGeofenceMessage(geofenceResult.message());
+            WorkerKycSession saved = sessionRepository.save(session);
+
+            return new PreparedKycSession(
+                saved.getId(),
+                worker.getId(),
                 worker.getWorkerCode(),
-                savedSession.getSessionReference(),
-                workZone.getZoneCode(),
-                shift.getShiftCode(),
-                geofenceResult.status().name(),
-                decision.effectiveFaceMatchStatus().name(),
-                decision.effectiveLivenessStatus().name(),
-                savedResult.getMaskedDocumentReference() != null ? savedResult.getMaskedDocumentReference() : "NONE"),
-            "WORKER_PRE_SHIFT_KYC"
-        );
+                worker.getFullName(),
+                effectiveDocType,
+                challenge.getChallengeCode(),
+                challenge.getChallengeType(),
+                geofenceResult
+            );
+        });
 
-        if (decision.manualReviewRequired()) {
-            dispatchManualReviewAlert(worker, project, workZone, savedSession);
+        // Non-transactional blocking HTTP call to Python Video KYC service (0 Hikari connections held)
+        PythonKycVerifyResult pyResult;
+        try {
+            pyResult = workerKycClient.verify(
+                prepared.sessionId(),
+                prepared.workerId(),
+                prepared.workerCode(),
+                prepared.effectiveDocType(),
+                prepared.challengeCode(),
+                prepared.challengeType(),
+                prepared.workerFullName(),
+                idPayload,
+                framePayloads
+            );
+        } catch (RuntimeException ex) {
+            writeTx(() -> {
+                sessionRepository.findById(prepared.sessionId()).ifPresent(s -> {
+                    s.setStatus(KycAuthorizationStatus.FAILED);
+                    s.setFailureSummary("KYC processing failure: " + ex.getMessage());
+                    s.setCompletedAt(Instant.now());
+                    sessionRepository.save(s);
+                });
+                return null;
+            });
+            throw ex;
         }
 
-        WorkerAuthorizationService.IssuedAuthorizationBundle issuedBundle = null;
-        if (decision.overallStatus() == KycAuthorizationStatus.VERIFIED && authorizationService != null) {
-            issuedBundle = authorizationService.issueForVerifiedSession(savedSession, savedResult, currentUser);
-            savedSession = issuedBundle.authorization().getSession();
-        }
+        // Phase 2 (short TX): enforce authoritative policy thresholds, record attempt/result, issue auth & audit
+        return writeTx(() -> {
+            WorkerKycSession session = sessionRepository.findById(prepared.sessionId())
+                .orElseThrow(() -> new ResourceNotFoundException("KYC session not found: " + prepared.sessionId()));
+            Worker worker = session.getWorker();
+            Project project = session.getProject();
+            WorkZone workZone = session.getWorkZone();
+            WorkerShift shift = session.getShift();
+            WorkerTrustPolicy policy = getPolicy();
 
-        return buildVerifyResponse(
-            savedSession,
-            savedResult,
-            geofenceResult,
-            pyResult.processingDurationMs(),
-            decision.reasons(),
-            issuedBundle != null ? issuedBundle.authorization().getPublicReference() : null,
-            issuedBundle != null ? issuedBundle.receipt() : null
-        );
+            PolicyDecisionOutcome decision = evaluatePolicyDecision(
+                pyResult, prepared.geofenceResult(), policy, clientSpoofAttemptDetected
+            );
+
+            session.setStatus(decision.overallStatus());
+            session.setManualReviewRequested(decision.manualReviewRequired());
+            session.setFailureSummary(decision.failureSummary());
+            session.setCompletedAt(Instant.now());
+            WorkerKycSession savedSession = sessionRepository.save(session);
+
+            long attemptNo = attemptRepository.countBySessionId(savedSession.getId()) + 1L;
+            WorkerKycAttempt attempt = new WorkerKycAttempt();
+            attempt.setSession(savedSession);
+            attempt.setAttemptNumber((int) attemptNo);
+            attempt.setStatus(decision.overallStatus());
+            attempt.setProcessingDurationMs(pyResult.processingDurationMs());
+            attempt.setServiceHttpStatus(pyResult.httpStatus());
+            attempt.setNotes(String.join(" | ", decision.reasons()));
+            WorkerKycAttempt savedAttempt = attemptRepository.save(attempt);
+
+            WorkerKycResult resultEntity = new WorkerKycResult();
+            resultEntity.setSession(savedSession);
+            resultEntity.setAttempt(savedAttempt);
+            resultEntity.setDocumentType(prepared.effectiveDocType());
+            resultEntity.setMaskedDocumentReference(sanitizeMaskedRef(pyResult.maskedDocumentReference()));
+            resultEntity.setOcrStatus(pyResult.ocrStatus());
+            resultEntity.setOcrConfidence(pyResult.ocrConfidence());
+            resultEntity.setFaceMatchStatus(decision.effectiveFaceMatchStatus());
+            resultEntity.setFaceMatchTier(pyResult.faceMatchTier());
+            resultEntity.setFaceMatchScore(pyResult.faceMatchScore());
+            resultEntity.setLivenessStatus(decision.effectiveLivenessStatus());
+            resultEntity.setLivenessScore(pyResult.livenessScore());
+            resultEntity.setLivenessMethod(pyResult.livenessMethod());
+            resultEntity.setGeofenceStatus(prepared.geofenceResult().status());
+            resultEntity.setEnhancementBackend(pyResult.enhancementBackend());
+            resultEntity.setModelVersion(pyResult.modelVersion() != null ? pyResult.modelVersion() : "worker-kyc-cpu-v1");
+            resultEntity.setPolicyVersion(policy.getKycPolicyVersion());
+            resultEntity.setReviewStatus(decision.reviewStatus());
+            WorkerKycResult savedResult = resultRepository.save(resultEntity);
+
+            auditService.recordEvent(
+                currentUser != null ? currentUser.getId() : null,
+                "WORKER_PRE_SHIFT_KYC_" + decision.overallStatus().name(),
+                "WORKER_KYC_SESSION",
+                savedSession.getId(),
+                String.format("Pre-shift KYC %s for worker %s (%s) zone %s shift %s | geofence=%s face=%s liveness=%s docRef=%s",
+                    decision.overallStatus().name(),
+                    worker.getWorkerCode(),
+                    savedSession.getSessionReference(),
+                    workZone.getZoneCode(),
+                    shift.getShiftCode(),
+                    prepared.geofenceResult().status().name(),
+                    decision.effectiveFaceMatchStatus().name(),
+                    decision.effectiveLivenessStatus().name(),
+                    savedResult.getMaskedDocumentReference() != null ? savedResult.getMaskedDocumentReference() : "NONE"),
+                "WORKER_PRE_SHIFT_KYC"
+            );
+
+            if (decision.manualReviewRequired()) {
+                dispatchManualReviewAlert(worker, project, workZone, savedSession);
+            }
+
+            WorkerAuthorizationService.IssuedAuthorizationBundle issuedBundle = null;
+            if (decision.overallStatus() == KycAuthorizationStatus.VERIFIED && authorizationService != null) {
+                issuedBundle = authorizationService.issueForVerifiedSession(savedSession, savedResult, currentUser);
+                savedSession = issuedBundle.authorization().getSession();
+            }
+
+            if (metricsRecorder != null) {
+                metricsRecorder.recordWorkerKycVerification(
+                    decision.overallStatus().name(),
+                    pyResult.processingDurationMs()
+                );
+            }
+
+            return buildVerifyResponse(
+                savedSession,
+                savedResult,
+                prepared.geofenceResult(),
+                pyResult.processingDurationMs(),
+                decision.reasons(),
+                issuedBundle != null ? issuedBundle.authorization().getPublicReference() : null,
+                issuedBundle != null ? issuedBundle.receipt() : null
+            );
+        });
+    }
+
+    private <T> T writeTx(java.util.function.Supplier<T> supplier) {
+        return transactionHelper != null ? transactionHelper.write(supplier) : supplier.get();
+    }
+
+    private <T> T readTx(java.util.function.Supplier<T> supplier) {
+        return transactionHelper != null ? transactionHelper.readOnly(supplier) : supplier.get();
     }
 
     @Transactional(readOnly = true)
@@ -555,32 +643,63 @@ public class WorkerKycService {
 
     @Transactional(readOnly = true)
     public Page<WorkerVerifyResponse> listSessions(String projectId, KycAuthorizationStatus status, int page, int size, User currentUser) {
-        Pageable pageable = PageRequest.of(Math.max(0, page), Math.min(100, Math.max(1, size)));
-        Page<WorkerKycSession> rawPage;
-        if (projectId != null && !projectId.isBlank()) {
-            rawPage = sessionRepository.findByProjectIdOrderByCreatedAtDesc(projectId, pageable);
-        } else if (status != null) {
-            rawPage = sessionRepository.findByStatusOrderByCreatedAtDesc(status, pageable);
-        } else {
-            rawPage = sessionRepository.findAllByOrderByCreatedAtDesc(pageable);
+        Pageable pageable = PageRequest.of(Math.max(0, page), Math.min(100, Math.max(1, size)),
+            Sort.by(Sort.Direction.DESC, "createdAt"));
+        if (projectId != null && !projectId.isBlank() && currentUser != null && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProjectId(projectId, currentUser, true, false);
         }
 
+        final Set<String> allowedWorkerIds;
         if (currentUser != null && currentUser.getRole() == UserRole.VENDOR) {
             Vendor callerVendor = vendorRepository.findByUserId(currentUser.getId())
                 .orElseThrow(() -> new ForbiddenException("No authorized vendor entity found for user"));
-            List<WorkerVerifyResponse> filtered = rawPage.getContent().stream()
-                .filter(s -> associationRepository.existsByWorkerIdAndVendorIdAndAssociationStatus(
-                    s.getWorker().getId(), callerVendor.getId(), "ACTIVE"))
-                .map(this::toSessionResponse)
-                .toList();
-            return new PageImpl<>(filtered, pageable, filtered.size());
+            allowedWorkerIds = associationRepository.findByVendorId(callerVendor.getId()).stream()
+                .filter(a -> "ACTIVE".equalsIgnoreCase(a.getAssociationStatus()))
+                .map(a -> a.getWorker().getId())
+                .collect(Collectors.toSet());
+            if (allowedWorkerIds.isEmpty()) {
+                return Page.empty(pageable);
+            }
+        } else {
+            allowedWorkerIds = null;
         }
 
-        return rawPage.map(this::toSessionResponse);
+        final Set<String> managedProjectIds;
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            managedProjectIds = tenantAccessGuard.resolveManagedProjectIds(currentUser);
+            if (managedProjectIds.isEmpty()) {
+                return Page.empty(pageable);
+            }
+        } else {
+            managedProjectIds = null;
+        }
+
+        Specification<WorkerKycSession> spec = (root, query, cb) -> {
+            List<Predicate> filters = new ArrayList<>();
+            if (projectId != null && !projectId.isBlank()) {
+                filters.add(cb.equal(root.get("project").get("id"), projectId));
+            }
+            if (status != null) {
+                filters.add(cb.equal(root.get("status"), status));
+            }
+            if (allowedWorkerIds != null) {
+                filters.add(root.get("worker").get("id").in(allowedWorkerIds));
+            }
+            if (managedProjectIds != null) {
+                filters.add(root.get("project").get("id").in(managedProjectIds));
+            }
+            return cb.and(filters.toArray(new Predicate[0]));
+        };
+
+        return sessionRepository.findAll(spec, pageable).map(this::toSessionResponse);
     }
 
     @Transactional(readOnly = true)
     public List<WorkerShiftDto> listShifts(String projectId, String workZoneId, boolean activeOnly, User currentUser) {
+        if (projectId != null && !projectId.isBlank() && currentUser != null && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProjectId(projectId, currentUser, true, false);
+        }
+
         List<WorkerShift> shifts;
         if (projectId != null && !projectId.isBlank() && workZoneId != null && !workZoneId.isBlank()) {
             shifts = shiftRepository.findByProjectIdAndWorkZoneIdOrderByShiftDateDescStartTimeDesc(projectId, workZoneId);
@@ -596,12 +715,16 @@ public class WorkerKycService {
                 .orElseThrow(() -> new ForbiddenException("No authorized vendor entity found for user"));
             callerVendorId = callerVendor.getId();
         }
+        Set<String> managedProjectIds = (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null)
+            ? tenantAccessGuard.resolveManagedProjectIds(currentUser)
+            : null;
 
         Instant now = Instant.now();
         String finalVendorId = callerVendorId;
         return shifts.stream()
             .filter(s -> !activeOnly || s.isEligibleAt(now))
             .filter(s -> finalVendorId == null || (s.getVendor() != null && finalVendorId.equals(s.getVendor().getId())))
+            .filter(s -> managedProjectIds == null || (s.getProject() != null && managedProjectIds.contains(s.getProject().getId())))
             .map(s -> toShiftDto(s, now))
             .toList();
     }
@@ -627,6 +750,15 @@ public class WorkerKycService {
             if (request.vendorId() != null && !request.vendorId().isBlank() && !request.vendorId().equals(vendor.getId())) {
                 throw new ForbiddenException("Access denied: Cannot create shift for another vendor organization.");
             }
+            if (!projectRepository.isVendorAssociatedWithProject(project.getId(), currentUser.getId())) {
+                throw new ForbiddenException("Access denied: Vendor is not actively associated with project " + project.getProjectCode());
+            }
+        } else if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(project, currentUser, false, false);
+            if (request.vendorId() != null && !request.vendorId().isBlank()) {
+                vendor = vendorRepository.findById(request.vendorId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Vendor not found: " + request.vendorId()));
+            }
         } else if (request.vendorId() != null && !request.vendorId().isBlank()) {
             vendor = vendorRepository.findById(request.vendorId())
                 .orElseThrow(() -> new ResourceNotFoundException("Vendor not found: " + request.vendorId()));
@@ -639,6 +771,10 @@ public class WorkerKycService {
             if (!assignment.getProject().getId().equals(project.getId()) ||
                 !assignment.getWorkZone().getId().equals(workZone.getId())) {
                 throw new BadRequestException("Worker assignment does not match target project and work zone.");
+            }
+            if (currentUser != null && currentUser.getRole() == UserRole.VENDOR
+                && (assignment.getVendor() == null || !assignment.getVendor().getId().equals(vendor.getId()))) {
+                throw new ForbiddenException("Access denied: Worker assignment belongs to another vendor organization.");
             }
             if (vendor == null) {
                 vendor = assignment.getVendor();

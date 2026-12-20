@@ -53,8 +53,10 @@ public class VendorAgreementController {
     @GetMapping("/{agreementId}")
     @PreAuthorize("hasAuthority('VIEW_AGREEMENTS') or hasRole('PLATFORM_ADMIN') or hasRole('FINANCE_OFFICER') or hasRole('PROJECT_MANAGER') or hasRole('VENDOR')")
     public ResponseEntity<ApiResponse<VendorAgreementResponse>> getAgreementById(
-            @PathVariable String agreementId) {
-        VendorAgreementResponse response = agreementService.getAgreementById(agreementId);
+            @PathVariable String agreementId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        User currentUser = principal != null ? principal.getUser() : null;
+        VendorAgreementResponse response = agreementService.getAgreementById(agreementId, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Agreement retrieved successfully", response));
     }
 
@@ -63,18 +65,22 @@ public class VendorAgreementController {
     public ResponseEntity<ApiResponse<Page<VendorAgreementResponse>>> getAgreements(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "createdAt,desc") String sort) {
+            @RequestParam(defaultValue = "createdAt,desc") String sort,
+            @AuthenticationPrincipal UserPrincipal principal) {
         Sort sortObj = parseSort(sort);
         Pageable pageable = PageRequest.of(page, size, sortObj);
-        Page<VendorAgreementResponse> response = agreementService.getAgreements(pageable);
+        User currentUser = principal != null ? principal.getUser() : null;
+        Page<VendorAgreementResponse> response = agreementService.getAgreements(pageable, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Agreements retrieved successfully", response));
     }
 
     @GetMapping("/{agreementId}/versions")
     @PreAuthorize("hasAuthority('VIEW_AGREEMENTS') or hasRole('PLATFORM_ADMIN') or hasRole('FINANCE_OFFICER') or hasRole('PROJECT_MANAGER')")
     public ResponseEntity<ApiResponse<List<VendorAgreementVersionResponse>>> getAgreementVersions(
-            @PathVariable String agreementId) {
-        List<VendorAgreementVersionResponse> response = agreementService.getAgreementVersions(agreementId);
+            @PathVariable String agreementId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        User currentUser = principal != null ? principal.getUser() : null;
+        List<VendorAgreementVersionResponse> response = agreementService.getAgreementVersions(agreementId, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Agreement version history retrieved successfully", response));
     }
 

@@ -14,6 +14,11 @@ import {
   PublicPublicationStatus,
   PublicTimelineEvent,
   PublicTimelineEventType,
+  SubmitCitizenReportPayload,
+  PublicCitizenReport,
+  CitizenReportPage,
+  CitizenReportCategory,
+  CitizenReportStatus,
 } from '../types/publicVision';
 
 interface ApiEnvelope<T> {
@@ -253,6 +258,46 @@ export const publicVisionService = {
     const res = await backendClient.patch<ApiEnvelope<PublicPublicationConfig>>(
       `/v1/public-publications/media/${encodeURIComponent(mediaId)}/transition`,
       { targetStatus, reason }
+    );
+    return res.data.data;
+  },
+
+  // ---- Citizen Connect Public Reporting & Tracking (/api/public/v1/citizen-reports) ----
+
+  async submitCitizenReport(payload: SubmitCitizenReportPayload): Promise<PublicCitizenReport> {
+    const res = await publicApiClient.post<ApiEnvelope<PublicCitizenReport>>(
+      '/public/v1/citizen-reports',
+      payload
+    );
+    return res.data.data;
+  },
+
+  async listCitizenReports(params?: {
+    publicProjectId?: string;
+    status?: CitizenReportStatus | '';
+    category?: CitizenReportCategory | '';
+    pinCode?: string;
+    page?: number;
+    size?: number;
+  }): Promise<CitizenReportPage> {
+    const query: Record<string, string | number> = {
+      page: params?.page ?? 0,
+      size: params?.size ?? 10,
+    };
+    if (params?.publicProjectId) query.publicProjectId = params.publicProjectId;
+    if (params?.status) query.status = params.status;
+    if (params?.category) query.category = params.category;
+    if (params?.pinCode) query.pinCode = params.pinCode;
+    const res = await publicApiClient.get<ApiEnvelope<CitizenReportPage>>(
+      '/public/v1/citizen-reports',
+      { params: query }
+    );
+    return res.data.data;
+  },
+
+  async trackCitizenReport(reportCode: string): Promise<PublicCitizenReport> {
+    const res = await publicApiClient.get<ApiEnvelope<PublicCitizenReport>>(
+      `/public/v1/citizen-reports/${encodeURIComponent(reportCode.trim())}`
     );
     return res.data.data;
   },

@@ -27,18 +27,8 @@ import { useAuth } from '../auth/useAuth';
 import { dashboardService } from '../services/dashboardService';
 import { projectService } from '../services/projectService';
 import { vendorService } from '../services/vendorService';
-import { mockMilestones } from '../data/mockMilestones';
-import { FALLBACK_PROJECTS } from '../data/fallbackProjects';
-import {
-  FALLBACK_DASHBOARD_SUMMARY,
-  FALLBACK_DISTRIBUTION,
-  FALLBACK_PROJECT_PROGRESS,
-  FALLBACK_WORK_ZONE_OVERVIEWS,
-  FALLBACK_BLOCKED_DEPENDENCIES,
-  FALLBACK_READY_DEPENDENCIES,
-  FALLBACK_VENDORS_WORKLOAD,
-  FALLBACK_RECENT_ACTIVITY,
-} from '../data/fallbackDashboard';
+import { milestoneService } from '../services/milestoneService';
+import { ProjectMilestoneDto } from '../types/finance';
 import {
   DashboardSummary,
   AssignmentDistributionItem,
@@ -107,8 +97,11 @@ export const OverviewPage: React.FC = () => {
 
   const [isLoading, setIsLoading] = useState(!hasSeedData);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [filters, setFilters] = useState<DashboardFilterParams>({});
   const [projectsList, setProjectsList] = useState<{ id: string; code: string; name: string }[]>([]);
+  const [pendingMilestonesCount, setPendingMilestonesCount] = useState(0);
+  const [pendingPaymentsCount, setPendingPaymentsCount] = useState(0);
 
   const [summary, setSummary] = useState<DashboardSummary | null>(
     initialCached?.summary ?? initialRaw?.summary ?? null
@@ -157,13 +150,13 @@ export const OverviewPage: React.FC = () => {
   );
   const [isLoadingMoreActivity, setIsLoadingMoreActivity] = useState(false);
   const [registeredVendors, setRegisteredVendors] = useState<number>(
-    initialCached?.registeredVendors ?? initialRaw?.vendorsCount ?? 3
+    initialCached?.registeredVendors ?? initialRaw?.vendorsCount ?? 0
   );
 
   useEffect(() => {
     projectService.getProjects({ size: 100 })
       .then((res) => {
-        const raw = res?.content && res.content.length > 0 ? res.content : FALLBACK_PROJECTS;
+        const raw = res?.content || [];
         setProjectsList(raw.map((p) => ({
           id: p.id,
           code: p.projectCode,
@@ -171,16 +164,13 @@ export const OverviewPage: React.FC = () => {
         })));
       })
       .catch(() => {
-        setProjectsList(FALLBACK_PROJECTS.map((p) => ({
-          id: p.id,
-          code: p.projectCode,
-          name: p.projectName,
-        })));
+        setProjectsList([]);
       });
   }, []);
 
   const loadDashboardData = useCallback(async (currentFilters: DashboardFilterParams, showLoading = true) => {
     if (showLoading) setIsLoading(true);
+    setLoadError(null);
     try {
       const [
         summaryData,
@@ -191,126 +181,78 @@ export const OverviewPage: React.FC = () => {
         workloadData,
         activityData,
         vendorsData,
+        milestonesData,
       ] = await Promise.all([
-        dashboardService.getSummary(currentFilters).catch(() => null),
+        dashboardService.getSummary(currentFilters),
         dashboardService.getAssignmentDistribution(currentFilters).catch(() => null),
         dashboardService.getProjectProgress(currentFilters.projectId).catch(() => null),
         dashboardService.getWorkZones({ ...currentFilters, size: 50 }).catch(() => null),
         dashboardService.getDependencyMonitoring(currentFilters.projectId, currentFilters.workZoneId).catch(() => null),
         dashboardService.getVendorWorkload(currentFilters.projectId).catch(() => null),
         dashboardService.getRecentActivity(currentFilters.projectId, 0, 10).catch(() => null),
-        vendorService.getVendors({ size: 100 }).catch(() => ({ totalElements: 3, content: [] })),
+        vendorService.getVendors({ size: 100 }).catch(() => ({ totalElements: 0, content: [] })),
+        (user?.role === 'VENDOR'
+          ? milestoneService.getVendorMyMilestones()
+          : milestoneService.listMilestones({
+              projectId: currentFilters.projectId && currentFilters.projectId !== 'ALL' ? currentFilters.projectId : undefined,
+              size: 100,
+            }).then((p) => p.content || [])
+        ).catch(() => [] as ProjectMilestoneDto[]),
       ]);
 
-      const selectedProj = currentFilters.projectId && currentFilters.projectId !== 'ALL'
-        ? currentFilters.projectId
-        : undefined;
-
-      const filteredFallbackProgress = selectedProj
-        ? FALLBACK_PROJECT_PROGRESS.filter(p => p.projectId === selectedProj || p.projectCode === selectedProj)
-        : FALLBACK_PROJECT_PROGRESS;
-
-      const filteredFallbackZones = selectedProj
-        ? FALLBACK_WORK_ZONE_OVERVIEWS.filter(z => z.projectId === selectedProj || z.projectCode === selectedProj)
-        : FALLBACK_WORK_ZONE_OVERVIEWS;
-
-      const filteredFallbackBlocked = selectedProj
-        ? FALLBACK_BLOCKED_DEPENDENCIES.filter(d => d.projectId === selectedProj || d.projectCode === selectedProj)
-        : FALLBACK_BLOCKED_DEPENDENCIES;
-
-      const filteredFallbackReady = selectedProj
-        ? FALLBACK_READY_DEPENDENCIES.filter(d => d.projectId === selectedProj || d.projectCode === selectedProj)
-        : FALLBACK_READY_DEPENDENCIES;
-
-      const resolvedSummary: DashboardSummary =
-        summaryData && summaryData.totalProjects > 0
-          ? summaryData
-          : selectedProj
-            ? (() => {
-                const matchingProj = FALLBACK_PROJECTS.find(
-                  (p) => p.id === selectedProj || p.projectCode === selectedProj
-                );
-                return {
-                  totalProjects: 1,
-                  activeAssignments: matchingProj?.status === 'ACTIVE' ? 3 : 1,
-                  pendingAcceptance: 1,
-                  inProgress: matchingProj?.status === 'ACTIVE' ? 2 : 0,
-                  awaitingReview: 1,
-                  dependencyBlocked: selectedProj === 'PRJ-CHE-101' ? 1 : 0,
-                  readyForNextStage: 1,
-                  completedAssignments: matchingProj?.status === 'COMPLETED' ? 4 : 2,
-                  totalAssignments: 4,
-                };
-              })()
-            : FALLBACK_DASHBOARD_SUMMARY;
+      const resolvedSummary: DashboardSummary = summaryData || {
+        totalProjects: 0,
+        activeAssignments: 0,
+        pendingAcceptance: 0,
+        inProgress: 0,
+        awaitingReview: 0,
+        dependencyBlocked: 0,
+        readyForNextStage: 0,
+        completedAssignments: 0,
+        totalAssignments: 0,
+      };
       setSummary(resolvedSummary);
 
-      const resolvedDist =
-        distData && distData.distribution && distData.distribution.length > 0
-          ? distData.distribution
-          : FALLBACK_DISTRIBUTION;
-      const resolvedDistTotal =
-        distData && distData.distribution && distData.distribution.length > 0
-          ? distData.total || 0
-          : FALLBACK_DASHBOARD_SUMMARY.totalAssignments;
+      const resolvedDist = distData?.distribution ?? [];
+      const resolvedDistTotal = distData?.total ?? 0;
       setDistribution(resolvedDist);
       setDistributionTotal(resolvedDistTotal);
 
-      const resolvedProgress =
-        progressData && progressData.projects && progressData.projects.length > 0
-          ? progressData.projects
-          : filteredFallbackProgress;
+      const resolvedProgress = progressData?.projects ?? [];
       setProjectsProgress(resolvedProgress);
 
-      const resolvedZones =
-        zonesData && zonesData.workZones && zonesData.workZones.length > 0
-          ? zonesData.workZones
-          : filteredFallbackZones;
+      const resolvedZones = zonesData?.workZones ?? [];
       setWorkZones(resolvedZones);
       setSelectedZone(resolvedZones.length > 0 ? resolvedZones[0] : undefined);
 
-      const resolvedBlocked =
-        depData && depData.blockedAssignments && depData.blockedAssignments.length > 0
-          ? depData.blockedAssignments
-          : filteredFallbackBlocked;
-      const resolvedReady =
-        depData && depData.readyAssignments && depData.readyAssignments.length > 0
-          ? depData.readyAssignments
-          : filteredFallbackReady;
-      const resolvedTotalBlocked =
-        depData?.totalBlocked && depData.totalBlocked > 0
-          ? depData.totalBlocked
-          : filteredFallbackBlocked.length;
-      const resolvedTotalReady =
-        depData?.totalReady && depData.totalReady > 0
-          ? depData.totalReady
-          : filteredFallbackReady.length;
+      const resolvedBlocked = depData?.blockedAssignments ?? [];
+      const resolvedReady = depData?.readyAssignments ?? [];
+      const resolvedTotalBlocked = depData?.totalBlocked ?? 0;
+      const resolvedTotalReady = depData?.totalReady ?? 0;
       setBlockedDependencies(resolvedBlocked);
       setReadyDependencies(resolvedReady);
       setTotalBlocked(resolvedTotalBlocked);
       setTotalReady(resolvedTotalReady);
 
-      const resolvedWorkload =
-        workloadData && workloadData.vendors && workloadData.vendors.length > 0
-          ? workloadData.vendors
-          : FALLBACK_VENDORS_WORKLOAD;
+      const resolvedWorkload = workloadData?.vendors ?? [];
       setVendorsWorkload(resolvedWorkload);
 
-      const resolvedRecent =
-        activityData && activityData.events && activityData.events.length > 0
-          ? activityData.events
-          : FALLBACK_RECENT_ACTIVITY;
-      const resolvedRecentTotal =
-        activityData?.totalElements && activityData.totalElements > 0
-          ? activityData.totalElements
-          : FALLBACK_RECENT_ACTIVITY.length;
+      const resolvedRecent = activityData?.events ?? [];
+      const resolvedRecentTotal = activityData?.totalElements ?? 0;
       const resolvedHasMore = activityData ? activityData.page + 1 < activityData.totalPages : false;
-      const resolvedVendorsCount = vendorsData?.totalElements || workloadData?.vendors?.length || 3;
+      const resolvedVendorsCount = vendorsData?.totalElements ?? resolvedWorkload.length;
       setRecentEvents(resolvedRecent);
       setRecentTotal(resolvedRecentTotal);
       setActivityPage(0);
       setHasMoreEvents(resolvedHasMore);
       setRegisteredVendors(resolvedVendorsCount);
+
+      setPendingMilestonesCount(
+        milestonesData.filter((m) => m.status !== 'PAID' && m.status !== 'CANCELLED').length
+      );
+      setPendingPaymentsCount(
+        milestonesData.filter((m) => m.eligibleForPayment || m.status === 'ELIGIBLE_FOR_PAYMENT' || m.status === 'PAYMENT_REQUESTED').length
+      );
 
       if (Object.keys(currentFilters).length === 0) {
         setRouteCache<CachedOverviewResolved>(cacheScope, 'overview:resolved:ALL', {
@@ -331,24 +273,27 @@ export const OverviewPage: React.FC = () => {
         });
       }
     } catch {
-      setSummary(FALLBACK_DASHBOARD_SUMMARY);
-      setDistribution(FALLBACK_DISTRIBUTION);
-      setDistributionTotal(FALLBACK_DASHBOARD_SUMMARY.totalAssignments);
-      setProjectsProgress(FALLBACK_PROJECT_PROGRESS);
-      setWorkZones(FALLBACK_WORK_ZONE_OVERVIEWS);
-      setSelectedZone(FALLBACK_WORK_ZONE_OVERVIEWS[0]);
-      setBlockedDependencies(FALLBACK_BLOCKED_DEPENDENCIES);
-      setReadyDependencies(FALLBACK_READY_DEPENDENCIES);
-      setTotalBlocked(FALLBACK_BLOCKED_DEPENDENCIES.length);
-      setTotalReady(FALLBACK_READY_DEPENDENCIES.length);
-      setVendorsWorkload(FALLBACK_VENDORS_WORKLOAD);
-      setRecentEvents(FALLBACK_RECENT_ACTIVITY);
-      setRecentTotal(FALLBACK_RECENT_ACTIVITY.length);
-      setRegisteredVendors(3);
+      setLoadError('Unable to reach backend operations summary API. Displayed statistics are unavailable until reconnected.');
+      setSummary(null);
+      setDistribution([]);
+      setDistributionTotal(0);
+      setProjectsProgress([]);
+      setWorkZones([]);
+      setSelectedZone(undefined);
+      setBlockedDependencies([]);
+      setReadyDependencies([]);
+      setTotalBlocked(0);
+      setTotalReady(0);
+      setVendorsWorkload([]);
+      setRecentEvents([]);
+      setRecentTotal(0);
+      setRegisteredVendors(0);
+      setPendingMilestonesCount(0);
+      setPendingPaymentsCount(0);
     } finally {
       if (showLoading) setIsLoading(false);
     }
-  }, [cacheScope]);
+  }, [cacheScope, user?.role]);
 
   useEffect(() => {
     const hasFilter = Object.values(filters).some((v) => v !== undefined && v !== '' && v !== 'ALL');
@@ -387,8 +332,6 @@ export const OverviewPage: React.FC = () => {
   const isFieldEngineer = user?.role === 'FIELD_ENGINEER';
 
   const activeProjectsCount = projectsProgress.filter(p => p.projectStatus === 'ACTIVE').length || (summary?.totalProjects ?? 0);
-  const pendingMilestonesCount = mockMilestones.filter(m => m.approvalStatus === 'ELIGIBLE' || m.approvalStatus === 'LOCKED').length;
-  const pendingPaymentsCount = mockMilestones.filter(m => m.approvalStatus === 'ELIGIBLE').length;
 
   return (
     <PageContainer>
@@ -496,6 +439,19 @@ export const OverviewPage: React.FC = () => {
             className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
           >
             Review Queue
+          </button>
+        </div>
+      )}
+
+      {loadError && (
+        <div className="mb-6 p-4 rounded-xl bg-rose-50/95 border border-rose-200 text-xs text-rose-800 flex items-center justify-between gap-3">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={() => loadDashboardData(filters, false)}
+            className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold shrink-0"
+          >
+            Retry
           </button>
         </div>
       )}

@@ -88,7 +88,10 @@ DOMAIN_SPECS = [
 
 
 def extract_requirements_from_text(
-    text_content: str, filename: str = "contract.pdf"
+    text_content: str,
+    filename: str = "contract.pdf",
+    extraction_method: str = "PLAIN_TEXT",
+    warnings: List[str] | None = None,
 ) -> DocumentExtractionResponse:
     start_time = time.time()
     clean_text = text_content.replace("\r\n", "\n").strip()
@@ -209,5 +212,8 @@ def extract_requirements_from_text(
         requirements=requirements,
         extraction_duration_ms=duration_ms,
         extractor_version=EXTRACTOR_VERSION,
+        extraction_method=extraction_method,
+        manual_review_required=False,
+        warnings=list(warnings or []),
     )
 

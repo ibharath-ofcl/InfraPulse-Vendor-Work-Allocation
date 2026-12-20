@@ -1,53 +1,75 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { PublicVisionLayout } from '../layouts/PublicVisionLayout';
-import { PublicLandingPage } from '../pages/public/PublicLandingPage';
-import { PublicDirectoryPage } from '../pages/public/PublicDirectoryPage';
-import { PublicProjectDetailPage } from '../pages/public/PublicProjectDetailPage';
-import { PublicProject3DPage } from '../pages/public/PublicProject3DPage';
-import { PublicSettingsPage } from '../pages/public/PublicSettingsPage';
-import { OverviewPage } from '../pages/OverviewPage';
-import { CommandCenterPage } from '../pages/CommandCenterPage';
-import { ProjectsPage } from '../pages/ProjectsPage';
-import { ProjectDetailPage } from '../pages/ProjectDetailPage';
-import { WorkZonesPage } from '../pages/WorkZonesPage';
-import { WorkAllocationPage } from '../pages/WorkAllocationPage';
-import { WorkAssignmentDetailPage } from '../pages/WorkAssignmentDetailPage';
-import { WorkDependenciesPage } from '../pages/WorkDependenciesPage';
-import { VendorWorkPage } from '../pages/VendorWorkPage';
-import { VendorsPage } from '../pages/VendorsPage';
-import { VendorDetailPage } from '../pages/VendorDetailPage';
-import { QualityInspectionPage } from '../pages/QualityInspectionPage';
-import { HumanReviewQueuePage } from '../pages/HumanReviewQueuePage';
-import { InspectionWorkspacePage } from '../pages/InspectionWorkspacePage';
-import { CorrectiveActionsPage } from '../pages/CorrectiveActionsPage';
-import { VendorCorrectiveActionsPage } from '../pages/VendorCorrectiveActionsPage';
-import { EvidencePage } from '../pages/EvidencePage';
-import { MilestonesPage } from '../pages/MilestonesPage';
-import { AnalyticsPage } from '../pages/AnalyticsPage';
-import { ProjectActivityPage } from '../pages/ProjectActivityPage';
-import { VendorActivityPage } from '../pages/VendorActivityPage';
-import { VendorAnalyticsDirectoryPage } from '../pages/VendorAnalyticsDirectoryPage';
-import { VendorPerformanceDetailPage } from '../pages/VendorPerformanceDetailPage';
-import { VendorComparisonPage } from '../pages/VendorComparisonPage';
-import { ProjectAnalyticsPage } from '../pages/ProjectAnalyticsPage';
-import { ReportsPage } from '../pages/ReportsPage';
-import { AuditTrailPage } from '../pages/AuditTrailPage';
-import { WorkerTrustDashboardPage } from '../pages/workertrust/WorkerTrustDashboardPage';
-import { IntelligenceSuitePage } from '../pages/intelligence/IntelligenceSuitePage';
-import { SmartBidHubPage } from '../pages/smartbid/SmartBidHubPage';
-import { NanoStudioPage } from '../pages/NanoStudioPage';
-import { UserManagementPage } from '../pages/UserManagementPage';
-import { ProfilePage } from '../pages/ProfilePage';
-import { SettingsPage } from '../pages/SettingsPage';
 import { LoginPage } from '../pages/LoginPage';
-import { UnauthorizedPage } from '../pages/UnauthorizedPage';
-import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProtectedRoute } from '../auth/ProtectedRoute';
 import { PermissionGuard } from '../auth/PermissionGuard';
 import { RoleGuard } from '../auth/RoleGuard';
+import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { useAuth } from '../auth/useAuth';
+
+function lazyPage<T extends Record<string, React.ComponentType<any>>, K extends keyof T>(
+  loader: () => Promise<T>,
+  exportName: K
+) {
+  return lazy(async () => {
+    const mod = await loader();
+    return { default: mod[exportName] };
+  });
+}
+
+const PublicLandingPage = lazyPage(() => import('../pages/public/PublicLandingPage'), 'PublicLandingPage');
+const PublicDirectoryPage = lazyPage(() => import('../pages/public/PublicDirectoryPage'), 'PublicDirectoryPage');
+const PublicProjectDetailPage = lazyPage(() => import('../pages/public/PublicProjectDetailPage'), 'PublicProjectDetailPage');
+const PublicProject3DPage = lazyPage(() => import('../pages/public/PublicProject3DPage'), 'PublicProject3DPage');
+const PublicSettingsPage = lazyPage(() => import('../pages/public/PublicSettingsPage'), 'PublicSettingsPage');
+
+const OverviewPage = lazyPage(() => import('../pages/OverviewPage'), 'OverviewPage');
+const CommandCenterPage = lazyPage(() => import('../pages/CommandCenterPage'), 'CommandCenterPage');
+const ProjectsPage = lazyPage(() => import('../pages/ProjectsPage'), 'ProjectsPage');
+const ProjectDetailPage = lazyPage(() => import('../pages/ProjectDetailPage'), 'ProjectDetailPage');
+const ProjectActivityPage = lazyPage(() => import('../pages/ProjectActivityPage'), 'ProjectActivityPage');
+const WorkZonesPage = lazyPage(() => import('../pages/WorkZonesPage'), 'WorkZonesPage');
+const WorkAllocationPage = lazyPage(() => import('../pages/WorkAllocationPage'), 'WorkAllocationPage');
+const WorkAssignmentDetailPage = lazyPage(() => import('../pages/WorkAssignmentDetailPage'), 'WorkAssignmentDetailPage');
+const WorkDependenciesPage = lazyPage(() => import('../pages/WorkDependenciesPage'), 'WorkDependenciesPage');
+const VendorWorkPage = lazyPage(() => import('../pages/VendorWorkPage'), 'VendorWorkPage');
+const VendorsPage = lazyPage(() => import('../pages/VendorsPage'), 'VendorsPage');
+const VendorDetailPage = lazyPage(() => import('../pages/VendorDetailPage'), 'VendorDetailPage');
+const VendorActivityPage = lazyPage(() => import('../pages/VendorActivityPage'), 'VendorActivityPage');
+const WorkerTrustDashboardPage = lazyPage(() => import('../pages/workertrust/WorkerTrustDashboardPage'), 'WorkerTrustDashboardPage');
+const IntelligenceSuitePage = lazyPage(() => import('../pages/intelligence/IntelligenceSuitePage'), 'IntelligenceSuitePage');
+const SmartBidHubPage = lazyPage(() => import('../pages/smartbid/SmartBidHubPage'), 'SmartBidHubPage');
+const NanoStudioPage = lazyPage(() => import('../pages/NanoStudioPage'), 'NanoStudioPage');
+const QualityInspectionPage = lazyPage(() => import('../pages/QualityInspectionPage'), 'QualityInspectionPage');
+const HumanReviewQueuePage = lazyPage(() => import('../pages/HumanReviewQueuePage'), 'HumanReviewQueuePage');
+const InspectionWorkspacePage = lazyPage(() => import('../pages/InspectionWorkspacePage'), 'InspectionWorkspacePage');
+const CorrectiveActionsPage = lazyPage(() => import('../pages/CorrectiveActionsPage'), 'CorrectiveActionsPage');
+const VendorCorrectiveActionsPage = lazyPage(() => import('../pages/VendorCorrectiveActionsPage'), 'VendorCorrectiveActionsPage');
+const EvidencePage = lazyPage(() => import('../pages/EvidencePage'), 'EvidencePage');
+const MilestonesPage = lazyPage(() => import('../pages/MilestonesPage'), 'MilestonesPage');
+const AnalyticsPage = lazyPage(() => import('../pages/AnalyticsPage'), 'AnalyticsPage');
+const VendorAnalyticsDirectoryPage = lazyPage(() => import('../pages/VendorAnalyticsDirectoryPage'), 'VendorAnalyticsDirectoryPage');
+const VendorPerformanceDetailPage = lazyPage(() => import('../pages/VendorPerformanceDetailPage'), 'VendorPerformanceDetailPage');
+const VendorComparisonPage = lazyPage(() => import('../pages/VendorComparisonPage'), 'VendorComparisonPage');
+const ProjectAnalyticsPage = lazyPage(() => import('../pages/ProjectAnalyticsPage'), 'ProjectAnalyticsPage');
+const ReportsPage = lazyPage(() => import('../pages/ReportsPage'), 'ReportsPage');
+const AuditTrailPage = lazyPage(() => import('../pages/AuditTrailPage'), 'AuditTrailPage');
+const UserManagementPage = lazyPage(() => import('../pages/UserManagementPage'), 'UserManagementPage');
+const ProfilePage = lazyPage(() => import('../pages/ProfilePage'), 'ProfilePage');
+const SettingsPage = lazyPage(() => import('../pages/SettingsPage'), 'SettingsPage');
+const UnauthorizedPage = lazyPage(() => import('../pages/UnauthorizedPage'), 'UnauthorizedPage');
+const NotFoundPage = lazyPage(() => import('../pages/NotFoundPage'), 'NotFoundPage');
+
+const RouteLoadingFallback: React.FC = () => (
+  <div role="status" aria-label="Loading module" className="min-h-[50vh] flex items-center justify-center p-8">
+    <div className="liquid-glass-panel rounded-2xl px-6 py-4 flex items-center gap-3 shadow-sm border border-surface-border">
+      <span className="w-4 h-4 rounded-full border-2 border-[#1F3FAC] border-t-transparent animate-spin" aria-hidden="true" />
+      <span className="text-xs font-semibold text-ink-secondary">Loading workspace module...</span>
+    </div>
+  </div>
+);
 
 export const AppRoutes: React.FC = () => {
   const { isAuthenticated, user } = useAuth();
@@ -64,7 +86,9 @@ export const AppRoutes: React.FC = () => {
   };
 
   return (
-    <Routes>
+    <ErrorBoundary variant="route">
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Routes>
       {/* Public Routes */}
       <Route 
         path="/login" 
@@ -239,7 +263,11 @@ export const AppRoutes: React.FC = () => {
           {/* Nano Banana Visual Studio */}
           <Route
             path="nano-studio"
-            element={<NanoStudioPage />}
+            element={
+              <PermissionGuard requiredPermission="INTELLIGENCE_VIEW">
+                <NanoStudioPage />
+              </PermissionGuard>
+            }
           />
 
           {/* Quality Inspection */}
@@ -414,6 +442,8 @@ export const AppRoutes: React.FC = () => {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
-    </Routes>
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   );
 };

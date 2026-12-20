@@ -46,9 +46,11 @@ public class CorrectiveActionController {
             @RequestParam(value = "status", required = false) CorrectiveActionStatus status,
             @RequestParam(value = "priority", required = false) ReviewPriority priority,
             @RequestParam(value = "projectId", required = false) String projectId,
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        Page<CorrectiveActionDto> page = correctiveActionService.getFilteredActions(vendorId, status, priority, projectId, pageable);
+        User user = principal != null ? principal.getUser() : null;
+        Page<CorrectiveActionDto> page = correctiveActionService.getFilteredActions(vendorId, status, priority, projectId, pageable, user);
         return ResponseEntity.ok(ApiResponse.success("Corrective actions retrieved", page));
     }
 
@@ -72,9 +74,11 @@ public class CorrectiveActionController {
     @GetMapping("/api/v1/quality/assessments/{assessmentId}/corrective-actions")
     @PreAuthorize("hasAnyAuthority('REVIEW_EVIDENCE', 'APPROVE_QUALITY_REVIEW', 'PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<List<CorrectiveActionDto>>> getActionsForAssessment(
-            @PathVariable String assessmentId
+            @PathVariable String assessmentId,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        List<CorrectiveActionDto> list = correctiveActionService.getActionsForAssessment(assessmentId);
+        User user = principal != null ? principal.getUser() : null;
+        List<CorrectiveActionDto> list = correctiveActionService.getActionsForAssessment(assessmentId, user);
         return ResponseEntity.ok(ApiResponse.success("Assessment corrective actions retrieved", list));
     }
 

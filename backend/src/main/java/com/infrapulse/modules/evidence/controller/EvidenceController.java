@@ -4,6 +4,8 @@ import com.infrapulse.common.ApiResponse;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.evidence.dto.*;
 import com.infrapulse.modules.evidence.model.EvidenceCategory;
+import com.infrapulse.modules.evidence.model.EvidenceReviewStatus;
+import com.infrapulse.modules.evidence.model.GeofenceStatus;
 import com.infrapulse.modules.evidence.service.EvidenceService;
 import com.infrapulse.security.UserPrincipal;
 import jakarta.validation.Valid;
@@ -57,6 +59,28 @@ public class EvidenceController {
         List<EvidenceDetailResponse> uploaded = evidenceService.uploadEvidence(assignmentId, files, request, user);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Photographic evidence uploaded successfully", uploaded));
+    }
+
+    /**
+     * List paginated photographic evidence across caller's authorized scope.
+     */
+    @GetMapping("/api/v1/evidence")
+    @PreAuthorize("hasAnyAuthority('VIEW_ASSIGNED_WORK', 'WORK_ASSIGNMENT_VIEW', 'SUBMIT_EVIDENCE', 'REVIEW_EVIDENCE', 'PLATFORM_ADMIN')")
+    public ResponseEntity<ApiResponse<EvidenceListResponse>> listEvidence(
+            @RequestParam(required = false) String projectId,
+            @RequestParam(required = false) String assignmentId,
+            @RequestParam(required = false) EvidenceCategory category,
+            @RequestParam(required = false) EvidenceReviewStatus reviewStatus,
+            @RequestParam(required = false) GeofenceStatus geofenceStatus,
+            @RequestParam(required = false) String search,
+            @PageableDefault(size = 24, sort = "uploadedAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        User user = principal != null ? principal.getUser() : null;
+        EvidenceListResponse response = evidenceService.listEvidence(
+                projectId, assignmentId, category, reviewStatus, geofenceStatus, search, pageable, user
+        );
+        return ResponseEntity.ok(ApiResponse.success(response));
     }
 
     /**

@@ -31,10 +31,10 @@ import {
   nanoStudioService,
   resolveAssetByPresetKey,
 } from '../services/nanoStudioService';
-import trenchBeforeImg from '../assets/nano/trench-before.jpg';
-import trenchCompliantImg from '../assets/nano/trench-compliant.jpg';
-import roadCompliantImg from '../assets/nano/road-compliant.jpg';
-import corridorBlueprintImg from '../assets/nano/corridor-blueprint.jpg';
+import trenchBeforeImg from '../assets/nano/trench-before.webp';
+import trenchCompliantImg from '../assets/nano/trench-compliant.webp';
+import roadCompliantImg from '../assets/nano/road-compliant.webp';
+import corridorBlueprintImg from '../assets/nano/corridor-blueprint.webp';
 
 type StudioTab = 'remediation' | 'blueprint' | 'vault';
 
@@ -644,7 +644,7 @@ export const NanoStudioPage: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => handleDownloadImage(blueprintImageSrc, `corridor-blueprint-${selectedProject?.projectCode || 'spec'}.jpg`)}
+                onClick={() => handleDownloadImage(blueprintImageSrc, `corridor-blueprint-${selectedProject?.projectCode || 'spec'}.webp`)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-surface-border bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-ink-primary transition-colors"
               >
                 <Download className="w-3.5 h-3.5 text-blue-600" />

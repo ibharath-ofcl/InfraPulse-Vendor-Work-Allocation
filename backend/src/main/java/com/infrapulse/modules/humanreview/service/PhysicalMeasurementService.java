@@ -3,6 +3,7 @@ package com.infrapulse.modules.humanreview.service;
 import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.common.exception.ApiException;
 import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.humanreview.dto.PhysicalMeasurementDto;
 import com.infrapulse.modules.humanreview.dto.RecordMeasurementRequest;
 import com.infrapulse.modules.humanreview.dto.VerifyMeasurementRequest;
@@ -14,8 +15,10 @@ import com.infrapulse.modules.quality.entity.QualityAssessmentFinding;
 import com.infrapulse.modules.quality.model.FindingOutcome;
 import com.infrapulse.modules.quality.repository.QualityAssessmentFindingRepository;
 import com.infrapulse.modules.quality.repository.QualityAssessmentRepository;
+import com.infrapulse.security.TenantAccessGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +36,12 @@ public class PhysicalMeasurementService {
     private final QualityAssessmentRepository assessmentRepository;
     private final QualityAssessmentFindingRepository findingRepository;
     private final AuditService auditService;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
 
     public PhysicalMeasurementService(
             PhysicalMeasurementRepository measurementRepository,
@@ -53,6 +62,7 @@ public class PhysicalMeasurementService {
 
         QualityAssessment assessment = assessmentRepository.findById(assessmentId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "QualityAssessment not found: " + assessmentId));
+        assertCanAccessAssessment(assessment, inspector);
 
         QualityAssessmentFinding finding = null;
         if (request.getFindingId() != null && !request.getFindingId().isBlank()) {
@@ -130,6 +140,7 @@ public class PhysicalMeasurementService {
 
         PhysicalMeasurement pm = measurementRepository.findById(measurementId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PhysicalMeasurement not found: " + measurementId));
+        assertCanAccessAssessment(pm.getAssessment(), inspector);
 
         pm.setVerificationStatus(request.getVerificationStatus());
         if (request.getRemarks() != null && !request.getRemarks().isBlank()) {
@@ -160,8 +171,30 @@ public class PhysicalMeasurementService {
 
     @Transactional(readOnly = true)
     public List<PhysicalMeasurementDto> getMeasurementsForAssessment(String assessmentId) {
+        return getMeasurementsForAssessment(assessmentId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PhysicalMeasurementDto> getMeasurementsForAssessment(String assessmentId, User currentUser) {
+        if (currentUser != null) {
+            QualityAssessment assessment = assessmentRepository.findById(assessmentId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "QualityAssessment not found: " + assessmentId));
+            assertCanAccessAssessment(assessment, currentUser);
+        }
         return measurementRepository.findByAssessmentIdOrderByMeasuredAtDesc(assessmentId).stream()
                 .map(PhysicalMeasurementDto::fromEntity)
                 .collect(Collectors.toList());
+    }
+
+    private void assertCanAccessAssessment(QualityAssessment assessment, User currentUser) {
+        if (currentUser == null || assessment == null || assessment.getAssignment() == null) {
+            return;
+        }
+        if (currentUser.getRole() == UserRole.VENDOR) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Vendors cannot inspect internal physical measurement logs");
+        }
+        if (currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(assessment.getAssignment().getProject(), currentUser, true, false);
+        }
     }
 }

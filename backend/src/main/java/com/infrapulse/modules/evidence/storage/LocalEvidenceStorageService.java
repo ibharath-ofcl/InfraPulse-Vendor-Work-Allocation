@@ -3,6 +3,7 @@ package com.infrapulse.modules.evidence.storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ import java.util.HexFormat;
 import java.util.UUID;
 
 @Service
+@ConditionalOnProperty(name = "evidence.storage.provider", havingValue = "LOCAL", matchIfMissing = true)
 public class LocalEvidenceStorageService implements EvidenceStorageService {
 
     private static final Logger log = LoggerFactory.getLogger(LocalEvidenceStorageService.class);

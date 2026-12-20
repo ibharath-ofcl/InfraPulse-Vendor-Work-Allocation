@@ -2,6 +2,11 @@ package com.infrapulse.modules.smartbid.service;
 
 import com.infrapulse.common.exception.BadRequestException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
+import com.infrapulse.modules.evidence.model.StorageProvider;
+import com.infrapulse.modules.evidence.storage.FileRegistryService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -33,8 +38,16 @@ public class SmartBidDocumentStorageService {
         "image/webp"
     );
 
+    private static final Logger log = LoggerFactory.getLogger(SmartBidDocumentStorageService.class);
+
     private final Path baseDir;
     private final long maxFileSizeBytes;
+    private FileRegistryService fileRegistryService;
+
+    @Autowired(required = false)
+    public void setFileRegistryService(FileRegistryService fileRegistryService) {
+        this.fileRegistryService = fileRegistryService;
+    }
 
     public SmartBidDocumentStorageService(
         @Value("${smartbid.storage.local-dir:uploads/smartbid}") String localDir,
@@ -88,6 +101,26 @@ public class SmartBidDocumentStorageService {
             }
             String hash = toHex(md.digest());
             String storageKey = sanitizedScope + "/" + safeFileName;
+            if (fileRegistryService != null) {
+                try {
+                    fileRegistryService.registerFile(
+                        originalName,
+                        StorageProvider.LOCAL,
+                        "smartbid/" + storageKey,
+                        contentType,
+                        file.getSize(),
+                        hash,
+                        "SMARTBID",
+                        sanitizedScope,
+                        null,
+                        null,
+                        "INTERNAL_RESTRICTED",
+                        false
+                    );
+                } catch (Exception regEx) {
+                    log.debug("Skipped SmartBid registry persistence for {}: {}", storageKey, regEx.getMessage());
+                }
+            }
             return new StoredDocResult(originalName, contentType, file.getSize(), storageKey, hash);
         } catch (BadRequestException e) {
             throw e;

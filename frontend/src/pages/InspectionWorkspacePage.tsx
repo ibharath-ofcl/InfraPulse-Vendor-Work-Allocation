@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { feedback } from '../context/FeedbackContext';
 import { 
   ClipboardCheck, 
   ArrowLeft, 
@@ -311,7 +312,7 @@ export const InspectionWorkspacePage: React.FC = () => {
       setMeasNotes('');
       await fetchDetail();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to record measurement.');
+      feedback.error(err.response?.data?.message || 'Failed to record measurement.');
     } finally {
       setIsSubmittingMeas(false);
     }
@@ -336,7 +337,7 @@ export const InspectionWorkspacePage: React.FC = () => {
       setCaDueDate('');
       await fetchDetail();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to create corrective action.');
+      feedback.error(err.response?.data?.message || 'Failed to create corrective action.');
     } finally {
       setIsSubmittingCA(false);
     }
@@ -354,7 +355,7 @@ export const InspectionWorkspacePage: React.FC = () => {
       setCaResolutionNotes('');
       await fetchDetail();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to verify corrective action.');
+      feedback.error(err.response?.data?.message || 'Failed to verify corrective action.');
     } finally {
       setIsVerifyingCA(false);
     }
@@ -373,7 +374,7 @@ export const InspectionWorkspacePage: React.FC = () => {
       setEscReason('');
       await fetchDetail();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to escalate review.');
+      feedback.error(err.response?.data?.message || 'Failed to escalate review.');
     } finally {
       setIsSubmittingEsc(false);
     }
@@ -388,7 +389,7 @@ export const InspectionWorkspacePage: React.FC = () => {
       setReassessMessage('AI Reassessment completed successfully! Updated findings & revision recorded.');
       await fetchDetail();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to trigger reassessment.');
+      feedback.error(err.response?.data?.message || 'Failed to trigger reassessment.');
     } finally {
       setIsReassessing(false);
     }

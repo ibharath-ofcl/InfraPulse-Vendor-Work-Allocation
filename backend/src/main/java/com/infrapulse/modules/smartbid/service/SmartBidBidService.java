@@ -127,11 +127,12 @@ public class SmartBidBidService {
     @Transactional
     public ContractorBidDto submitBid(String bidId, SubmitBidRequest req, User actor) {
         ContractorBid bid = findBid(bidId);
+        Tender tender = tenderRepository.findByIdWithLock(bid.getTender().getId())
+            .orElseThrow(() -> new ResourceNotFoundException("Tender not found: " + bid.getTender().getId()));
         assertCanModifyBid(bid, actor);
         if (bid.getStatus() != BidStatus.DRAFT && bid.getStatus() != BidStatus.CLARIFICATION_REQUIRED) {
             throw new BadRequestException("Bid " + bid.getBidNumber() + " has already been submitted (" + bid.getStatus() + ") and is immutable.");
         }
-        Tender tender = bid.getTender();
 
         if (tender.getStatus() != TenderStatus.OPEN_FOR_BIDDING && tender.getStatus() != TenderStatus.PUBLISHED) {
             throw new BadRequestException("Tender is closed for submissions (" + tender.getStatus() + ")");

@@ -93,6 +93,13 @@ public class CommandCenterController {
         return ResponseEntity.ok(ApiResponse.success("Operational alert resolved", updated));
     }
 
+    @PostMapping("/alerts/sync")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER')")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> syncAlerts() {
+        int totalSynced = commandCenterService.synchronizeAlertsExplicit();
+        return ResponseEntity.ok(ApiResponse.success("Operational alerts synchronized", java.util.Map.of("syncedAlertsCount", totalSynced)));
+    }
+
     @GetMapping("/preferences")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<DashboardPreferenceDto>> getPreferences(

@@ -34,7 +34,7 @@ import java.util.Optional;
 
 @Component
 @Order(5)
-@Profile("!test")
+@Profile("!prod & !staging & !test")
 public class PublicVisionDemoSeedRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(PublicVisionDemoSeedRunner.class);
@@ -47,7 +47,7 @@ public class PublicVisionDemoSeedRunner implements ApplicationRunner {
     private final ProjectMilestoneRepository projectMilestoneRepository;
     private final UserRepository userRepository;
 
-    @Value("${app.seed-demo-data:true}")
+    @Value("${app.seed-demo-data:false}")
     private boolean seedDemoData;
 
     public PublicVisionDemoSeedRunner(

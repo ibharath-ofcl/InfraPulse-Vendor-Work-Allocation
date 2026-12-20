@@ -65,8 +65,10 @@ public class ProjectMilestoneController {
     @GetMapping("/{milestoneId}")
     @PreAuthorize("hasAuthority('VIEW_MILESTONES') or hasRole('PLATFORM_ADMIN') or hasRole('PROJECT_MANAGER') or hasRole('VENDOR') or hasRole('FINANCE_OFFICER')")
     public ResponseEntity<ApiResponse<ProjectMilestoneResponse>> getMilestoneById(
-            @PathVariable String milestoneId) {
-        ProjectMilestoneResponse response = milestoneService.getMilestoneById(milestoneId);
+            @PathVariable String milestoneId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        User currentUser = principal != null ? principal.getUser() : null;
+        ProjectMilestoneResponse response = milestoneService.getMilestoneById(milestoneId, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Milestone retrieved successfully", response));
     }
 
@@ -76,13 +78,15 @@ public class ProjectMilestoneController {
             @RequestParam(required = false) String projectId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "sequenceNumber,asc") String sort) {
+            @RequestParam(defaultValue = "sequenceNumber,asc") String sort,
+            @AuthenticationPrincipal UserPrincipal principal) {
         Sort sortObj = parseSort(sort);
         Pageable pageable = PageRequest.of(page, size, sortObj);
+        User currentUser = principal != null ? principal.getUser() : null;
 
         Page<ProjectMilestoneResponse> response = projectId != null && !projectId.isBlank()
-                ? milestoneService.getMilestones(pageable) // Or filter by project
-                : milestoneService.getMilestones(pageable);
+                ? milestoneService.getMilestonesByProject(projectId, pageable, currentUser)
+                : milestoneService.getMilestones(pageable, currentUser);
 
         return ResponseEntity.ok(ApiResponse.success("Milestones retrieved successfully", response));
     }
@@ -90,8 +94,10 @@ public class ProjectMilestoneController {
     @GetMapping("/project/{projectId}")
     @PreAuthorize("hasAuthority('VIEW_MILESTONES') or hasRole('PLATFORM_ADMIN') or hasRole('PROJECT_MANAGER') or hasRole('FINANCE_OFFICER')")
     public ResponseEntity<ApiResponse<List<ProjectMilestoneResponse>>> getMilestonesByProject(
-            @PathVariable String projectId) {
-        List<ProjectMilestoneResponse> response = milestoneService.getMilestonesByProject(projectId);
+            @PathVariable String projectId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        User currentUser = principal != null ? principal.getUser() : null;
+        List<ProjectMilestoneResponse> response = milestoneService.getMilestonesByProject(projectId, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Project milestones retrieved successfully", response));
     }
 

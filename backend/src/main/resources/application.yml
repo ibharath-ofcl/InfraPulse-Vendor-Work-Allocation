@@ -39,7 +39,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       show-details: when_authorized
@@ -53,6 +53,9 @@ security:
     access-token-expiration-ms: ${JWT_ACCESS_TOKEN_EXPIRATION_MS:900000} # 15 minutes
     refresh-token-expiration-ms: ${JWT_REFRESH_TOKEN_EXPIRATION_MS:604800000} # 7 days
     issuer: InfraPulse AI
+  cookie:
+    secure: ${SECURITY_COOKIE_SECURE:false}
+    same-site: ${SECURITY_COOKIE_SAME_SITE:Lax}
   bootstrap:
     admin-email: ${INFRAPULSE_ADMIN_EMAIL:admin@infrapulse.gov.in}
     admin-password: ${INFRAPULSE_ADMIN_PASSWORD:Admin@InfraPulse2025!}
@@ -62,6 +65,12 @@ evidence:
   storage:
     provider: ${EVIDENCE_STORAGE_PROVIDER:LOCAL}
     local-dir: ${EVIDENCE_LOCAL_DIR:uploads/evidence}
+    s3:
+      endpoint: ${S3_ENDPOINT:}
+      bucket: ${S3_BUCKET:infrapulse-media}
+      region: ${S3_REGION:ap-south-1}
+      access-key: ${S3_ACCESS_KEY:}
+      secret-key: ${S3_SECRET_KEY:}
   validation:
     max-file-size: 10485760 # 10MB
     max-files-per-request: 10
@@ -71,6 +80,25 @@ evidence:
       - image/jpeg
       - image/png
       - image/webp
+
+app:
+  seed-demo-data: ${APP_SEED_DEMO_DATA:false}
+  security:
+    trust-forwarded-headers: ${TRUST_FORWARDED_HEADERS:false}
+    auth-rate-limit-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:60}
+    ai-rate-limit-per-minute: ${AI_RATE_LIMIT_PER_MINUTE:40}
+  public-vision:
+    rate-limit-per-minute: ${PUBLIC_RATE_LIMIT_PER_MINUTE:240}
+
+workertrust:
+  storage:
+    local-dir: ${WORKERTRUST_LOCAL_DIR:uploads/workertrust}
+    encryption-key: ${WORKERTRUST_STORAGE_ENCRYPTION_KEY:}
+    encrypt-at-rest: ${WORKERTRUST_ENCRYPT_AT_REST:true}
+
+contract:
+  storage:
+    local-dir: ${CONTRACT_LOCAL_DIR:uploads/contracts}
 
 ai:
   service:

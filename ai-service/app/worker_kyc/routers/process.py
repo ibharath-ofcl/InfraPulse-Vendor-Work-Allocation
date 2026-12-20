@@ -65,7 +65,11 @@ def get_internal_ready(request: Request):
         "ocr_ready": summary.ocr_ready,
         "face_ready": summary.face_ready,
         "liveness_ready": summary.liveness_ready,
+        "liveness_model_loaded": summary.liveness_model_loaded,
+        "inference_mode": summary.inference_mode,
+        "degraded_components": summary.degraded_components,
         "version": summary.version,
+        "details": summary.model_dump(),
     }
 
 
@@ -106,6 +110,8 @@ async def verify_worker_kyc(
             id_card_file=id_image,
             selfie_frame_files=selfie_frames,
         )
+    except HTTPException:
+        raise
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except TimeoutError as exc:

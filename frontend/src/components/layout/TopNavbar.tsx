@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -25,6 +25,8 @@ import { BrandLogo } from '../common/BrandLogo';
 import { AnimatedDropdown, AnimatedModalShell, APPLE_EASE } from '../common/MotionPrimitives';
 import { useTheme } from '../../context/ThemeContext';
 import { getIndianLanguageMeta } from '../../i18n/indianLanguages';
+import { notificationService } from '../../services/notificationService';
+import { PlatformNotificationItem } from '../../types/notification';
 import { formatSiteTimestamp } from '../../utils/settingsFormatters';
 
 interface HeaderProjectItem {
@@ -54,12 +56,12 @@ const QUICK_JUMP_ROUTES: QuickJumpItem[] = [
   { label: 'My Assigned Work Orders', badge: 'Contractor', path: '/my-work', keywords: 'my work orders vendor assignments', roles: ['VENDOR', 'PLATFORM_ADMIN'] },
   { label: 'DAG Dependency Engine', badge: 'DAG', path: '/work-dependencies', keywords: 'dag dependencies blocked prerequisites', permission: 'DEPENDENCY_VIEW' },
   { label: 'Intelligence Suite & QA Gates', badge: 'AI Suite', path: '/intelligence', keywords: 'intelligence contracts defects predictive risk', permission: 'INTELLIGENCE_VIEW' },
-  { label: 'Nano Visual Studio & Blueprints', badge: 'Studio', path: '/nano-studio', keywords: 'nano studio banana visual blueprint' },
+  { label: 'Nano Visual Studio & Blueprints', badge: 'Studio', path: '/nano-studio', keywords: 'nano studio banana visual blueprint', permission: 'INTELLIGENCE_VIEW' },
   { label: 'WorkerTrust Workforce & Video KYC', badge: 'WorkerTrust', path: '/workertrust', keywords: 'workertrust video kyc qr gate attendance safety', permission: 'WORKER_VIEW' },
   { label: 'InfraPulse SmartBid Procurement', badge: 'SmartBid', path: '/smartbid', keywords: 'smartbid tender bid evaluation marketplace contractor award', permission: 'SMARTBID_VIEW' },
   { label: 'Human Review Queue', badge: 'Inspection', path: '/human-review', keywords: 'human review queue qa', permission: 'REVIEW_EVIDENCE' },
   { label: 'AI Quality Assurance', badge: 'Quality', path: '/quality-inspection', keywords: 'quality inspection checklist', roles: ['PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER'] },
-  { label: 'Photo Evidence Vault', badge: 'Evidence', path: '/evidence', keywords: 'photo evidence geotag vault' },
+  { label: 'Photo Evidence Vault', badge: 'Evidence', path: '/evidence', keywords: 'photo evidence geotag vault', permission: 'SUBMIT_EVIDENCE' },
   { label: 'Corrective Action & Rework Ledger', badge: 'Rework', path: '/corrective-actions', keywords: 'corrective actions rework', permission: 'REVIEW_EVIDENCE' },
   { label: 'Vendor Remediation Portal', badge: 'Rework', path: '/my-corrective-actions', keywords: 'my corrective actions vendor remediation', roles: ['VENDOR', 'PLATFORM_ADMIN'] },
   { label: 'Milestones & Payments', badge: 'Finance', path: '/milestones', keywords: 'milestones payments escrow disburse', permission: 'VIEW_MILESTONES' },
@@ -249,10 +251,92 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
       .slice(0, 6);
   }, [permittedJumpRoutes, searchQuery]);
 
+  const [platformNotifications, setPlatformNotifications] = useState<PlatformNotificationItem[]>([]);
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(0);
+  const [sseConnected, setSseConnected] = useState<boolean>(false);
+
+  const loadNotifications = useCallback(async () => {
+    if (!user?.id || !siteSettings.enableOperationalAlerts) {
+      setPlatformNotifications([]);
+      setUnreadNotificationsCount(0);
+      return;
+    }
+    try {
+      const page = await notificationService.list({ page: 0, size: 12 });
+      setPlatformNotifications(Array.isArray(page?.items) ? page.items : []);
+      setUnreadNotificationsCount(Number(page?.unreadCount ?? 0));
+    } catch {
+      // Non-blocking fallback to operational alerts
+    }
+  }, [user?.id, siteSettings.enableOperationalAlerts]);
+
+  useEffect(() => {
+    void loadNotifications();
+    if (!user?.id || !siteSettings.enableOperationalAlerts) {
+      setSseConnected(false);
+      return;
+    }
+    const unsubscribe = notificationService.subscribeToStream({
+      onStatusChange: (connected) => setSseConnected(connected),
+      onConnected: (data) => {
+        if (typeof data?.unreadCount === 'number') {
+          setUnreadNotificationsCount(data.unreadCount);
+        }
+      },
+      onUnreadCount: (data) => {
+        if (typeof data?.unreadCount === 'number') {
+          setUnreadNotificationsCount(data.unreadCount);
+        }
+      },
+      onNotification: (data) => {
+        if (data?.notification) {
+          setPlatformNotifications((prev) => {
+            const withoutDup = prev.filter((item) => item.id !== data.notification.id);
+            return [data.notification, ...withoutDup].slice(0, 12);
+          });
+        }
+        if (typeof data?.unreadCount === 'number') {
+          setUnreadNotificationsCount(data.unreadCount);
+        } else {
+          setUnreadNotificationsCount((prev) => prev + 1);
+        }
+      },
+    });
+    return () => unsubscribe();
+  }, [user?.id, siteSettings.enableOperationalAlerts, loadNotifications]);
+
+  const handleNotificationClick = async (item: PlatformNotificationItem) => {
+    if (!item.read) {
+      setPlatformNotifications((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, read: true } : n))
+      );
+      setUnreadNotificationsCount((prev) => Math.max(0, prev - 1));
+      try {
+        await notificationService.markAsRead(item.id);
+      } catch {
+        void loadNotifications();
+      }
+    }
+    setNotificationOpen(false);
+    navigate(item.deepLink || '/command-center');
+  };
+
+  const handleMarkAllNotificationsRead = async () => {
+    setPlatformNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setUnreadNotificationsCount(0);
+    try {
+      await notificationService.markAllAsRead();
+    } catch {
+      void loadNotifications();
+    }
+  };
+
   const activeAlertsCount = useMemo(
     () => headerAlerts.filter((a) => a.status !== 'RESOLVED').length,
     [headerAlerts]
   );
+
+  const totalNotificationBadgeCount = unreadNotificationsCount + activeAlertsCount;
 
   const handleSignOut = async () => {
     setProfileDropdownOpen(false);
@@ -430,24 +514,59 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                 }
               >
                 <Bell className="w-4 h-4" />
-                {siteSettings.enableOperationalAlerts && activeAlertsCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />
+                {siteSettings.enableOperationalAlerts && totalNotificationBadgeCount > 0 && (
+                  <span
+                    data-testid="notification-badge"
+                    className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900"
+                  >
+                    {totalNotificationBadgeCount > 9 ? '9+' : totalNotificationBadgeCount}
+                  </span>
                 )}
               </button>
 
               <AnimatePresence>
                 {notificationOpen && (
-                  <AnimatedDropdown className="absolute right-0 mt-2 w-80 liquid-glass-panel rounded-2xl shadow-2xl py-1.5 z-50 text-xs">
-                  <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/70">
-                    <span className="font-bold text-slate-900 dark:text-white">Operational Alerts</span>
+                  <AnimatedDropdown className="absolute right-0 mt-2 w-96 liquid-glass-panel rounded-2xl shadow-2xl py-1.5 z-50 text-xs">
+                  <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/70">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-slate-900 dark:text-white">Notifications &amp; Alerts</span>
+                      {siteSettings.enableOperationalAlerts && (
+                        <span
+                          className={`inline-flex items-center gap-1 text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full ${
+                            sseConnected
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-slate-200/70 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                          }`}
+                          title={sseConnected ? 'Connected via real-time SSE' : 'Connecting / Fallback'}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              sseConnected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
+                            }`}
+                          />
+                          {sseConnected ? 'Live' : 'Sync'}
+                        </span>
+                      )}
+                    </div>
                     {siteSettings.enableOperationalAlerts ? (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold border ${
-                        activeAlertsCount > 0
-                          ? 'bg-amber-50 text-amber-700 border-amber-200'
-                          : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                      }`}>
-                        {activeAlertsCount} Active
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {unreadNotificationsCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => void handleMarkAllNotificationsRead()}
+                            className="text-[10px] font-semibold text-[#2563EB] dark:text-blue-300 hover:underline"
+                          >
+                            Mark all read
+                          </button>
+                        )}
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold border ${
+                          totalNotificationBadgeCount > 0
+                            ? 'bg-amber-50 text-amber-700 border-amber-200'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        }`}>
+                          {totalNotificationBadgeCount} Active
+                        </span>
+                      </div>
                     ) : (
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700">
                         Indicators Paused
@@ -456,10 +575,37 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                   </div>
                   {siteSettings.enableOperationalAlerts ? (
                     <div>
-                      <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto">
-                        {headerAlerts.length === 0 ? (
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto custom-scrollbar">
+                        {platformNotifications.map((notif) => (
+                          <button
+                            key={notif.id}
+                            type="button"
+                            onClick={() => void handleNotificationClick(notif)}
+                            className={`w-full text-left p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors ${
+                              !notif.read ? 'bg-blue-50/40 dark:bg-blue-950/20' : ''
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                {!notif.read && (
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0" />
+                                )}
+                                <p className="font-semibold text-[11px] truncate text-slate-900 dark:text-white">
+                                  {notif.title}
+                                </p>
+                              </div>
+                              <span className="text-[9.5px] font-mono uppercase text-slate-400 shrink-0">
+                                {notif.category}
+                              </span>
+                            </div>
+                            <p className="text-slate-600 dark:text-slate-300 mt-0.5 text-[11px] line-clamp-2">
+                              {notif.message}
+                            </p>
+                          </button>
+                        ))}
+                        {platformNotifications.length === 0 && headerAlerts.length === 0 ? (
                           <div className="p-4 text-center text-slate-500 dark:text-slate-400 text-[11px]">
-                            No active operational alerts in your scope.
+                            No active notifications or operational alerts in your scope.
                           </div>
                         ) : (
                           headerAlerts.map((alert) => (
@@ -539,7 +685,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                 <span className="hidden lg:inline text-slate-700 dark:text-slate-200 font-medium">
                   Welcome!{' '}
                   <strong className="font-bold text-slate-900 dark:text-white">
-                    {user?.fullName || 'Platform Administrator'}
+                    {user?.fullName || 'Operator'}
                   </strong>
                 </span>
                 <div className="w-6 h-6 rounded-full bg-[#2563EB] text-white font-bold text-xs flex items-center justify-center lg:hidden">
@@ -557,13 +703,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                         {user?.fullName?.charAt(0) || 'K'}
                       </div>
                       <div className="min-w-0 flex-1 text-left">
-                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{user?.fullName || 'Platform User'}</p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-300 truncate">{user?.email || 'field@infrapulse.gov.in'}</p>
+                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{user?.fullName || 'Operator'}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-300 truncate">{user?.email || ''}</p>
                       </div>
                     </div>
                     <div className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-[#2563EB] border border-blue-200">
                       <ShieldCheck className="w-3 h-3 text-[#2563EB]" />
-                      <span>{user?.role || 'PLATFORM_ADMIN'}</span>
+                      <span>{user?.role || 'UNAUTHENTICATED'}</span>
                     </div>
                   </div>
                   <div className="py-1">
@@ -616,7 +762,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
 
           <div className="hidden sm:flex items-center justify-end gap-2.5 text-[11px] text-slate-700 dark:text-slate-200 whitespace-nowrap liquid-glass-capsule px-3.5 py-1 rounded-full">
             <span className="font-semibold text-[#1E40AF] dark:text-blue-300">
-              {user?.role || 'PLATFORM_ADMIN'}
+              {user?.role || 'UNAUTHENTICATED'}
             </span>
             <span className="text-slate-400 dark:text-slate-500">|</span>
             <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-semibold">

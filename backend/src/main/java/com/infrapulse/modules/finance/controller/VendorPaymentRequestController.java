@@ -56,13 +56,15 @@ public class VendorPaymentRequestController {
             @RequestParam(required = false) String projectId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "submittedAt,desc") String sort) {
+            @RequestParam(defaultValue = "submittedAt,desc") String sort,
+            @AuthenticationPrincipal UserPrincipal principal) {
         Sort sortObj = parseSort(sort);
         Pageable pageable = PageRequest.of(page, size, sortObj);
+        User currentUser = principal != null ? principal.getUser() : null;
 
         Page<VendorPaymentRequestResponse> response = (projectId != null && !projectId.isBlank())
-                ? paymentRequestService.getPaymentRequestsByProject(projectId, pageable)
-                : paymentRequestService.getAllPaymentRequests(pageable);
+                ? paymentRequestService.getPaymentRequestsByProject(projectId, pageable, currentUser)
+                : paymentRequestService.getAllPaymentRequests(pageable, currentUser);
 
         return ResponseEntity.ok(ApiResponse.success("Payment requests retrieved successfully", response));
     }

@@ -34,15 +34,21 @@ import com.infrapulse.modules.workertrust.repository.WorkerVendorAssociationRepo
 import com.infrapulse.modules.workzone.entity.WorkZone;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.*;
 
 /**
  * Synchronizes persistent operational_alerts from actual database records across
  * InfraPulse modules without overwriting human ACKNOWLEDGED / RESOLVED decisions.
+ * Supports read-only computation (zero DB writes on GET) and explicit/scheduled persistence.
  */
 @Service
 public class CommandCenterAlertSyncService {
+
+    public static String deterministicAlertId(String alertCode) {
+        return UUID.nameUUIDFromBytes(("INFRAPULSE:ALERT:" + alertCode).getBytes(StandardCharsets.UTF_8)).toString();
+    }
 
     private final OperationalAlertRepository alertRepository;
     private final UserRepository userRepository;
@@ -61,7 +67,38 @@ public class CommandCenterAlertSyncService {
         this.workerVendorRepo = workerVendorRepo;
     }
 
+    public List<OperationalAlert> computeAlertsReadOnly(
+        List<Project> projects,
+        List<WorkAssignment> assignments,
+        List<QualityAssessment> assessments,
+        List<ProjectMilestone> milestones,
+        List<Worker> workers,
+        List<WorkerCertification> certifications,
+        List<WorkerIncident> incidents,
+        List<WorkerSiteAccess> siteAccessLogs
+    ) {
+        return evaluateAndOptionallyPersistAlerts(
+            false, projects, assignments, assessments, milestones, workers, certifications, incidents, siteAccessLogs
+        );
+    }
+
     public List<OperationalAlert> synchronizeAllAlerts(
+        List<Project> projects,
+        List<WorkAssignment> assignments,
+        List<QualityAssessment> assessments,
+        List<ProjectMilestone> milestones,
+        List<Worker> workers,
+        List<WorkerCertification> certifications,
+        List<WorkerIncident> incidents,
+        List<WorkerSiteAccess> siteAccessLogs
+    ) {
+        return evaluateAndOptionallyPersistAlerts(
+            true, projects, assignments, assessments, milestones, workers, certifications, incidents, siteAccessLogs
+        );
+    }
+
+    private List<OperationalAlert> evaluateAndOptionallyPersistAlerts(
+        boolean persist,
         List<Project> projects,
         List<WorkAssignment> assignments,
         List<QualityAssessment> assessments,
@@ -97,6 +134,7 @@ public class CommandCenterAlertSyncService {
                 User owner = project.getProjectManager() != null ? project.getProjectManager() : fallbackAdmin;
                 long overdueDays = java.time.temporal.ChronoUnit.DAYS.between(project.getTargetEndDate(), today);
                 upsertAlert(
+                    persist,
                     existingByCode, code,
                     AlertCategory.PROJECT_DELAY,
                     overdueDays > 30 ? AlertSeverity.CRITICAL : AlertSeverity.HIGH,
@@ -126,6 +164,7 @@ public class CommandCenterAlertSyncService {
                     : "Prerequisite release was rejected for assignment " + assignment.getAssignmentCode();
                 User owner = assignment.getProject().getProjectManager() != null ? assignment.getProject().getProjectManager() : fallbackAdmin;
                 upsertAlert(
+                    persist,
                     existingByCode, code,
                     AlertCategory.DEPENDENCY_CONFLICT,
                     AlertSeverity.HIGH,
@@ -153,6 +192,7 @@ public class CommandCenterAlertSyncService {
                 String code = "QA-REP-" + entry.getKey();
                 User owner = a.getProject().getProjectManager() != null ? a.getProject().getProjectManager() : fallbackAdmin;
                 upsertAlert(
+                    persist,
                     existingByCode, code,
                     AlertCategory.REPEATED_QUALITY_FAILURE,
                     AlertSeverity.CRITICAL,
@@ -179,6 +219,7 @@ public class CommandCenterAlertSyncService {
                     ? "Milestone " + ms.getMilestoneCode() + " (" + ms.getName() + ") failed verification eligibility."
                     : "Milestone " + ms.getMilestoneCode() + " (" + ms.getName() + ") passed planned end date " + ms.getPlannedEndDate() + ".";
                 upsertAlert(
+                    persist,
                     existingByCode, code,
                     AlertCategory.DELAYED_MILESTONE,
                     failed ? AlertSeverity.HIGH : AlertSeverity.MEDIUM,
@@ -207,6 +248,7 @@ public class CommandCenterAlertSyncService {
             User owner = inc.getAssignedInvestigator() != null ? inc.getAssignedInvestigator()
                 : (inc.getProject() != null && inc.getProject().getProjectManager() != null ? inc.getProject().getProjectManager() : fallbackAdmin);
             upsertAlert(
+                persist,
                 existingByCode, code,
                 AlertCategory.SAFETY_INCIDENT,
                 sev,
@@ -224,6 +266,7 @@ public class CommandCenterAlertSyncService {
                 String code = "WT-CERT-" + cert.getId();
                 Vendor v = vendorByWorkerId.get(cert.getWorker().getId());
                 upsertAlert(
+                    persist,
                     existingByCode, code,
                     AlertCategory.EXPIRED_CERTIFICATION,
                     AlertSeverity.HIGH,
@@ -244,6 +287,7 @@ public class CommandCenterAlertSyncService {
                 User owner = access.getProject() != null && access.getProject().getProjectManager() != null
                     ? access.getProject().getProjectManager() : fallbackAdmin;
                 upsertAlert(
+                    persist,
                     existingByCode, code,
                     AlertCategory.WORKER_ACCESS_VIOLATION,
                     AlertSeverity.MEDIUM,
@@ -262,6 +306,7 @@ public class CommandCenterAlertSyncService {
                 String code = "PM-WKR-" + worker.getId();
                 Vendor v = vendorByWorkerId.get(worker.getId());
                 upsertAlert(
+                    persist,
                     existingByCode, code,
                     AlertCategory.PENDING_APPROVAL,
                     AlertSeverity.LOW,
@@ -274,10 +319,11 @@ public class CommandCenterAlertSyncService {
             }
         }
 
-        return alertRepository.findAll();
+        return persist ? alertRepository.findAll() : new ArrayList<>(existingByCode.values());
     }
 
     private void upsertAlert(
+        boolean persist,
         Map<String, OperationalAlert> existingByCode,
         String alertCode,
         AlertCategory category,
@@ -295,11 +341,10 @@ public class CommandCenterAlertSyncService {
     ) {
         OperationalAlert existing = existingByCode.get(alertCode);
         if (existing != null) {
-            // Preserve ACKNOWLEDGED / RESOLVED human states; update only OPEN descriptive fields
             if (existing.getStatus() == AlertStatus.OPEN) {
                 boolean changed = !Objects.equals(existing.getMessage(), message)
                     || existing.getSeverity() != severity;
-                if (changed) {
+                if (changed && persist) {
                     existing.setSeverity(severity);
                     existing.setTitle(title);
                     existing.setMessage(message);
@@ -310,6 +355,7 @@ public class CommandCenterAlertSyncService {
         }
 
         OperationalAlert created = new OperationalAlert();
+        created.setId(deterministicAlertId(alertCode));
         created.setAlertCode(alertCode);
         created.setAlertCategory(category);
         created.setSeverity(severity);
@@ -331,7 +377,7 @@ public class CommandCenterAlertSyncService {
             );
         }
 
-        OperationalAlert saved = alertRepository.save(created);
-        existingByCode.put(alertCode, saved);
+        OperationalAlert resolved = persist ? alertRepository.save(created) : created;
+        existingByCode.put(alertCode, resolved);
     }
 }

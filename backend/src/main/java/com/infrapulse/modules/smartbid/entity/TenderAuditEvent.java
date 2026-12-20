@@ -7,7 +7,12 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "tender_audit_events")
+@Table(
+    name = "tender_audit_events",
+    uniqueConstraints = {
+        @UniqueConstraint(name = "uk_tender_audit_seq", columnNames = {"tender_id", "sequence_number"})
+    }
+)
 public class TenderAuditEvent {
 
     @Id

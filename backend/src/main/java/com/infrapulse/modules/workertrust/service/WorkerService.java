@@ -16,6 +16,8 @@ import com.infrapulse.modules.workertrust.entity.*;
 import com.infrapulse.modules.workertrust.enums.*;
 import com.infrapulse.modules.workertrust.repository.*;
 import com.infrapulse.security.HashUtil;
+import com.infrapulse.security.TenantAccessGuard;
+import jakarta.persistence.criteria.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +25,8 @@ import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,6 +35,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class WorkerService {
@@ -69,6 +74,7 @@ public class WorkerService {
     private WorkerNotificationService notificationService;
     private WorkerTrustPolicyRepository policyRepository;
     private AuditEventRepository auditEventRepository;
+    private TenantAccessGuard tenantAccessGuard;
 
     public WorkerService(
         WorkerRepository workerRepository,
@@ -122,6 +128,11 @@ public class WorkerService {
     @Autowired(required = false)
     public void setAuditEventRepository(AuditEventRepository auditEventRepository) {
         this.auditEventRepository = auditEventRepository;
+    }
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
     }
 
     @Transactional
@@ -895,16 +906,78 @@ public class WorkerService {
         if (auditEventRepository == null) {
             return Page.empty(PageRequest.of(page, size));
         }
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<AuditEvent> events;
 
         if (workerId != null && !workerId.isBlank()) {
             Worker worker = workerRepository.findById(workerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Worker not found: " + workerId));
             assertVendorOwnershipIfVendor(worker, currentUser);
-            events = auditEventRepository.findByEntityIdInOrderByCreatedAtDesc(List.of(workerId), pageable);
+            if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+                boolean allowed = assignmentRepository.findByWorkerId(worker.getId()).stream()
+                    .anyMatch(a -> a.getProject() != null && tenantAccessGuard.isProjectManagedBy(a.getProject(), currentUser))
+                    || associationRepository.findByWorkerId(worker.getId()).stream()
+                    .anyMatch(assoc -> assoc.getVendor() != null
+                        && tenantAccessGuard.canAccessVendor(assoc.getVendor().getId(), currentUser));
+                if (!allowed) {
+                    throw new ForbiddenException("Access denied: Worker is outside your managed project scope.");
+                }
+            }
+            events = auditEventRepository.findByEntityIdInOrderByCreatedAtDesc(List.of(workerId), PageRequest.of(page, size));
+        } else if (currentUser != null && currentUser.getRole() == UserRole.VENDOR) {
+            Optional<Vendor> callerVendor = vendorRepository.findByUserId(currentUser.getId());
+            if (callerVendor.isEmpty()) {
+                return Page.empty(pageable);
+            }
+            String vendorId = callerVendor.get().getId();
+            Set<String> workerIds = associationRepository.findByVendorId(vendorId).stream()
+                .filter(a -> "ACTIVE".equalsIgnoreCase(a.getAssociationStatus()))
+                .map(a -> a.getWorker().getId())
+                .collect(Collectors.toSet());
+            Set<String> projectIds = tenantAccessGuard != null
+                ? tenantAccessGuard.resolveVendorAssociatedProjectIds(currentUser)
+                : Set.of();
+
+            Specification<AuditEvent> spec = (root, query, cb) -> {
+                List<Predicate> scopeOrs = new ArrayList<>();
+                scopeOrs.add(cb.equal(root.get("vendorId"), vendorId));
+                scopeOrs.add(cb.equal(root.get("actorId"), currentUser.getId()));
+                if (!workerIds.isEmpty()) {
+                    scopeOrs.add(root.get("entityId").in(workerIds));
+                }
+                if (!projectIds.isEmpty()) {
+                    scopeOrs.add(root.get("projectId").in(projectIds));
+                }
+                return cb.and(
+                    root.get("entityType").in(WORKERTRUST_AUDIT_TYPES),
+                    cb.or(scopeOrs.toArray(new Predicate[0]))
+                );
+            };
+            events = auditEventRepository.findAll(spec, pageable);
+        } else if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            Set<String> managedProjectIds = tenantAccessGuard.resolveManagedProjectIds(currentUser);
+            Set<String> managedWorkerIds = managedProjectIds.isEmpty() ? Set.of() :
+                assignmentRepository.findAll().stream()
+                    .filter(a -> a.getProject() != null && managedProjectIds.contains(a.getProject().getId()))
+                    .map(a -> a.getWorker().getId())
+                    .collect(Collectors.toSet());
+            Specification<AuditEvent> spec = (root, query, cb) -> {
+                List<Predicate> scopeOrs = new ArrayList<>();
+                scopeOrs.add(cb.equal(root.get("actorId"), currentUser.getId()));
+                if (!managedProjectIds.isEmpty()) {
+                    scopeOrs.add(root.get("projectId").in(managedProjectIds));
+                }
+                if (!managedWorkerIds.isEmpty()) {
+                    scopeOrs.add(root.get("entityId").in(managedWorkerIds));
+                }
+                return cb.and(
+                    root.get("entityType").in(WORKERTRUST_AUDIT_TYPES),
+                    cb.or(scopeOrs.toArray(new Predicate[0]))
+                );
+            };
+            events = auditEventRepository.findAll(spec, pageable);
         } else {
-            events = auditEventRepository.findByEntityTypeInOrderByCreatedAtDesc(WORKERTRUST_AUDIT_TYPES, pageable);
+            events = auditEventRepository.findByEntityTypeInOrderByCreatedAtDesc(WORKERTRUST_AUDIT_TYPES, PageRequest.of(page, size));
         }
 
         return events.map(this::toAuditDto);

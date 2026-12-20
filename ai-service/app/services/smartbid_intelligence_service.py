@@ -11,6 +11,7 @@ from app.schemas.smartbid import (
     ExtractedBoqLine,
     ExtractedClause,
 )
+from app.services.pdf_text_extractor import extract_text_from_pdf_bytes
 
 
 def extract_boq_and_clauses(
@@ -19,31 +20,43 @@ def extract_boq_and_clauses(
     filename: Optional[str] = None,
 ) -> BoqExtractResponse:
     warnings: List[str] = []
+    extraction_method = "PLAIN_TEXT"
     if raw_bytes is not None:
-        if filename and filename.lower().endswith(".pdf") and raw_bytes.startswith(b"%PDF"):
-            return BoqExtractResponse(
-                extraction_status="MANUAL_REVIEW_REQUIRED",
-                manual_review_required=True,
-                source_file_name=filename,
-                extracted_boq_items=[],
-                extracted_clauses=[],
-                warnings=[
-                    "Binary PDF detected; automated offline parser avoids guessing unverified table cells inside compressed PDF streams."
-                ],
-                limitations="Upload a UTF-8 CSV BOQ export or paste clause text for automated row extraction, or review PDF manually.",
-            )
-        try:
-            text_content = raw_bytes.decode("utf-8")
-        except UnicodeDecodeError:
-            return BoqExtractResponse(
-                extraction_status="MANUAL_REVIEW_REQUIRED",
-                manual_review_required=True,
-                source_file_name=filename,
-                extracted_boq_items=[],
-                extracted_clauses=[],
-                warnings=["Uploaded file is not plain UTF-8 text or CSV."],
-                limitations="Use CSV/TXT format or manual BOQ entry.",
-            )
+        is_pdf = (filename and filename.lower().endswith(".pdf")) or raw_bytes.lstrip().startswith(b"%PDF")
+        if is_pdf:
+            pdf_result = extract_text_from_pdf_bytes(raw_bytes)
+            if not pdf_result.has_extractable_text:
+                return BoqExtractResponse(
+                    extraction_status="MANUAL_REVIEW_REQUIRED",
+                    manual_review_required=True,
+                    source_file_name=filename,
+                    extraction_method=pdf_result.extraction_method,
+                    extracted_boq_items=[],
+                    extracted_clauses=[],
+                    warnings=pdf_result.warnings
+                    or [
+                        "Binary PDF detected; automated offline parser avoids guessing unverified table cells inside compressed PDF streams."
+                    ],
+                    limitations="Upload a UTF-8 CSV BOQ export or searchable text-layer PDF for automated row extraction, or review scanned PDF manually.",
+                )
+            text_content = pdf_result.extracted_text
+            extraction_method = pdf_result.extraction_method
+            warnings.extend(pdf_result.warnings)
+        else:
+            try:
+                text_content = raw_bytes.decode("utf-8")
+                extraction_method = "CSV_OR_TEXT_UPLOAD"
+            except UnicodeDecodeError:
+                return BoqExtractResponse(
+                    extraction_status="MANUAL_REVIEW_REQUIRED",
+                    manual_review_required=True,
+                    source_file_name=filename,
+                    extraction_method="UNREADABLE_BINARY",
+                    extracted_boq_items=[],
+                    extracted_clauses=[],
+                    warnings=["Uploaded file is not plain UTF-8 text or CSV."],
+                    limitations="Use CSV/TXT format or manual BOQ entry.",
+                )
 
     if not text_content or not text_content.strip():
         return BoqExtractResponse(
@@ -117,6 +130,7 @@ def extract_boq_and_clauses(
         extraction_status=status,
         manual_review_required=(status != "EXTRACTED"),
         source_file_name=filename,
+        extraction_method=extraction_method,
         extracted_boq_items=boq_items,
         extracted_clauses=clauses,
         warnings=warnings,

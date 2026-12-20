@@ -40,7 +40,7 @@ import java.util.*;
 
 @Component
 @Order(6)
-@Profile("!test")
+@Profile("!prod & !staging & !test")
 public class SmartBidDemoSeedRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(SmartBidDemoSeedRunner.class);
@@ -65,7 +65,7 @@ public class SmartBidDemoSeedRunner implements ApplicationRunner {
     private final SmartBidIntelligenceService intelligenceService;
     private final SmartBidMarketplaceService marketplaceService;
 
-    @Value("${app.seed-demo-data:true}")
+    @Value("${app.seed-demo-data:false}")
     private boolean seedDemoData;
 
     public SmartBidDemoSeedRunner(

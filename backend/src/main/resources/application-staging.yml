@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: InfraPulse AI Staging
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/${DB_NAME:infrapulse_db}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USER:infrapulse_app}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD}}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:16}
+      minimum-idle: ${DB_POOL_MIN_IDLE:4}
+      idle-timeout: 30000
+      connection-timeout: 20000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:https://staging.infrapulse.gov.in}
+
+app:
+  seed-demo-data: false
+  security:
+    trust-forwarded-headers: ${TRUST_FORWARDED_HEADERS:true}
+    auth-rate-limit-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:60}
+    ai-rate-limit-per-minute: ${AI_RATE_LIMIT_PER_MINUTE:40}
+
+security:
+  jwt:
+    secret: ${INFRAPULSE_JWT_SECRET:}
+  cookie:
+    secure: ${SECURITY_COOKIE_SECURE:true}
+    same-site: ${SECURITY_COOKIE_SAME_SITE:Lax}
+  bootstrap:
+    enabled: ${INFRAPULSE_ADMIN_BOOTSTRAP_ENABLED:false}
+
+worker-kyc:
+  service-secret: ${WORKER_KYC_SERVICE_SECRET:}
+
+workertrust:
+  storage:
+    local-dir: ${WORKERTRUST_LOCAL_DIR:/app/uploads/workertrust}
+    encryption-key: ${WORKERTRUST_STORAGE_ENCRYPTION_KEY:}
+    encrypt-at-rest: true

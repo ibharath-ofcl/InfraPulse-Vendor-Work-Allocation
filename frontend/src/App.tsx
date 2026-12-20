@@ -7,6 +7,8 @@ import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { I18nProvider } from './i18n/DomTranslationObserver';
 import { AuthTransitionOverlay } from './components/auth/AuthTransitionOverlay';
 import { useLiquidGlassSpotlight } from './components/common/MotionPrimitives';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { FeedbackProvider } from './context/FeedbackContext';
 
 const MotionConfiguredApp: React.FC = () => {
   const { siteSettings } = useTheme();
@@ -14,14 +16,18 @@ const MotionConfiguredApp: React.FC = () => {
 
   return (
     <MotionConfig reducedMotion={siteSettings.reduceMotion ? 'always' : 'user'}>
-      <I18nProvider>
-        <BrowserRouter>
-          <AuthProvider>
-            <AppRoutes />
-            <AuthTransitionOverlay />
-          </AuthProvider>
-        </BrowserRouter>
-      </I18nProvider>
+      <FeedbackProvider>
+        <ErrorBoundary variant="app">
+          <I18nProvider>
+            <BrowserRouter>
+              <AuthProvider>
+                <AppRoutes />
+                <AuthTransitionOverlay />
+              </AuthProvider>
+            </BrowserRouter>
+          </I18nProvider>
+        </ErrorBoundary>
+      </FeedbackProvider>
     </MotionConfig>
   );
 };

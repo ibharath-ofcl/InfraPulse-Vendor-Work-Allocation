@@ -4,8 +4,7 @@ import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { useAuth } from '../auth/useAuth';
-import { demoRoleAccounts } from '../services/authService';
-import { getInMemoryToken } from '../services/api';
+import { demoRoleAccounts, ENABLE_DEMO_AUTH_PRESETS } from '../services/authService';
 import { clearRouteDataCache } from '../utils/routeDataCache';
 import { UserRole, UserStatus } from '../types';
 import { recordAuditEvent, getAllMergedAuditEvents } from '../data/mockAuditEvents';
@@ -158,7 +157,7 @@ export const ProfilePage: React.FC = () => {
 
   // Toast / notification banner state
   const [notification, setNotification] = useState<{
-    type: 'success' | 'info';
+    type: 'success' | 'info' | 'warning';
     title: string;
     description: string;
   } | null>(null);
@@ -350,9 +349,8 @@ export const ProfilePage: React.FC = () => {
     try {
       clearRouteDataCache();
       const matchingAccount = demoRoleAccounts.find((a) => a.role === persona.role);
-      const hasBackendSession = Boolean(getInMemoryToken());
 
-      if (hasBackendSession && matchingAccount) {
+      if (matchingAccount) {
         try {
           await login({ email: matchingAccount.email, password: matchingAccount.password });
           setNotification({
@@ -362,11 +360,27 @@ export const ProfilePage: React.FC = () => {
           });
           return;
         } catch {
-          // Fall back to local persona switching if backend credentials differ or server offline
+          if (!ENABLE_DEMO_AUTH_PRESETS) {
+            setNotification({
+              type: 'warning',
+              title: 'Live Re-Authentication Required',
+              description: 'Sign out and authenticate with valid credentials to switch operator roles.'
+            });
+            return;
+          }
         }
       }
 
-      // Offline / local fallback persona switch
+      if (!ENABLE_DEMO_AUTH_PRESETS) {
+        setNotification({
+          type: 'warning',
+          title: 'Live Re-Authentication Required',
+          description: 'Client-side role switching is disabled in production builds. Please log in with an authorized account.'
+        });
+        return;
+      }
+
+      // Development-only persona preview switch when ENABLE_DEMO_AUTH_PRESETS is enabled
       switchRole(persona.role, persona.name, persona.email);
       updateUser({
         phoneNumber: persona.phone,

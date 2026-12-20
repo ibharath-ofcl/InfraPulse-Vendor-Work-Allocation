@@ -253,6 +253,11 @@ public class PublicVisionPortalService {
         };
 
         Sort sort = resolveSort(sortKey);
+        Pageable pageable = PageRequest.of(safePage, safeSize, sort);
+        if (status == null && (phase == null || phase.isBlank())) {
+            return profileRepository.findAll(spec, pageable).map(this::toCardDto);
+        }
+
         List<PublicProjectProfile> matched = profileRepository.findAll(spec, sort);
 
         // Apply deterministic status / phase filtering using mapped public statuses
@@ -275,7 +280,6 @@ public class PublicVisionPortalService {
         int fromIndex = Math.min(safePage * safeSize, cards.size());
         int toIndex = Math.min(fromIndex + safeSize, cards.size());
         List<PublicProjectCardResponse> slice = cards.subList(fromIndex, toIndex);
-        Pageable pageable = PageRequest.of(safePage, safeSize, sort);
         return new PageImpl<>(slice, pageable, cards.size());
     }
 

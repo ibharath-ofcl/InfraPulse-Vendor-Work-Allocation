@@ -31,18 +31,22 @@ public class PaymentAuthorizationController {
     public ResponseEntity<ApiResponse<Page<PaymentAuthorizationResponse>>> listPayments(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "authorizedAt,desc") String sort) {
+            @RequestParam(defaultValue = "authorizedAt,desc") String sort,
+            @AuthenticationPrincipal UserPrincipal principal) {
         Sort sortObj = parseSort(sort);
         Pageable pageable = PageRequest.of(page, size, sortObj);
-        Page<PaymentAuthorizationResponse> response = paymentAuthorizationService.getAllPayments(pageable);
+        User currentUser = principal != null ? principal.getUser() : null;
+        Page<PaymentAuthorizationResponse> response = paymentAuthorizationService.getAllPayments(pageable, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Payments retrieved successfully", response));
     }
 
     @GetMapping("/{paymentId}")
     @PreAuthorize("hasAuthority('AUTHORIZE_PAYMENTS') or hasRole('FINANCE_OFFICER') or hasRole('PLATFORM_ADMIN') or hasRole('PROJECT_MANAGER') or hasRole('VENDOR')")
     public ResponseEntity<ApiResponse<PaymentAuthorizationResponse>> getPaymentById(
-            @PathVariable String paymentId) {
-        PaymentAuthorizationResponse response = paymentAuthorizationService.getPaymentById(paymentId);
+            @PathVariable String paymentId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        User currentUser = principal != null ? principal.getUser() : null;
+        PaymentAuthorizationResponse response = paymentAuthorizationService.getPaymentById(paymentId, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Payment retrieved successfully", response));
     }
 
@@ -59,8 +63,10 @@ public class PaymentAuthorizationController {
     @GetMapping("/milestone/{milestoneId}")
     @PreAuthorize("hasAuthority('VIEW_MILESTONES') or hasRole('FINANCE_OFFICER') or hasRole('PLATFORM_ADMIN') or hasRole('PROJECT_MANAGER') or hasRole('VENDOR')")
     public ResponseEntity<ApiResponse<List<PaymentAuthorizationResponse>>> getPaymentsByMilestone(
-            @PathVariable String milestoneId) {
-        List<PaymentAuthorizationResponse> response = paymentAuthorizationService.getPaymentsByMilestone(milestoneId);
+            @PathVariable String milestoneId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        User currentUser = principal != null ? principal.getUser() : null;
+        List<PaymentAuthorizationResponse> response = paymentAuthorizationService.getPaymentsByMilestone(milestoneId, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Milestone payment history retrieved successfully", response));
     }
 

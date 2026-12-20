@@ -3,6 +3,7 @@ package com.infrapulse.modules.finance.service;
 import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.common.exception.ApiException;
 import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.finance.dto.*;
 import com.infrapulse.modules.finance.entity.MilestoneWorkAssignment;
 import com.infrapulse.modules.finance.entity.ProjectMilestone;
@@ -20,11 +21,14 @@ import com.infrapulse.modules.vendor.entity.Vendor;
 import com.infrapulse.modules.vendor.repository.VendorRepository;
 import com.infrapulse.modules.workassignment.entity.WorkAssignment;
 import com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository;
+import com.infrapulse.security.TenantAccessGuard;
 import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,8 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -51,6 +54,12 @@ public class ProjectMilestoneService {
     private final PaymentAuthorizationRepository paymentAuthorizationRepository;
     private final AuditService auditService;
     private final EntityManager entityManager;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
 
     public ProjectMilestoneService(
             ProjectMilestoneRepository milestoneRepository,
@@ -79,6 +88,9 @@ public class ProjectMilestoneService {
     public ProjectMilestoneResponse createMilestone(CreateMilestoneRequest request, User currentUser) {
         Project project = projectRepository.findById(request.getProjectId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Project not found with id: " + request.getProjectId()));
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(project, currentUser, false, true);
+        }
 
         VendorAgreement agreement = agreementRepository.findById(request.getAgreementId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Agreement not found with id: " + request.getAgreementId()));
@@ -158,6 +170,9 @@ public class ProjectMilestoneService {
     public ProjectMilestoneResponse updateMilestone(String milestoneId, UpdateMilestoneRequest request, User currentUser) {
         ProjectMilestone milestone = milestoneRepository.findById(milestoneId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Milestone not found with id: " + milestoneId));
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(milestone.getProject(), currentUser, false, true);
+        }
 
         if (milestone.getStatus() == MilestoneStatus.PAID) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Cannot edit already PAID milestone");
@@ -193,10 +208,19 @@ public class ProjectMilestoneService {
     public ProjectMilestoneResponse associateAssignments(String milestoneId, AssociateMilestoneAssignmentsRequest request, User currentUser) {
         ProjectMilestone milestone = milestoneRepository.findById(milestoneId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Milestone not found with id: " + milestoneId));
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(milestone.getProject(), currentUser, false, true);
+        }
 
         for (String assignmentId : request.getAssignmentIds()) {
             WorkAssignment assignment = workAssignmentRepository.findById(assignmentId)
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Assignment not found with id: " + assignmentId));
+
+            if (!assignment.getProject().getId().equals(milestone.getProject().getId())
+                    || !assignment.getVendor().getId().equals(milestone.getVendor().getId())) {
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "Assignment " + assignment.getAssignmentCode() + " does not belong to milestone project and vendor.");
+            }
 
             if (!mwaRepository.existsByMilestoneIdAndAssignmentId(milestone.getId(), assignment.getId())) {
                 MilestoneWorkAssignment mwa = new MilestoneWorkAssignment(milestone, assignment);
@@ -220,6 +244,9 @@ public class ProjectMilestoneService {
     public ProjectMilestoneResponse removeAssignment(String milestoneId, String assignmentId, User currentUser) {
         ProjectMilestone milestone = milestoneRepository.findById(milestoneId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Milestone not found with id: " + milestoneId));
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(milestone.getProject(), currentUser, false, true);
+        }
 
         mwaRepository.deleteByMilestoneIdAndAssignmentId(milestoneId, assignmentId);
 
@@ -237,13 +264,34 @@ public class ProjectMilestoneService {
 
     @Transactional(readOnly = true)
     public ProjectMilestoneResponse getMilestoneById(String milestoneId) {
+        return getMilestoneById(milestoneId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public ProjectMilestoneResponse getMilestoneById(String milestoneId, User currentUser) {
         ProjectMilestone milestone = milestoneRepository.findById(milestoneId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Milestone not found with id: " + milestoneId));
+        assertCanAccessMilestone(milestone, currentUser);
         return mapToResponse(milestone);
     }
 
     @Transactional(readOnly = true)
     public List<ProjectMilestoneResponse> getMilestonesByProject(String projectId) {
+        return getMilestonesByProject(projectId, (User) null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProjectMilestoneResponse> getMilestonesByProject(String projectId, User currentUser) {
+        if (currentUser != null && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProjectId(projectId, currentUser, true, true);
+            if (currentUser.getRole() == UserRole.VENDOR) {
+                Vendor ownVendor = tenantAccessGuard.requireVendorAccount(currentUser);
+                return milestoneRepository.findByProjectIdOrderBySequenceNumberAsc(projectId).stream()
+                        .filter(m -> m.getVendor() != null && m.getVendor().getId().equals(ownVendor.getId()))
+                        .map(this::mapToResponse)
+                        .collect(Collectors.toList());
+            }
+        }
         return milestoneRepository.findByProjectIdOrderBySequenceNumberAsc(projectId).stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -265,7 +313,79 @@ public class ProjectMilestoneService {
 
     @Transactional(readOnly = true)
     public Page<ProjectMilestoneResponse> getMilestones(Pageable pageable) {
-        return milestoneRepository.findAll(pageable).map(this::mapToResponse);
+        return getMilestones(pageable, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProjectMilestoneResponse> getMilestones(Pageable pageable, User currentUser) {
+        if (currentUser != null) {
+            if (currentUser.getRole() == UserRole.VENDOR) {
+                Vendor callerVendor = vendorRepository.findByUserId(currentUser.getId()).orElse(null);
+                if (callerVendor == null) {
+                    return Page.empty(pageable);
+                }
+                return mapPage(milestoneRepository.findByVendorId(callerVendor.getId(), pageable));
+            }
+            if (currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+                var managedIds = tenantAccessGuard.resolveManagedProjectIds(currentUser);
+                if (managedIds.isEmpty()) {
+                    return Page.empty(pageable);
+                }
+                Specification<ProjectMilestone> spec = (root, q, cb) -> root.get("project").get("id").in(managedIds);
+                return mapPage(milestoneRepository.findAll(spec, pageable));
+            }
+        }
+        return mapPage(milestoneRepository.findAll(pageable));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProjectMilestoneResponse> getMilestonesByProject(String projectId, Pageable pageable) {
+        return getMilestonesByProject(projectId, pageable, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProjectMilestoneResponse> getMilestonesByProject(String projectId, Pageable pageable, User currentUser) {
+        if (currentUser != null && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProjectId(projectId, currentUser, true, true);
+            if (currentUser.getRole() == UserRole.VENDOR) {
+                Vendor ownVendor = tenantAccessGuard.requireVendorAccount(currentUser);
+                Specification<ProjectMilestone> spec = (root, q, cb) -> cb.and(
+                        cb.equal(root.get("project").get("id"), projectId),
+                        cb.equal(root.get("vendor").get("id"), ownVendor.getId())
+                );
+                return mapPage(milestoneRepository.findAll(spec, pageable));
+            }
+        }
+        return mapPage(milestoneRepository.findByProjectId(projectId, pageable));
+    }
+
+    private Page<ProjectMilestoneResponse> mapPage(Page<ProjectMilestone> page) {
+        if (page.isEmpty()) {
+            return Page.empty(page.getPageable());
+        }
+        List<String> ids = page.getContent().stream().map(ProjectMilestone::getId).toList();
+        Map<String, List<MilestoneWorkAssignment>> mwaByMilestone = new HashMap<>();
+        for (MilestoneWorkAssignment mwa : mwaRepository.findByMilestoneIdIn(ids)) {
+            if (mwa.getMilestone() != null) {
+                mwaByMilestone.computeIfAbsent(mwa.getMilestone().getId(), k -> new ArrayList<>()).add(mwa);
+            }
+        }
+        return page.map(m -> mapToResponseWithAssignments(m, mwaByMilestone.getOrDefault(m.getId(), List.of())));
+    }
+
+    private void assertCanAccessMilestone(ProjectMilestone milestone, User currentUser) {
+        if (currentUser == null || milestone == null) {
+            return;
+        }
+        if (currentUser.getRole() == UserRole.VENDOR) {
+            Vendor ownVendor = vendorRepository.findByUserId(currentUser.getId()).orElse(null);
+            if (ownVendor == null || milestone.getVendor() == null
+                    || !milestone.getVendor().getId().equals(ownVendor.getId())) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "Vendors can only access their own milestones");
+            }
+        } else if (currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(milestone.getProject(), currentUser, true, true);
+        }
     }
 
     private String generateMilestoneCode() {
@@ -279,6 +399,10 @@ public class ProjectMilestoneService {
     }
 
     public ProjectMilestoneResponse mapToResponse(ProjectMilestone m) {
+        return mapToResponseWithAssignments(m, mwaRepository.findByMilestoneId(m.getId()));
+    }
+
+    private ProjectMilestoneResponse mapToResponseWithAssignments(ProjectMilestone m, List<MilestoneWorkAssignment> mwaList) {
         ProjectMilestoneResponse dto = new ProjectMilestoneResponse();
         dto.setId(m.getId());
         dto.setMilestoneCode(m.getMilestoneCode());
@@ -320,7 +444,6 @@ public class ProjectMilestoneService {
                 (m.getStatus() == MilestoneStatus.PARTIALLY_PAID && remaining.compareTo(BigDecimal.ZERO) > 0));
 
         // Associated work assignments
-        List<MilestoneWorkAssignment> mwaList = mwaRepository.findByMilestoneId(m.getId());
         dto.setAssignmentCount(mwaList.size());
         List<ProjectMilestoneResponse.MilestoneAssignmentSummaryDto> asnDtos = new ArrayList<>();
         for (MilestoneWorkAssignment mwa : mwaList) {

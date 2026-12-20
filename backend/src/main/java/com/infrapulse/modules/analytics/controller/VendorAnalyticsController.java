@@ -7,6 +7,8 @@ import com.infrapulse.modules.analytics.dto.VendorRankingDto;
 import com.infrapulse.modules.analytics.service.VendorPerformanceAnalyticsService;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.auth.model.UserRole;
+import com.infrapulse.modules.vendor.entity.Vendor;
+import com.infrapulse.security.TenantAccessGuard;
 import com.infrapulse.security.UserPrincipal;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -25,9 +27,14 @@ import java.util.List;
 public class VendorAnalyticsController {
 
     private final VendorPerformanceAnalyticsService analyticsService;
+    private final TenantAccessGuard tenantAccessGuard;
 
-    public VendorAnalyticsController(VendorPerformanceAnalyticsService analyticsService) {
+    public VendorAnalyticsController(
+            VendorPerformanceAnalyticsService analyticsService,
+            TenantAccessGuard tenantAccessGuard
+    ) {
         this.analyticsService = analyticsService;
+        this.tenantAccessGuard = tenantAccessGuard;
     }
 
     private User extractUser(UserPrincipal principal) {
@@ -44,13 +51,22 @@ public class VendorAnalyticsController {
             @AuthenticationPrincipal UserPrincipal principal
     ) {
         User user = extractUser(principal);
-        // Vendors can only view their own analytics
+        if (projectId != null && !projectId.isBlank()) {
+            tenantAccessGuard.assertCanAccessProjectId(projectId, user, true, true);
+        }
+        // Vendors can only view their own analytics (resolve Vendor entity ID, never User ID)
         if (user.getRole() == UserRole.VENDOR) {
-            VendorPerformanceDto dto = analyticsService.getVendorPerformance(user.getId(), projectId, null, null);
+            Vendor callerVendor = tenantAccessGuard.requireVendorAccount(user);
+            VendorPerformanceDto dto = analyticsService.getVendorPerformance(callerVendor.getId(), projectId, null, null);
             return ResponseEntity.ok(ApiResponse.success(List.of(dto)));
         }
 
         List<VendorPerformanceDto> list = analyticsService.getAllVendorsPerformance(projectId);
+        if (user.getRole() == UserRole.PROJECT_MANAGER) {
+            list = list.stream()
+                .filter(dto -> tenantAccessGuard.canAccessVendor(dto.getVendorId(), user))
+                .toList();
+        }
         return ResponseEntity.ok(ApiResponse.success(list));
     }
 
@@ -64,8 +80,9 @@ public class VendorAnalyticsController {
             @AuthenticationPrincipal UserPrincipal principal
     ) {
         User user = extractUser(principal);
-        if (user.getRole() == UserRole.VENDOR && !user.getId().equals(vendorId)) {
-            throw new AccessDeniedException("Vendors are only permitted to access their own performance analytics");
+        tenantAccessGuard.assertCanAccessVendor(vendorId, user);
+        if (projectId != null && !projectId.isBlank()) {
+            tenantAccessGuard.assertCanAccessProjectId(projectId, user, true, true);
         }
 
         VendorPerformanceDto dto = analyticsService.getVendorPerformance(vendorId, projectId, startDate, endDate);
@@ -82,8 +99,9 @@ public class VendorAnalyticsController {
             @AuthenticationPrincipal UserPrincipal principal
     ) {
         User user = extractUser(principal);
-        if (user.getRole() == UserRole.VENDOR && !user.getId().equals(vendorId)) {
-            throw new AccessDeniedException("Vendors are only permitted to access their own performance analytics");
+        tenantAccessGuard.assertCanAccessVendor(vendorId, user);
+        if (projectId != null && !projectId.isBlank()) {
+            tenantAccessGuard.assertCanAccessProjectId(projectId, user, true, true);
         }
 
         VendorPerformanceDto dto = analyticsService.getVendorPerformance(vendorId, projectId, startDate, endDate);
@@ -101,6 +119,14 @@ public class VendorAnalyticsController {
         if (user.getRole() == UserRole.VENDOR) {
             throw new AccessDeniedException("Vendors do not have authorization to view comparative multi-vendor benchmarks");
         }
+        if (projectId != null && !projectId.isBlank()) {
+            tenantAccessGuard.assertCanAccessProjectId(projectId, user, true, true);
+        }
+        if (user.getRole() == UserRole.PROJECT_MANAGER) {
+            for (String vId : vendorIds) {
+                tenantAccessGuard.assertCanAccessVendor(vId, user);
+            }
+        }
 
         VendorComparisonDto comparison = analyticsService.compareVendors(vendorIds, projectId);
         return ResponseEntity.ok(ApiResponse.success(comparison));
@@ -116,8 +142,16 @@ public class VendorAnalyticsController {
         if (user.getRole() == UserRole.VENDOR) {
             throw new AccessDeniedException("Vendors do not have authorization to view full vendor rankings");
         }
+        if (projectId != null && !projectId.isBlank()) {
+            tenantAccessGuard.assertCanAccessProjectId(projectId, user, true, true);
+        }
 
         List<VendorRankingDto> rankings = analyticsService.getVendorRankings(projectId);
+        if (user.getRole() == UserRole.PROJECT_MANAGER) {
+            rankings = rankings.stream()
+                .filter(r -> tenantAccessGuard.canAccessVendor(r.getVendorId(), user))
+                .toList();
+        }
         return ResponseEntity.ok(ApiResponse.success(rankings));
     }
 }

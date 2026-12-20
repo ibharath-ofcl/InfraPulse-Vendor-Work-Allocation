@@ -164,7 +164,16 @@ public class VendorService {
         };
 
         Page<Vendor> page = vendorRepository.findAll(spec, pageable);
-        return page.map(this::mapToResponse);
+        List<Vendor> content = page.getContent();
+        if (content.isEmpty()) {
+            return page.map(this::mapToResponse);
+        }
+        List<String> vendorIds = content.stream().map(Vendor::getId).toList();
+        Map<String, Integer> activeProjectCounts = new HashMap<>();
+        for (Object[] row : projectVendorRepository.countActiveProjectsByVendorIds(vendorIds)) {
+            activeProjectCounts.put((String) row[0], ((Number) row[1]).intValue());
+        }
+        return page.map(v -> mapToResponseWithCount(v, activeProjectCounts.getOrDefault(v.getId(), 0)));
     }
 
     @Transactional(readOnly = true)
@@ -198,7 +207,10 @@ public class VendorService {
             .collect(Collectors.toList());
 
         VendorDetailResponse response = new VendorDetailResponse();
-        populateBaseResponse(vendor, response);
+        int activeProjectCount = (int) associations.stream()
+            .filter(a -> "ACTIVE".equals(a.getAssociationStatus()))
+            .count();
+        populateBaseResponse(vendor, response, activeProjectCount);
         response.setAssociatedProjects(projectDtos);
         response.setAuditTrail(auditDtos);
 
@@ -314,12 +326,17 @@ public class VendorService {
     }
 
     public VendorResponse mapToResponse(Vendor vendor) {
+        int activeCount = projectVendorRepository.findByVendorIdAndAssociationStatus(vendor.getId(), "ACTIVE").size();
+        return mapToResponseWithCount(vendor, activeCount);
+    }
+
+    private VendorResponse mapToResponseWithCount(Vendor vendor, int activeProjectsCount) {
         VendorResponse response = new VendorResponse();
-        populateBaseResponse(vendor, response);
+        populateBaseResponse(vendor, response, activeProjectsCount);
         return response;
     }
 
-    private void populateBaseResponse(Vendor vendor, VendorResponse response) {
+    private void populateBaseResponse(Vendor vendor, VendorResponse response, int activeProjectsCount) {
         response.setId(vendor.getId());
         response.setVendorCode(vendor.getVendorCode());
         response.setCompanyName(vendor.getCompanyName());
@@ -340,8 +357,7 @@ public class VendorService {
         response.setCreatedAt(vendor.getCreatedAt());
         response.setUpdatedAt(vendor.getUpdatedAt());
 
-        long activeCount = projectVendorRepository.findByVendorIdAndAssociationStatus(vendor.getId(), "ACTIVE").size();
-        response.setActiveProjectsCount((int) activeCount);
+        response.setActiveProjectsCount(activeProjectsCount);
     }
 
     private VendorProjectDto mapToVendorProjectDto(ProjectVendor pv) {

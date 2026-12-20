@@ -38,5 +38,8 @@ def get_readiness(request: Request):
         "ocr_ready": summary.ocr_ready,
         "face_ready": summary.face_ready,
         "liveness_ready": summary.liveness_ready,
+        "liveness_model_loaded": summary.liveness_model_loaded,
+        "inference_mode": summary.inference_mode,
+        "degraded_components": summary.degraded_components,
         "details": summary.model_dump(),
     }

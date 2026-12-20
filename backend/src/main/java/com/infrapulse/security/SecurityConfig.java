@@ -22,17 +22,23 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final PublicRateLimitFilter publicRateLimitFilter;
+    private final AuthRateLimitFilter authRateLimitFilter;
+    private final CorrelationIdFilter correlationIdFilter;
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
     private final RestAccessDeniedHandler accessDeniedHandler;
 
     public SecurityConfig(
         JwtAuthenticationFilter jwtAuthenticationFilter,
         PublicRateLimitFilter publicRateLimitFilter,
+        AuthRateLimitFilter authRateLimitFilter,
+        CorrelationIdFilter correlationIdFilter,
         RestAuthenticationEntryPoint authenticationEntryPoint,
         RestAccessDeniedHandler accessDeniedHandler
     ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.publicRateLimitFilter = publicRateLimitFilter;
+        this.authRateLimitFilter = authRateLimitFilter;
+        this.correlationIdFilter = correlationIdFilter;
         this.authenticationEntryPoint = authenticationEntryPoint;
         this.accessDeniedHandler = accessDeniedHandler;
     }
@@ -58,9 +64,10 @@ public class SecurityConfig {
                 .accessDeniedHandler(accessDeniedHandler)
             )
             .authorizeHttpRequests(auth -> auth
-                // Public health & actuator checks
+                // Public health & minimal actuator probes; privileged actuator views require PLATFORM_ADMIN
                 .requestMatchers("/api/health", "/api/health/**").permitAll()
-                .requestMatchers("/actuator", "/actuator/**").permitAll()
+                .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
+                .requestMatchers("/actuator", "/actuator/**").hasRole("PLATFORM_ADMIN")
                 .requestMatchers("/error").permitAll()
 
                 // Public authentication endpoints
@@ -69,8 +76,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/auth/refresh").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
 
-                // InfraPulse Public Vision read-only public API endpoints (strictly rate-limited, no auth required)
+                // InfraPulse Public Vision & Citizen Connect public API endpoints (strictly rate-limited)
                 .requestMatchers(HttpMethod.GET, "/api/public/v1/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/public/v1/citizen-reports").permitAll()
 
                 // Admin-only user management endpoints
                 .requestMatchers("/api/users/**").hasAuthority("MANAGE_USERS")
@@ -78,12 +86,13 @@ public class SecurityConfig {
                 // Authenticated user endpoints
                 .requestMatchers("/api/auth/me").authenticated()
 
-                // All other API endpoints require authentication
+                // All other API and non-public routes require authentication
                 .requestMatchers("/api/**").authenticated()
-
-                .anyRequest().permitAll()
+                .anyRequest().authenticated()
             )
+            .addFilterBefore(correlationIdFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(publicRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(authRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

@@ -175,7 +175,7 @@ const LoginSettingsPopover: React.FC = () => {
 
   return (
     <div className="relative w-full flex items-center justify-between gap-4" ref={ref}>
-      <span className="caption-4 text-slate-600 dark:text-slate-300">
+      <span className="text-xs xl:text-[13px] font-medium text-slate-600 dark:text-slate-300">
         Authorized operator portal
       </span>
 
@@ -188,9 +188,9 @@ const LoginSettingsPopover: React.FC = () => {
         whileHover={{ y: -1.5, scale: 1.03 }}
         whileTap={{ scale: 0.97 }}
         transition={APPLE_SPRING}
-        className="group inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-white/10 border border-slate-200/90 dark:border-white/15 text-xs font-semibold text-slate-700 dark:text-slate-100 hover:bg-white dark:hover:bg-white/15 hover:shadow-md transition-colors shadow-xs"
+        className="group inline-flex items-center gap-1.5 px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-full bg-white/85 dark:bg-white/10 border border-slate-200/90 dark:border-white/15 text-xs xl:text-[13px] font-semibold text-slate-700 dark:text-slate-100 hover:bg-white dark:hover:bg-white/15 hover:shadow-md transition-colors shadow-xs"
       >
-        <Settings className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400 transition-transform duration-300 group-hover:rotate-45" />
+        <Settings className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-[#1F3FAC] dark:text-blue-400 transition-transform duration-300 group-hover:rotate-45" />
         <span>Settings</span>
       </motion.button>
 
@@ -377,7 +377,7 @@ export const LoginPage: React.FC = () => {
         initial={{ opacity: 0, y: 18, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.36, ease: APPLE_EASE }}
-        className="relative z-10 w-full max-w-[1040px] flex flex-col gap-3"
+        className="relative z-10 w-full max-w-[1320px] xl:max-w-[1360px] flex flex-col gap-3.5 xl:gap-4"
       >
         {/* Normalized SVG Clip Paths & 3D Sculpted Bevel Frame Matching Twin Organic Reference */}
         <svg
@@ -396,8 +396,8 @@ export const LoginPage: React.FC = () => {
           </defs>
         </svg>
 
-        {/* Overlapping Twin Organic Stage: Desktop = Exact Interlocking S-Curve Sculpture; Mobile = Clean Stack */}
-        <div className="relative w-full flex flex-col gap-4 lg:block lg:h-[635px]">
+        {/* Overlapping Twin Organic Stage: Desktop = Scaled Interlocking S-Curve Sculpture; Mobile = Clean Stack */}
+        <div className="relative w-full flex flex-col gap-4 lg:block lg:h-[clamp(660px,74vh,820px)]">
           {/* Desktop Liquid Glass Background Vessels (clipped to exact sculptural paths) */}
           <div
             aria-hidden="true"
@@ -473,18 +473,18 @@ export const LoginPage: React.FC = () => {
               </div>
 
               {/* Row 2: Upper Twin Columns — Sign-In Form Left (15.5%..49.5%) + Welcome Identity Right (51.5%..75.5%) */}
-              <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1.12fr_0.88fr] lg:items-start lg:gap-4 lg:pointer-events-none lg:pl-[15.5%] lg:pr-[24.5%]">
+              <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1.12fr_0.88fr] lg:items-start lg:gap-5 xl:gap-6 lg:pointer-events-none lg:pl-[15.5%] lg:pr-[24.5%]">
                 {/* Right Welcome Identity Plaque (first on mobile, right upper bay on desktop) */}
-                <div className="order-1 lg:order-2 lg:pointer-events-auto flex flex-col items-center text-center space-y-1 lg:pt-2">
-                  <BrandLogo size="md" showText={true} showTagline={false} theme={resolvedTheme} />
-                  <div className="space-y-0.5 pt-0.5">
-                    <span className="inline-block text-[11px] font-semibold tracking-wide text-[#1F3FAC] dark:text-blue-400">
+                <div className="order-1 lg:order-2 lg:pointer-events-auto flex flex-col items-center text-center space-y-1.5 lg:pt-3 xl:pt-4">
+                  <BrandLogo size="lg" showText={true} showTagline={false} theme={resolvedTheme} />
+                  <div className="space-y-1 pt-0.5">
+                    <span className="inline-block text-xs xl:text-[13px] font-semibold tracking-wide text-[#1F3FAC] dark:text-blue-400">
                       Official Portal
                     </span>
-                    <h2 className="text-lg xl:text-[20px] font-bold tracking-tight leading-tight text-slate-900 dark:text-white text-balance">
+                    <h2 className="text-xl xl:text-[25px] font-bold tracking-tight leading-tight text-slate-900 dark:text-white text-balance">
                       Welcome to InfraPulse
                     </h2>
-                    <p className="text-[11px] leading-snug text-slate-600 dark:text-slate-300 text-pretty max-w-[215px] mx-auto">
+                    <p className="text-xs xl:text-[13px] leading-snug text-slate-600 dark:text-slate-300 text-pretty max-w-[260px] mx-auto">
                       Sign in with your departmental or contractor account
                     </p>
                   </div>
@@ -523,16 +523,16 @@ export const LoginPage: React.FC = () => {
                     </div>
                   )}
 
-                  <form onSubmit={handleSubmit} noValidate className="space-y-2">
-                    <div className="space-y-1">
+                  <form onSubmit={handleSubmit} noValidate className="space-y-2.5 xl:space-y-3">
+                    <div className="space-y-1.5">
                       <label
                         htmlFor="email"
-                        className="block caption-3 text-slate-700 dark:text-slate-200"
+                        className="block text-xs xl:text-[13px] font-semibold text-slate-700 dark:text-slate-200"
                       >
                         Official email address
                       </label>
                       <div className="relative">
-                        <PhEnvelope className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <PhEnvelope className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           id="email"
                           name="email"
@@ -544,29 +544,29 @@ export const LoginPage: React.FC = () => {
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="admin@infrapulse.gov.in"
                           required
-                          className="liquid-glass-pill-input w-full pl-10 pr-4 py-1.5 text-[13px] rounded-full text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          className="liquid-glass-pill-input w-full pl-10 pr-4 py-2 xl:py-2.5 text-[13px] xl:text-sm rounded-full text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                         />
                       </div>
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <label
                           htmlFor="password"
-                          className="block caption-3 text-slate-700 dark:text-slate-200"
+                          className="block text-xs xl:text-[13px] font-semibold text-slate-700 dark:text-slate-200"
                         >
                           Password
                         </label>
                         <button
                           type="button"
                           onClick={() => setRecoveryNotice((prev) => !prev)}
-                          className="caption-4 text-[#1F3FAC] dark:text-blue-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded px-1"
+                          className="text-[11px] xl:text-xs font-medium text-[#1F3FAC] dark:text-blue-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded px-1"
                         >
                           Forgot password
                         </button>
                       </div>
                       <div className="relative">
-                        <PhLock className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <PhLock className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           id="password"
                           name="password"
@@ -577,15 +577,15 @@ export const LoginPage: React.FC = () => {
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="••••••••••••"
                           required
-                          className="liquid-glass-pill-input w-full pl-10 pr-11 py-1.5 text-[13px] rounded-full text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          className="liquid-glass-pill-input w-full pl-10 pr-12 py-2 xl:py-2.5 text-[13px] xl:text-sm rounded-full text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="liquid-glass-circle absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white w-7 h-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                          className="liquid-glass-circle absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white w-7 h-7 xl:w-8 xl:h-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
                         >
-                          {showPassword ? <PhEyeSlash className="w-3.5 h-3.5" /> : <PhEye className="w-3.5 h-3.5" />}
+                          {showPassword ? <PhEyeSlash className="w-3.5 h-3.5 xl:w-4 xl:h-4" /> : <PhEye className="w-3.5 h-3.5 xl:w-4 xl:h-4" />}
                         </button>
                       </div>
                     </div>
@@ -595,7 +595,7 @@ export const LoginPage: React.FC = () => {
                         <div
                           role="status"
                           aria-live="polite"
-                          className="w-full sm:w-44 py-2 px-4 rounded-full bg-[#1F3FAC] text-white button-sm flex items-center justify-center gap-2.5 shadow-[0_8px_24px_rgba(31,63,172,0.32)]"
+                          className="w-full sm:w-52 py-2 xl:py-2.5 px-5 rounded-full bg-[#1F3FAC] text-white text-[13px] xl:text-sm font-semibold flex items-center justify-center gap-2.5 shadow-[0_8px_24px_rgba(31,63,172,0.32)]"
                         >
                           <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
                           <span>Verifying access</span>
@@ -605,8 +605,8 @@ export const LoginPage: React.FC = () => {
                           type="submit"
                           hoverEffect="soft"
                           spotlightTone="cobalt"
-                          spotlightSize={220}
-                          className="w-full sm:w-44 py-2 px-4 bg-[#1F3FAC]/[0.96] hover:bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(31,63,172,0.32)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_12px_28px_rgba(37,99,235,0.44)] text-white button-sm rounded-full transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1F3FAC] touch-target"
+                          spotlightSize={240}
+                          className="w-full sm:w-52 py-2 xl:py-2.5 px-5 bg-[#1F3FAC]/[0.96] hover:bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(31,63,172,0.32)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_12px_28px_rgba(37,99,235,0.44)] text-white text-[13px] xl:text-sm font-semibold rounded-full transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1F3FAC] touch-target"
                           contentClassName="relative z-10 w-full flex items-center justify-center"
                         >
                           Sign in to platform
@@ -623,23 +623,23 @@ export const LoginPage: React.FC = () => {
                   hoverEffect="soft"
                   spotlightTone="adaptive"
                   spotlightSize={280}
-                  className="lg:pointer-events-auto group px-4 py-2.5 rounded-[22px] bg-white/55 dark:bg-blue-950/35 hover:bg-white/80 dark:hover:bg-blue-950/55 border border-white/75 dark:border-blue-400/25 hover:border-[#1F3FAC]/40 dark:hover:border-blue-400/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-none hover:shadow-[0_10px_24px_rgba(31,63,172,0.12)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-colors"
+                  className="lg:pointer-events-auto group px-4 py-2.5 xl:px-5 xl:py-3 rounded-[22px] xl:rounded-[26px] bg-white/55 dark:bg-blue-950/35 hover:bg-white/80 dark:hover:bg-blue-950/55 border border-white/75 dark:border-blue-400/25 hover:border-[#1F3FAC]/40 dark:hover:border-blue-400/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-none hover:shadow-[0_10px_24px_rgba(31,63,172,0.12)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-colors"
                   contentClassName="relative z-10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5"
                 >
                   <div className="min-w-0">
-                    <p className="caption-3 text-slate-900 dark:text-white">
+                    <p className="text-xs xl:text-[13.5px] font-semibold text-slate-900 dark:text-white">
                       InfraPulse Public Vision
                     </p>
-                    <p className="text-[11px] leading-snug text-slate-600 dark:text-slate-300">
+                    <p className="text-[11px] xl:text-xs leading-snug text-slate-600 dark:text-slate-300 mt-0.5">
                       No login required to browse published projects
                     </p>
                   </div>
                   <Link
                     to="/public"
                     data-testid="explore-public-projects-link"
-                    className="liquid-glass-capsule inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#1F3FAC] dark:text-blue-300 hover:bg-[#1F3FAC] hover:text-white dark:hover:bg-blue-500 dark:hover:text-white hover:-translate-y-0.5 transition-all duration-200 shrink-0"
+                    className="liquid-glass-capsule inline-flex items-center gap-1.5 px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-full text-xs xl:text-[13px] font-semibold text-[#1F3FAC] dark:text-blue-300 hover:bg-[#1F3FAC] hover:text-white dark:hover:bg-blue-500 dark:hover:text-white hover:-translate-y-0.5 transition-all duration-200 shrink-0"
                   >
-                    <Eye className="w-3.5 h-3.5 shrink-0" />
+                    <Eye className="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
                     <span>Explore Public Projects</span>
                   </Link>
                 </LiquidSpotlightCard>
@@ -647,14 +647,14 @@ export const LoginPage: React.FC = () => {
 
               {/* Row 4: Tapered Lower Bowl Role Presets (x 15.5%..54.5% keeping generous curve clearance) */}
               <div className="lg:pointer-events-none lg:pl-[15.5%] lg:pr-[45.5%]">
-                <div className="space-y-1.5 lg:pointer-events-auto">
-                  <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 px-3">
+                <div className="space-y-2 lg:pointer-events-auto">
+                  <div className="flex items-center gap-3 text-[11px] xl:text-xs text-slate-500 dark:text-slate-400 px-3">
                     <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/12" />
                     <span>or select an official role preset</span>
                     <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/12" />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {DEMO_ROLES.map((role, idx) => {
                       const RoleIcon = role.icon;
                       const isPicked = selectedDemoRole === role.id;
@@ -668,26 +668,26 @@ export const LoginPage: React.FC = () => {
                           ariaPressed={isPicked}
                           hoverEffect="lift"
                           spotlightTone="adaptive"
-                          spotlightSize={200}
+                          spotlightSize={220}
                           className={`group ${
                             isFullRow ? 'sm:col-span-2 sm:w-[56%] sm:mx-auto rounded-full' : 'rounded-full'
-                          } px-3.5 py-1.5 text-left border transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                          } px-3.5 py-2 xl:px-4 xl:py-2.5 text-left border transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                             isPicked
                               ? 'bg-white/95 dark:bg-blue-500/25 border-[#1F3FAC] dark:border-blue-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_20px_rgba(31,63,172,0.16)] text-slate-900 dark:text-white'
                               : 'bg-white/70 dark:bg-white/[0.06] hover:bg-white/95 dark:hover:bg-white/[0.12] hover:border-blue-300/80 dark:hover:border-blue-400/35 border-white/80 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-none hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)] dark:hover:shadow-[0_12px_26px_rgba(0,0,0,0.36)] text-slate-900 dark:text-white'
                           }`}
-                          contentClassName="relative z-10 w-full flex items-center gap-2"
+                          contentClassName="relative z-10 w-full flex items-center gap-2.5"
                         >
                           <motion.span
                             whileHover={{ rotate: -6, scale: 1.15 }}
                             transition={APPLE_SPRING}
                             className="shrink-0"
                           >
-                            <RoleIcon className={`w-3.5 h-3.5 ${role.iconColorClass}`} />
+                            <RoleIcon className={`w-4 h-4 ${role.iconColorClass}`} />
                           </motion.span>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-1.5">
-                              <p className="text-[11.5px] font-semibold text-slate-900 dark:text-white truncate">
+                              <p className="text-xs xl:text-[13px] font-semibold text-slate-900 dark:text-white truncate">
                                 {role.label}
                               </p>
                               {isPicked && (
@@ -697,11 +697,11 @@ export const LoginPage: React.FC = () => {
                                   transition={APPLE_SPRING}
                                   className="shrink-0"
                                 >
-                                  <PhCheck className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400" />
+                                  <PhCheck className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-[#1F3FAC] dark:text-blue-400" />
                                 </motion.span>
                               )}
                             </div>
-                            <p className="text-[10.5px] leading-tight text-slate-600 dark:text-slate-300 truncate">
+                            <p className="text-[11px] xl:text-[11.5px] leading-tight text-slate-600 dark:text-slate-300 truncate">
                               {role.shortTag}
                             </p>
                           </div>
@@ -717,7 +717,7 @@ export const LoginPage: React.FC = () => {
                 <div className="space-y-1.5 lg:pointer-events-auto">
                 {policyNotice && (
                   <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-white/75 dark:border-white/12 flex items-center justify-between gap-3 shadow-lg">
-                    <p className="text-[11px] text-slate-700 dark:text-slate-300">
+                    <p className="text-[11px] xl:text-xs text-slate-700 dark:text-slate-300">
                       Stateless portal sessions use JSON web tokens with role-verified routes and encrypted WorkerTrust audit trails.
                     </p>
                     <button
@@ -730,7 +730,7 @@ export const LoginPage: React.FC = () => {
                   </div>
                 )}
 
-                <div className="flex items-center justify-center gap-5 text-[11px] text-slate-600 dark:text-slate-300">
+                <div className="flex items-center justify-center gap-6 text-[11px] xl:text-xs text-slate-600 dark:text-slate-300">
                   <button
                     type="button"
                     onClick={() => setPolicyNotice((p) => !p)}
@@ -761,27 +761,27 @@ export const LoginPage: React.FC = () => {
 
             {/* Dedicated Floating Hologram Carousel Centered in Widest Droplet Belly (x 63.5%..94%, center 78.75%) */}
             <div
-              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[30.5%] lg:top-[39%] lg:bottom-[20%] flex items-center justify-center"
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[30.5%] lg:top-[38%] lg:bottom-[20%] flex items-center justify-center"
               onMouseEnter={() => setCarouselPaused(true)}
               onMouseLeave={() => setCarouselPaused(false)}
             >
-              <div className="relative w-full max-w-[296px] flex items-center justify-center px-6">
+              <div className="relative w-full max-w-[300px] xl:max-w-[380px] flex items-center justify-center px-8 xl:px-10">
                 {/* Prev Chevron cleanly on Left Edge inside Droplet Belly */}
                 <button
                   type="button"
                   onClick={() => setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
                   aria-label="Previous showcase slide"
-                  className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white/90 hover:text-white transition-all absolute left-0.5 top-1/2 -translate-y-1/2 z-30 backdrop-blur-md shadow-sm"
+                  className="w-8 h-8 xl:w-9 xl:h-9 rounded-full bg-white/10 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white/90 hover:text-white transition-all absolute left-0.5 top-1/2 -translate-y-1/2 z-30 backdrop-blur-md shadow-sm"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <ChevronLeft className="w-4 h-4" />
                 </button>
 
                 <LiquidSpotlightCard
                   hoverEffect="tilt"
                   spotlightTone="cobalt"
-                  spotlightSize={240}
+                  spotlightSize={290}
                   rimGlow={false}
-                  className="group w-full max-w-[224px] aspect-square rounded-full bg-transparent"
+                  className="group w-full max-w-[235px] xl:max-w-[295px] aspect-square rounded-full bg-transparent"
                   contentClassName="relative z-10 w-full h-full"
                 >
                   <button
@@ -816,15 +816,15 @@ export const LoginPage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
                   aria-label="Next showcase slide"
-                  className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white/90 hover:text-white transition-all absolute right-0.5 top-1/2 -translate-y-1/2 z-30 backdrop-blur-md shadow-sm"
+                  className="w-8 h-8 xl:w-9 xl:h-9 rounded-full bg-white/10 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white/90 hover:text-white transition-all absolute right-0.5 top-1/2 -translate-y-1/2 z-30 backdrop-blur-md shadow-sm"
                 >
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
             {/* Tapered Base Controls centered inside deepest droplet floor (x 64.5%..84%, center 74.25%, bottom 13.5%) */}
-            <div className="lg:pointer-events-auto lg:absolute lg:left-[64.5%] lg:w-[19.5%] lg:bottom-[13.5%] flex flex-col items-center gap-1.5">
+            <div className="lg:pointer-events-auto lg:absolute lg:left-[64.5%] lg:w-[19.5%] lg:bottom-[13.5%] flex flex-col items-center gap-2">
               <div
                 className="flex items-center justify-center gap-1.5"
                 role="tablist"
@@ -843,14 +843,14 @@ export const LoginPage: React.FC = () => {
                       whileHover={{ scale: 1.25 }}
                       whileTap={{ scale: 0.92 }}
                       transition={APPLE_SNAPPY_SPRING}
-                      className={`h-1.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] ${
-                        isSelected ? 'w-6 bg-[#FFFFFF]' : 'w-1.5 bg-[#FFFFFF]/45 hover:bg-[#FFFFFF]/80'
+                      className={`h-1.5 xl:h-2 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] ${
+                        isSelected ? 'w-6 xl:w-7 bg-[#FFFFFF]' : 'w-1.5 xl:w-2 bg-[#FFFFFF]/45 hover:bg-[#FFFFFF]/80'
                       }`}
                     />
                   );
                 })}
               </div>
-              <span className="text-[10px] font-medium text-blue-100/80">
+              <span className="text-[11px] xl:text-xs font-medium text-blue-100/80">
                 Release 1.1.0
               </span>
             </div>

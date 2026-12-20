@@ -27,6 +27,9 @@ class DocumentExtractionResponse(BaseModel):
     requirements: List[ExtractedRequirementItem]
     extraction_duration_ms: int
     extractor_version: str = "1.0.0"
+    extraction_method: str = "PLAIN_TEXT"
+    manual_review_required: bool = False
+    warnings: List[str] = Field(default_factory=list)
 
 
 class DefectComparisonItem(BaseModel):

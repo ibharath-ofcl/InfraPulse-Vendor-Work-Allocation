@@ -74,6 +74,10 @@ class LivenessDetectionService:
     def is_ready(self) -> bool:
         return True
 
+    @property
+    def has_landmark_model(self) -> bool:
+        return self._face_mesh is not None
+
     @staticmethod
     def _calculate_ear(landmarks: Any, eye_indices: List[int]) -> float:
         p1, p2, p3, p4, p5, p6 = [landmarks[i] for i in eye_indices]

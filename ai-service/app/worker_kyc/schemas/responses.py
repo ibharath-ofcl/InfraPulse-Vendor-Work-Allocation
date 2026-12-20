@@ -124,3 +124,12 @@ class WorkerKycHealthResponse(BaseModel):
     liveness_backend: str
     liveness_ready: bool
     temp_retention_seconds: int
+    liveness_model_loaded: bool = False
+    inference_mode: str = "FALLBACK_MANUAL_REVIEW_ONLY"
+    model_dir: str = "/app/models/worker_kyc"
+    model_dir_exists: bool = False
+    allow_runtime_downloads: bool = False
+    processing_timeout_seconds: float = 60.0
+    max_image_size_mb: int = 10
+    workers_configured: int = 2
+    degraded_components: List[str] = Field(default_factory=list)

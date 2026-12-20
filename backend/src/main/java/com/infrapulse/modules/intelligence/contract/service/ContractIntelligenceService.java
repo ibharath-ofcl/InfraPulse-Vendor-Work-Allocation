@@ -252,38 +252,49 @@ public class ContractIntelligenceService {
             ContractDocument savedDoc = documentRepository.findById(prepared.docId())
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Contract document not found: " + prepared.docId()));
 
-            savedDoc.setExtractionStatus("COMPLETED");
+            boolean manualReview = extractionResult.manualReviewRequired
+                    || "MANUAL_REVIEW_REQUIRED".equalsIgnoreCase(extractionResult.status);
+            savedDoc.setExtractionStatus(manualReview ? "MANUAL_REVIEW_REQUIRED" : "COMPLETED");
             savedDoc.setExtractedTextPreview(extractionResult.previewText);
             savedDoc.setExtractedRequirementsCount(extractionResult.requirements.size());
             documentRepository.save(savedDoc);
 
-            long currentReqSeq = requirementRepository.getNextRequirementSeq();
-            for (ContractExtractionClient.RawExtractedRequirement r : extractionResult.requirements) {
-                String reqCode = "REQ-" + Year.now().getValue() + "-" + String.format("%05d", currentReqSeq++);
-                ContractRequirement req = new ContractRequirement(
-                        contract,
-                        contract.getProject(),
-                        reqCode,
-                        r.workPackage,
-                        r.title,
-                        r.description,
-                        parseCategory(r.category),
-                        r.acceptanceCriteria
-                );
-                req.setMeasurementUnit(r.measurementUnit);
-                req.setRequiredValue(r.requiredValue);
-                req.setPermittedTolerance(r.permittedTolerance);
-                req.setMandatory(r.mandatory);
-                req.setRequiresHumanInspection(r.requiresHumanInspection);
-                req.setRequiresPhysicalMeasurement(r.requiresPhysicalMeasurement);
-                req.setVerificationMethod(parseVerificationMethod(r.verificationMethod));
-                req.setApprovalStatus(RequirementApprovalStatus.DRAFT);
+            if (!manualReview) {
+                long currentReqSeq = requirementRepository.getNextRequirementSeq();
+                for (ContractExtractionClient.RawExtractedRequirement r : extractionResult.requirements) {
+                    String reqCode = "REQ-" + Year.now().getValue() + "-" + String.format("%05d", currentReqSeq++);
+                    ContractRequirement req = new ContractRequirement(
+                            contract,
+                            contract.getProject(),
+                            reqCode,
+                            r.workPackage,
+                            r.title,
+                            r.description,
+                            parseCategory(r.category),
+                            r.acceptanceCriteria
+                    );
+                    req.setMeasurementUnit(r.measurementUnit);
+                    req.setRequiredValue(r.requiredValue);
+                    req.setPermittedTolerance(r.permittedTolerance);
+                    req.setMandatory(r.mandatory);
+                    req.setRequiresHumanInspection(r.requiresHumanInspection);
+                    req.setRequiresPhysicalMeasurement(r.requiresPhysicalMeasurement);
+                    req.setVerificationMethod(parseVerificationMethod(r.verificationMethod));
+                    req.setApprovalStatus(RequirementApprovalStatus.DRAFT);
 
-                requirementRepository.save(req);
+                    requirementRepository.save(req);
+                }
             }
 
-            auditService.logEvent(currentUser, "CONTRACT_DOCUMENT_EXTRACTED", "CONTRACT_DOCUMENT", savedDoc.getId(),
-                    "Extracted " + extractionResult.requirements.size() + " requirements from " + prepared.fileName(), "AI document extraction");
+            auditService.logEvent(
+                    currentUser,
+                    manualReview ? "CONTRACT_DOCUMENT_MANUAL_REVIEW_REQUIRED" : "CONTRACT_DOCUMENT_EXTRACTED",
+                    "CONTRACT_DOCUMENT",
+                    savedDoc.getId(),
+                    manualReview
+                            ? ("Manual review required for " + prepared.fileName() + " (no automated requirements fabricated)")
+                            : ("Extracted " + extractionResult.requirements.size() + " requirements from " + prepared.fileName()),
+                    manualReview ? "Manual contract review fallback" : "AI document extraction");
 
             return mapToContractResponse(contract);
         });

@@ -25,6 +25,7 @@ class BoqExtractResponse(BaseModel):
     extraction_status: str
     manual_review_required: bool
     source_file_name: Optional[str] = None
+    extraction_method: Optional[str] = None
     extracted_boq_items: List[ExtractedBoqLine] = Field(default_factory=list)
     extracted_clauses: List[ExtractedClause] = Field(default_factory=list)
     warnings: List[str] = Field(default_factory=list)

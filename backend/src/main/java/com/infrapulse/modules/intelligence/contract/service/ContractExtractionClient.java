@@ -59,6 +59,9 @@ public class ContractExtractionClient {
         public String detectedContractType;
         public int totalExtracted;
         public String previewText;
+        public String extractionMethod;
+        public boolean manualReviewRequired;
+        public List<String> warnings = new ArrayList<>();
         public List<RawExtractedRequirement> requirements = new ArrayList<>();
     }
 
@@ -90,6 +93,12 @@ public class ContractExtractionClient {
                 result.detectedContractType = root.path("detected_contract_type").asText("CIVIL_INFRASTRUCTURE");
                 result.totalExtracted = root.path("total_requirements_extracted").asInt(0);
                 result.previewText = root.path("extracted_text_preview").asText("");
+                result.extractionMethod = root.path("extraction_method").asText("PLAIN_TEXT");
+                result.manualReviewRequired = root.path("manual_review_required").asBoolean(false);
+                JsonNode warningsNode = root.path("warnings");
+                if (warningsNode.isArray()) {
+                    warningsNode.forEach(w -> result.warnings.add(w.asText()));
+                }
 
                 JsonNode reqs = root.path("requirements");
                 if (reqs.isArray()) {
@@ -113,50 +122,24 @@ public class ContractExtractionClient {
                 return result;
             }
         } catch (Exception e) {
-            log.warn("AI service document extraction call failed or timed out: {}. Using deterministic local parsing fallback.", e.getMessage());
+            log.warn("AI service document extraction call failed or timed out: {}. Routing document {} to manual review.", e.getMessage(), fileName);
         }
 
-        // Deterministic Fallback if AI service is temporarily unreachable
-        return fallbackExtraction(textFallback != null ? textFallback : fileName);
+        // Honest fail-closed manual review response when AI service is unreachable or errored
+        return manualReviewFallback(textFallback, fileName);
     }
 
-    private ExtractionClientResult fallbackExtraction(String text) {
+    private ExtractionClientResult manualReviewFallback(String text, String fileName) {
         ExtractionClientResult fallback = new ExtractionClientResult();
-        fallback.status = "SUCCESS_LOCAL_FALLBACK";
-        fallback.detectedContractType = "CIVIL_INFRASTRUCTURE";
-        fallback.previewText = text != null ? text.substring(0, Math.min(200, text.length())) : "Contract Document";
-
-        RawExtractedRequirement r1 = new RawExtractedRequirement();
-        r1.workPackage = "Road Resurfacing & Pavement";
-        r1.title = "Minimum Asphalt Wearing Course Thickness";
-        r1.description = "Thickness of finished asphalt course must meet approved technical specifications.";
-        r1.category = "DIMENSIONAL";
-        r1.acceptanceCriteria = "Depth measured via calibrated depth gauge/core measurement record.";
-        r1.measurementUnit = "mm";
-        r1.requiredValue = "40";
-        r1.permittedTolerance = "± 2 mm";
-        r1.mandatory = true;
-        r1.requiresHumanInspection = true;
-        r1.requiresPhysicalMeasurement = true;
-        r1.verificationMethod = "PHYSICAL_MEASUREMENT";
-        fallback.requirements.add(r1);
-
-        RawExtractedRequirement r2 = new RawExtractedRequirement();
-        r2.workPackage = "Site Safety & Public Protection";
-        r2.title = "Continuous Retroreflective Safety Barricading";
-        r2.description = "Barricades and safety cones must be deployed continuously along trenching boundaries.";
-        r2.category = "SAFETY_RULE";
-        r2.acceptanceCriteria = "Continuous retroreflective barriers verified via site photographic evidence.";
-        r2.measurementUnit = "boolean";
-        r2.requiredValue = "Satisfied";
-        r2.permittedTolerance = "Zero safety breach";
-        r2.mandatory = true;
-        r2.requiresHumanInspection = true;
-        r2.requiresPhysicalMeasurement = false;
-        r2.verificationMethod = "PHOTO_EVIDENCE";
-        fallback.requirements.add(r2);
-
-        fallback.totalExtracted = fallback.requirements.size();
+        fallback.status = "MANUAL_REVIEW_REQUIRED";
+        fallback.detectedContractType = "UNVERIFIED_OFFLINE_FALLBACK";
+        fallback.extractionMethod = "AI_SERVICE_UNAVAILABLE";
+        fallback.manualReviewRequired = true;
+        fallback.previewText = (text != null && !text.isBlank())
+                ? text.substring(0, Math.min(200, text.length()))
+                : ("Uploaded file (" + (fileName != null ? fileName : "document") + ") pending manual requirement review.");
+        fallback.warnings.add("AI document extraction service unavailable or timed out; no requirements auto-generated. Review document manually.");
+        fallback.totalExtracted = 0;
         return fallback;
     }
 }

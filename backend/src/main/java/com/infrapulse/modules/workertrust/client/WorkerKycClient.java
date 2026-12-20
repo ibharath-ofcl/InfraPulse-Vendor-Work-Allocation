@@ -77,7 +77,7 @@ public class WorkerKycClient {
         this.objectMapper = objectMapper;
         this.restTemplate = restTemplate;
         this.enabled = enabled;
-        this.serviceUrl = serviceUrl != null ? serviceUrl.replaceAll("/+$", "") : "http://localhost:8000";
+        this.serviceUrl = serviceUrl != null ? serviceUrl.replaceAll("/+$", "") : "http://localhost:8001";
         this.serviceSecret = serviceSecret != null ? serviceSecret : "";
     }
 

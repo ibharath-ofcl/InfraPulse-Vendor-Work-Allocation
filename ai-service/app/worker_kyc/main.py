@@ -36,9 +36,9 @@ def create_worker_kyc_app() -> FastAPI:
     service_app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_allowed_origins),
-        allow_credentials=False,
-        allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type", "X-Worker-KYC-Secret"],
+        allow_credentials=settings.cors_allow_credentials,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "X-Worker-KYC-Secret", "X-Correlation-ID"],
     )
 
     service_app.include_router(health_router)
@@ -51,5 +51,12 @@ app = create_worker_kyc_app()
 if __name__ == "__main__":
     import uvicorn
 
+    runtime_settings = get_worker_kyc_settings()
     port = int(os.getenv("WORKER_KYC_PORT", os.getenv("PORT", "8001")))
-    uvicorn.run("app.worker_kyc.main:app", host="0.0.0.0", port=port, reload=False)
+    uvicorn.run(
+        "app.worker_kyc.main:app",
+        host="0.0.0.0",
+        port=port,
+        workers=runtime_settings.workers,
+        reload=False,
+    )

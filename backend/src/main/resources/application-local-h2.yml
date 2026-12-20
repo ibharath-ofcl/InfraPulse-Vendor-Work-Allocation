@@ -57,9 +57,10 @@ ai:
 
 worker-kyc:
   enabled: true
-  service-url: http://localhost:8000
+  service-url: http://localhost:8001
   service-secret: ""
   processing-timeout-seconds: 60
+  max-image-size-mb: 10
   max-gps-accuracy-meters: 50.0
 
 workertrust:

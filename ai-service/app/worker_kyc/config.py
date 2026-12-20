@@ -2,11 +2,7 @@ import os
 from dataclasses import dataclass
 from functools import lru_cache
 
-
-def _parse_bool(value: str | None, default: bool) -> bool:
-    if value is None:
-        return default
-    return value.strip().lower() in {"1", "true", "yes", "on"}
+from app.core.config import parse_bool_env, parse_cors_policy
 
 
 @dataclass(frozen=True)
@@ -30,6 +26,8 @@ class WorkerKycSettings:
     preload_models_on_startup: bool
     allow_runtime_model_downloads: bool
     cors_allowed_origins: tuple[str, ...]
+    cors_allow_credentials: bool
+    workers: int
     min_selfie_frames: int
     max_selfie_frames: int
 
@@ -43,19 +41,24 @@ def get_worker_kyc_settings() -> WorkerKycSettings:
     """Load Worker KYC runtime settings from environment variables."""
     env_mode = os.getenv("ENVIRONMENT", "development").strip().lower()
     raw_secret = os.getenv("WORKER_KYC_SERVICE_SECRET", "").strip()
-    require_secret = _parse_bool(
+    require_secret = parse_bool_env(
         os.getenv("WORKER_KYC_REQUIRE_SECRET"),
-        default=(env_mode == "production" or bool(raw_secret)),
+        default=(env_mode in {"production", "prod", "staging"} or bool(raw_secret)),
     )
-    cors_raw = os.getenv("CORS_ALLOWED_ORIGINS", "http://backend:8080,http://localhost:8080")
-    cors_origins = tuple(o.strip() for o in cors_raw.split(",") if o.strip())
+    cors_origins, cors_allow_credentials = parse_cors_policy(
+        os.getenv("CORS_ALLOWED_ORIGINS"), env_mode
+    )
+    workers = max(
+        1,
+        int(os.getenv("WORKER_KYC_WORKERS", os.getenv("AI_SERVICE_WORKERS", "2"))),
+    )
 
     return WorkerKycSettings(
-        enabled=_parse_bool(os.getenv("WORKER_KYC_ENABLED"), True),
+        enabled=parse_bool_env(os.getenv("WORKER_KYC_ENABLED"), True),
         service_secret=raw_secret,
         require_service_secret=require_secret,
         processing_timeout_seconds=max(5.0, float(os.getenv("WORKER_KYC_PROCESSING_TIMEOUT_SECONDS", "60"))),
-        cpu_only=_parse_bool(os.getenv("WORKER_KYC_CPU_ONLY"), True),
+        cpu_only=parse_bool_env(os.getenv("WORKER_KYC_CPU_ONLY"), True),
         model_version=os.getenv("WORKER_KYC_MODEL_VERSION", "worker-kyc-v1.0.0"),
         policy_version=os.getenv("WORKER_KYC_POLICY_VERSION", "WT-KYC-2026-V1"),
         liveness_threshold=float(os.getenv("WORKER_KYC_LIVENESS_THRESHOLD", "0.55")),
@@ -64,10 +67,12 @@ def get_worker_kyc_settings() -> WorkerKycSettings:
         max_image_size_mb=max(1, int(os.getenv("WORKER_KYC_MAX_IMAGE_SIZE_MB", "10"))),
         temp_retention_seconds=max(0, int(os.getenv("WORKER_KYC_TEMP_RETENTION_SECONDS", "0"))),
         model_dir=os.getenv("WORKER_KYC_MODEL_DIR", os.getenv("AI_MODEL_WEIGHTS_DIR", "/app/models/worker_kyc")),
-        enable_esrgan=_parse_bool(os.getenv("WORKER_KYC_ENABLE_ESRGAN"), False),
-        preload_models_on_startup=_parse_bool(os.getenv("WORKER_KYC_PRELOAD_MODELS"), False),
-        allow_runtime_model_downloads=_parse_bool(os.getenv("WORKER_KYC_ALLOW_RUNTIME_DOWNLOADS"), False),
+        enable_esrgan=parse_bool_env(os.getenv("WORKER_KYC_ENABLE_ESRGAN"), False),
+        preload_models_on_startup=parse_bool_env(os.getenv("WORKER_KYC_PRELOAD_MODELS"), False),
+        allow_runtime_model_downloads=parse_bool_env(os.getenv("WORKER_KYC_ALLOW_RUNTIME_DOWNLOADS"), False),
         cors_allowed_origins=cors_origins,
+        cors_allow_credentials=cors_allow_credentials,
+        workers=workers,
         min_selfie_frames=max(2, int(os.getenv("WORKER_KYC_MIN_SELFIE_FRAMES", "3"))),
         max_selfie_frames=max(3, int(os.getenv("WORKER_KYC_MAX_SELFIE_FRAMES", "12"))),
     )

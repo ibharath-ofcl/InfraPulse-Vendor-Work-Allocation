@@ -94,8 +94,8 @@ public class WorkerKycService {
     private TenantAccessGuard tenantAccessGuard;
     private TransactionHelper transactionHelper;
 
-    @Value("${worker-kyc.max-image-size-mb:5}")
-    private int maxImageSizeMb = 5;
+    @Value("${worker-kyc.max-image-size-mb:10}")
+    private int maxImageSizeMb = 10;
 
     public WorkerKycService(
         WorkerRepository workerRepository,

@@ -19,6 +19,7 @@ import com.infrapulse.modules.workassignment.enums.AssignmentStatus;
 import com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository;
 import com.infrapulse.modules.workertrust.entity.WorkerShiftAuthorization;
 import com.infrapulse.modules.workertrust.service.WorkerAuthorizationService;
+import com.infrapulse.security.TenantAccessGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,6 +61,12 @@ public class EvidenceService {
 
     private WorkerAuthorizationService authorizationService;
     private FileRegistryService fileRegistryService;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
 
     @Value("${evidence.storage.provider:LOCAL}")
     private StorageProvider configuredStorageProvider = StorageProvider.LOCAL;
@@ -574,7 +581,11 @@ public class EvidenceService {
         }
 
         if (currentUser.getRole() == UserRole.PROJECT_MANAGER) {
-            if (assignment.getProject().getProjectManager() != null &&
+            if (tenantAccessGuard != null) {
+                tenantAccessGuard.assertCanAccessProject(assignment.getProject(), currentUser, true, false);
+                return;
+            }
+            if (assignment.getProject().getProjectManager() == null ||
                 !assignment.getProject().getProjectManager().getId().equals(currentUser.getId())) {
                 throw new AccessDeniedException("Project Managers cannot upload evidence for projects they do not manage.");
             }
@@ -602,7 +613,11 @@ public class EvidenceService {
         }
 
         if (currentUser.getRole() == UserRole.PROJECT_MANAGER) {
-            if (assignment.getProject().getProjectManager() != null &&
+            if (tenantAccessGuard != null) {
+                tenantAccessGuard.assertCanAccessProject(assignment.getProject(), currentUser, true, false);
+                return;
+            }
+            if (assignment.getProject().getProjectManager() == null ||
                 !assignment.getProject().getProjectManager().getId().equals(currentUser.getId())) {
                 throw new AccessDeniedException("Project Managers cannot access evidence for projects they do not manage.");
             }

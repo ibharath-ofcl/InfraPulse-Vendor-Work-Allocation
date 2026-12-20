@@ -53,6 +53,9 @@ security:
     access-token-expiration-ms: ${JWT_ACCESS_TOKEN_EXPIRATION_MS:900000} # 15 minutes
     refresh-token-expiration-ms: ${JWT_REFRESH_TOKEN_EXPIRATION_MS:604800000} # 7 days
     issuer: InfraPulse AI
+  cookie:
+    secure: ${SECURITY_COOKIE_SECURE:false}
+    same-site: ${SECURITY_COOKIE_SAME_SITE:Lax}
   bootstrap:
     admin-email: ${INFRAPULSE_ADMIN_EMAIL:admin@infrapulse.gov.in}
     admin-password: ${INFRAPULSE_ADMIN_PASSWORD:Admin@InfraPulse2025!}
@@ -80,6 +83,12 @@ evidence:
 
 app:
   seed-demo-data: ${APP_SEED_DEMO_DATA:false}
+  security:
+    trust-forwarded-headers: ${TRUST_FORWARDED_HEADERS:false}
+    auth-rate-limit-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:60}
+    ai-rate-limit-per-minute: ${AI_RATE_LIMIT_PER_MINUTE:40}
+  public-vision:
+    rate-limit-per-minute: ${PUBLIC_RATE_LIMIT_PER_MINUTE:240}
 
 workertrust:
   storage:

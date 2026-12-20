@@ -6,6 +6,7 @@ import com.infrapulse.common.audit.AuditEventRepository;
 import com.infrapulse.common.audit.AuditOutcome;
 import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.modules.analytics.dto.ExportReportRequestDto;
+import com.infrapulse.modules.analytics.dto.ProjectPerformanceDto;
 import com.infrapulse.modules.analytics.dto.ReportJobResponseDto;
 import com.infrapulse.modules.analytics.dto.VendorPerformanceDto;
 import com.infrapulse.modules.analytics.entity.AnalyticsReportJob;
@@ -27,6 +28,7 @@ import com.infrapulse.modules.workassignment.entity.WorkAssignment;
 import com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -56,6 +58,12 @@ public class ReportExportService {
     private final AuditEventRepository auditEventRepository;
     private final ProjectMilestoneRepository milestoneRepository;
     private final AuditService auditService;
+    private ProjectPerformanceAnalyticsService projectPerformanceAnalyticsService;
+
+    @Autowired(required = false)
+    public void setProjectPerformanceAnalyticsService(ProjectPerformanceAnalyticsService projectPerformanceAnalyticsService) {
+        this.projectPerformanceAnalyticsService = projectPerformanceAnalyticsService;
+    }
 
     public ReportExportService(
             AnalyticsReportJobRepository reportJobRepository,
@@ -178,19 +186,33 @@ public class ReportExportService {
             }
             case PROJECT_PROGRESS -> {
                 sb.append("Project Code,Project Name,Status,Budget,Total Assignments,Approved Assignments,Completion Rate (%),Milestone Progress (%)\n");
-                List<Project> projects = projectRepository.findAll();
-                for (Project p : projects) {
-                    List<WorkAssignment> as = assignmentRepository.findByProjectId(p.getId());
-                    long comp = as.stream().filter(a -> a.getStatus() == com.infrapulse.modules.workassignment.enums.AssignmentStatus.COMPLETED).count();
-                    double rate = !as.isEmpty() ? (comp * 100.0 / as.size()) : 0.0;
-                    sb.append(escape(p.getProjectCode())).append(",")
-                            .append(escape(p.getProjectName())).append(",")
-                            .append(p.getStatus() != null ? p.getStatus().name() : "").append(",")
-                            .append(p.getBudget() != null ? p.getBudget() : 0).append(",")
-                            .append(as.size()).append(",")
-                            .append(comp).append(",")
-                            .append(String.format("%.2f", rate)).append(",")
-                            .append("100.00").append("\n");
+                if (projectPerformanceAnalyticsService != null) {
+                    List<ProjectPerformanceDto> perfList = projectPerformanceAnalyticsService.getAllProjectsPerformance();
+                    for (ProjectPerformanceDto p : perfList) {
+                        sb.append(escape(p.getProjectCode())).append(",")
+                                .append(escape(p.getProjectName())).append(",")
+                                .append(escape(p.getStatus())).append(",")
+                                .append(p.getTotalContractValue() != null ? p.getTotalContractValue() : 0).append(",")
+                                .append(p.getTotalAssignments()).append(",")
+                                .append(p.getApprovedAssignments()).append(",")
+                                .append(p.getCompletionRate() != null ? p.getCompletionRate() : "0.00").append(",")
+                                .append(p.getMilestoneProgressPercentage() != null ? p.getMilestoneProgressPercentage() : "0.00").append("\n");
+                    }
+                } else {
+                    List<Project> projects = projectRepository.findAll();
+                    for (Project p : projects) {
+                        List<WorkAssignment> as = assignmentRepository.findByProjectId(p.getId());
+                        long comp = as.stream().filter(a -> a.getStatus() == com.infrapulse.modules.workassignment.enums.AssignmentStatus.COMPLETED).count();
+                        double rate = !as.isEmpty() ? (comp * 100.0 / as.size()) : 0.0;
+                        sb.append(escape(p.getProjectCode())).append(",")
+                                .append(escape(p.getProjectName())).append(",")
+                                .append(p.getStatus() != null ? p.getStatus().name() : "").append(",")
+                                .append(p.getBudget() != null ? p.getBudget() : 0).append(",")
+                                .append(as.size()).append(",")
+                                .append(comp).append(",")
+                                .append(String.format("%.2f", rate)).append(",")
+                                .append("0.00").append("\n");
+                    }
                 }
             }
             case WORK_ASSIGNMENT -> {

@@ -6,10 +6,14 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.infrapulse.common.audit.AuditCategory;
 import com.infrapulse.common.audit.AuditOutcome;
 import com.infrapulse.common.audit.AuditService;
+import com.infrapulse.common.exception.ForbiddenException;
 import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.smartbid.entity.Tender;
 import com.infrapulse.modules.smartbid.entity.TenderAuditEvent;
 import com.infrapulse.modules.smartbid.repository.TenderAuditEventRepository;
+import com.infrapulse.modules.smartbid.repository.TenderRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +32,12 @@ public class SmartBidAuditService {
     private final TenderAuditEventRepository tenderAuditEventRepository;
     private final AuditService auditService;
     private final ObjectMapper canonicalMapper;
+    private TenderRepository tenderRepository;
+
+    @Autowired(required = false)
+    public void setTenderRepository(TenderRepository tenderRepository) {
+        this.tenderRepository = tenderRepository;
+    }
 
     public SmartBidAuditService(TenderAuditEventRepository tenderAuditEventRepository, AuditService auditService) {
         this.tenderAuditEventRepository = tenderAuditEventRepository;
@@ -39,7 +49,7 @@ public class SmartBidAuditService {
     }
 
     @Transactional
-    public synchronized TenderAuditEvent recordTenderEvent(
+    public TenderAuditEvent recordTenderEvent(
         Tender tender,
         String bidId,
         User actor,
@@ -47,6 +57,9 @@ public class SmartBidAuditService {
         Map<String, Object> payload,
         String summary
     ) {
+        if (tenderRepository != null && tender != null && tender.getId() != null) {
+            tenderRepository.findByIdWithLock(tender.getId());
+        }
         List<TenderAuditEvent> existing = tenderAuditEventRepository.findByTenderIdOrderBySequenceNumberAsc(tender.getId());
         long nextSeq = existing.isEmpty() ? 1L : existing.get(existing.size() - 1).getSequenceNumber() + 1L;
         String previousHash = existing.isEmpty() ? GENESIS_HASH : existing.get(existing.size() - 1).getCurrentHash();
@@ -107,6 +120,14 @@ public class SmartBidAuditService {
 
     @Transactional(readOnly = true)
     public Map<String, Object> verifyTenderAuditChain(String tenderId) {
+        return verifyTenderAuditChain(tenderId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> verifyTenderAuditChain(String tenderId, User actor) {
+        if (actor != null && actor.getRole() == UserRole.VENDOR) {
+            throw new ForbiddenException("Tender audit chain verification is restricted to internal procurement authorities and auditors.");
+        }
         List<TenderAuditEvent> events = tenderAuditEventRepository.findByTenderIdOrderBySequenceNumberAsc(tenderId);
         String expectedPrev = GENESIS_HASH;
         boolean valid = true;

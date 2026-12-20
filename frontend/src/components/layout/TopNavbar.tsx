@@ -54,12 +54,12 @@ const QUICK_JUMP_ROUTES: QuickJumpItem[] = [
   { label: 'My Assigned Work Orders', badge: 'Contractor', path: '/my-work', keywords: 'my work orders vendor assignments', roles: ['VENDOR', 'PLATFORM_ADMIN'] },
   { label: 'DAG Dependency Engine', badge: 'DAG', path: '/work-dependencies', keywords: 'dag dependencies blocked prerequisites', permission: 'DEPENDENCY_VIEW' },
   { label: 'Intelligence Suite & QA Gates', badge: 'AI Suite', path: '/intelligence', keywords: 'intelligence contracts defects predictive risk', permission: 'INTELLIGENCE_VIEW' },
-  { label: 'Nano Visual Studio & Blueprints', badge: 'Studio', path: '/nano-studio', keywords: 'nano studio banana visual blueprint' },
+  { label: 'Nano Visual Studio & Blueprints', badge: 'Studio', path: '/nano-studio', keywords: 'nano studio banana visual blueprint', permission: 'INTELLIGENCE_VIEW' },
   { label: 'WorkerTrust Workforce & Video KYC', badge: 'WorkerTrust', path: '/workertrust', keywords: 'workertrust video kyc qr gate attendance safety', permission: 'WORKER_VIEW' },
   { label: 'InfraPulse SmartBid Procurement', badge: 'SmartBid', path: '/smartbid', keywords: 'smartbid tender bid evaluation marketplace contractor award', permission: 'SMARTBID_VIEW' },
   { label: 'Human Review Queue', badge: 'Inspection', path: '/human-review', keywords: 'human review queue qa', permission: 'REVIEW_EVIDENCE' },
   { label: 'AI Quality Assurance', badge: 'Quality', path: '/quality-inspection', keywords: 'quality inspection checklist', roles: ['PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER'] },
-  { label: 'Photo Evidence Vault', badge: 'Evidence', path: '/evidence', keywords: 'photo evidence geotag vault' },
+  { label: 'Photo Evidence Vault', badge: 'Evidence', path: '/evidence', keywords: 'photo evidence geotag vault', permission: 'SUBMIT_EVIDENCE' },
   { label: 'Corrective Action & Rework Ledger', badge: 'Rework', path: '/corrective-actions', keywords: 'corrective actions rework', permission: 'REVIEW_EVIDENCE' },
   { label: 'Vendor Remediation Portal', badge: 'Rework', path: '/my-corrective-actions', keywords: 'my corrective actions vendor remediation', roles: ['VENDOR', 'PLATFORM_ADMIN'] },
   { label: 'Milestones & Payments', badge: 'Finance', path: '/milestones', keywords: 'milestones payments escrow disburse', permission: 'VIEW_MILESTONES' },
@@ -539,7 +539,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                 <span className="hidden lg:inline text-slate-700 dark:text-slate-200 font-medium">
                   Welcome!{' '}
                   <strong className="font-bold text-slate-900 dark:text-white">
-                    {user?.fullName || 'Platform Administrator'}
+                    {user?.fullName || 'Operator'}
                   </strong>
                 </span>
                 <div className="w-6 h-6 rounded-full bg-[#2563EB] text-white font-bold text-xs flex items-center justify-center lg:hidden">
@@ -557,13 +557,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
                         {user?.fullName?.charAt(0) || 'K'}
                       </div>
                       <div className="min-w-0 flex-1 text-left">
-                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{user?.fullName || 'Platform User'}</p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-300 truncate">{user?.email || 'field@infrapulse.gov.in'}</p>
+                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{user?.fullName || 'Operator'}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-300 truncate">{user?.email || ''}</p>
                       </div>
                     </div>
                     <div className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-[#2563EB] border border-blue-200">
                       <ShieldCheck className="w-3 h-3 text-[#2563EB]" />
-                      <span>{user?.role || 'PLATFORM_ADMIN'}</span>
+                      <span>{user?.role || 'UNAUTHENTICATED'}</span>
                     </div>
                   </div>
                   <div className="py-1">
@@ -616,7 +616,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
 
           <div className="hidden sm:flex items-center justify-end gap-2.5 text-[11px] text-slate-700 dark:text-slate-200 whitespace-nowrap liquid-glass-capsule px-3.5 py-1 rounded-full">
             <span className="font-semibold text-[#1E40AF] dark:text-blue-300">
-              {user?.role || 'PLATFORM_ADMIN'}
+              {user?.role || 'UNAUTHENTICATED'}
             </span>
             <span className="text-slate-400 dark:text-slate-500">|</span>
             <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-semibold">

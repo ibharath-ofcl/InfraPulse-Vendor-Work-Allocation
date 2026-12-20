@@ -45,10 +45,12 @@ public class FinanceReviewController {
     public ResponseEntity<ApiResponse<Page<VendorPaymentRequestResponse>>> getReviewQueue(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "submittedAt,desc") String sort) {
+            @RequestParam(defaultValue = "submittedAt,desc") String sort,
+            @AuthenticationPrincipal UserPrincipal principal) {
         Sort sortObj = parseSort(sort);
         Pageable pageable = PageRequest.of(page, size, sortObj);
-        Page<VendorPaymentRequestResponse> response = financeApprovalService.getFinanceReviewQueue(pageable);
+        User currentUser = principal != null ? principal.getUser() : null;
+        Page<VendorPaymentRequestResponse> response = financeApprovalService.getFinanceReviewQueue(pageable, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Finance review queue retrieved successfully", response));
     }
 
@@ -87,8 +89,10 @@ public class FinanceReviewController {
     @GetMapping("/payment-requests/{requestId}/decision-history")
     @PreAuthorize("hasAuthority('REVIEW_PAYMENT_REQUEST') or hasRole('FINANCE_OFFICER') or hasRole('PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<List<FinancialApprovalDecisionResponse>>> getDecisionHistory(
-            @PathVariable String requestId) {
-        List<FinancialApprovalDecisionResponse> response = financeApprovalService.getDecisionHistory(requestId);
+            @PathVariable String requestId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        User currentUser = principal != null ? principal.getUser() : null;
+        List<FinancialApprovalDecisionResponse> response = financeApprovalService.getDecisionHistory(requestId, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Decision history retrieved successfully", response));
     }
 
@@ -104,7 +108,7 @@ public class FinanceReviewController {
     }
 
     @GetMapping("/dashboard/summary")
-    @PreAuthorize("hasAuthority('VIEW_MILESTONES') or hasRole('FINANCE_OFFICER') or hasRole('PLATFORM_ADMIN') or hasRole('PROJECT_MANAGER')")
+    @PreAuthorize("hasAnyRole('FINANCE_OFFICER', 'PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER')")
     public ResponseEntity<ApiResponse<FinanceDashboardSummaryResponse>> getDashboardSummary() {
         FinanceDashboardSummaryResponse response = dashboardService.getDashboardSummary();
         return ResponseEntity.ok(ApiResponse.success("Finance dashboard summary retrieved successfully", response));

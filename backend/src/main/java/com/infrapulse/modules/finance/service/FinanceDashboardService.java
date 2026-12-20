@@ -53,25 +53,57 @@ public class FinanceDashboardService {
         List<ProjectMilestone> milestones = milestoneRepository.findAll();
         List<VendorPaymentRequest> paymentRequests = paymentRequestRepository.findAll();
 
+        Map<String, BigDecimal> authorizedByMilestone = new HashMap<>();
+        for (Object[] row : authorizationRepository.sumAuthorizedGroupedByMilestone()) {
+            authorizedByMilestone.put((String) row[0], (BigDecimal) row[1]);
+        }
+        Map<String, BigDecimal> settledByMilestone = new HashMap<>();
+        for (Object[] row : authorizationRepository.sumSettledGroupedByMilestone()) {
+            settledByMilestone.put((String) row[0], (BigDecimal) row[1]);
+        }
+
         BigDecimal totalContractValue = BigDecimal.ZERO;
+        Map<String, BigDecimal> contractByProject = new HashMap<>();
         for (VendorAgreement a : agreements) {
             if (a.getContractValue() != null) {
                 totalContractValue = totalContractValue.add(a.getContractValue());
+                if (a.getProject() != null) {
+                    contractByProject.merge(a.getProject().getId(), a.getContractValue(), BigDecimal::add);
+                }
             }
         }
         response.setTotalContractualValue(totalContractValue);
 
         BigDecimal totalMilestoneVal = BigDecimal.ZERO;
         BigDecimal eligibleMilestoneVal = BigDecimal.ZERO;
+        Map<String, BigDecimal> authByProject = new HashMap<>();
+        Map<String, BigDecimal> settledByProject = new HashMap<>();
+        Map<String, BigDecimal> milestoneValByVendor = new HashMap<>();
+        Map<String, BigDecimal> authByVendor = new HashMap<>();
+        Map<String, BigDecimal> settledByVendor = new HashMap<>();
+
         for (ProjectMilestone m : milestones) {
+            BigDecimal mAuth = authorizedByMilestone.getOrDefault(m.getId(), BigDecimal.ZERO);
+            BigDecimal mSettle = settledByMilestone.getOrDefault(m.getId(), BigDecimal.ZERO);
+
             if (m.getMilestoneValue() != null) {
                 totalMilestoneVal = totalMilestoneVal.add(m.getMilestoneValue());
-                if (m.getStatus() == MilestoneStatus.ELIGIBLE_FOR_PAYMENT ||
-                        m.getStatus() == MilestoneStatus.PARTIALLY_PAID) {
-                    BigDecimal auth = authorizationRepository.sumAuthorizedAmountByMilestoneId(m.getId());
-                    BigDecimal remaining = m.getMilestoneValue().subtract(auth).max(BigDecimal.ZERO);
+                if (m.getStatus() == MilestoneStatus.ELIGIBLE_FOR_PAYMENT
+                        || m.getStatus() == MilestoneStatus.PARTIALLY_PAID) {
+                    BigDecimal remaining = m.getMilestoneValue().subtract(mAuth).max(BigDecimal.ZERO);
                     eligibleMilestoneVal = eligibleMilestoneVal.add(remaining);
                 }
+                if (m.getVendor() != null) {
+                    milestoneValByVendor.merge(m.getVendor().getId(), m.getMilestoneValue(), BigDecimal::add);
+                }
+            }
+            if (m.getProject() != null) {
+                authByProject.merge(m.getProject().getId(), mAuth, BigDecimal::add);
+                settledByProject.merge(m.getProject().getId(), mSettle, BigDecimal::add);
+            }
+            if (m.getVendor() != null) {
+                authByVendor.merge(m.getVendor().getId(), mAuth, BigDecimal::add);
+                settledByVendor.merge(m.getVendor().getId(), mSettle, BigDecimal::add);
             }
         }
         response.setTotalMilestoneValue(totalMilestoneVal);
@@ -82,6 +114,7 @@ public class FinanceDashboardService {
         long rejected = 0;
         long onHold = 0;
         Map<String, Long> statusCounts = new HashMap<>();
+        Map<String, BigDecimal> requestedByVendor = new HashMap<>();
 
         for (VendorPaymentRequest pr : paymentRequests) {
             String s = pr.getStatus().name();
@@ -91,6 +124,10 @@ public class FinanceDashboardService {
             else if (pr.getStatus() == PaymentRequestStatus.UNDER_FINANCIAL_REVIEW) underReview++;
             else if (pr.getStatus() == PaymentRequestStatus.REJECTED) rejected++;
             else if (pr.getStatus() == PaymentRequestStatus.CLARIFICATION_REQUIRED) onHold++;
+
+            if (pr.getRequestedAmount() != null && pr.getVendor() != null) {
+                requestedByVendor.merge(pr.getVendor().getId(), pr.getRequestedAmount(), BigDecimal::add);
+            }
         }
 
         response.setPendingPaymentRequests(pending);
@@ -107,27 +144,18 @@ public class FinanceDashboardService {
         response.setSimulatedSettledAmount(totalSettled);
         response.setOutstandingMilestoneBalance(outstanding);
 
-        // Project Breakdown
         List<Project> projects = projectRepository.findAll();
-        List<FinanceDashboardSummaryResponse.ProjectFinancialBreakdownDto> prjBreakdowns = new ArrayList<>();
+        List<FinanceDashboardSummaryResponse.ProjectFinancialBreakdownDto> prjBreakdowns = new ArrayList<>(projects.size());
         for (Project p : projects) {
             FinanceDashboardSummaryResponse.ProjectFinancialBreakdownDto pDto = new FinanceDashboardSummaryResponse.ProjectFinancialBreakdownDto();
             pDto.setProjectId(p.getId());
             pDto.setProjectName(p.getProjectName());
             pDto.setProjectCode(p.getProjectCode());
 
-            BigDecimal pContract = BigDecimal.ZERO;
-            for (VendorAgreement a : agreementRepository.findByProjectId(p.getId())) {
-                if (a.getContractValue() != null) pContract = pContract.add(a.getContractValue());
-            }
+            BigDecimal pContract = contractByProject.getOrDefault(p.getId(), BigDecimal.ZERO);
+            BigDecimal pAuth = authByProject.getOrDefault(p.getId(), BigDecimal.ZERO);
+            BigDecimal pSettle = settledByProject.getOrDefault(p.getId(), BigDecimal.ZERO);
             pDto.setTotalContractValue(pContract);
-
-            BigDecimal pAuth = BigDecimal.ZERO;
-            BigDecimal pSettle = BigDecimal.ZERO;
-            for (ProjectMilestone m : milestoneRepository.findByProjectId(p.getId())) {
-                pAuth = pAuth.add(authorizationRepository.sumAuthorizedAmountByMilestoneId(m.getId()));
-                pSettle = pSettle.add(authorizationRepository.sumSettledAmountByMilestoneId(m.getId()));
-            }
             pDto.setAuthorizedAmount(pAuth);
             pDto.setSettledAmount(pSettle);
             pDto.setOutstandingBalance(pContract.subtract(pAuth).max(BigDecimal.ZERO));
@@ -135,29 +163,19 @@ public class FinanceDashboardService {
         }
         response.setProjectBreakdown(prjBreakdowns);
 
-        // Vendor Breakdown
         List<Vendor> vendors = vendorRepository.findAll();
-        List<FinanceDashboardSummaryResponse.VendorFinancialBreakdownDto> vBreakdowns = new ArrayList<>();
+        List<FinanceDashboardSummaryResponse.VendorFinancialBreakdownDto> vBreakdowns = new ArrayList<>(vendors.size());
         for (Vendor v : vendors) {
             FinanceDashboardSummaryResponse.VendorFinancialBreakdownDto vDto = new FinanceDashboardSummaryResponse.VendorFinancialBreakdownDto();
             vDto.setVendorId(v.getId());
             vDto.setVendorName(v.getCompanyName());
             vDto.setVendorCode(v.getVendorCode());
 
-            BigDecimal vReq = BigDecimal.ZERO;
-            for (VendorPaymentRequest pr : paymentRequestRepository.findByVendorId(v.getId())) {
-                if (pr.getRequestedAmount() != null) vReq = vReq.add(pr.getRequestedAmount());
-            }
+            BigDecimal vReq = requestedByVendor.getOrDefault(v.getId(), BigDecimal.ZERO);
+            BigDecimal vAuth = authByVendor.getOrDefault(v.getId(), BigDecimal.ZERO);
+            BigDecimal vSettle = settledByVendor.getOrDefault(v.getId(), BigDecimal.ZERO);
+            BigDecimal vMilestoneTotal = milestoneValByVendor.getOrDefault(v.getId(), BigDecimal.ZERO);
             vDto.setRequestedAmount(vReq);
-
-            BigDecimal vAuth = BigDecimal.ZERO;
-            BigDecimal vSettle = BigDecimal.ZERO;
-            BigDecimal vMilestoneTotal = BigDecimal.ZERO;
-            for (ProjectMilestone m : milestoneRepository.findByVendorId(v.getId())) {
-                vMilestoneTotal = vMilestoneTotal.add(m.getMilestoneValue());
-                vAuth = vAuth.add(authorizationRepository.sumAuthorizedAmountByMilestoneId(m.getId()));
-                vSettle = vSettle.add(authorizationRepository.sumSettledAmountByMilestoneId(m.getId()));
-            }
             vDto.setApprovedAmount(vAuth);
             vDto.setSettledAmount(vSettle);
             vDto.setOutstandingBalance(vMilestoneTotal.subtract(vAuth).max(BigDecimal.ZERO));

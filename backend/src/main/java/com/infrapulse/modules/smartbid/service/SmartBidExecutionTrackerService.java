@@ -75,6 +75,9 @@ public class SmartBidExecutionTrackerService {
     private final WorkerNotificationService notificationService;
     private WorkZoneRepository workZoneRepository;
     private MilestoneWorkAssignmentRepository milestoneWorkAssignmentRepository;
+    private com.infrapulse.security.TenantAccessGuard tenantAccessGuard;
+    private TenderEvaluationCommitteeRepository committeeRepository;
+    private BidEvaluationRepository bidEvaluationRepository;
 
     @Autowired(required = false)
     public void setExecutionProvisioningRepositories(
@@ -83,6 +86,21 @@ public class SmartBidExecutionTrackerService {
     ) {
         this.workZoneRepository = workZoneRepository;
         this.milestoneWorkAssignmentRepository = milestoneWorkAssignmentRepository;
+    }
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(com.infrapulse.security.TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
+
+    @Autowired(required = false)
+    public void setCommitteeRepository(TenderEvaluationCommitteeRepository committeeRepository) {
+        this.committeeRepository = committeeRepository;
+    }
+
+    @Autowired(required = false)
+    public void setBidEvaluationRepository(BidEvaluationRepository bidEvaluationRepository) {
+        this.bidEvaluationRepository = bidEvaluationRepository;
     }
 
     public SmartBidExecutionTrackerService(
@@ -140,7 +158,7 @@ public class SmartBidExecutionTrackerService {
         } else if (tender.getProject() != null) {
             project = tender.getProject();
         } else {
-            project = createExecutionProjectFromTender(tender, actor);
+            project = createExecutionProjectFromTender(tender, award, actor);
         }
 
         if (tender.getProject() == null) {
@@ -263,6 +281,12 @@ public class SmartBidExecutionTrackerService {
             Vendor callerVendor = vendorRepository.findByUserId(actor.getId()).orElse(null);
             if (callerVendor == null) return List.of();
             all = baselineRepository.findByContractorId(callerVendor.getId());
+        } else if (actor.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            Set<String> managedProjectIds = tenantAccessGuard.resolveManagedProjectIds(actor);
+            if (managedProjectIds.isEmpty()) return List.of();
+            all = baselineRepository.findAll().stream()
+                .filter(b -> b.getProject() != null && managedProjectIds.contains(b.getProject().getId()))
+                .toList();
         } else {
             all = baselineRepository.findAll();
         }
@@ -271,11 +295,17 @@ public class SmartBidExecutionTrackerService {
 
     @Transactional
     public ExecutionDeviationDto recordDeviation(String projectId, RecordExecutionDeviationRequest req, User actor) {
+        if (actor != null && actor.getRole() == UserRole.VENDOR) {
+            throw new ForbiddenException("Contractors are not permitted to self-certify or record commitment deviations.");
+        }
         List<BidExecutionBaseline> baselines = baselineRepository.findByProjectId(projectId);
         if (baselines.isEmpty()) {
             throw new ResourceNotFoundException("No SmartBid baseline linked to project: " + projectId);
         }
         BidExecutionBaseline baseline = baselines.get(0);
+        if (actor != null && actor.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(baseline.getProject(), actor, false, false);
+        }
 
         ExecutionCommitmentDeviation dev = new ExecutionCommitmentDeviation();
         long seq = deviationRepository.getNextDeviationSequence();
@@ -314,6 +344,9 @@ public class SmartBidExecutionTrackerService {
     public ExecutionDeviationDto investigateDeviation(String deviationId, InvestigateDeviationRequest req, User actor) {
         ExecutionCommitmentDeviation dev = deviationRepository.findById(deviationId)
             .orElseThrow(() -> new ResourceNotFoundException("Deviation not found: " + deviationId));
+        if (actor != null && actor.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(dev.getProject(), actor, false, false);
+        }
         dev.setReviewStatus(req.reviewStatus().trim().toUpperCase());
         dev.setPmInvestigationNotes(req.pmInvestigationNotes().trim());
         dev.setReviewedBy(actor);
@@ -448,6 +481,8 @@ public class SmartBidExecutionTrackerService {
             if (!callerVendor.getId().equals(baseline.getContractor().getId())) {
                 throw new ForbiddenException("Contractors may only inspect their own awarded baselines");
             }
+        } else if (actor.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(baseline.getProject(), actor, false, false);
         }
     }
 
@@ -579,7 +614,7 @@ public class SmartBidExecutionTrackerService {
         }
     }
 
-    private Project createExecutionProjectFromTender(Tender tender, User actor) {
+    private Project createExecutionProjectFromTender(Tender tender, TenderAward award, User actor) {
         Project p = new Project();
         p.setProjectCode("PRJ-SB-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase());
         p.setProjectName(tender.getProjectName());
@@ -596,8 +631,36 @@ public class SmartBidExecutionTrackerService {
         p.setBudget(tender.getEstimatedBudget());
         p.setStatus(ProjectStatus.ACTIVE);
         p.setCreatedBy(actor);
-        p.setProjectManager(tender.getAuthority());
+        p.setProjectManager(resolveExecutionProjectManager(tender, award));
         return projectRepository.save(p);
+    }
+
+    private User resolveExecutionProjectManager(Tender tender, TenderAward award) {
+        if (tender.getAuthority() != null && tender.getAuthority().getRole() == UserRole.PROJECT_MANAGER) {
+            return tender.getAuthority();
+        }
+        if (award != null && award.getApprovingAuthority() != null && award.getApprovingAuthority().getRole() == UserRole.PROJECT_MANAGER) {
+            return award.getApprovingAuthority();
+        }
+        if (committeeRepository != null) {
+            Optional<User> committeePm = committeeRepository.findByTenderIdOrderByAssignedAtAsc(tender.getId()).stream()
+                .map(TenderEvaluationCommittee::getUser)
+                .filter(u -> u != null && u.getRole() == UserRole.PROJECT_MANAGER)
+                .findFirst();
+            if (committeePm.isPresent()) {
+                return committeePm.get();
+            }
+        }
+        if (bidEvaluationRepository != null && award != null && award.getWinningBid() != null) {
+            Optional<User> evalPm = bidEvaluationRepository.findByBidIdOrderByEvaluatedAtDesc(award.getWinningBid().getId()).stream()
+                .map(BidEvaluation::getEvaluator)
+                .filter(u -> u != null && u.getRole() == UserRole.PROJECT_MANAGER)
+                .findFirst();
+            if (evalPm.isPresent()) {
+                return evalPm.get();
+            }
+        }
+        return tender.getAuthority();
     }
 
     private VendorAgreement createAwardAgreement(Project project, Vendor vendor, TenderAward award, User actor) {

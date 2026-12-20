@@ -4,13 +4,17 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.common.exception.ApiException;
+import com.infrapulse.common.tx.TransactionHelper;
 import com.infrapulse.modules.ai.client.AiInferenceClient;
 import com.infrapulse.modules.ai.dto.*;
+import com.infrapulse.modules.ai.entity.AiAsyncJob;
 import com.infrapulse.modules.ai.entity.AiDetectionResult;
 import com.infrapulse.modules.ai.entity.AiImageQualityResult;
 import com.infrapulse.modules.ai.entity.AiInferenceResult;
+import com.infrapulse.modules.ai.model.AiAsyncJobStatus;
 import com.infrapulse.modules.ai.model.AiProcessingStatus;
 import com.infrapulse.modules.ai.model.InferenceType;
+import com.infrapulse.modules.ai.repository.AiAsyncJobRepository;
 import com.infrapulse.modules.ai.repository.AiDetectionRepository;
 import com.infrapulse.modules.ai.repository.AiImageQualityRepository;
 import com.infrapulse.modules.ai.repository.AiInferenceRepository;
@@ -20,8 +24,10 @@ import com.infrapulse.modules.evidence.entity.WorkEvidence;
 import com.infrapulse.modules.evidence.repository.WorkEvidenceRepository;
 import com.infrapulse.modules.evidence.storage.EvidenceStorageService;
 import com.infrapulse.modules.vendor.repository.VendorRepository;
+import com.infrapulse.security.TenantAccessGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
@@ -48,6 +54,25 @@ public class AiProcessingService {
     private final VendorRepository vendorRepository;
     private final AuditService auditService;
     private final ObjectMapper objectMapper;
+    private TenantAccessGuard tenantAccessGuard;
+    private TransactionHelper transactionHelper;
+    private AiAsyncJobRepository asyncJobRepository;
+    private AiAsyncJobRunner asyncJobRunner;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
+
+    @Autowired(required = false)
+    public void setAsyncComponents(
+            TransactionHelper transactionHelper,
+            AiAsyncJobRepository asyncJobRepository,
+            AiAsyncJobRunner asyncJobRunner) {
+        this.transactionHelper = transactionHelper;
+        this.asyncJobRepository = asyncJobRepository;
+        this.asyncJobRunner = asyncJobRunner;
+    }
 
     public AiProcessingService(
             AiInferenceRepository inferenceRepository,
@@ -70,134 +95,206 @@ public class AiProcessingService {
         this.objectMapper = objectMapper;
     }
 
-    @Transactional
+    private record PreparedInference(String inferenceId, String storageKey, String originalFileName) {}
+
     public AiInferenceResponse analyzeEvidence(String evidenceId, User currentUser) {
-        WorkEvidence evidence = evidenceRepository.findByIdAndIsDeletedFalse(evidenceId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WorkEvidence not found with id: " + evidenceId));
+        // Phase 1 (short TX): verify access, generate code, create PROCESSING record and release JDBC connection
+        PreparedInference prepared = executeWriteTx(() -> {
+            WorkEvidence evidence = evidenceRepository.findByIdAndIsDeletedFalse(evidenceId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WorkEvidence not found with id: " + evidenceId));
+            validateEvidenceAccess(evidence, currentUser);
 
-        validateEvidenceAccess(evidence, currentUser);
-
-        // Retrieve original immutable image bytes from secure storage
-        byte[] imageBytes;
-        try {
-            Resource resource = storageService.retrieve(evidence.getStorageKey());
-            imageBytes = resource.getContentAsByteArray();
-        } catch (IOException e) {
-            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to read evidence image from storage: " + e.getMessage());
-        }
-
-        if (imageBytes == null || imageBytes.length == 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Original evidence image binary is empty.");
-        }
-
-        // Generate unique inference code e.g. INF-AI-2026-001001
-        Long seq = inferenceRepository.getNextInferenceSequence();
-        if (seq == null) {
-            seq = 1L;
-        }
-        String inferenceCode = String.format("INF-AI-%d-%06d", Year.now().getValue(), seq);
-
-        AiInferenceResult inference = new AiInferenceResult();
-        inference.setInferenceCode(inferenceCode);
-        inference.setEvidence(evidence);
-        inference.setProject(evidence.getProject());
-        inference.setAssignment(evidence.getWorkAssignment());
-        inference.setModelId("infrapulse-cv-v1");
-        inference.setModelVersion("1.0.0");
-        inference.setInferenceType(InferenceType.FULL_ANALYSIS);
-        inference.setProcessingStatus(AiProcessingStatus.PROCESSING);
-        inference.setStartedAt(Instant.now());
-        inference.setCreatedBy(currentUser);
-
-        inference = inferenceRepository.save(inference);
-
-        try {
-            // Call FastAPI Computer Vision engine
-            AiInferenceClient.AiRawAnalysisResult rawResult = aiInferenceClient.analyzeImage(
-                    imageBytes, evidence.getOriginalFileName(), evidence.getId()
-            );
-
-            // Persist Image Quality Result
-            if (rawResult.imageQuality != null) {
-                String warningsJson = null;
-                try {
-                    warningsJson = objectMapper.writeValueAsString(rawResult.imageQuality.getWarnings());
-                } catch (JsonProcessingException ignored) {}
-
-                AiImageQualityResult qualityEntity = new AiImageQualityResult();
-                qualityEntity.setInference(inference);
-                qualityEntity.setResolutionWidth(rawResult.imageQuality.getResolutionWidth());
-                qualityEntity.setResolutionHeight(rawResult.imageQuality.getResolutionHeight());
-                qualityEntity.setBlurScore(rawResult.imageQuality.getBlurScore());
-                qualityEntity.setBrightnessScore(rawResult.imageQuality.getBrightnessScore());
-                qualityEntity.setContrastScore(rawResult.imageQuality.getContrastScore());
-                qualityEntity.setQualityStatus(rawResult.imageQuality.getQualityStatus());
-                qualityEntity.setWarningsJson(warningsJson);
-
-                qualityEntity = imageQualityRepository.save(qualityEntity);
-                inference.setImageQuality(qualityEntity);
+            Long seq = inferenceRepository.getNextInferenceSequence();
+            if (seq == null) {
+                seq = 1L;
             }
+            String inferenceCode = String.format("INF-AI-%d-%06d", Year.now().getValue(), seq);
 
-            // Persist Detection Results
-            List<AiDetectionResult> detectionEntities = new ArrayList<>();
-            if (rawResult.detections != null) {
-                for (AiDetectionDto d : rawResult.detections) {
-                    String bbJson = "{}";
-                    try {
-                        bbJson = objectMapper.writeValueAsString(d.getBoundingBox());
-                    } catch (JsonProcessingException ignored) {}
-
-                    AiDetectionResult detEntity = new AiDetectionResult();
-                    detEntity.setInference(inference);
-                    detEntity.setClassId(d.getClassId());
-                    detEntity.setClassLabel(d.getClassLabel());
-                    detEntity.setConfidence(d.getConfidence());
-                    detEntity.setBoundingBoxJson(bbJson);
-                    detEntity.setSegmentationReference(d.getSegmentationReference());
-
-                    detectionEntities.add(detEntity);
-                }
-                detectionRepository.saveAll(detectionEntities);
-            }
-            inference.setDetections(detectionEntities);
-
-            // Mark completed
-            inference.setProcessingStatus(AiProcessingStatus.COMPLETED);
-            inference.setCompletedAt(Instant.now());
-            inference.setProcessingDurationMs(rawResult.durationMs);
+            AiInferenceResult inference = new AiInferenceResult();
+            inference.setInferenceCode(inferenceCode);
+            inference.setEvidence(evidence);
+            inference.setProject(evidence.getProject());
+            inference.setAssignment(evidence.getWorkAssignment());
+            inference.setModelId("infrapulse-cv-v1");
+            inference.setModelVersion("1.0.0");
+            inference.setInferenceType(InferenceType.FULL_ANALYSIS);
+            inference.setProcessingStatus(AiProcessingStatus.PROCESSING);
+            inference.setStartedAt(Instant.now());
+            inference.setCreatedBy(currentUser);
             inference = inferenceRepository.save(inference);
 
-            auditService.logEvent(
-                    currentUser,
-                    "AI_INFERENCE_COMPLETED",
-                    "AiInference",
-                    inference.getId(),
-                    "AI computer vision analysis completed: code=" + inference.getInferenceCode() +
-                            ", detections=" + detectionEntities.size(),
-                    null
+            return new PreparedInference(inference.getId(), evidence.getStorageKey(), evidence.getOriginalFileName());
+        });
+
+        try {
+            // Non-transactional storage read + blocking FastAPI CV call (0 DB connections held)
+            byte[] imageBytes;
+            try {
+                Resource resource = storageService.retrieve(prepared.storageKey());
+                imageBytes = resource.getContentAsByteArray();
+            } catch (IOException e) {
+                throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to read evidence image from storage: " + e.getMessage());
+            }
+
+            if (imageBytes == null || imageBytes.length == 0) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Original evidence image binary is empty.");
+            }
+
+            AiInferenceClient.AiRawAnalysisResult rawResult = aiInferenceClient.analyzeImage(
+                    imageBytes, prepared.originalFileName(), evidenceId
             );
 
-            return mapToResponse(inference, rawResult.unsupportedCategories, rawResult.warnings);
+            // Phase 2 (short TX): persist quality/detections, mark COMPLETED, return response DTO
+            return executeWriteTx(() -> {
+                AiInferenceResult inference = inferenceRepository.findById(prepared.inferenceId())
+                        .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Inference record missing: " + prepared.inferenceId()));
 
+                if (rawResult.imageQuality != null) {
+                    String warningsJson = null;
+                    try {
+                        warningsJson = objectMapper.writeValueAsString(rawResult.imageQuality.getWarnings());
+                    } catch (JsonProcessingException ignored) {}
+
+                    AiImageQualityResult qualityEntity = new AiImageQualityResult();
+                    qualityEntity.setInference(inference);
+                    qualityEntity.setResolutionWidth(rawResult.imageQuality.getResolutionWidth());
+                    qualityEntity.setResolutionHeight(rawResult.imageQuality.getResolutionHeight());
+                    qualityEntity.setBlurScore(rawResult.imageQuality.getBlurScore());
+                    qualityEntity.setBrightnessScore(rawResult.imageQuality.getBrightnessScore());
+                    qualityEntity.setContrastScore(rawResult.imageQuality.getContrastScore());
+                    qualityEntity.setQualityStatus(rawResult.imageQuality.getQualityStatus());
+                    qualityEntity.setWarningsJson(warningsJson);
+
+                    qualityEntity = imageQualityRepository.save(qualityEntity);
+                    inference.setImageQuality(qualityEntity);
+                }
+
+                List<AiDetectionResult> detectionEntities = new ArrayList<>();
+                if (rawResult.detections != null) {
+                    for (AiDetectionDto d : rawResult.detections) {
+                        String bbJson = "{}";
+                        try {
+                            bbJson = objectMapper.writeValueAsString(d.getBoundingBox());
+                        } catch (JsonProcessingException ignored) {}
+
+                        AiDetectionResult detEntity = new AiDetectionResult();
+                        detEntity.setInference(inference);
+                        detEntity.setClassId(d.getClassId());
+                        detEntity.setClassLabel(d.getClassLabel());
+                        detEntity.setConfidence(d.getConfidence());
+                        detEntity.setBoundingBoxJson(bbJson);
+                        detEntity.setSegmentationReference(d.getSegmentationReference());
+                        detectionEntities.add(detEntity);
+                    }
+                    detectionEntities = detectionRepository.saveAll(detectionEntities);
+                }
+                if (inference.getDetections() == null) {
+                    inference.setDetections(new ArrayList<>(detectionEntities));
+                } else {
+                    inference.getDetections().clear();
+                    inference.getDetections().addAll(detectionEntities);
+                }
+
+                inference.setProcessingStatus(AiProcessingStatus.COMPLETED);
+                inference.setCompletedAt(Instant.now());
+                inference.setProcessingDurationMs(rawResult.durationMs);
+                inference = inferenceRepository.save(inference);
+
+                auditService.logEvent(
+                        currentUser,
+                        "AI_INFERENCE_COMPLETED",
+                        "AiInference",
+                        inference.getId(),
+                        "AI computer vision analysis completed: code=" + inference.getInferenceCode() +
+                                ", detections=" + detectionEntities.size(),
+                        null
+                );
+
+                return mapToResponse(inference, rawResult.unsupportedCategories, rawResult.warnings);
+            });
+
+        } catch (ApiException e) {
+            markInferenceFailed(prepared.inferenceId(), currentUser, e.getMessage());
+            throw e;
         } catch (Exception e) {
             log.error("AI inference pipeline failed for evidenceId={}: {}", evidenceId, e.getMessage());
-            inference.setProcessingStatus(AiProcessingStatus.FAILED);
-            inference.setCompletedAt(Instant.now());
-            inference.setErrorCode("INFERENCE_ERROR");
-            inference.setErrorMessage(e.getMessage());
-            inferenceRepository.save(inference);
-
-            auditService.logEvent(
-                    currentUser,
-                    "AI_INFERENCE_FAILED",
-                    "AiInference",
-                    inference.getId(),
-                    "AI computer vision analysis failed: " + e.getMessage(),
-                    e.getMessage()
-            );
-
+            markInferenceFailed(prepared.inferenceId(), currentUser, e.getMessage());
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "AI inference execution failed: " + e.getMessage());
         }
+    }
+
+    public AiAsyncJobResponse submitAsyncAnalysis(String evidenceId, User currentUser) {
+        if (asyncJobRepository == null || asyncJobRunner == null) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Async AI executor is not configured.");
+        }
+        AiAsyncJob savedJob = executeWriteTx(() -> {
+            WorkEvidence evidence = evidenceRepository.findByIdAndIsDeletedFalse(evidenceId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WorkEvidence not found with id: " + evidenceId));
+            validateEvidenceAccess(evidence, currentUser);
+
+            Long seq = asyncJobRepository.getNextJobSequence();
+            long seqVal = seq != null ? seq : System.currentTimeMillis() % 1_000_000L;
+
+            AiAsyncJob job = new AiAsyncJob();
+            job.setJobCode(String.format("AIJ-%d-%06d", Year.now().getValue(), seqVal));
+            job.setJobType("EVIDENCE_CV_ANALYSIS");
+            job.setTargetEntityId(evidence.getId());
+            job.setProjectId(evidence.getProject() != null ? evidence.getProject().getId() : null);
+            job.setRequestedByUserId(currentUser != null ? currentUser.getId() : null);
+            job.setStatus(AiAsyncJobStatus.PENDING);
+            return asyncJobRepository.save(job);
+        });
+
+        asyncJobRunner.runEvidenceAnalysisJob(savedJob.getId(), evidenceId, currentUser);
+        return AiAsyncJobResponse.fromEntity(savedJob);
+    }
+
+    @Transactional(readOnly = true)
+    public AiAsyncJobResponse getAsyncJobStatus(String jobId, User currentUser) {
+        if (asyncJobRepository == null) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Async AI job tracking unavailable.");
+        }
+        AiAsyncJob job = asyncJobRepository.findById(jobId)
+                .or(() -> asyncJobRepository.findByJobCode(jobId))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "AI async job not found: " + jobId));
+        if (currentUser != null && currentUser.getRole() != UserRole.PLATFORM_ADMIN && currentUser.getRole() != UserRole.FIELD_ENGINEER) {
+            if (currentUser.getRole() == UserRole.VENDOR) {
+                WorkEvidence ev = evidenceRepository.findByIdAndIsDeletedFalse(job.getTargetEntityId()).orElse(null);
+                if (ev != null) {
+                    validateEvidenceAccess(ev, currentUser);
+                } else if (!currentUser.getId().equals(job.getRequestedByUserId())) {
+                    throw new AccessDeniedException("Access denied to AI job status.");
+                }
+            } else if (job.getProjectId() != null && tenantAccessGuard != null) {
+                tenantAccessGuard.assertCanAccessProjectId(job.getProjectId(), currentUser, true, false);
+            }
+        }
+        return AiAsyncJobResponse.fromEntity(job);
+    }
+
+    private void markInferenceFailed(String inferenceId, User currentUser, String errorMessage) {
+        executeWriteTx(() -> {
+            inferenceRepository.findById(inferenceId).ifPresent(inference -> {
+                inference.setProcessingStatus(AiProcessingStatus.FAILED);
+                inference.setCompletedAt(Instant.now());
+                inference.setErrorCode("INFERENCE_ERROR");
+                inference.setErrorMessage(errorMessage);
+                inferenceRepository.save(inference);
+                auditService.logEvent(
+                        currentUser,
+                        "AI_INFERENCE_FAILED",
+                        "AiInference",
+                        inference.getId(),
+                        "AI computer vision analysis failed: " + errorMessage,
+                        errorMessage
+                );
+            });
+            return null;
+        });
+    }
+
+    private <T> T executeWriteTx(java.util.function.Supplier<T> supplier) {
+        return transactionHelper != null ? transactionHelper.write(supplier) : supplier.get();
     }
 
     @Transactional(readOnly = true)
@@ -226,18 +323,30 @@ public class AiProcessingService {
     }
 
     private void validateEvidenceAccess(WorkEvidence evidence, User currentUser) {
+        if (currentUser == null) {
+            throw new AccessDeniedException("Authentication required");
+        }
         if (currentUser.getRole() == UserRole.PLATFORM_ADMIN || currentUser.getRole() == UserRole.FIELD_ENGINEER) {
             return;
         }
         if (currentUser.getRole() == UserRole.PROJECT_MANAGER) {
+            if (tenantAccessGuard != null) {
+                tenantAccessGuard.assertCanAccessProject(evidence.getProject(), currentUser, true, false);
+                return;
+            }
+            if (evidence.getProject() == null
+                    || evidence.getProject().getProjectManager() == null
+                    || !evidence.getProject().getProjectManager().getId().equals(currentUser.getId())) {
+                throw new AccessDeniedException("Project Managers cannot access AI analysis for unassigned projects.");
+            }
             return;
         }
         if (currentUser.getRole() == UserRole.VENDOR) {
-            vendorRepository.findByUserId(currentUser.getId()).ifPresent(vendor -> {
-                if (!evidence.getVendor().getId().equals(vendor.getId())) {
-                    throw new AccessDeniedException("Vendor isolation: You are not authorized to access this evidence.");
-                }
-            });
+            var vendor = vendorRepository.findByUserId(currentUser.getId())
+                    .orElseThrow(() -> new AccessDeniedException("Vendor profile not linked to user account."));
+            if (evidence.getVendor() == null || !evidence.getVendor().getId().equals(vendor.getId())) {
+                throw new AccessDeniedException("Vendor isolation: You are not authorized to access this evidence.");
+            }
             return;
         }
         throw new AccessDeniedException("Access denied for role: " + currentUser.getRole());

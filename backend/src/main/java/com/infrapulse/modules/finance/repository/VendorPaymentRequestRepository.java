@@ -2,10 +2,12 @@ package com.infrapulse.modules.finance.repository;
 
 import com.infrapulse.modules.finance.entity.VendorPaymentRequest;
 import com.infrapulse.modules.finance.enums.PaymentRequestStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -42,4 +44,11 @@ public interface VendorPaymentRequestRepository extends JpaRepository<VendorPaym
     BigDecimal sumActiveRequestedAmountByMilestoneId(@Param("milestoneId") String milestoneId);
 
     long countByStatus(PaymentRequestStatus status);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT pr FROM VendorPaymentRequest pr WHERE pr.id = :id")
+    Optional<VendorPaymentRequest> findByIdWithLock(@Param("id") String id);
+
+    @Query("SELECT pr.status, COUNT(pr) FROM VendorPaymentRequest pr GROUP BY pr.status")
+    List<Object[]> countGroupedByStatus();
 }

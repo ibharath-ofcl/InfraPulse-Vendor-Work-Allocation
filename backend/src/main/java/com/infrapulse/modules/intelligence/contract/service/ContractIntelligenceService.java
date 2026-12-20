@@ -2,6 +2,7 @@ package com.infrapulse.modules.intelligence.contract.service;
 
 import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.common.exception.ApiException;
+import com.infrapulse.common.tx.TransactionHelper;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.evidence.model.StorageProvider;
 import com.infrapulse.modules.evidence.storage.FileRegistryService;
@@ -57,6 +58,7 @@ public class ContractIntelligenceService {
     private final AuditService auditService;
     private ContractDocumentStorageService contractStorageService;
     private FileRegistryService fileRegistryService;
+    private TransactionHelper transactionHelper;
 
     @Autowired(required = false)
     public void setContractStorageServices(
@@ -65,6 +67,11 @@ public class ContractIntelligenceService {
     ) {
         this.contractStorageService = contractStorageService;
         this.fileRegistryService = fileRegistryService;
+    }
+
+    @Autowired(required = false)
+    public void setTransactionHelper(TransactionHelper transactionHelper) {
+        this.transactionHelper = transactionHelper;
     }
 
     public ContractIntelligenceService(
@@ -145,12 +152,10 @@ public class ContractIntelligenceService {
         return page.map(this::mapToContractResponse);
     }
 
-    @Transactional
-    public ContractResponse uploadAndExtractDocument(String contractId, MultipartFile file, String textFallback, User currentUser) {
-        ProjectContract contract = contractRepository.findById(contractId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Contract not found: " + contractId));
+    private record PreparedContractUpload(String contractId, String docId, String fileName) {}
 
-        byte[] bytes = new byte[0];
+    public ContractResponse uploadAndExtractDocument(String contractId, MultipartFile file, String textFallback, User currentUser) {
+        byte[] bytes;
         String fileName = "contract_specs.txt";
         String fileType = "TXT";
         long size = 0;
@@ -171,86 +176,121 @@ public class ContractIntelligenceService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Either document file or text specification must be uploaded");
         }
 
-        String sha256;
-        String safeFileName;
-        String storagePath;
-        if (contractStorageService != null) {
-            ContractDocumentStorageService.StoredContractFile stored =
-                contractStorageService.storeBytes(contract.getId(), fileName, bytes);
-            sha256 = stored.sha256Hash();
-            safeFileName = stored.sanitizedFileName();
-            storagePath = stored.storageKey();
-        } else {
-            sha256 = computeSha256(bytes);
-            safeFileName = java.nio.file.Paths.get(fileName.replace('\\', '/')).getFileName().toString()
-                .replaceAll("[^a-zA-Z0-9._-]", "_");
-            storagePath = "contracts/" + contract.getId() + "/" + UUID.randomUUID() + "-" + safeFileName;
-        }
+        final byte[] finalBytes = bytes;
+        final String finalFileName = fileName;
+        final String finalFileType = fileType;
+        final long finalSize = size;
+        final String contentType = file != null && file.getContentType() != null ? file.getContentType() : "text/plain";
 
-        // Persist Document Record
-        ContractDocument document = new ContractDocument(contract, safeFileName, fileType, size, storagePath, sha256, currentUser);
-        document.setExtractionStatus("EXTRACTING");
-        ContractDocument savedDoc = documentRepository.save(document);
+        // Phase 1 (short TX): store file bytes, register metadata, create EXTRACTING doc record, release DB lock
+        PreparedContractUpload prepared = writeTx(() -> {
+            ProjectContract contract = contractRepository.findById(contractId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Contract not found: " + contractId));
 
-        if (fileRegistryService != null) {
-            try {
-                fileRegistryService.registerFile(
-                    safeFileName,
-                    StorageProvider.LOCAL,
-                    storagePath,
-                    file != null && file.getContentType() != null ? file.getContentType() : "text/plain",
-                    size,
-                    sha256,
-                    "CONTRACT_INTELLIGENCE",
-                    savedDoc.getId(),
-                    contract.getProject() != null ? contract.getProject().getId() : null,
-                    currentUser != null ? currentUser.getId() : null,
-                    "INTERNAL_RESTRICTED",
-                    false
-                );
-            } catch (Exception regEx) {
-                log.debug("Skipped contract file registry entry: {}", regEx.getMessage());
+            String sha256;
+            String safeFileName;
+            String storagePath;
+            if (contractStorageService != null) {
+                ContractDocumentStorageService.StoredContractFile stored =
+                    contractStorageService.storeBytes(contract.getId(), finalFileName, finalBytes);
+                sha256 = stored.sha256Hash();
+                safeFileName = stored.sanitizedFileName();
+                storagePath = stored.storageKey();
+            } else {
+                sha256 = computeSha256(finalBytes);
+                safeFileName = java.nio.file.Paths.get(finalFileName.replace('\\', '/')).getFileName().toString()
+                    .replaceAll("[^a-zA-Z0-9._-]", "_");
+                storagePath = "contracts/" + contract.getId() + "/" + UUID.randomUUID() + "-" + safeFileName;
             }
+
+            ContractDocument document = new ContractDocument(contract, safeFileName, finalFileType, finalSize, storagePath, sha256, currentUser);
+            document.setExtractionStatus("EXTRACTING");
+            ContractDocument savedDoc = documentRepository.save(document);
+
+            if (fileRegistryService != null) {
+                try {
+                    fileRegistryService.registerFile(
+                        safeFileName,
+                        StorageProvider.LOCAL,
+                        storagePath,
+                        contentType,
+                        finalSize,
+                        sha256,
+                        "CONTRACT_INTELLIGENCE",
+                        savedDoc.getId(),
+                        contract.getProject() != null ? contract.getProject().getId() : null,
+                        currentUser != null ? currentUser.getId() : null,
+                        "INTERNAL_RESTRICTED",
+                        false
+                    );
+                } catch (Exception regEx) {
+                    log.debug("Skipped contract file registry entry: {}", regEx.getMessage());
+                }
+            }
+            return new PreparedContractUpload(contract.getId(), savedDoc.getId(), finalFileName);
+        });
+
+        // Non-transactional blocking AI extraction HTTP call
+        ContractExtractionClient.ExtractionClientResult extractionResult;
+        try {
+            extractionResult = extractionClient.extractRequirements(finalBytes, prepared.fileName(), textFallback);
+        } catch (RuntimeException ex) {
+            writeTx(() -> {
+                documentRepository.findById(prepared.docId()).ifPresent(doc -> {
+                    doc.setExtractionStatus("FAILED");
+                    documentRepository.save(doc);
+                });
+                return null;
+            });
+            throw ex;
         }
 
-        // Run Extraction Pipeline via AI Service
-        ContractExtractionClient.ExtractionClientResult extractionResult = extractionClient.extractRequirements(bytes, fileName, textFallback);
+        // Phase 2 (short TX): persist DRAFT extracted requirements & mark COMPLETED
+        return writeTx(() -> {
+            ProjectContract contract = contractRepository.findById(prepared.contractId())
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Contract not found: " + prepared.contractId()));
+            ContractDocument savedDoc = documentRepository.findById(prepared.docId())
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Contract document not found: " + prepared.docId()));
 
-        savedDoc.setExtractionStatus("COMPLETED");
-        savedDoc.setExtractedTextPreview(extractionResult.previewText);
-        savedDoc.setExtractedRequirementsCount(extractionResult.requirements.size());
-        documentRepository.save(savedDoc);
+            savedDoc.setExtractionStatus("COMPLETED");
+            savedDoc.setExtractedTextPreview(extractionResult.previewText);
+            savedDoc.setExtractedRequirementsCount(extractionResult.requirements.size());
+            documentRepository.save(savedDoc);
 
-        // Generate DRAFT Requirements (Must be reviewed/approved by PM before becoming active)
-        long currentReqSeq = requirementRepository.getNextRequirementSeq();
-        for (ContractExtractionClient.RawExtractedRequirement r : extractionResult.requirements) {
-            String reqCode = "REQ-" + Year.now().getValue() + "-" + String.format("%05d", currentReqSeq++);
-            ContractRequirement req = new ContractRequirement(
-                    contract,
-                    contract.getProject(),
-                    reqCode,
-                    r.workPackage,
-                    r.title,
-                    r.description,
-                    parseCategory(r.category),
-                    r.acceptanceCriteria
-            );
-            req.setMeasurementUnit(r.measurementUnit);
-            req.setRequiredValue(r.requiredValue);
-            req.setPermittedTolerance(r.permittedTolerance);
-            req.setMandatory(r.mandatory);
-            req.setRequiresHumanInspection(r.requiresHumanInspection);
-            req.setRequiresPhysicalMeasurement(r.requiresPhysicalMeasurement);
-            req.setVerificationMethod(parseVerificationMethod(r.verificationMethod));
-            req.setApprovalStatus(RequirementApprovalStatus.DRAFT);
+            long currentReqSeq = requirementRepository.getNextRequirementSeq();
+            for (ContractExtractionClient.RawExtractedRequirement r : extractionResult.requirements) {
+                String reqCode = "REQ-" + Year.now().getValue() + "-" + String.format("%05d", currentReqSeq++);
+                ContractRequirement req = new ContractRequirement(
+                        contract,
+                        contract.getProject(),
+                        reqCode,
+                        r.workPackage,
+                        r.title,
+                        r.description,
+                        parseCategory(r.category),
+                        r.acceptanceCriteria
+                );
+                req.setMeasurementUnit(r.measurementUnit);
+                req.setRequiredValue(r.requiredValue);
+                req.setPermittedTolerance(r.permittedTolerance);
+                req.setMandatory(r.mandatory);
+                req.setRequiresHumanInspection(r.requiresHumanInspection);
+                req.setRequiresPhysicalMeasurement(r.requiresPhysicalMeasurement);
+                req.setVerificationMethod(parseVerificationMethod(r.verificationMethod));
+                req.setApprovalStatus(RequirementApprovalStatus.DRAFT);
 
-            requirementRepository.save(req);
-        }
+                requirementRepository.save(req);
+            }
 
-        auditService.logEvent(currentUser, "CONTRACT_DOCUMENT_EXTRACTED", "CONTRACT_DOCUMENT", savedDoc.getId(),
-                "Extracted " + extractionResult.requirements.size() + " requirements from " + fileName, "AI document extraction");
+            auditService.logEvent(currentUser, "CONTRACT_DOCUMENT_EXTRACTED", "CONTRACT_DOCUMENT", savedDoc.getId(),
+                    "Extracted " + extractionResult.requirements.size() + " requirements from " + prepared.fileName(), "AI document extraction");
 
-        return mapToContractResponse(contract);
+            return mapToContractResponse(contract);
+        });
+    }
+
+    private <T> T writeTx(java.util.function.Supplier<T> supplier) {
+        return transactionHelper != null ? transactionHelper.write(supplier) : supplier.get();
     }
 
     @Transactional

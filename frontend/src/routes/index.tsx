@@ -239,7 +239,11 @@ export const AppRoutes: React.FC = () => {
           {/* Nano Banana Visual Studio */}
           <Route
             path="nano-studio"
-            element={<NanoStudioPage />}
+            element={
+              <PermissionGuard requiredPermission="INTELLIGENCE_VIEW">
+                <NanoStudioPage />
+              </PermissionGuard>
+            }
           />
 
           {/* Quality Inspection */}

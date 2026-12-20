@@ -44,8 +44,10 @@ public class QualityInspectionController {
     @GetMapping("/work-assignments/{assignmentId}/quality-assessments")
     @PreAuthorize("hasAnyAuthority('VIEW_ASSIGNED_WORK', 'WORK_ASSIGNMENT_VIEW', 'REVIEW_EVIDENCE', 'APPROVE_QUALITY_REVIEW', 'PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<List<QualityAssessmentResponse>>> getAssignmentAssessments(
-            @PathVariable String assignmentId) {
-        List<QualityAssessmentResponse> list = qualityInspectionService.getAssignmentAssessments(assignmentId);
+            @PathVariable String assignmentId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        User currentUser = principal != null ? principal.getUser() : null;
+        List<QualityAssessmentResponse> list = qualityInspectionService.getAssignmentAssessments(assignmentId, currentUser);
         return ResponseEntity.ok(ApiResponse.success(list));
     }
 
@@ -55,16 +57,20 @@ public class QualityInspectionController {
             @RequestParam(required = false) String projectId,
             @RequestParam(required = false) AssessmentStatus status,
             @RequestParam(required = false) String search,
-            @PageableDefault(size = 25, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        Page<QualityAssessmentResponse> page = qualityInspectionService.listAssessments(projectId, status, search, pageable);
+            @PageableDefault(size = 25, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        User currentUser = principal != null ? principal.getUser() : null;
+        Page<QualityAssessmentResponse> page = qualityInspectionService.listAssessments(projectId, status, search, pageable, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Quality assessments retrieved", page));
     }
 
     @GetMapping("/quality/assessments/{assessmentId}")
     @PreAuthorize("hasAnyAuthority('VIEW_ASSIGNED_WORK', 'WORK_ASSIGNMENT_VIEW', 'REVIEW_EVIDENCE', 'APPROVE_QUALITY_REVIEW', 'PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<QualityAssessmentResponse>> getAssessmentById(
-            @PathVariable String assessmentId) {
-        QualityAssessmentResponse response = qualityInspectionService.getAssessmentById(assessmentId);
+            @PathVariable String assessmentId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        User currentUser = principal != null ? principal.getUser() : null;
+        QualityAssessmentResponse response = qualityInspectionService.getAssessmentById(assessmentId, currentUser);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
@@ -81,8 +87,10 @@ public class QualityInspectionController {
     @GetMapping("/quality/assessments/{assessmentId}/revisions")
     @PreAuthorize("hasAnyAuthority('VIEW_ASSIGNED_WORK', 'WORK_ASSIGNMENT_VIEW', 'REVIEW_EVIDENCE', 'APPROVE_QUALITY_REVIEW', 'PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<List<QualityAssessmentResponse>>> getAssessmentRevisions(
-            @PathVariable String assessmentId) {
-        List<QualityAssessmentResponse> list = qualityInspectionService.getAssessmentRevisions(assessmentId);
+            @PathVariable String assessmentId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        User currentUser = principal != null ? principal.getUser() : null;
+        List<QualityAssessmentResponse> list = qualityInspectionService.getAssessmentRevisions(assessmentId, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Assessment revisions retrieved", list));
     }
 

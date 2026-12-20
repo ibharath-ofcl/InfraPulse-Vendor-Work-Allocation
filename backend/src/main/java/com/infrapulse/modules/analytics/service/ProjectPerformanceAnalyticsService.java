@@ -7,6 +7,7 @@ import com.infrapulse.modules.finance.enums.MilestoneStatus;
 import com.infrapulse.modules.finance.enums.PaymentAuthorizationStatus;
 import com.infrapulse.modules.finance.repository.PaymentAuthorizationRepository;
 import com.infrapulse.modules.finance.repository.ProjectMilestoneRepository;
+import com.infrapulse.modules.humanreview.entity.HumanInspectionDecision;
 import com.infrapulse.modules.humanreview.model.ReviewDecisionType;
 import com.infrapulse.modules.humanreview.repository.CorrectiveActionRepository;
 import com.infrapulse.modules.humanreview.repository.HumanInspectionDecisionRepository;
@@ -26,8 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -84,6 +84,16 @@ public class ProjectPerformanceAnalyticsService {
         List<WorkAssignment> assignments = assignmentRepository.findByProjectId(project.getId());
         dto.setTotalAssignments(assignments.size());
 
+        Map<String, HumanInspectionDecision> latestDecisionByAssignment = new HashMap<>();
+        if (!assignments.isEmpty()) {
+            List<String> assignmentIds = assignments.stream().map(WorkAssignment::getId).toList();
+            for (HumanInspectionDecision dec : decisionRepository.findByAssignmentIdInOrderByDecidedAtDesc(assignmentIds)) {
+                if (dec.getAssignment() != null) {
+                    latestDecisionByAssignment.putIfAbsent(dec.getAssignment().getId(), dec);
+                }
+            }
+        }
+
         long approvedCount = 0;
         long pendingReviews = 0;
         long overdue = 0;
@@ -91,8 +101,8 @@ public class ProjectPerformanceAnalyticsService {
 
         for (WorkAssignment a : assignments) {
             if (a.getStatus() == AssignmentStatus.COMPLETED && a.getReleaseStatus() == ReleaseStatus.RELEASED) {
-                var decision = decisionRepository.findFirstByAssignmentIdOrderByDecidedAtDesc(a.getId());
-                if (decision.isPresent() && decision.get().getDecisionType() == ReviewDecisionType.APPROVED) {
+                HumanInspectionDecision decision = latestDecisionByAssignment.get(a.getId());
+                if (decision != null && decision.getDecisionType() == ReviewDecisionType.APPROVED) {
                     approvedCount++;
                 }
             }

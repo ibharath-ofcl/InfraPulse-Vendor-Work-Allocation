@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, Settings } from 'lucide-react';
 import { LoginInfraHorizonPlinth } from '../components/auth/LoginInfraHorizonPlinth';
 import { useAuth } from '../auth/useAuth';
+import { ENABLE_DEMO_AUTH_PRESETS } from '../services/authService';
 import { UserRole } from '../types';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
@@ -102,53 +103,55 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
-const DEMO_ROLES: DemoRoleOption[] = [
-  {
-    id: 'PLATFORM_ADMIN',
-    label: 'Platform admin',
-    shortTag: 'Full command',
-    email: 'admin@infrapulse.gov.in',
-    password: 'Admin@InfraPulse2025!',
-    icon: PhShieldCheck,
-    iconColorClass: 'text-[#1F3FAC] dark:text-blue-400',
-  },
-  {
-    id: 'PROJECT_MANAGER',
-    label: 'Project manager',
-    shortTag: 'Corridors and DAG',
-    email: 'pm@infrapulse.gov.in',
-    password: 'Password123!',
-    icon: PhBuildings,
-    iconColorClass: 'text-indigo-600 dark:text-indigo-400',
-  },
-  {
-    id: 'FINANCE_OFFICER',
-    label: 'Finance officer',
-    shortTag: 'Milestones and pay',
-    email: 'finance@infrapulse.gov.in',
-    password: 'Password123!',
-    icon: PhBank,
-    iconColorClass: 'text-emerald-600 dark:text-emerald-400',
-  },
-  {
-    id: 'FIELD_ENGINEER',
-    label: 'Field QA engineer',
-    shortTag: 'Vision and site QA',
-    email: 'field@infrapulse.gov.in',
-    password: 'Password123!',
-    icon: PhCamera,
-    iconColorClass: 'text-sky-600 dark:text-sky-400',
-  },
-  {
-    id: 'VENDOR',
-    label: 'Vendor contractor',
-    shortTag: 'Field work orders',
-    email: 'vendor@infrapulse.gov.in',
-    password: 'Password123!',
-    icon: PhHardHat,
-    iconColorClass: 'text-amber-600 dark:text-amber-400',
-  },
-];
+const DEMO_ROLES: DemoRoleOption[] = ENABLE_DEMO_AUTH_PRESETS
+  ? [
+      {
+        id: 'PLATFORM_ADMIN',
+        label: 'Platform admin',
+        shortTag: 'Full command',
+        email: 'admin@infrapulse.gov.in',
+        password: 'Admin@InfraPulse2025!',
+        icon: PhShieldCheck,
+        iconColorClass: 'text-[#1F3FAC] dark:text-blue-400',
+      },
+      {
+        id: 'PROJECT_MANAGER',
+        label: 'Project manager',
+        shortTag: 'Corridors and DAG',
+        email: 'pm@infrapulse.gov.in',
+        password: 'Password123!',
+        icon: PhBuildings,
+        iconColorClass: 'text-indigo-600 dark:text-indigo-400',
+      },
+      {
+        id: 'FINANCE_OFFICER',
+        label: 'Finance officer',
+        shortTag: 'Milestones and pay',
+        email: 'finance@infrapulse.gov.in',
+        password: 'Password123!',
+        icon: PhBank,
+        iconColorClass: 'text-emerald-600 dark:text-emerald-400',
+      },
+      {
+        id: 'FIELD_ENGINEER',
+        label: 'Field QA engineer',
+        shortTag: 'Vision and site QA',
+        email: 'field@infrapulse.gov.in',
+        password: 'Password123!',
+        icon: PhCamera,
+        iconColorClass: 'text-sky-600 dark:text-sky-400',
+      },
+      {
+        id: 'VENDOR',
+        label: 'Vendor contractor',
+        shortTag: 'Field work orders',
+        email: 'vendor@infrapulse.gov.in',
+        password: 'Password123!',
+        icon: PhHardHat,
+        iconColorClass: 'text-amber-600 dark:text-amber-400',
+      },
+    ]
+  : [];
 
 const LoginSettingsPopover: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -303,9 +306,9 @@ export const LoginPage: React.FC = () => {
       const landing = getRoleLandingRoute(authenticatedUser.role);
       const destination =
         !fromPath ||
-        fromPath === '/' ||
-        fromPath === '/unauthorized' ||
-        (fromPath === '/overview' && authenticatedUser.role === 'VENDOR')
+          fromPath === '/' ||
+          fromPath === '/unauthorized' ||
+          (fromPath === '/overview' && authenticatedUser.role === 'VENDOR')
           ? landing
           : fromPath;
 
@@ -315,7 +318,7 @@ export const LoginPage: React.FC = () => {
         const axiosError = err as { response?: { data?: { message?: string } } };
         setErrorMessage(
           axiosError.response?.data?.message ||
-            'Authentication failed. Verify your email and password.'
+          'Authentication failed. Verify your email and password.'
         );
       } else if (err instanceof Error) {
         setErrorMessage(err.message);
@@ -343,11 +346,10 @@ export const LoginPage: React.FC = () => {
       <div
         aria-hidden="true"
         data-wallpaper-container="login"
-        className={`fixed inset-0 z-0 pointer-events-none select-none overflow-hidden transition-colors duration-300 ${
-          siteSettings.showBackgroundWallpaper
-            ? 'bg-[#DCE6F5] dark:bg-[#050C1B]'
-            : 'bg-[#F1F5F9] dark:bg-[#090E1A]'
-        }`}
+        className={`fixed inset-0 z-0 pointer-events-none select-none overflow-hidden transition-colors duration-300 ${siteSettings.showBackgroundWallpaper
+          ? 'bg-[#DCE6F5] dark:bg-[#050C1B]'
+          : 'bg-[#F1F5F9] dark:bg-[#090E1A]'
+          }`}
       >
         {siteSettings.showBackgroundWallpaper && (
           <>
@@ -509,7 +511,9 @@ export const LoginPage: React.FC = () => {
                       <div className="flex items-start gap-2">
                         <PhInfo className="w-4 h-4 shrink-0 text-[#2563EB] dark:text-blue-400 mt-0.5" />
                         <p className="caption-5 text-pretty">
-                          Credential recovery is managed by your Platform administrator, or select a role preset below.
+                          {DEMO_ROLES.length > 0
+                            ? 'Credential recovery is managed by your Platform administrator, or select a role preset below.'
+                            : 'Credential recovery is managed by your Platform administrator.'}
                         </p>
                       </div>
                       <button
@@ -644,7 +648,8 @@ export const LoginPage: React.FC = () => {
                 </LiquidSpotlightCard>
               </div>
 
-              {/* Row 4: Tapered Lower Bowl Role Presets (x 15.5%..54.5% keeping generous curve clearance) */}
+              {/* Row 4: Tapered Lower Bowl Role Presets (dev / demo presets enabled only) */}
+              {DEMO_ROLES.length > 0 && (
               <div className="lg:pointer-events-none lg:pl-[15.5%] lg:pr-[45.5%]">
                 <div className="space-y-2 lg:pointer-events-auto">
                   <div className="flex items-center gap-3 text-[11px] xl:text-xs text-slate-500 dark:text-slate-400 px-3">
@@ -668,13 +673,11 @@ export const LoginPage: React.FC = () => {
                           hoverEffect="lift"
                           spotlightTone="adaptive"
                           spotlightSize={220}
-                          className={`group ${
-                            isFullRow ? 'sm:col-span-2 sm:w-[56%] sm:mx-auto rounded-full' : 'rounded-full'
-                          } px-3.5 py-2 xl:px-4 xl:py-2.5 text-left border transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
-                            isPicked
+                          className={`group ${isFullRow ? 'sm:col-span-2 sm:w-[56%] sm:mx-auto rounded-full' : 'rounded-full'
+                            } px-3.5 py-2 xl:px-4 xl:py-2.5 text-left border transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${isPicked
                               ? 'bg-white/95 dark:bg-blue-500/25 border-[#1F3FAC] dark:border-blue-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_20px_rgba(31,63,172,0.16)] text-slate-900 dark:text-white'
                               : 'bg-white/70 dark:bg-white/[0.06] hover:bg-white/95 dark:hover:bg-white/[0.12] hover:border-blue-300/80 dark:hover:border-blue-400/35 border-white/80 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-none hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)] dark:hover:shadow-[0_12px_26px_rgba(0,0,0,0.36)] text-slate-900 dark:text-white'
-                          }`}
+                            }`}
                           contentClassName="relative z-10 w-full flex items-center gap-2.5"
                         >
                           <motion.span
@@ -710,41 +713,42 @@ export const LoginPage: React.FC = () => {
                   </div>
                 </div>
               </div>
+              )}
 
               {/* Row 5: Bottom Bowl Centered Footer Links (x 28%..57%, center 42.5% above lower curve) */}
               <footer className="lg:pointer-events-none lg:pl-[28%] lg:pr-[43%]">
                 <div className="space-y-1.5 lg:pointer-events-auto">
-                {policyNotice && (
-                  <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-white/75 dark:border-white/12 flex items-center justify-between gap-3 shadow-lg">
-                    <p className="text-[11px] xl:text-xs text-slate-700 dark:text-slate-300">
-                      Stateless portal sessions use JSON web tokens with role-verified routes and encrypted WorkerTrust audit trails.
-                    </p>
+                  {policyNotice && (
+                    <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-white/75 dark:border-white/12 flex items-center justify-between gap-3 shadow-lg">
+                      <p className="text-[11px] xl:text-xs text-slate-700 dark:text-slate-300">
+                        Stateless portal sessions use JSON web tokens with role-verified routes and encrypted WorkerTrust audit trails.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setPolicyNotice(false)}
+                        className="caption-3 text-[#1F3FAC] dark:text-blue-400 hover:underline shrink-0"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-center gap-6 text-[11px] xl:text-xs text-slate-600 dark:text-slate-300">
                     <button
                       type="button"
-                      onClick={() => setPolicyNotice(false)}
-                      className="caption-3 text-[#1F3FAC] dark:text-blue-400 hover:underline shrink-0"
+                      onClick={() => setPolicyNotice((p) => !p)}
+                      className="hover:text-slate-900 dark:hover:text-white transition-colors duration-200 rounded"
                     >
-                      Close
+                      Privacy policy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPolicyNotice((p) => !p)}
+                      className="hover:text-slate-900 dark:hover:text-white transition-colors duration-200 rounded"
+                    >
+                      Access terms
                     </button>
                   </div>
-                )}
-
-                <div className="flex items-center justify-center gap-6 text-[11px] xl:text-xs text-slate-600 dark:text-slate-300">
-                  <button
-                    type="button"
-                    onClick={() => setPolicyNotice((p) => !p)}
-                    className="hover:text-slate-900 dark:hover:text-white transition-colors duration-200 rounded"
-                  >
-                    Privacy policy
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPolicyNotice((p) => !p)}
-                    className="hover:text-slate-900 dark:hover:text-white transition-colors duration-200 rounded"
-                  >
-                    Access terms
-                  </button>
-                </div>
                 </div>
               </footer>
             </div>
@@ -792,9 +796,8 @@ export const LoginPage: React.FC = () => {
                         alt={slide.alt}
                         loading={idx === 0 ? 'eager' : 'lazy'}
                         decoding="async"
-                        className={`absolute inset-0 w-full h-full object-cover scale-[0.98] select-none transition-all duration-700 ease-out motion-reduce:transition-none group-hover:scale-[1.02] ${
-                          idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-                        }`}
+                        className={`absolute inset-0 w-full h-full object-cover scale-[0.98] select-none transition-all duration-700 ease-out motion-reduce:transition-none group-hover:scale-[1.02] ${idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                          }`}
                       />
                     ))}
                   </button>

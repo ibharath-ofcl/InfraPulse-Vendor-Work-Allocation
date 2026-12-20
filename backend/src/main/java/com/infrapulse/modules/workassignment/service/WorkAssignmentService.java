@@ -250,7 +250,7 @@ public class WorkAssignmentService {
 
     @Transactional
     public WorkAssignmentResponse updateAssignment(String id, UpdateWorkAssignmentRequest request, User currentUser) {
-        WorkAssignment assignment = workAssignmentRepository.findById(id)
+        WorkAssignment assignment = workAssignmentRepository.findByIdWithLock(id)
             .orElseThrow(() -> new ApiException(
                 HttpStatus.NOT_FOUND,
                 "Work assignment not found with ID: " + id,
@@ -292,7 +292,7 @@ public class WorkAssignmentService {
 
     @Transactional
     public WorkAssignmentResponse updateAssignmentStatus(String id, UpdateAssignmentStatusRequest request, User currentUser) {
-        WorkAssignment assignment = workAssignmentRepository.findById(id)
+        WorkAssignment assignment = workAssignmentRepository.findByIdWithLock(id)
             .orElseThrow(() -> new ApiException(
                 HttpStatus.NOT_FOUND,
                 "Work assignment not found with ID: " + id,
@@ -397,7 +397,7 @@ public class WorkAssignmentService {
 
     @Transactional
     public WorkAssignmentResponse cancelAssignment(String id, CancelAssignmentRequest request, User currentUser) {
-        WorkAssignment assignment = workAssignmentRepository.findById(id)
+        WorkAssignment assignment = workAssignmentRepository.findByIdWithLock(id)
             .orElseThrow(() -> new ApiException(
                 HttpStatus.NOT_FOUND,
                 "Work assignment not found with ID: " + id,
@@ -481,7 +481,7 @@ public class WorkAssignmentService {
 
     @Transactional
     public WorkAssignmentResponse releasePrerequisite(String id, PrerequisiteReleaseRequest request, User currentUser) {
-        WorkAssignment assignment = workAssignmentRepository.findById(id)
+        WorkAssignment assignment = workAssignmentRepository.findByIdWithLock(id)
             .orElseThrow(() -> new ApiException(
                 HttpStatus.NOT_FOUND,
                 "Work assignment not found with ID: " + id,

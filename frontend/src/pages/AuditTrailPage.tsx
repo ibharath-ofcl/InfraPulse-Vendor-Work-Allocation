@@ -232,7 +232,7 @@ export const AuditTrailPage: React.FC = () => {
         }
         actions={
           <div className="flex items-center gap-2">
-            {(hasPermission('VERIFY_AUDIT_INTEGRITY') || true) && (
+            {hasPermission('VERIFY_AUDIT_INTEGRITY') && (
               <button
                 onClick={handleVerifyChain}
                 disabled={verifyingChain}

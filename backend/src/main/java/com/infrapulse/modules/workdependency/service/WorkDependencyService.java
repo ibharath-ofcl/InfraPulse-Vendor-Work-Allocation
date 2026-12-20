@@ -238,6 +238,16 @@ public class WorkDependencyService {
             throw new ApiException(HttpStatus.CONFLICT, "A dependency rule already exists between these work types for this scope.");
         }
 
+        boolean active = request.isActive() != null ? request.isActive() : true;
+        if (active) {
+            assertNoDependencyCycle(
+                project != null ? project.getId() : null,
+                request.predecessorWorkType(),
+                request.successorWorkType(),
+                null
+            );
+        }
+
         WorkTypeDependency rule = new WorkTypeDependency(
             UUID.randomUUID().toString(),
             project,
@@ -245,7 +255,7 @@ public class WorkDependencyService {
             request.successorWorkType(),
             request.requiredPredecessorStatus() != null ? request.requiredPredecessorStatus() : AssignmentStatus.COMPLETED,
             request.requiresReleaseApproval() != null ? request.requiresReleaseApproval() : true,
-            request.isActive() != null ? request.isActive() : true,
+            active,
             request.priority() != null ? request.priority() : 1,
             request.description()
         );
@@ -274,6 +284,14 @@ public class WorkDependencyService {
         }
         if (request.requiresReleaseApproval() != null) {
             rule.setRequiresReleaseApproval(request.requiresReleaseApproval());
+        }
+        if (Boolean.TRUE.equals(request.isActive()) && !rule.isActive()) {
+            assertNoDependencyCycle(
+                rule.getProject() != null ? rule.getProject().getId() : null,
+                rule.getPredecessorWorkType(),
+                rule.getSuccessorWorkType(),
+                rule.getId()
+            );
         }
         if (request.isActive() != null) {
             rule.setActive(request.isActive());
@@ -304,6 +322,15 @@ public class WorkDependencyService {
         WorkTypeDependency rule = dependencyRepository.findById(id)
             .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Dependency rule not found: " + id));
 
+        if (active) {
+            assertNoDependencyCycle(
+                rule.getProject() != null ? rule.getProject().getId() : null,
+                rule.getPredecessorWorkType(),
+                rule.getSuccessorWorkType(),
+                rule.getId()
+            );
+        }
+
         rule.setActive(active);
         WorkTypeDependency saved = dependencyRepository.save(rule);
 
@@ -317,5 +344,86 @@ public class WorkDependencyService {
         );
 
         return WorkTypeDependencyResponse.fromEntity(saved);
+    }
+
+    /**
+     * Prevents direct or transitive cycles (e.g., A -> B -> C -> A) within a project DAG or global ruleset.
+     */
+    private void assertNoDependencyCycle(
+        String projectId,
+        WorkType newPredecessor,
+        WorkType newSuccessor,
+        String excludeRuleId
+    ) {
+        if (newPredecessor == newSuccessor) {
+            throw new ApiException(HttpStatus.CONFLICT, "Circular work-type dependency detected: " + newPredecessor + " -> " + newSuccessor);
+        }
+
+        if (projectId != null) {
+            List<WorkTypeDependency> activeRules = dependencyRepository.findAllApplicableRules(projectId);
+            checkReachabilityCycle(activeRules, newPredecessor, newSuccessor, excludeRuleId);
+            return;
+        }
+
+        // Global rule: must not create a cycle across global rules alone or when combined with any project's rules
+        List<WorkTypeDependency> allActive = dependencyRepository.findByIsActiveTrue();
+        Map<String, List<WorkTypeDependency>> byProject = new LinkedHashMap<>();
+        List<WorkTypeDependency> globalRules = new ArrayList<>();
+        for (WorkTypeDependency d : allActive) {
+            if (d.getProject() == null) {
+                globalRules.add(d);
+            } else {
+                byProject.computeIfAbsent(d.getProject().getId(), k -> new ArrayList<>()).add(d);
+            }
+        }
+        checkReachabilityCycle(globalRules, newPredecessor, newSuccessor, excludeRuleId);
+        for (List<WorkTypeDependency> projectRules : byProject.values()) {
+            List<WorkTypeDependency> combined = new ArrayList<>(globalRules.size() + projectRules.size());
+            combined.addAll(globalRules);
+            combined.addAll(projectRules);
+            checkReachabilityCycle(combined, newPredecessor, newSuccessor, excludeRuleId);
+        }
+    }
+
+    private void checkReachabilityCycle(
+        List<WorkTypeDependency> rules,
+        WorkType newPredecessor,
+        WorkType newSuccessor,
+        String excludeRuleId
+    ) {
+        Map<WorkType, Set<WorkType>> adj = new EnumMap<>(WorkType.class);
+        for (WorkTypeDependency d : rules) {
+            if (excludeRuleId != null && excludeRuleId.equals(d.getId())) {
+                continue;
+            }
+            adj.computeIfAbsent(d.getPredecessorWorkType(), k -> EnumSet.noneOf(WorkType.class))
+                .add(d.getSuccessorWorkType());
+        }
+
+        // If newPredecessor is reachable from newSuccessor along existing directed edges,
+        // adding newPredecessor -> newSuccessor closes a directed cycle.
+        Deque<WorkType> queue = new ArrayDeque<>();
+        Set<WorkType> visited = EnumSet.noneOf(WorkType.class);
+        queue.add(newSuccessor);
+        visited.add(newSuccessor);
+
+        while (!queue.isEmpty()) {
+            WorkType current = queue.poll();
+            if (current == newPredecessor) {
+                throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    String.format(
+                        "Circular work-type dependency rejected: adding %s -> %s forms a closed DAG cycle.",
+                        newPredecessor, newSuccessor
+                    ),
+                    Map.of("dependencyCycle", newPredecessor + " -> " + newSuccessor)
+                );
+            }
+            for (WorkType next : adj.getOrDefault(current, Set.of())) {
+                if (visited.add(next)) {
+                    queue.add(next);
+                }
+            }
+        }
     }
 }

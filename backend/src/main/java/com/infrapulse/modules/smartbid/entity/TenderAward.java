@@ -65,6 +65,13 @@ public class TenderAward {
     @Column(name = "awarded_at")
     private Instant awardedAt;
 
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version = 0L;
+
+    public Long getVersion() { return version; }
+    public void setVersion(Long version) { this.version = version; }
+
     public TenderAward() {
         this.id = UUID.randomUUID().toString();
         this.recommendedAt = Instant.now();

@@ -2,12 +2,15 @@ package com.infrapulse.modules.workassignment.repository;
 
 import com.infrapulse.modules.workassignment.entity.WorkAssignment;
 import com.infrapulse.modules.workassignment.enums.AssignmentStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -73,4 +76,32 @@ public interface WorkAssignmentRepository extends JpaRepository<WorkAssignment, 
 
     @Query(value = "SELECT nextval('work_assignment_seq')", nativeQuery = true)
     Long getNextAssignmentSequence();
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT a FROM WorkAssignment a WHERE a.id = :id")
+    Optional<WorkAssignment> findByIdWithLock(@Param("id") String id);
+
+    @Query("""
+        SELECT a.project.id, a.status, COUNT(a) FROM WorkAssignment a
+        WHERE a.project.id IN :projectIds
+        GROUP BY a.project.id, a.status
+    """)
+    List<Object[]> countStatusesByProjectIds(@Param("projectIds") Collection<String> projectIds);
+
+    @Query("""
+        SELECT a.workZone.id, COUNT(a) FROM WorkAssignment a
+        WHERE a.workZone.id IN :zoneIds AND a.status IN :statuses
+        GROUP BY a.workZone.id
+    """)
+    List<Object[]> countActiveAssignmentsByWorkZoneIds(
+        @Param("zoneIds") Collection<String> zoneIds,
+        @Param("statuses") Collection<AssignmentStatus> statuses
+    );
+
+    @Query("""
+        SELECT a.status, COUNT(a) FROM WorkAssignment a
+        WHERE (:projectId IS NULL OR a.project.id = :projectId)
+        GROUP BY a.status
+    """)
+    List<Object[]> countGroupedByStatus(@Param("projectId") String projectId);
 }

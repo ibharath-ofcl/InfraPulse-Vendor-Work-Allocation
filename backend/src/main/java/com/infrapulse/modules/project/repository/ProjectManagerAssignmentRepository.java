@@ -15,4 +15,6 @@ public interface ProjectManagerAssignmentRepository extends JpaRepository<Projec
     Optional<ProjectManagerAssignment> findFirstByProjectIdAndActiveTrue(String projectId);
 
     List<ProjectManagerAssignment> findByManagerIdAndActiveTrue(String managerId);
+
+    boolean existsByProjectIdAndManagerIdAndActiveTrue(String projectId, String managerId);
 }

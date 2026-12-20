@@ -149,13 +149,12 @@ public class ProjectService {
                 applyCommonFilters(root, cb, predicates, search, status, projectType, region);
                 return cb.and(predicates.toArray(new Predicate[0]));
             };
-            return projectRepository.findAll(pmSpec, pageable).map(this::mapToResponse);
+            return mapProjectsPage(projectRepository.findAll(pmSpec, pageable));
         }
 
         // Scoping for Vendor: sees projects associated with their vendor record
         if (currentUser.getRole() == UserRole.VENDOR) {
-            return projectRepository.findProjectsForVendorUserId(currentUser.getId(), pageable)
-                .map(this::mapToResponse);
+            return mapProjectsPage(projectRepository.findProjectsForVendorUserId(currentUser.getId(), pageable));
         }
 
         // Admin, Field Engineer, and Finance Officer:
@@ -165,7 +164,7 @@ public class ProjectService {
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
-        return projectRepository.findAll(spec, pageable).map(this::mapToResponse);
+        return mapProjectsPage(projectRepository.findAll(spec, pageable));
     }
 
     private void applyCommonFilters(
@@ -235,7 +234,10 @@ public class ProjectService {
             .collect(Collectors.toList());
 
         ProjectDetailResponse response = new ProjectDetailResponse();
-        populateBaseResponse(project, response);
+        int activeVendorCount = (int) associations.stream()
+            .filter(a -> "ACTIVE".equals(a.getAssociationStatus()))
+            .count();
+        populateBaseResponse(project, response, activeVendorCount, computeProgressPercentage(project));
         response.setAssociatedVendors(vendorDtos);
         response.setManagerAssignments(assignmentDtos);
         response.setAuditTrail(auditDtos);
@@ -504,13 +506,47 @@ public class ProjectService {
         return code;
     }
 
+    private Page<ProjectResponse> mapProjectsPage(Page<Project> page) {
+        List<Project> projects = page.getContent();
+        if (projects.isEmpty()) {
+            return page.map(this::mapToResponse);
+        }
+        List<String> projectIds = new ArrayList<>(projects.size());
+        for (Project p : projects) {
+            projectIds.add(p.getId());
+        }
+
+        Map<String, Integer> vendorCountByProject = new HashMap<>();
+        for (Object[] row : projectVendorRepository.countActiveVendorsByProjectIds(projectIds)) {
+            vendorCountByProject.put((String) row[0], ((Number) row[1]).intValue());
+        }
+
+        Map<String, Map<AssignmentStatus, Long>> statusCountsByProject = new HashMap<>();
+        for (Object[] row : workAssignmentRepository.countStatusesByProjectIds(projectIds)) {
+            String pid = (String) row[0];
+            AssignmentStatus st = (AssignmentStatus) row[1];
+            long cnt = ((Number) row[2]).longValue();
+            statusCountsByProject.computeIfAbsent(pid, k -> new EnumMap<>(AssignmentStatus.class)).put(st, cnt);
+        }
+
+        return page.map(project -> {
+            ProjectResponse response = new ProjectResponse();
+            int vendorCount = vendorCountByProject.getOrDefault(project.getId(), 0);
+            double progress = computeProgressFromCounts(project, statusCountsByProject.getOrDefault(project.getId(), Map.of()));
+            populateBaseResponse(project, response, vendorCount, progress);
+            return response;
+        });
+    }
+
     public ProjectResponse mapToResponse(Project project) {
         ProjectResponse response = new ProjectResponse();
-        populateBaseResponse(project, response);
+        long count = projectVendorRepository.findByProjectIdAndAssociationStatus(project.getId(), "ACTIVE").size();
+        double progress = computeProgressPercentage(project);
+        populateBaseResponse(project, response, (int) count, progress);
         return response;
     }
 
-    private void populateBaseResponse(Project project, ProjectResponse response) {
+    private void populateBaseResponse(Project project, ProjectResponse response, int associatedVendorCount, double progressPercentage) {
         response.setId(project.getId());
         response.setProjectCode(project.getProjectCode());
         response.setProjectName(project.getProjectName());
@@ -539,9 +575,35 @@ public class ProjectService {
             response.setCreatedBy(new UserSummaryDto(creator.getId(), creator.getFullName(), creator.getEmail(), creator.getRole().name()));
         }
 
-        long count = projectVendorRepository.findByProjectIdAndAssociationStatus(project.getId(), "ACTIVE").size();
-        response.setAssociatedVendorsCount((int) count);
-        response.setProgressPercentage(computeProgressPercentage(project));
+        response.setAssociatedVendorsCount(associatedVendorCount);
+        response.setProgressPercentage(progressPercentage);
+    }
+
+    private double computeProgressFromCounts(Project project, Map<AssignmentStatus, Long> statusCounts) {
+        if (project.getStatus() == ProjectStatus.COMPLETED) {
+            return 100.0;
+        }
+        long activeCount = 0L;
+        double totalWeight = 0.0;
+        for (Map.Entry<AssignmentStatus, Long> entry : statusCounts.entrySet()) {
+            AssignmentStatus st = entry.getKey();
+            long cnt = entry.getValue();
+            if (st == AssignmentStatus.CANCELLED || st == AssignmentStatus.REJECTED) {
+                continue;
+            }
+            activeCount += cnt;
+            totalWeight += cnt * switch (st) {
+                case COMPLETED -> 100.0;
+                case SUBMITTED_FOR_REVIEW -> 85.0;
+                case IN_PROGRESS -> 50.0;
+                case ACCEPTED -> 15.0;
+                default -> 0.0;
+            };
+        }
+        if (activeCount == 0L) {
+            return 0.0;
+        }
+        return Math.round((totalWeight / activeCount) * 10.0) / 10.0;
     }
 
     private double computeProgressPercentage(Project project) {

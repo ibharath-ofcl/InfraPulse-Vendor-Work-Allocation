@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.common.exception.ApiException;
 import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.finance.dto.MilestoneEligibilityResponse;
 import com.infrapulse.modules.finance.entity.MilestoneVerification;
 import com.infrapulse.modules.finance.entity.MilestoneWorkAssignment;
@@ -34,8 +35,10 @@ import com.infrapulse.modules.quality.repository.QualityAssessmentRepository;
 import com.infrapulse.modules.workassignment.entity.WorkAssignment;
 import com.infrapulse.modules.workassignment.enums.AssignmentStatus;
 import com.infrapulse.modules.workassignment.enums.ReleaseStatus;
+import com.infrapulse.security.TenantAccessGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,6 +65,12 @@ public class MilestoneEligibilityService {
     private final ProjectRiskAlertRepository riskAlertRepository;
     private final AuditService auditService;
     private final ObjectMapper objectMapper;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
 
     public MilestoneEligibilityService(
             ProjectMilestoneRepository milestoneRepository,
@@ -96,6 +105,17 @@ public class MilestoneEligibilityService {
     public MilestoneEligibilityResponse evaluateMilestoneEligibility(String milestoneId, User evaluator) {
         ProjectMilestone milestone = milestoneRepository.findById(milestoneId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Milestone not found with id: " + milestoneId));
+
+        if (evaluator != null && tenantAccessGuard != null) {
+            if (evaluator.getRole() == UserRole.VENDOR) {
+                var callerVendor = tenantAccessGuard.requireVendorAccount(evaluator);
+                if (milestone.getVendor() == null || !milestone.getVendor().getId().equals(callerVendor.getId())) {
+                    throw new ApiException(HttpStatus.FORBIDDEN, "Vendors can only evaluate eligibility of their own milestones");
+                }
+            } else if (evaluator.getRole() == UserRole.PROJECT_MANAGER) {
+                tenantAccessGuard.assertCanAccessProject(milestone.getProject(), evaluator, true, true);
+            }
+        }
 
         List<String> blockingConditions = new ArrayList<>();
         Map<String, Boolean> checklist = new LinkedHashMap<>();

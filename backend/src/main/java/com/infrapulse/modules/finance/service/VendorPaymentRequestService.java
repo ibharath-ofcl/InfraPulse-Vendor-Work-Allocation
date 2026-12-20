@@ -5,6 +5,7 @@ import com.infrapulse.common.exception.ApiException;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.finance.dto.*;
+import com.infrapulse.modules.finance.entity.InvoiceVerification;
 import com.infrapulse.modules.finance.entity.PaymentRequestDocument;
 import com.infrapulse.modules.finance.entity.ProjectMilestone;
 import com.infrapulse.modules.finance.entity.VendorPaymentRequest;
@@ -23,18 +24,20 @@ import com.infrapulse.modules.quality.repository.QualityAssessmentRepository;
 import com.infrapulse.modules.vendor.entity.Vendor;
 import com.infrapulse.modules.vendor.repository.VendorRepository;
 import com.infrapulse.modules.workassignment.entity.WorkAssignment;
+import com.infrapulse.security.TenantAccessGuard;
 import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigInteger;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -48,6 +51,12 @@ public class VendorPaymentRequestService {
     private final VendorRepository vendorRepository;
     private final PaymentValidationService paymentValidationService;
     private final InvoiceVerificationRepository invoiceVerificationRepository;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
     private final FinancialApprovalDecisionRepository decisionRepository;
     private final QualityAssessmentRepository qualityAssessmentRepository;
     private final HumanInspectionDecisionRepository humanInspectionDecisionRepository;
@@ -85,7 +94,7 @@ public class VendorPaymentRequestService {
             CreatePaymentRequestDto dto,
             User currentUser) {
 
-        ProjectMilestone milestone = milestoneRepository.findById(milestoneId)
+        ProjectMilestone milestone = milestoneRepository.findByIdWithLock(milestoneId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Milestone not found with id: " + milestoneId));
 
         Vendor vendor;
@@ -210,11 +219,13 @@ public class VendorPaymentRequestService {
         VendorPaymentRequest pr = paymentRequestRepository.findById(requestId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payment request not found with id: " + requestId));
 
-        if (currentUser.getRole() == UserRole.VENDOR) {
+        if (currentUser != null && currentUser.getRole() == UserRole.VENDOR) {
             Vendor ownVendor = vendorRepository.findByUserId(currentUser.getId()).orElse(null);
             if (ownVendor == null || !pr.getVendor().getId().equals(ownVendor.getId())) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "Access denied: Vendors may only view their own payment requests");
             }
+        } else if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(pr.getProject(), currentUser, false, true);
         }
 
         return mapToResponse(pr);
@@ -225,17 +236,62 @@ public class VendorPaymentRequestService {
         Vendor ownVendor = vendorRepository.findByUserId(currentUser.getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "Authenticated user is not linked to any vendor profile"));
 
-        return paymentRequestRepository.findByVendorId(ownVendor.getId(), pageable).map(this::mapToResponse);
+        return mapPage(paymentRequestRepository.findByVendorId(ownVendor.getId(), pageable));
     }
 
     @Transactional(readOnly = true)
     public Page<VendorPaymentRequestResponse> getAllPaymentRequests(Pageable pageable) {
-        return paymentRequestRepository.findAll(pageable).map(this::mapToResponse);
+        return getAllPaymentRequests(pageable, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<VendorPaymentRequestResponse> getAllPaymentRequests(Pageable pageable, User currentUser) {
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            var managedIds = tenantAccessGuard.resolveManagedProjectIds(currentUser);
+            if (managedIds.isEmpty()) {
+                return Page.empty(pageable);
+            }
+            Specification<VendorPaymentRequest> spec = (root, q, cb) -> root.get("project").get("id").in(managedIds);
+            return mapPage(paymentRequestRepository.findAll(spec, pageable));
+        }
+        return mapPage(paymentRequestRepository.findAll(pageable));
     }
 
     @Transactional(readOnly = true)
     public Page<VendorPaymentRequestResponse> getPaymentRequestsByProject(String projectId, Pageable pageable) {
-        return paymentRequestRepository.findByProjectId(projectId, pageable).map(this::mapToResponse);
+        return getPaymentRequestsByProject(projectId, pageable, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<VendorPaymentRequestResponse> getPaymentRequestsByProject(String projectId, Pageable pageable, User currentUser) {
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProjectId(projectId, currentUser, false, true);
+        }
+        return mapPage(paymentRequestRepository.findByProjectId(projectId, pageable));
+    }
+
+    private Page<VendorPaymentRequestResponse> mapPage(Page<VendorPaymentRequest> page) {
+        if (page.isEmpty()) {
+            return Page.empty(page.getPageable());
+        }
+        List<String> ids = page.getContent().stream().map(VendorPaymentRequest::getId).toList();
+        Map<String, InvoiceVerification> verificationMap = new HashMap<>();
+        for (InvoiceVerification iv : invoiceVerificationRepository.findByPaymentRequestIdInOrderByVerifiedAtDesc(ids)) {
+            if (iv.getPaymentRequest() != null) {
+                verificationMap.putIfAbsent(iv.getPaymentRequest().getId(), iv);
+            }
+        }
+        Map<String, List<PaymentRequestDocument>> docsMap = new HashMap<>();
+        for (PaymentRequestDocument doc : documentRepository.findByPaymentRequestIdIn(ids)) {
+            if (doc.getPaymentRequest() != null) {
+                docsMap.computeIfAbsent(doc.getPaymentRequest().getId(), k -> new ArrayList<>()).add(doc);
+            }
+        }
+        return page.map(pr -> mapToResponseInternal(
+            pr,
+            Optional.ofNullable(verificationMap.get(pr.getId())),
+            docsMap.getOrDefault(pr.getId(), List.of())
+        ));
     }
 
     private String generatePaymentRequestCode() {
@@ -249,6 +305,17 @@ public class VendorPaymentRequestService {
     }
 
     public VendorPaymentRequestResponse mapToResponse(VendorPaymentRequest pr) {
+        return mapToResponseInternal(
+            pr,
+            invoiceVerificationRepository.findFirstByPaymentRequestIdOrderByVerifiedAtDesc(pr.getId()),
+            documentRepository.findByPaymentRequestId(pr.getId())
+        );
+    }
+
+    private VendorPaymentRequestResponse mapToResponseInternal(
+            VendorPaymentRequest pr,
+            Optional<InvoiceVerification> preloadedVerification,
+            List<PaymentRequestDocument> preloadedDocs) {
         VendorPaymentRequestResponse dto = new VendorPaymentRequestResponse();
         dto.setId(pr.getId());
         dto.setPaymentRequestCode(pr.getPaymentRequestCode());
@@ -295,7 +362,7 @@ public class VendorPaymentRequestService {
         }
 
         // Invoice verification summary
-        invoiceVerificationRepository.findFirstByPaymentRequestIdOrderByVerifiedAtDesc(pr.getId()).ifPresent(iv -> {
+        preloadedVerification.ifPresent(iv -> {
             VendorPaymentRequestResponse.InvoiceVerificationSummaryDto ivDto = new VendorPaymentRequestResponse.InvoiceVerificationSummaryDto();
             ivDto.setVerifiedById(iv.getVerifiedBy().getId());
             ivDto.setVerifiedByName(iv.getVerifiedBy().getFullName());
@@ -306,7 +373,7 @@ public class VendorPaymentRequestService {
         });
 
         // Documents
-        List<PaymentRequestDocumentResponse> docDtos = documentRepository.findByPaymentRequestId(pr.getId()).stream().map(d -> {
+        List<PaymentRequestDocumentResponse> docDtos = preloadedDocs.stream().map(d -> {
             PaymentRequestDocumentResponse dd = new PaymentRequestDocumentResponse();
             dd.setId(d.getId());
             dd.setPaymentRequestId(d.getPaymentRequest().getId());

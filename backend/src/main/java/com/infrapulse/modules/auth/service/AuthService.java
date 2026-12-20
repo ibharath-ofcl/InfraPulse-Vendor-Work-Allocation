@@ -5,11 +5,13 @@ import com.infrapulse.modules.auth.model.*;
 import com.infrapulse.modules.auth.repository.AuthenticationAuditRepository;
 import com.infrapulse.modules.auth.repository.RefreshTokenRepository;
 import com.infrapulse.modules.auth.repository.UserRepository;
+import com.infrapulse.security.ClientIpResolver;
 import com.infrapulse.security.HashUtil;
 import com.infrapulse.security.JwtTokenProvider;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -31,7 +33,10 @@ public class AuthService {
     private final AuthenticationAuditRepository auditRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private final ClientIpResolver clientIpResolver;
     private final long refreshTokenExpirationMs;
+    private final boolean cookieSecure;
+    private final String cookieSameSite;
 
     public AuthService(
         UserRepository userRepository,
@@ -39,14 +44,42 @@ public class AuthService {
         AuthenticationAuditRepository auditRepository,
         PasswordEncoder passwordEncoder,
         JwtTokenProvider jwtTokenProvider,
-        @Value("${security.jwt.refresh-token-expiration-ms:604800000}") long refreshTokenExpirationMs
+        long refreshTokenExpirationMs
+    ) {
+        this(
+            userRepository,
+            refreshTokenRepository,
+            auditRepository,
+            passwordEncoder,
+            jwtTokenProvider,
+            new ClientIpResolver(false),
+            refreshTokenExpirationMs,
+            false,
+            "Lax"
+        );
+    }
+
+    @Autowired
+    public AuthService(
+        UserRepository userRepository,
+        RefreshTokenRepository refreshTokenRepository,
+        AuthenticationAuditRepository auditRepository,
+        PasswordEncoder passwordEncoder,
+        JwtTokenProvider jwtTokenProvider,
+        ClientIpResolver clientIpResolver,
+        @Value("${security.jwt.refresh-token-expiration-ms:604800000}") long refreshTokenExpirationMs,
+        @Value("${security.cookie.secure:false}") boolean cookieSecure,
+        @Value("${security.cookie.same-site:Lax}") String cookieSameSite
     ) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.auditRepository = auditRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenProvider = jwtTokenProvider;
+        this.clientIpResolver = clientIpResolver;
         this.refreshTokenExpirationMs = refreshTokenExpirationMs;
+        this.cookieSecure = cookieSecure;
+        this.cookieSameSite = (cookieSameSite != null && !cookieSameSite.isBlank()) ? cookieSameSite.trim() : "Lax";
     }
 
     @Transactional
@@ -248,8 +281,8 @@ public class AuthService {
     private void setRefreshTokenCookie(HttpServletResponse response, String token, int maxAgeSeconds) {
         ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE_NAME, token)
             .httpOnly(true)
-            .secure(false) // Set to true if running behind TLS/HTTPS in production
-            .sameSite("Lax")
+            .secure(cookieSecure)
+            .sameSite(cookieSameSite)
             .path("/api/auth")
             .maxAge(Duration.ofSeconds(maxAgeSeconds))
             .build();
@@ -259,8 +292,8 @@ public class AuthService {
     private void clearRefreshTokenCookie(HttpServletResponse response) {
         ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE_NAME, "")
             .httpOnly(true)
-            .secure(false)
-            .sameSite("Lax")
+            .secure(cookieSecure)
+            .sameSite(cookieSameSite)
             .path("/api/auth")
             .maxAge(Duration.ZERO)
             .build();
@@ -277,10 +310,6 @@ public class AuthService {
     }
 
     private String getClientIp(HttpServletRequest request) {
-        String xf = request.getHeader("X-Forwarded-For");
-        if (xf != null && !xf.isBlank()) {
-            return xf.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
+        return clientIpResolver.resolve(request);
     }
 }

@@ -53,4 +53,6 @@ public interface WorkTypeDependencyRepository extends JpaRepository<WorkTypeDepe
         WorkType predecessorWorkType,
         String projectId
     );
+
+    List<WorkTypeDependency> findByIsActiveTrue();
 }

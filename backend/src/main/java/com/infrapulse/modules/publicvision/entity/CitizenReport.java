@@ -86,6 +86,13 @@ public class CitizenReport {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version = 0L;
+
+    public Long getVersion() { return version; }
+    public void setVersion(Long version) { this.version = version; }
+
     public CitizenReport() {
         this.id = UUID.randomUUID().toString();
         this.createdAt = Instant.now();

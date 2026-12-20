@@ -46,28 +46,35 @@ public class DefectIntelligenceController {
             @RequestParam(required = false) DefectCategory category,
             @RequestParam(required = false) DefectStatus status,
             @RequestParam(required = false) Boolean recurring,
-            @PageableDefault(size = 20) Pageable pageable
+            @PageableDefault(size = 20) Pageable pageable,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        Page<DefectDto> res = defectService.searchDefects(projectId, vendorId, category, status, recurring, pageable);
+        Page<DefectDto> res = defectService.searchDefects(projectId, vendorId, category, status, recurring, pageable, principal != null ? principal.getUser() : null);
         return ResponseEntity.ok(ApiResponse.success("Defects retrieved", res));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER', 'FINANCE_OFFICER') or hasAuthority('DEFECT_VIEW')")
-    public ResponseEntity<ApiResponse<DefectDto>> getDefectById(@PathVariable String id) {
-        DefectDto res = defectService.getDefectById(id);
+    public ResponseEntity<ApiResponse<DefectDto>> getDefectById(
+            @PathVariable String id,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        DefectDto res = defectService.getDefectById(id, principal != null ? principal.getUser() : null);
         return ResponseEntity.ok(ApiResponse.success("Defect details retrieved", res));
     }
 
     @GetMapping("/{id}/recurrence-candidates")
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER', 'FINANCE_OFFICER') or hasAuthority('DEFECT_VIEW')")
-    public ResponseEntity<ApiResponse<List<DefectRecurrenceCandidateDto>>> getRecurrenceCandidates(@PathVariable String id) {
-        List<DefectRecurrenceCandidateDto> res = defectService.getRecurrenceCandidates(id);
+    public ResponseEntity<ApiResponse<List<DefectRecurrenceCandidateDto>>> getRecurrenceCandidates(
+            @PathVariable String id,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        List<DefectRecurrenceCandidateDto> res = defectService.getRecurrenceCandidates(id, principal != null ? principal.getUser() : null);
         return ResponseEntity.ok(ApiResponse.success("Recurrence similarity candidates retrieved", res));
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER', 'VENDOR') or hasAuthority('DEFECT_MANAGE')")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER') or hasAuthority('DEFECT_MANAGE')")
     public ResponseEntity<ApiResponse<DefectDto>> updateDefectStatus(
             @PathVariable String id,
             @Valid @RequestBody DefectStatusUpdateRequest req,
@@ -91,18 +98,20 @@ public class DefectIntelligenceController {
     @GetMapping("/summary")
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER', 'FINANCE_OFFICER') or hasAuthority('DEFECT_VIEW')")
     public ResponseEntity<ApiResponse<DefectDashboardSummaryDto>> getDefectDashboardSummary(
-            @RequestParam(required = false) String projectId
+            @RequestParam(required = false) String projectId,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        DefectDashboardSummaryDto res = defectService.getDefectDashboardSummary(projectId);
+        DefectDashboardSummaryDto res = defectService.getDefectDashboardSummary(projectId, principal != null ? principal.getUser() : null);
         return ResponseEntity.ok(ApiResponse.success("Defect dashboard summary retrieved", res));
     }
 
     @GetMapping("/vendor-scorecard/{vendorId}")
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER', 'FINANCE_OFFICER') or hasAuthority('DEFECT_VIEW')")
     public ResponseEntity<ApiResponse<VendorDefectScorecardDto>> getVendorDefectScorecard(
-            @PathVariable String vendorId
+            @PathVariable String vendorId,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        VendorDefectScorecardDto res = defectService.getVendorDefectScorecard(vendorId);
+        VendorDefectScorecardDto res = defectService.getVendorDefectScorecard(vendorId, principal != null ? principal.getUser() : null);
         return ResponseEntity.ok(ApiResponse.success("Vendor defect scorecard retrieved", res));
     }
 }

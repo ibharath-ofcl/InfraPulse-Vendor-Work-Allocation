@@ -27,13 +27,16 @@ import com.infrapulse.modules.quality.repository.QualityInspectionCriterionRepos
 import com.infrapulse.modules.quality.repository.QualityInspectionTemplateRepository;
 import com.infrapulse.modules.workassignment.entity.WorkAssignment;
 import com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository;
+import com.infrapulse.security.TenantAccessGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,6 +60,12 @@ public class QualityInspectionService {
     private final AuditService auditService;
     private final ObjectMapper objectMapper;
     private final com.infrapulse.modules.humanreview.service.HumanReviewService humanReviewService;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
 
     public QualityInspectionService(
             QualityInspectionTemplateRepository templateRepository,
@@ -89,6 +98,8 @@ public class QualityInspectionService {
 
         WorkAssignment assignment = assignmentRepository.findById(assignmentId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WorkAssignment not found: " + assignmentId));
+
+        assertCanAccessAssignment(assignment, currentUser, false);
 
         // Find active checklist template matching work type
         QualityInspectionTemplate template = templateRepository
@@ -308,10 +319,49 @@ public class QualityInspectionService {
             AssessmentStatus status,
             String search,
             Pageable pageable) {
+        return listAssessments(projectId, status, search, pageable, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<QualityAssessmentResponse> listAssessments(
+            String projectId,
+            AssessmentStatus status,
+            String search,
+            Pageable pageable,
+            User currentUser) {
+        String scopedVendorId = null;
+        Set<String> managedProjectIds = null;
+        if (currentUser != null && tenantAccessGuard != null) {
+            if (currentUser.getRole() == UserRole.VENDOR) {
+                scopedVendorId = tenantAccessGuard.requireVendorAccount(currentUser).getId();
+                if (projectId != null && !projectId.isBlank()) {
+                    tenantAccessGuard.assertCanAccessProjectId(projectId, currentUser, true, false);
+                }
+            } else if (currentUser.getRole() == UserRole.PROJECT_MANAGER) {
+                if (projectId != null && !projectId.isBlank()) {
+                    tenantAccessGuard.assertCanAccessProjectId(projectId, currentUser, true, false);
+                } else {
+                    managedProjectIds = tenantAccessGuard.resolveManagedProjectIds(currentUser);
+                    if (managedProjectIds.isEmpty()) {
+                        return Page.empty(pageable);
+                    }
+                }
+            }
+        }
+
+        final String vendorScopeFinal = scopedVendorId;
+        final Set<String> pmProjectScopeFinal = managedProjectIds;
+
         Specification<QualityAssessment> spec = (root, query, cb) -> {
             List<jakarta.persistence.criteria.Predicate> preds = new ArrayList<>();
             if (projectId != null && !projectId.isBlank()) {
                 preds.add(cb.equal(root.get("assignment").get("project").get("id"), projectId));
+            }
+            if (vendorScopeFinal != null) {
+                preds.add(cb.equal(root.get("assignment").get("vendor").get("id"), vendorScopeFinal));
+            }
+            if (pmProjectScopeFinal != null) {
+                preds.add(root.get("assignment").get("project").get("id").in(pmProjectScopeFinal));
             }
             if (status != null) {
                 preds.add(cb.equal(root.get("status"), status));
@@ -331,13 +381,29 @@ public class QualityInspectionService {
 
     @Transactional(readOnly = true)
     public QualityAssessmentResponse getAssessmentById(String assessmentId) {
+        return getAssessmentById(assessmentId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public QualityAssessmentResponse getAssessmentById(String assessmentId, User currentUser) {
         QualityAssessment qa = assessmentRepository.findById(assessmentId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "QualityAssessment not found: " + assessmentId));
+        assertCanAccessAssignment(qa.getAssignment(), currentUser, true);
         return QualityAssessmentResponse.fromEntity(qa);
     }
 
     @Transactional(readOnly = true)
     public List<QualityAssessmentResponse> getAssignmentAssessments(String assignmentId) {
+        return getAssignmentAssessments(assignmentId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<QualityAssessmentResponse> getAssignmentAssessments(String assignmentId, User currentUser) {
+        if (currentUser != null) {
+            WorkAssignment assignment = assignmentRepository.findById(assignmentId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WorkAssignment not found: " + assignmentId));
+            assertCanAccessAssignment(assignment, currentUser, true);
+        }
         List<QualityAssessment> list = assessmentRepository.findByAssignmentIdOrderByCreatedAtDesc(assignmentId);
         return list.stream().map(QualityAssessmentResponse::fromEntity).collect(Collectors.toList());
     }
@@ -351,10 +417,37 @@ public class QualityInspectionService {
 
     @Transactional(readOnly = true)
     public List<QualityAssessmentResponse> getAssessmentRevisions(String assessmentId) {
+        return getAssessmentRevisions(assessmentId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<QualityAssessmentResponse> getAssessmentRevisions(String assessmentId, User currentUser) {
         QualityAssessment current = assessmentRepository.findById(assessmentId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "QualityAssessment not found: " + assessmentId));
+        assertCanAccessAssignment(current.getAssignment(), currentUser, true);
         return assessmentRepository.findByAssignmentIdOrderByCreatedAtDesc(current.getAssignment().getId())
                 .stream().map(QualityAssessmentResponse::fromEntity).collect(Collectors.toList());
+    }
+
+    private void assertCanAccessAssignment(WorkAssignment assignment, User currentUser, boolean readOnly) {
+        if (currentUser == null || assignment == null) {
+            return;
+        }
+        if (currentUser.getRole() == UserRole.VENDOR) {
+            if (!readOnly) {
+                throw new AccessDeniedException("Vendors cannot generate or reassess quality inspections.");
+            }
+            if (tenantAccessGuard != null) {
+                String callerVendorId = tenantAccessGuard.requireVendorAccount(currentUser).getId();
+                if (assignment.getVendor() == null || !assignment.getVendor().getId().equals(callerVendorId)) {
+                    throw new AccessDeniedException("Vendors cannot inspect another contractor's quality assessments.");
+                }
+            }
+            return;
+        }
+        if (currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(assignment.getProject(), currentUser, true, false);
+        }
     }
 
     @Transactional(readOnly = true)

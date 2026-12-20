@@ -174,7 +174,21 @@ public class WorkZoneService {
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
-        return workZoneRepository.findAll(spec, pageable).map(this::mapToResponse);
+        Page<WorkZone> page = workZoneRepository.findAll(spec, pageable);
+        List<WorkZone> zones = page.getContent();
+        if (zones.isEmpty()) {
+            return page.map(this::mapToResponse);
+        }
+        List<String> zoneIds = new ArrayList<>(zones.size());
+        for (WorkZone wz : zones) {
+            zoneIds.add(wz.getId());
+        }
+        Map<String, Long> activeCounts = new HashMap<>();
+        for (Object[] row : workAssignmentRepository.countActiveAssignmentsByWorkZoneIds(
+                zoneIds, List.of(AssignmentStatus.ASSIGNED, AssignmentStatus.ACCEPTED, AssignmentStatus.IN_PROGRESS))) {
+            activeCounts.put((String) row[0], ((Number) row[1]).longValue());
+        }
+        return page.map(zone -> mapToResponseWithCount(zone, activeCounts.getOrDefault(zone.getId(), 0L)));
     }
 
     @Transactional(readOnly = true)
@@ -333,7 +347,10 @@ public class WorkZoneService {
             zone.getId(),
             List.of(AssignmentStatus.ASSIGNED, AssignmentStatus.ACCEPTED, AssignmentStatus.IN_PROGRESS)
         );
+        return mapToResponseWithCount(zone, activeAssignments);
+    }
 
+    private WorkZoneResponse mapToResponseWithCount(WorkZone zone, long activeAssignments) {
         return new WorkZoneResponse(
             zone.getId(),
             zone.getZoneCode(),

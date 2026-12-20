@@ -41,9 +41,11 @@ public class HumanReviewController {
             @RequestParam(value = "reviewerId", required = false) String reviewerId,
             @RequestParam(value = "projectId", required = false) String projectId,
             @RequestParam(value = "vendorId", required = false) String vendorId,
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        Page<HumanReviewSummaryDto> page = humanReviewService.getReviewQueue(status, priority, reviewerId, projectId, vendorId, pageable);
+        User user = principal != null ? principal.getUser() : null;
+        Page<HumanReviewSummaryDto> page = humanReviewService.getReviewQueue(status, priority, reviewerId, projectId, vendorId, pageable, user);
         return ResponseEntity.ok(ApiResponse.success("Human review queue retrieved", page));
     }
 
@@ -53,9 +55,11 @@ public class HumanReviewController {
     @GetMapping("/api/v1/human-reviews/{reviewId}")
     @PreAuthorize("hasAnyAuthority('REVIEW_EVIDENCE', 'APPROVE_QUALITY_REVIEW', 'PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<HumanReviewDetailDto>> getReviewDetail(
-            @PathVariable String reviewId
+            @PathVariable String reviewId,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        HumanReviewDetailDto detail = humanReviewService.getReviewDetail(reviewId);
+        User user = principal != null ? principal.getUser() : null;
+        HumanReviewDetailDto detail = humanReviewService.getReviewDetail(reviewId, user);
         return ResponseEntity.ok(ApiResponse.success("Review detail retrieved", detail));
     }
 
@@ -65,9 +69,11 @@ public class HumanReviewController {
     @GetMapping({"/api/v1/quality/assessments/{assessmentId}/review", "/api/v1/quality/assessments/{assessmentId}/human-review", "/api/v1/human-reviews/assessment/{assessmentId}"})
     @PreAuthorize("hasAnyAuthority('REVIEW_EVIDENCE', 'APPROVE_QUALITY_REVIEW', 'PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<HumanReviewDetailDto>> getReviewForAssessment(
-            @PathVariable String assessmentId
+            @PathVariable String assessmentId,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        HumanReviewDetailDto detail = humanReviewService.getOrCreateReviewForAssessment(assessmentId);
+        User user = principal != null ? principal.getUser() : null;
+        HumanReviewDetailDto detail = humanReviewService.getOrCreateReviewForAssessment(assessmentId, user);
         return ResponseEntity.ok(ApiResponse.success("Assessment review detail retrieved", detail));
     }
 
@@ -77,9 +83,11 @@ public class HumanReviewController {
     @PostMapping("/api/v1/quality/assessments/{assessmentId}/human-review")
     @PreAuthorize("hasAnyAuthority('REVIEW_EVIDENCE', 'APPROVE_QUALITY_REVIEW', 'PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<HumanReviewDetailDto>> createOrGetReviewForAssessment(
-            @PathVariable String assessmentId
+            @PathVariable String assessmentId,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        HumanReviewDetailDto detail = humanReviewService.getOrCreateReviewForAssessment(assessmentId);
+        User user = principal != null ? principal.getUser() : null;
+        HumanReviewDetailDto detail = humanReviewService.getOrCreateReviewForAssessment(assessmentId, user);
         return ResponseEntity.ok(ApiResponse.success("Assessment review detail retrieved", detail));
     }
 
@@ -125,9 +133,11 @@ public class HumanReviewController {
     @GetMapping({"/api/v1/human-reviews/{reviewId}/decisions", "/api/v1/human-reviews/{reviewId}/decision-history"})
     @PreAuthorize("hasAnyAuthority('REVIEW_EVIDENCE', 'APPROVE_QUALITY_REVIEW', 'PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<List<DecisionResponseDto>>> getReviewDecisions(
-            @PathVariable String reviewId
+            @PathVariable String reviewId,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        List<DecisionResponseDto> decisions = humanReviewService.getReviewDecisions(reviewId);
+        User user = principal != null ? principal.getUser() : null;
+        List<DecisionResponseDto> decisions = humanReviewService.getReviewDecisions(reviewId, user);
         return ResponseEntity.ok(ApiResponse.success("Review decisions retrieved", decisions));
     }
 
@@ -137,9 +147,11 @@ public class HumanReviewController {
     @GetMapping({"/api/v1/quality/assessments/{assessmentId}/decisions", "/api/v1/quality/assessments/{assessmentId}/decision-history"})
     @PreAuthorize("hasAnyAuthority('REVIEW_EVIDENCE', 'APPROVE_QUALITY_REVIEW', 'PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<List<DecisionResponseDto>>> getAssessmentDecisions(
-            @PathVariable String assessmentId
+            @PathVariable String assessmentId,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        List<DecisionResponseDto> decisions = humanReviewService.getAssessmentDecisions(assessmentId);
+        User user = principal != null ? principal.getUser() : null;
+        List<DecisionResponseDto> decisions = humanReviewService.getAssessmentDecisions(assessmentId, user);
         return ResponseEntity.ok(ApiResponse.success("Assessment decisions retrieved", decisions));
     }
 

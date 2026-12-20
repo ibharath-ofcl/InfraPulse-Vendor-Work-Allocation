@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,6 +44,23 @@ public interface WorkerSiteAccessRepository extends JpaRepository<WorkerSiteAcce
         @Param("vendorId") String vendorId,
         Pageable pageable
     );
+
+    @Query("SELECT wsa FROM WorkerSiteAccess wsa " +
+           "WHERE wsa.project.id IN :projectIds " +
+           "ORDER BY wsa.entryTime DESC")
+    Page<WorkerSiteAccess> findByProjectIdIn(
+        @Param("projectIds") Collection<String> projectIds,
+        Pageable pageable
+    );
+
+    @Query("SELECT wsa.worker.id, wsa.project.id, COUNT(wsa) FROM WorkerSiteAccess wsa " +
+           "WHERE wsa.accessStatus = 'ALLOW_ENTRY' " +
+           "GROUP BY wsa.worker.id, wsa.project.id")
+    List<Object[]> countAllowEntryByWorkerAndProject();
+
+    @Query("SELECT COUNT(wsa) FROM WorkerSiteAccess wsa " +
+           "WHERE wsa.accessStatus = 'ALLOW_ENTRY' AND wsa.entryTime >= :since")
+    long countAllowEntrySince(@Param("since") Instant since);
 
     long countByAccessStatus(SiteAccessStatus accessStatus);
 

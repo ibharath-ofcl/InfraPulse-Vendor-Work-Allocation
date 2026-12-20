@@ -22,8 +22,10 @@ import com.infrapulse.modules.quality.repository.QualityAssessmentRepository;
 import com.infrapulse.modules.vendor.entity.Vendor;
 import com.infrapulse.modules.vendor.repository.VendorRepository;
 import com.infrapulse.modules.workassignment.entity.WorkAssignment;
+import com.infrapulse.security.TenantAccessGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -47,6 +49,12 @@ public class CorrectiveActionService {
     private final VendorRepository vendorRepository;
     private final UserRepository userRepository;
     private final AuditService auditService;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
 
     public CorrectiveActionService(
             CorrectiveActionRepository correctiveActionRepository,
@@ -85,6 +93,7 @@ public class CorrectiveActionService {
         if (assignment == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Assessment is not linked to any WorkAssignment");
         }
+        assertPmProjectScope(assignment, currentUser);
 
         QualityAssessmentFinding finding = null;
         if (request.getFindingId() != null && !request.getFindingId().isBlank()) {
@@ -137,17 +146,26 @@ public class CorrectiveActionService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Cannot submit evidence for closed or cancelled action");
         }
 
-        // If current user is vendor, verify ownership
+        // If current user is vendor, verify ownership of both corrective action and evidence
         if (currentUser.getRole() == UserRole.VENDOR) {
             Vendor ownVendor = vendorRepository.findByUserId(currentUser.getId()).orElse(null);
             if (ownVendor == null || ca.getVendor() == null ||
                     !ca.getVendor().getId().equals(ownVendor.getId())) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "You are not authorized to submit evidence for this action");
             }
+        } else {
+            assertPmProjectScope(ca.getAssignment(), currentUser);
         }
 
         WorkEvidence evidence = evidenceRepository.findById(request.getEvidenceId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Evidence not found: " + request.getEvidenceId()));
+        if (currentUser.getRole() == UserRole.VENDOR) {
+            Vendor ownVendor = vendorRepository.findByUserId(currentUser.getId()).orElse(null);
+            if (ownVendor == null || evidence.getVendor() == null ||
+                    !evidence.getVendor().getId().equals(ownVendor.getId())) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "You cannot attach another contractor's evidence to your corrective action");
+            }
+        }
 
         CorrectiveActionEvidence cae = new CorrectiveActionEvidence();
         cae.setCorrectiveAction(ca);
@@ -190,6 +208,7 @@ public class CorrectiveActionService {
 
         CorrectiveAction ca = correctiveActionRepository.findById(actionId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CorrectiveAction not found: " + actionId));
+        assertPmProjectScope(ca.getAssignment(), currentUser);
 
         ca.setReviewerRemarks((ca.getReviewerRemarks() != null ? ca.getReviewerRemarks() + "\n" : "") + request.getReviewerRemarks());
         ca.setVerifiedAt(Instant.now());
@@ -234,6 +253,7 @@ public class CorrectiveActionService {
         }
         CorrectiveAction ca = correctiveActionRepository.findById(actionId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CorrectiveAction not found: " + actionId));
+        assertPmProjectScope(ca.getAssignment(), currentUser);
         User inspector = userRepository.findById(inspectorId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Inspector user not found: " + inspectorId));
         ca.setAssignedInspector(inspector);
@@ -245,13 +265,20 @@ public class CorrectiveActionService {
 
     @Transactional
     public CorrectiveActionDto updateStatus(String actionId, CorrectiveActionStatus newStatus, String notes, User currentUser) {
+        CorrectiveAction ca = correctiveActionRepository.findById(actionId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CorrectiveAction not found: " + actionId));
+
         if (currentUser.getRole() == UserRole.VENDOR) {
+            Vendor ownVendor = vendorRepository.findByUserId(currentUser.getId()).orElse(null);
+            if (ownVendor == null || ca.getVendor() == null || !ca.getVendor().getId().equals(ownVendor.getId())) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "Vendors can only update their own corrective actions");
+            }
             if (newStatus != CorrectiveActionStatus.IN_PROGRESS) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "Vendors cannot modify corrective action status to " + newStatus);
             }
+        } else {
+            assertPmProjectScope(ca.getAssignment(), currentUser);
         }
-        CorrectiveAction ca = correctiveActionRepository.findById(actionId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CorrectiveAction not found: " + actionId));
         ca.setStatus(newStatus);
         if (notes != null && !notes.isBlank()) {
             ca.setReviewerRemarks((ca.getReviewerRemarks() != null ? ca.getReviewerRemarks() + "\n" : "") + notes);
@@ -273,6 +300,8 @@ public class CorrectiveActionService {
                     !ca.getVendor().getId().equals(ownVendor.getId())) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "Access denied to corrective action");
             }
+        } else {
+            assertPmProjectScope(ca.getAssignment(), currentUser);
         }
 
         return CorrectiveActionDto.fromEntity(ca);
@@ -280,6 +309,16 @@ public class CorrectiveActionService {
 
     @Transactional(readOnly = true)
     public List<CorrectiveActionDto> getActionsForAssessment(String assessmentId) {
+        return getActionsForAssessment(assessmentId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CorrectiveActionDto> getActionsForAssessment(String assessmentId, User currentUser) {
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER) {
+            QualityAssessment qa = assessmentRepository.findById(assessmentId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "QualityAssessment not found: " + assessmentId));
+            assertPmProjectScope(qa.getAssignment(), currentUser);
+        }
         return correctiveActionRepository.findByAssessmentIdOrderByCreatedAtDesc(assessmentId).stream()
                 .map(CorrectiveActionDto::fromEntity)
                 .collect(Collectors.toList());
@@ -299,8 +338,39 @@ public class CorrectiveActionService {
             ReviewPriority priority,
             String projectId,
             Pageable pageable) {
+        return getFilteredActions(vendorId, status, priority, projectId, pageable, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<CorrectiveActionDto> getFilteredActions(
+            String vendorId,
+            CorrectiveActionStatus status,
+            ReviewPriority priority,
+            String projectId,
+            Pageable pageable,
+            User currentUser) {
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            if (projectId != null && !projectId.isBlank()) {
+                tenantAccessGuard.assertCanAccessProjectId(projectId, currentUser, true, false);
+                return correctiveActionRepository.findFiltered(vendorId, status, priority, projectId, pageable)
+                        .map(CorrectiveActionDto::fromEntity);
+            }
+            var managedIds = tenantAccessGuard.resolveManagedProjectIds(currentUser);
+            if (managedIds.isEmpty()) {
+                return Page.empty(pageable);
+            }
+            return correctiveActionRepository.findFilteredInProjects(managedIds, vendorId, status, priority, pageable)
+                    .map(CorrectiveActionDto::fromEntity);
+        }
 
         return correctiveActionRepository.findFiltered(vendorId, status, priority, projectId, pageable)
                 .map(CorrectiveActionDto::fromEntity);
+    }
+
+    private void assertPmProjectScope(WorkAssignment assignment, User currentUser) {
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER
+                && tenantAccessGuard != null && assignment != null) {
+            tenantAccessGuard.assertCanAccessProject(assignment.getProject(), currentUser, true, false);
+        }
     }
 }

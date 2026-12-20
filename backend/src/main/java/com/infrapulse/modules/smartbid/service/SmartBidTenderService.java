@@ -323,10 +323,18 @@ public class SmartBidTenderService {
 
     @Transactional(readOnly = true)
     public DocumentDownload loadTenderDocument(String tenderId, String docId) {
+        return loadTenderDocument(tenderId, docId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public DocumentDownload loadTenderDocument(String tenderId, String docId, User actor) {
         TenderDocument doc = tenderDocumentRepository.findById(docId)
             .orElseThrow(() -> new ResourceNotFoundException("Tender document not found"));
         if (!doc.getTender().getId().equals(tenderId)) {
             throw new ForbiddenException("Document does not belong to requested tender");
+        }
+        if (actor != null && actor.getRole() == UserRole.VENDOR && doc.getTender().getStatus() == TenderStatus.DRAFT) {
+            throw new ForbiddenException("Draft tender documents are not visible to external contractors");
         }
         return new DocumentDownload(doc.getFileName(), doc.getContentType(), documentStorageService.loadAsResource(doc.getFileReference()));
     }

@@ -75,49 +75,29 @@ export const rolePermissionsMap: Record<UserRole, Permission[]> = {
   ],
 };
 
-export const demoRoleAccounts: Array<{ role: UserRole; name: string; email: string; password: string }> = [
-  { role: 'PLATFORM_ADMIN', name: 'Platform Administrator', email: 'admin@infrapulse.gov.in', password: 'Admin@InfraPulse2025!' },
-  { role: 'PROJECT_MANAGER', name: 'Priya Sharma (PM)', email: 'pm@infrapulse.gov.in', password: 'Password123!' },
-  { role: 'VENDOR', name: 'Apex Infrastructure Ltd (Vendor)', email: 'vendor@infrapulse.gov.in', password: 'Password123!' },
-  { role: 'FIELD_ENGINEER', name: 'Kavita Reddy (Field QA)', email: 'field@infrapulse.gov.in', password: 'Password123!' },
-  { role: 'FINANCE_OFFICER', name: 'Rohan Mehta (Finance)', email: 'finance@infrapulse.gov.in', password: 'Password123!' },
-];
+export const ENABLE_DEMO_AUTH_PRESETS =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_PRESETS === 'true';
+
+export const demoRoleAccounts: Array<{ role: UserRole; name: string; email: string; password: string }> =
+  ENABLE_DEMO_AUTH_PRESETS
+    ? [
+        { role: 'PLATFORM_ADMIN', name: 'Platform Administrator', email: 'admin@infrapulse.gov.in', password: 'Admin@InfraPulse2025!' },
+        { role: 'PROJECT_MANAGER', name: 'Priya Sharma (PM)', email: 'pm@infrapulse.gov.in', password: 'Password123!' },
+        { role: 'VENDOR', name: 'Apex Infrastructure Ltd (Vendor)', email: 'vendor@infrapulse.gov.in', password: 'Password123!' },
+        { role: 'FIELD_ENGINEER', name: 'Kavita Reddy (Field QA)', email: 'field@infrapulse.gov.in', password: 'Password123!' },
+        { role: 'FINANCE_OFFICER', name: 'Rohan Mehta (Finance)', email: 'finance@infrapulse.gov.in', password: 'Password123!' },
+      ]
+    : [];
 
 export const authService = {
   login: async (credentials: LoginPayload): Promise<AuthResponse> => {
-    try {
-      const response = await backendClient.post<ApiResponseWrapper<AuthResponse>>(
-        '/auth/login',
-        credentials
-      );
-      const authData = response.data.data;
-      setInMemoryToken(authData.accessToken);
-      return authData;
-    } catch (err: unknown) {
-      // If backend network error occurs during offline frontend development, provide fallback for seed demo roles
-      const normalizedEmail = credentials.email.toLowerCase().trim();
-      const demoAccount = demoRoleAccounts.find((a) => a.email === normalizedEmail);
-
-      if (demoAccount && demoAccount.password === credentials.password) {
-        const simulatedToken = `simulated-jwt-${demoAccount.role.toLowerCase()}-${Date.now()}`;
-        setInMemoryToken(simulatedToken);
-        return {
-          accessToken: simulatedToken,
-          tokenType: 'Bearer',
-          expiresIn: 900,
-          user: {
-            id: `usr-${demoAccount.role.toLowerCase()}`,
-            fullName: demoAccount.name,
-            email: normalizedEmail,
-            role: demoAccount.role,
-            status: 'ACTIVE',
-            lastLoginAt: new Date().toISOString(),
-          },
-          permissions: rolePermissionsMap[demoAccount.role],
-        };
-      }
-      throw err;
-    }
+    const response = await backendClient.post<ApiResponseWrapper<AuthResponse>>(
+      '/auth/login',
+      credentials
+    );
+    const authData = response.data.data;
+    setInMemoryToken(authData.accessToken);
+    return authData;
   },
 
   refresh: async (): Promise<AuthResponse> => {

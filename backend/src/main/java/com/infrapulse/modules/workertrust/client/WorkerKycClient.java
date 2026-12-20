@@ -11,6 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.*;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -41,14 +43,22 @@ public class WorkerKycClient {
     public WorkerKycClient(
         ObjectMapper objectMapper,
         @Value("${worker-kyc.enabled:true}") boolean enabled,
-        @Value("${worker-kyc.service-url:http://localhost:8000}") String serviceUrl,
-        @Value("${worker-kyc.service-secret:dev-worker-kyc-internal-secret}") String serviceSecret,
-        @Value("${worker-kyc.processing-timeout-seconds:30}") int timeoutSeconds
+        @Value("${worker-kyc.service-url:http://localhost:8001}") String serviceUrl,
+        @Value("${worker-kyc.service-secret:}") String serviceSecret,
+        @Value("${worker-kyc.processing-timeout-seconds:60}") int timeoutSeconds,
+        Environment environment
     ) {
         this.objectMapper = objectMapper;
         this.enabled = enabled;
-        this.serviceUrl = serviceUrl != null ? serviceUrl.replaceAll("/+$", "") : "http://localhost:8000";
-        this.serviceSecret = serviceSecret != null ? serviceSecret : "";
+        this.serviceUrl = serviceUrl != null ? serviceUrl.replaceAll("/+$", "") : "http://localhost:8001";
+        this.serviceSecret = serviceSecret != null ? serviceSecret.trim() : "";
+
+        boolean strictProfile = environment != null && environment.acceptsProfiles(Profiles.of("prod", "staging"));
+        if (this.enabled && strictProfile && this.serviceSecret.isBlank()) {
+            throw new IllegalStateException(
+                "WORKER_KYC_SERVICE_SECRET must be configured in prod/staging profiles when worker-kyc is enabled."
+            );
+        }
 
         int timeoutMs = Math.max(2000, timeoutSeconds * 1000);
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();

@@ -177,7 +177,7 @@ public class CommandCenterService {
         this.auditService = auditService;
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public CommandCenterOverviewResponse getOverview(
         String projectId,
         String pincode,
@@ -213,8 +213,8 @@ public class CommandCenterService {
         List<WorkerSiteAccess> allAccessLogs = workerSiteAccessRepository.findAll();
         List<WorkerVendorAssociation> allWorkerVendors = workerVendorRepository.findAll();
 
-        // Sync alerts cleanly from authoritative DB state
-        List<OperationalAlert> allPersistedAlerts = alertSyncService.synchronizeAllAlerts(
+        // Compute alerts cleanly in read-only mode (ZERO DB writes during GET)
+        List<OperationalAlert> allPersistedAlerts = alertSyncService.computeAlertsReadOnly(
             allProjects, allAssignments, allAssessments, allMilestones,
             allWorkers, allCertifications, allIncidents, allAccessLogs
         );
@@ -442,7 +442,7 @@ public class CommandCenterService {
         );
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<OperationalAlertDto> getAlerts(
         String projectId,
         String workZoneId,
@@ -462,7 +462,7 @@ public class CommandCenterService {
         List<ProjectVendor> allPv = projectVendorRepository.findAll();
         List<WorkAssignment> allAssignments = workAssignmentRepository.findAll();
 
-        List<OperationalAlert> synced = alertSyncService.synchronizeAllAlerts(
+        List<OperationalAlert> synced = alertSyncService.computeAlertsReadOnly(
             allProjects, allAssignments, qualityAssessmentRepository.findAll(),
             milestoneRepository.findAll(), workerRepository.findAll(),
             workerCertificationRepository.findAll(), workerIncidentRepository.findAll(),
@@ -494,9 +494,28 @@ public class CommandCenterService {
     }
 
     @Transactional
+    public int synchronizeAlertsExplicit() {
+        List<OperationalAlert> synced = alertSyncService.synchronizeAllAlerts(
+            projectRepository.findAll(),
+            workAssignmentRepository.findAll(),
+            qualityAssessmentRepository.findAll(),
+            milestoneRepository.findAll(),
+            workerRepository.findAll(),
+            workerCertificationRepository.findAll(),
+            workerIncidentRepository.findAll(),
+            workerSiteAccessRepository.findAll()
+        );
+        return synced.size();
+    }
+
+    @Transactional
     public OperationalAlertDto acknowledgeAlert(String alertId, AlertActionRequest request, User currentUser) {
         OperationalAlert alert = alertRepository.findById(alertId)
-            .orElseThrow(() -> new ResourceNotFoundException("Operational alert not found: " + alertId));
+            .orElseGet(() -> {
+                synchronizeAlertsExplicit();
+                return alertRepository.findById(alertId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Operational alert not found: " + alertId));
+            });
 
         validateAlertMutationAuthorization(alert, currentUser, false);
 
@@ -521,7 +540,11 @@ public class CommandCenterService {
     @Transactional
     public OperationalAlertDto resolveAlert(String alertId, AlertActionRequest request, User currentUser) {
         OperationalAlert alert = alertRepository.findById(alertId)
-            .orElseThrow(() -> new ResourceNotFoundException("Operational alert not found: " + alertId));
+            .orElseGet(() -> {
+                synchronizeAlertsExplicit();
+                return alertRepository.findById(alertId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Operational alert not found: " + alertId));
+            });
 
         validateAlertMutationAuthorization(alert, currentUser, true);
 
@@ -547,7 +570,7 @@ public class CommandCenterService {
         return toAlertDto(saved);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public DashboardPreferenceDto getPreferences(User currentUser) {
         return getOrCreatePreferences(currentUser);
     }
@@ -588,7 +611,7 @@ public class CommandCenterService {
 
     private DashboardPreferenceDto getOrCreatePreferences(User currentUser) {
         DashboardPreference pref = preferenceRepository.findByUserId(currentUser.getId())
-            .orElseGet(() -> preferenceRepository.save(new DashboardPreference(currentUser)));
+            .orElseGet(() -> new DashboardPreference(currentUser));
         return toPreferenceDto(pref);
     }
 
@@ -1077,7 +1100,7 @@ public class CommandCenterService {
             .filter(pr -> projIds.contains(pr.getProject().getId()))
             .filter(pr -> currentVendorId == null || pr.getVendor().getId().equals(currentVendorId))
             .toList();
-        List<PaymentAuthorization> authorizations = paymentAuthorizationRepository.findAll().stream()
+        List<PaymentAuthorization> authorizations = projIds.isEmpty() ? List.of() : paymentAuthorizationRepository.findAll().stream()
             .filter(pa -> projIds.contains(pa.getProject().getId()))
             .filter(pa -> currentVendorId == null || pa.getVendor().getId().equals(currentVendorId))
             .toList();

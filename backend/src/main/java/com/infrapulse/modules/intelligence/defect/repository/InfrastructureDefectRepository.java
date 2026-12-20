@@ -26,6 +26,24 @@ public interface InfrastructureDefectRepository extends JpaRepository<Infrastruc
 
     Page<InfrastructureDefect> findByVendorId(String vendorId, Pageable pageable);
 
+    List<InfrastructureDefect> findByVendorId(String vendorId);
+
+    @Query("SELECT d FROM InfrastructureDefect d WHERE d.project.id IN :projectIds " +
+           "AND (:projectId IS NULL OR d.project.id = :projectId) " +
+           "AND (:vendorId IS NULL OR (d.vendor IS NOT NULL AND d.vendor.id = :vendorId)) " +
+           "AND (:category IS NULL OR d.category = :category) " +
+           "AND (:status IS NULL OR d.status = :status) " +
+           "AND (:recurring IS NULL OR d.recurring = :recurring)")
+    Page<InfrastructureDefect> searchDefectsInProjects(
+        @Param("projectIds") java.util.Collection<String> projectIds,
+        @Param("projectId") String projectId,
+        @Param("vendorId") String vendorId,
+        @Param("category") DefectCategory category,
+        @Param("status") DefectStatus status,
+        @Param("recurring") Boolean recurring,
+        Pageable pageable
+    );
+
     Page<InfrastructureDefect> findByRecurringTrue(Pageable pageable);
 
     long countByProjectId(String projectId);

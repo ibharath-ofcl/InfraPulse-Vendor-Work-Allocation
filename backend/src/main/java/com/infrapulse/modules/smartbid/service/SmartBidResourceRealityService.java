@@ -71,8 +71,29 @@ public class SmartBidResourceRealityService {
 
     @Transactional
     public ResourceRealityReportDto analyzeBidResources(String bidId) {
+        return analyzeBidResources(bidId, null);
+    }
+
+    @Transactional
+    public ResourceRealityReportDto analyzeBidResources(String bidId, User actor) {
+        return analyzeBidResourcesInternal(bidId, actor, true);
+    }
+
+    @Transactional(readOnly = true)
+    public ResourceRealityReportDto analyzeBidResourcesReadOnly(String bidId) {
+        return analyzeBidResourcesInternal(bidId, null, false);
+    }
+
+    private ResourceRealityReportDto analyzeBidResourcesInternal(String bidId, User actor, boolean persist) {
         ContractorBid bid = bidRepository.findById(bidId)
             .orElseThrow(() -> new ResourceNotFoundException("Bid not found: " + bidId));
+        if (actor != null && actor.getRole() == UserRole.VENDOR) {
+            Vendor callerVendor = vendorRepository.findByUserId(actor.getId())
+                .orElseThrow(() -> new ForbiddenException("No vendor linked to caller"));
+            if (!bid.getContractor().getId().equals(callerVendor.getId())) {
+                throw new ForbiddenException("Contractors may only run resource analysis on their own bids");
+            }
+        }
 
         Tender tender = bid.getTender();
         Vendor contractor = bid.getContractor();
@@ -85,7 +106,9 @@ public class SmartBidResourceRealityService {
             ? tech.getProposedEndDate()
             : windowStart.plusDays(tech != null ? tech.getProposedDurationDays() : tender.getExpectedDurationDays());
 
-        conflictRepository.deleteByBidId(bid.getId());
+        if (persist) {
+            conflictRepository.deleteByBidId(bid.getId());
+        }
         List<BidResourceConflict> detectedConflicts = new ArrayList<>();
 
         // 1. Live WorkerTrust aggregate pool verification (ZERO PII/biometric exposure)
@@ -129,12 +152,14 @@ public class SmartBidResourceRealityService {
             }
 
             if (matchedAsset != null) {
-                if (!matchedAsset.isOwnershipVerified()) {
-                    commitment.setVerificationStatus("UNVERIFIED");
-                } else {
-                    commitment.setVerificationStatus("VERIFIED");
+                if (persist) {
+                    if (!matchedAsset.isOwnershipVerified()) {
+                        commitment.setVerificationStatus("UNVERIFIED");
+                    } else {
+                        commitment.setVerificationStatus("VERIFIED");
+                    }
+                    commitmentRepository.save(commitment);
                 }
-                commitmentRepository.save(commitment);
 
                 // Overlap with ongoing project commitment
                 if (matchedAsset.getCurrentProject() != null
@@ -152,7 +177,7 @@ public class SmartBidResourceRealityService {
                     conflict.setStatus("OPEN");
                     conflict.setExplanation("Equipment " + matchedAsset.getEquipmentCode() + " is currently committed to project "
                         + matchedAsset.getCurrentProject().getProjectName() + " during proposed deployment window.");
-                    detectedConflicts.add(conflictRepository.save(conflict));
+                    detectedConflicts.add(persist ? conflictRepository.save(conflict) : conflict);
                 }
 
                 // Overlap with other active bids by the same contractor
@@ -177,12 +202,12 @@ public class SmartBidResourceRealityService {
                                 conflict.setStatus("OPEN");
                                 conflict.setExplanation("Equipment " + matchedAsset.getEquipmentCode() + " is simultaneously pledged on "
                                     + otherBid.getBidNumber() + " (" + otherBid.getTender().getTitle() + ") for overlapping dates.");
-                                detectedConflicts.add(conflictRepository.save(conflict));
+                                detectedConflicts.add(persist ? conflictRepository.save(conflict) : conflict);
                             }
                         }
                     }
                 }
-            } else if ("EQUIPMENT".equalsIgnoreCase(commitment.getResourceCategory())) {
+            } else if ("EQUIPMENT".equalsIgnoreCase(commitment.getResourceCategory()) && persist) {
                 commitment.setVerificationStatus("UNVERIFIED");
                 commitmentRepository.save(commitment);
             }
@@ -206,7 +231,7 @@ public class SmartBidResourceRealityService {
             wfConflict.setStatus("OPEN");
             wfConflict.setExplanation("Proposed " + proposedWorkers.intValue() + " workers, while only " + availableWorkerCount
                 + " of " + verifiedCount + " verified WorkerTrust workers are unallocated during " + windowStart + " to " + windowEnd + ".");
-            detectedConflicts.add(conflictRepository.save(wfConflict));
+            detectedConflicts.add(persist ? conflictRepository.save(wfConflict) : wfConflict);
         }
 
         // 3. Compare proposed resources against Tender minimums
@@ -298,6 +323,23 @@ public class SmartBidResourceRealityService {
 
     @Transactional(readOnly = true)
     public List<ResourceConflictDto> listTenderResourceConflicts(String tenderId) {
+        return listTenderResourceConflicts(tenderId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ResourceConflictDto> listTenderResourceConflicts(String tenderId, User actor) {
+        if (actor != null && actor.getRole() == UserRole.VENDOR) {
+            Optional<Vendor> callerVendor = vendorRepository.findByUserId(actor.getId());
+            if (callerVendor.isEmpty()) {
+                return List.of();
+            }
+            String vendorId = callerVendor.get().getId();
+            return conflictRepository.findByBidTenderId(tenderId).stream()
+                .filter(c -> c.getBid() != null && c.getBid().getContractor() != null
+                    && vendorId.equals(c.getBid().getContractor().getId()))
+                .map(this::toConflictDto)
+                .toList();
+        }
         return conflictRepository.findByBidTenderId(tenderId).stream().map(this::toConflictDto).toList();
     }
 

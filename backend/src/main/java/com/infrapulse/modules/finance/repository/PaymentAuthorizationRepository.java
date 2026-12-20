@@ -2,10 +2,12 @@ package com.infrapulse.modules.finance.repository;
 
 import com.infrapulse.modules.finance.entity.PaymentAuthorization;
 import com.infrapulse.modules.finance.enums.PaymentAuthorizationStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -60,4 +62,24 @@ public interface PaymentAuthorizationRepository extends JpaRepository<PaymentAut
         WHERE pa.status = 'SETTLED_SIMULATED'
     """)
     BigDecimal sumTotalSettledAmount();
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT pa FROM PaymentAuthorization pa WHERE pa.id = :id")
+    Optional<PaymentAuthorization> findByIdWithLock(@Param("id") String id);
+
+    @Query("""
+        SELECT pa.milestone.id, COALESCE(SUM(pa.authorizedAmount), 0)
+        FROM PaymentAuthorization pa
+        WHERE pa.status IN ('AUTHORIZED', 'PROCESSING', 'SETTLED_SIMULATED')
+        GROUP BY pa.milestone.id
+    """)
+    List<Object[]> sumAuthorizedGroupedByMilestone();
+
+    @Query("""
+        SELECT pa.milestone.id, COALESCE(SUM(pa.authorizedAmount), 0)
+        FROM PaymentAuthorization pa
+        WHERE pa.status = 'SETTLED_SIMULATED'
+        GROUP BY pa.milestone.id
+    """)
+    List<Object[]> sumSettledGroupedByMilestone();
 }

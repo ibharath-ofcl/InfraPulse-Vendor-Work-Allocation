@@ -33,4 +33,6 @@ public interface VendorRepository extends JpaRepository<Vendor, String>, JpaSpec
         WHERE pv.project.projectManager.id = :managerId AND pv.associationStatus = 'ACTIVE'
     """)
     Page<Vendor> findVendorsForProjectManager(@Param("managerId") String managerId, Pageable pageable);
+
+    long countByStatus(VendorStatus status);
 }

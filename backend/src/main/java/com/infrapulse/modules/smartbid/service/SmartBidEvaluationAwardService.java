@@ -125,6 +125,14 @@ public class SmartBidEvaluationAwardService {
 
     @Transactional(readOnly = true)
     public List<CommitteeMemberDto> listCommittee(String tenderId) {
+        return listCommittee(tenderId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CommitteeMemberDto> listCommittee(String tenderId, User actor) {
+        if (actor != null && actor.getRole() == UserRole.VENDOR) {
+            throw new ForbiddenException("Evaluation committee roster and conflict-of-interest declarations are restricted to authority reviewers.");
+        }
         return committeeRepository.findByTenderIdOrderByAssignedAtAsc(tenderId).stream()
             .map(this::toMemberDto).toList();
     }
@@ -341,7 +349,8 @@ public class SmartBidEvaluationAwardService {
 
     @Transactional
     public TenderAwardDto recommendAward(String tenderId, AwardRecommendationRequest req, User actor) {
-        Tender tender = findTender(tenderId);
+        Tender tender = tenderRepository.findByIdWithLock(tenderId)
+            .orElseThrow(() -> new ResourceNotFoundException("Tender not found: " + tenderId));
         if (!tender.isFinancialEnvelopeOpened()) {
             throw new BadRequestException("Complete Financial Opening and evaluation before recommending contract award.");
         }
@@ -352,13 +361,19 @@ public class SmartBidEvaluationAwardService {
         BidFinancialProposal fin = financialProposalRepository.findByBidId(recommendedBid.getId())
             .orElseThrow(() -> new BadRequestException("Financial proposal missing on recommended bid"));
 
-        TenderAward award = awardRepository.findByTenderId(tenderId).orElseGet(() -> {
+        TenderAward award = awardRepository.findByTenderIdWithLock(tenderId).orElseGet(() -> {
             TenderAward a = new TenderAward();
             long seq = awardRepository.getNextAwardSequence();
             a.setAwardNumber(String.format("AWD-%d-%06d", Year.now().getValue(), seq));
             a.setTender(tender);
             return a;
         });
+        if (award.getStatus() == AwardDecisionStatus.APPROVED) {
+            throw new com.infrapulse.common.exception.ApiException(
+                org.springframework.http.HttpStatus.CONFLICT,
+                "Award has already been approved and finalized for tender " + tender.getTenderNumber()
+            );
+        }
 
         award.setRecommendedBid(recommendedBid);
         award.setWinningBid(recommendedBid);
@@ -384,7 +399,8 @@ public class SmartBidEvaluationAwardService {
         if (actor.getRole() != UserRole.PLATFORM_ADMIN) {
             throw new ForbiddenException("Only authorized Approving Authority (Platform Admin) may finalize government tender awards.");
         }
-        Tender tender = findTender(tenderId);
+        Tender tender = tenderRepository.findByIdWithLock(tenderId)
+            .orElseThrow(() -> new ResourceNotFoundException("Tender not found: " + tenderId));
         if (!tender.isFinancialEnvelopeOpened()) {
             throw new BadRequestException("Cannot approve contract award before Financial Opening.");
         }
@@ -395,13 +411,19 @@ public class SmartBidEvaluationAwardService {
         BidFinancialProposal fin = financialProposalRepository.findByBidId(selectedBid.getId())
             .orElseThrow(() -> new BadRequestException("Financial proposal missing on selected bid"));
 
-        TenderAward award = awardRepository.findByTenderId(tenderId).orElseGet(() -> {
+        TenderAward award = awardRepository.findByTenderIdWithLock(tenderId).orElseGet(() -> {
             TenderAward a = new TenderAward();
             long seq = awardRepository.getNextAwardSequence();
             a.setAwardNumber(String.format("AWD-%d-%06d", Year.now().getValue(), seq));
             a.setTender(tender);
             return a;
         });
+        if (award.getStatus() == AwardDecisionStatus.APPROVED) {
+            throw new com.infrapulse.common.exception.ApiException(
+                org.springframework.http.HttpStatus.CONFLICT,
+                "Award decision has already been approved and locked for tender " + tender.getTenderNumber()
+            );
+        }
 
         boolean differs = award.getRecommendedBid() != null && !award.getRecommendedBid().getId().equals(selectedBid.getId());
         if (differs && req.justification().trim().length() < 10) {
@@ -472,15 +494,33 @@ public class SmartBidEvaluationAwardService {
 
     @Transactional(readOnly = true)
     public TenderAwardDto getAward(String tenderId) {
+        return getAward(tenderId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public TenderAwardDto getAward(String tenderId, User actor) {
         TenderAward award = awardRepository.findByTenderId(tenderId)
             .orElseThrow(() -> new ResourceNotFoundException("No award decision recorded yet for tender: " + tenderId));
+        if (actor != null && actor.getRole() == UserRole.VENDOR
+            && (award.getTender().getStatus() == TenderStatus.DRAFT || award.getStatus() != AwardDecisionStatus.APPROVED)) {
+            throw new ForbiddenException("Preliminary award recommendation is confidential until official approval.");
+        }
         return toAwardDto(award);
     }
 
     @Transactional(readOnly = true)
     public byte[] generateAwardSummaryPdf(String tenderId) {
+        return generateAwardSummaryPdf(tenderId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] generateAwardSummaryPdf(String tenderId, User actor) {
         TenderAward award = awardRepository.findByTenderId(tenderId)
             .orElseThrow(() -> new ResourceNotFoundException("No award record found for tender: " + tenderId));
+        if (actor != null && actor.getRole() == UserRole.VENDOR
+            && (award.getTender().getStatus() == TenderStatus.DRAFT || award.getStatus() != AwardDecisionStatus.APPROVED)) {
+            throw new ForbiddenException("Official award summary is only available after final award approval.");
+        }
         Tender t = award.getTender();
         List<String> lines = new ArrayList<>();
         lines.add("InfraPulse SmartBid — Official Contract Award Summary");

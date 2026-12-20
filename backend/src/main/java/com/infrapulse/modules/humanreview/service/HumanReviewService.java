@@ -24,8 +24,10 @@ import com.infrapulse.modules.workassignment.entity.WorkAssignment;
 import com.infrapulse.modules.workassignment.enums.AssignmentStatus;
 import com.infrapulse.modules.workassignment.enums.ReleaseStatus;
 import com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository;
+import com.infrapulse.security.TenantAccessGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -53,6 +55,12 @@ public class HumanReviewService {
     private final WorkEvidenceRepository evidenceRepository;
     private final AiInferenceRepository inferenceRepository;
     private final AuditService auditService;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
 
     public HumanReviewService(
             HumanInspectionReviewRepository reviewRepository,
@@ -89,36 +97,96 @@ public class HumanReviewService {
             String projectId,
             String vendorId,
             Pageable pageable) {
+        return getReviewQueue(status, priority, reviewerId, projectId, vendorId, pageable, null);
+    }
 
-        return reviewRepository.findFiltered(status, priority, reviewerId, projectId, vendorId, pageable)
-                .map(review -> {
+    @Transactional(readOnly = true)
+    public Page<HumanReviewSummaryDto> getReviewQueue(
+            ReviewStatus status,
+            ReviewPriority priority,
+            String reviewerId,
+            String projectId,
+            String vendorId,
+            Pageable pageable,
+            User currentUser) {
+        Page<HumanInspectionReview> page;
+        if (currentUser != null && currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            if (projectId != null && !projectId.isBlank()) {
+                tenantAccessGuard.assertCanAccessProjectId(projectId, currentUser, true, false);
+                page = reviewRepository.findFiltered(status, priority, reviewerId, projectId, vendorId, pageable);
+            } else {
+                Set<String> managedIds = tenantAccessGuard.resolveManagedProjectIds(currentUser);
+                if (managedIds.isEmpty()) {
+                    return Page.empty(pageable);
+                }
+                page = reviewRepository.findFilteredInProjects(managedIds, status, priority, reviewerId, vendorId, pageable);
+            }
+        } else {
+            page = reviewRepository.findFiltered(status, priority, reviewerId, projectId, vendorId, pageable);
+        }
+
+        if (page.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
+        List<HumanInspectionReview> reviews = page.getContent();
+        List<String> reviewIds = reviews.stream().map(HumanInspectionReview::getId).toList();
+        Set<String> assessmentIds = reviews.stream()
+                .map(HumanInspectionReview::getAssessment)
+                .filter(Objects::nonNull)
+                .map(QualityAssessment::getId)
+                .collect(Collectors.toSet());
+
+        Map<String, Integer> pendingMeasByAssessment = new HashMap<>();
+        Map<String, Integer> openCaByAssessment = new HashMap<>();
+        if (!assessmentIds.isEmpty()) {
+            for (Object[] row : measurementRepository.countStatusByAssessmentIds(assessmentIds)) {
+                String aid = (String) row[0];
+                MeasurementVerificationStatus st = (MeasurementVerificationStatus) row[1];
+                if (st == MeasurementVerificationStatus.PENDING || st == MeasurementVerificationStatus.SPECIFICATION_REQUIRED) {
+                    pendingMeasByAssessment.merge(aid, ((Number) row[2]).intValue(), Integer::sum);
+                }
+            }
+            for (Object[] row : correctiveActionRepository.countStatusByAssessmentIds(assessmentIds)) {
+                String aid = (String) row[0];
+                CorrectiveActionStatus st = (CorrectiveActionStatus) row[1];
+                if (st != CorrectiveActionStatus.CLOSED && st != CorrectiveActionStatus.CANCELLED) {
+                    openCaByAssessment.merge(aid, ((Number) row[2]).intValue(), Integer::sum);
+                }
+            }
+        }
+
+        Map<String, ReviewDecisionType> latestDecisionByReview = new HashMap<>();
+        if (!reviewIds.isEmpty()) {
+            for (HumanInspectionDecision dec : decisionRepository.findByReviewIdInOrderByDecidedAtDesc(reviewIds)) {
+                if (dec.getReview() != null) {
+                    latestDecisionByReview.putIfAbsent(dec.getReview().getId(), dec.getDecisionType());
+                }
+            }
+        }
+
+        return page.map(review -> {
                     HumanReviewSummaryDto dto = HumanReviewSummaryDto.fromEntity(review);
                     if (review.getAssessment() != null) {
                         String aid = review.getAssessment().getId();
-                        List<PhysicalMeasurement> pm = measurementRepository.findByAssessmentIdOrderByMeasuredAtDesc(aid);
-                        int pendingMeas = (int) pm.stream().filter(m -> 
-                                m.getVerificationStatus() == MeasurementVerificationStatus.PENDING || 
-                                m.getVerificationStatus() == MeasurementVerificationStatus.SPECIFICATION_REQUIRED
-                        ).count();
-                        dto.setPendingMeasurementsCount(pendingMeas);
-
-                        List<CorrectiveAction> ca = correctiveActionRepository.findByAssessmentIdOrderByCreatedAtDesc(aid);
-                        int openCa = (int) ca.stream().filter(c -> 
-                                c.getStatus() != CorrectiveActionStatus.CLOSED && 
-                                c.getStatus() != CorrectiveActionStatus.CANCELLED
-                        ).count();
-                        dto.setOpenCorrectiveActionsCount(openCa);
+                        dto.setPendingMeasurementsCount(pendingMeasByAssessment.getOrDefault(aid, 0));
+                        dto.setOpenCorrectiveActionsCount(openCaByAssessment.getOrDefault(aid, 0));
                     }
-                    var latestDec = decisionRepository.findFirstByReviewIdOrderByDecidedAtDesc(review.getId());
-                    latestDec.ifPresent(d -> dto.setLatestDecision(d.getDecisionType()));
+                    dto.setLatestDecision(latestDecisionByReview.get(review.getId()));
                     return dto;
                 });
     }
 
     @Transactional(readOnly = true)
     public HumanReviewDetailDto getReviewDetail(String reviewId) {
+        return getReviewDetail(reviewId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public HumanReviewDetailDto getReviewDetail(String reviewId, User currentUser) {
         HumanInspectionReview review = reviewRepository.findById(reviewId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "HumanInspectionReview not found: " + reviewId));
+        assertCanAccessAssignment(review.getAssignment(), currentUser);
 
         HumanReviewDetailDto dto = HumanReviewDetailDto.fromEntity(review);
 
@@ -211,11 +279,17 @@ public class HumanReviewService {
 
     @Transactional
     public HumanReviewDetailDto getOrCreateReviewForAssessment(String assessmentId) {
+        return getOrCreateReviewForAssessment(assessmentId, null);
+    }
+
+    @Transactional
+    public HumanReviewDetailDto getOrCreateReviewForAssessment(String assessmentId, User currentUser) {
         QualityAssessment assessment = assessmentRepository.findById(assessmentId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "QualityAssessment not found: " + assessmentId));
+        assertCanAccessAssignment(assessment.getAssignment(), currentUser);
 
         HumanInspectionReview review = ensureReviewForAssessment(assessment);
-        return getReviewDetail(review.getId());
+        return getReviewDetail(review.getId(), currentUser);
     }
 
     @Transactional
@@ -252,6 +326,7 @@ public class HumanReviewService {
 
         HumanInspectionReview review = reviewRepository.findById(reviewId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Review not found: " + reviewId));
+        assertCanAccessAssignment(review.getAssignment(), currentUser);
 
         User reviewer = userRepository.findById(reviewerId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Reviewer user not found: " + reviewerId));
@@ -286,6 +361,7 @@ public class HumanReviewService {
 
         HumanInspectionReview review = reviewRepository.findById(reviewId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Review not found: " + reviewId));
+        assertCanAccessAssignment(review.getAssignment(), currentUser);
 
         QualityAssessment assessment = review.getAssessment();
         WorkAssignment assignment = review.getAssignment();
@@ -471,6 +547,7 @@ public class HumanReviewService {
     public InspectionEscalationDto escalateReview(String reviewId, CreateEscalationRequest request, User currentUser) {
         HumanInspectionReview review = reviewRepository.findById(reviewId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Review not found: " + reviewId));
+        assertCanAccessAssignment(review.getAssignment(), currentUser);
 
         User assignedReviewer = null;
         if (request.getAssignedReviewerId() != null && !request.getAssignedReviewerId().isBlank()) {
@@ -507,6 +584,16 @@ public class HumanReviewService {
 
     @Transactional(readOnly = true)
     public List<DecisionResponseDto> getReviewDecisions(String reviewId) {
+        return getReviewDecisions(reviewId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DecisionResponseDto> getReviewDecisions(String reviewId, User currentUser) {
+        if (currentUser != null) {
+            HumanInspectionReview review = reviewRepository.findById(reviewId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Review not found: " + reviewId));
+            assertCanAccessAssignment(review.getAssignment(), currentUser);
+        }
         return decisionRepository.findByReviewIdOrderByDecidedAtDesc(reviewId).stream()
                 .map(DecisionResponseDto::fromEntity)
                 .collect(Collectors.toList());
@@ -514,8 +601,30 @@ public class HumanReviewService {
 
     @Transactional(readOnly = true)
     public List<DecisionResponseDto> getAssessmentDecisions(String assessmentId) {
+        return getAssessmentDecisions(assessmentId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DecisionResponseDto> getAssessmentDecisions(String assessmentId, User currentUser) {
+        if (currentUser != null) {
+            QualityAssessment assessment = assessmentRepository.findById(assessmentId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "QualityAssessment not found: " + assessmentId));
+            assertCanAccessAssignment(assessment.getAssignment(), currentUser);
+        }
         return decisionRepository.findByAssessmentIdOrderByDecidedAtDesc(assessmentId).stream()
                 .map(DecisionResponseDto::fromEntity)
                 .collect(Collectors.toList());
+    }
+
+    private void assertCanAccessAssignment(WorkAssignment assignment, User currentUser) {
+        if (currentUser == null || assignment == null) {
+            return;
+        }
+        if (currentUser.getRole() == UserRole.VENDOR) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Vendors cannot access internal human review workspaces");
+        }
+        if (currentUser.getRole() == UserRole.PROJECT_MANAGER && tenantAccessGuard != null) {
+            tenantAccessGuard.assertCanAccessProject(assignment.getProject(), currentUser, true, false);
+        }
     }
 }

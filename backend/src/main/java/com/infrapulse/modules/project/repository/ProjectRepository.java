@@ -1,6 +1,7 @@
 package com.infrapulse.modules.project.repository;
 
 import com.infrapulse.modules.project.entity.Project;
+import com.infrapulse.modules.project.enums.ProjectStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -34,4 +35,21 @@ public interface ProjectRepository extends JpaRepository<Project, String>, JpaSp
         WHERE p.id = :projectId AND pv.vendor.user.id = :userId AND pv.associationStatus = 'ACTIVE'
     """)
     boolean isVendorAssociatedWithProject(@Param("projectId") String projectId, @Param("userId") String userId);
+
+    @Query("""
+        SELECT COUNT(p) > 0 FROM Project p
+        WHERE p.id = :projectId
+          AND (
+            p.projectManager.id = :managerId
+            OR EXISTS (
+                SELECT 1 FROM ProjectManagerAssignment pma
+                WHERE pma.project.id = p.id
+                  AND pma.manager.id = :managerId
+                  AND pma.active = true
+            )
+          )
+    """)
+    boolean isProjectManagedByUser(@Param("projectId") String projectId, @Param("managerId") String managerId);
+
+    long countByStatus(ProjectStatus status);
 }

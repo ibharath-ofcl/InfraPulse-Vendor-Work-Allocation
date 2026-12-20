@@ -1,7 +1,9 @@
 package com.infrapulse.modules.smartbid.service;
 
+import com.infrapulse.common.exception.ForbiddenException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
 import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.smartbid.dto.SmartBidBidDtos.BidValidationResultDto;
 import com.infrapulse.modules.smartbid.entity.*;
 import com.infrapulse.modules.smartbid.enums.*;
@@ -9,6 +11,8 @@ import com.infrapulse.modules.smartbid.repository.*;
 import com.infrapulse.modules.workertrust.entity.WorkerVendorAssociation;
 import com.infrapulse.modules.workertrust.enums.WorkerStatus;
 import com.infrapulse.modules.workertrust.repository.WorkerVendorAssociationRepository;
+import com.infrapulse.security.TenantAccessGuard;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +36,12 @@ public class SmartBidValidationService {
     private final BidValidationResultRepository validationResultRepository;
     private final WorkerVendorAssociationRepository workerVendorAssociationRepository;
     private final SmartBidAuditService auditService;
+    private TenantAccessGuard tenantAccessGuard;
+
+    @Autowired(required = false)
+    public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
+        this.tenantAccessGuard = tenantAccessGuard;
+    }
 
     public SmartBidValidationService(
         ContractorBidRepository bidRepository,
@@ -314,6 +324,25 @@ public class SmartBidValidationService {
 
     @Transactional(readOnly = true)
     public List<BidValidationResultDto> getValidationResults(String bidId) {
+        return getValidationResults(bidId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BidValidationResultDto> getValidationResults(String bidId, User actor) {
+        ContractorBid bid = bidRepository.findById(bidId)
+            .orElseThrow(() -> new ResourceNotFoundException("Bid not found: " + bidId));
+        if (actor != null && actor.getRole() == UserRole.VENDOR) {
+            if (tenantAccessGuard != null) {
+                tenantAccessGuard.assertVendorOwnsVendorId(bid.getContractor().getId(), actor);
+            } else {
+                boolean owns = bid.getContractor() != null
+                    && bid.getContractor().getUser() != null
+                    && bid.getContractor().getUser().getId().equals(actor.getId());
+                if (!owns) {
+                    throw new ForbiddenException("Vendors may only view validation results for their own bids.");
+                }
+            }
+        }
         return validationResultRepository.findByBidIdOrderByCreatedAtAsc(bidId).stream().map(this::toDto).toList();
     }
 

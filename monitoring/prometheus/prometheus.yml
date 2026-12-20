@@ -1,0 +1,33 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: 'infrapulse-ai-service'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['ai-service:8000']
+        labels:
+          service: 'ai-service'
+
+  - job_name: 'infrapulse-worker-kyc'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['worker-kyc:8001']
+        labels:
+          service: 'worker-kyc'
+
+  # Backend /actuator/prometheus requires a PLATFORM_ADMIN JWT token provisioned in
+  # /etc/prometheus/backend_scrape_token before enabling authenticated scraping.
+  - job_name: 'infrapulse-backend'
+    metrics_path: /actuator/prometheus
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/backend_scrape_token
+    static_configs:
+      - targets: ['backend:8080']
+        labels:
+          service: 'backend'

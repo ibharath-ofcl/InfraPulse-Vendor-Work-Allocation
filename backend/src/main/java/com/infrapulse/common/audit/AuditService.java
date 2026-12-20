@@ -1,8 +1,10 @@
 package com.infrapulse.common.audit;
 
 import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.observability.InfraPulseMetricsRecorder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -26,6 +28,12 @@ public class AuditService {
     private final AuditChainHeadRepository chainHeadRepository;
     private final AuditIntegrityService integrityService;
     private final com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+    private InfraPulseMetricsRecorder metricsRecorder;
+
+    @Autowired(required = false)
+    public void setMetricsRecorder(InfraPulseMetricsRecorder metricsRecorder) {
+        this.metricsRecorder = metricsRecorder;
+    }
 
     public AuditService(
             AuditEventRepository auditEventRepository,
@@ -230,6 +238,13 @@ public class AuditService {
         head.setLastSequence(nextSequence);
         head.setLastEventHash(computedHash);
         chainHeadRepository.save(head);
+
+        if (metricsRecorder != null) {
+            metricsRecorder.recordAuditEvent(
+                saved.getEventCategory() != null ? saved.getEventCategory().name() : "SYSTEM",
+                saved.getOutcome() != null ? saved.getOutcome().name() : "SUCCESS"
+            );
+        }
 
         return saved;
     }

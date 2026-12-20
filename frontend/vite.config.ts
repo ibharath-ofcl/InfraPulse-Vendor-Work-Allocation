@@ -2,6 +2,18 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
+const INFRA_PROXY = {
+  '/api': {
+    target: 'http://127.0.0.1:8080',
+    changeOrigin: true,
+  },
+  '/ai-api': {
+    target: 'http://127.0.0.1:8000',
+    changeOrigin: true,
+    rewrite: (p: string) => p.replace(/^\/ai-api/, ''),
+  },
+};
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
@@ -43,16 +55,11 @@ export default defineConfig({
   server: {
     port: 3000,
     host: '0.0.0.0',
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:8080',
-        changeOrigin: true,
-      },
-      '/ai-api': {
-        target: 'http://127.0.0.1:8000',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/ai-api/, ''),
-      },
-    },
+    proxy: INFRA_PROXY,
+  },
+  preview: {
+    port: 3000,
+    host: '0.0.0.0',
+    proxy: INFRA_PROXY,
   },
 });

@@ -93,6 +93,12 @@ public class WorkerKycService {
     private WorkerVerificationAuditService verificationAuditService;
     private TenantAccessGuard tenantAccessGuard;
     private TransactionHelper transactionHelper;
+    private com.infrapulse.observability.InfraPulseMetricsRecorder metricsRecorder;
+
+    @Autowired(required = false)
+    public void setMetricsRecorder(com.infrapulse.observability.InfraPulseMetricsRecorder metricsRecorder) {
+        this.metricsRecorder = metricsRecorder;
+    }
 
     @Value("${worker-kyc.max-image-size-mb:10}")
     private int maxImageSizeMb = 10;
@@ -587,6 +593,13 @@ public class WorkerKycService {
             if (decision.overallStatus() == KycAuthorizationStatus.VERIFIED && authorizationService != null) {
                 issuedBundle = authorizationService.issueForVerifiedSession(savedSession, savedResult, currentUser);
                 savedSession = issuedBundle.authorization().getSession();
+            }
+
+            if (metricsRecorder != null) {
+                metricsRecorder.recordWorkerKycVerification(
+                    decision.overallStatus().name(),
+                    pyResult.processingDurationMs()
+                );
             }
 
             return buildVerifyResponse(

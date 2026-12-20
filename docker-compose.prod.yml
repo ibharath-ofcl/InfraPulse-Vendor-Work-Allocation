@@ -122,9 +122,14 @@ services:
     environment:
       PORT: 8000
       ENVIRONMENT: production
+      AI_SERVICE_WORKERS: ${AI_SERVICE_WORKERS:-4}
+      AI_WORKER_THREADPOOL_SIZE: ${AI_WORKER_THREADPOOL_SIZE:-8}
+      MAX_IMAGE_UPLOAD_BYTES: ${MAX_IMAGE_UPLOAD_BYTES:-10485760}
+      MAX_DOCUMENT_UPLOAD_BYTES: ${MAX_DOCUMENT_UPLOAD_BYTES:-26214400}
+      INFERENCE_TIMEOUT_SECONDS: ${INFERENCE_TIMEOUT_SECONDS:-30}
       CORS_ALLOWED_ORIGINS: "http://backend:8080,http://frontend:80"
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/ready || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -154,6 +159,7 @@ services:
     environment:
       PORT: 8001
       WORKER_KYC_PORT: 8001
+      WORKER_KYC_WORKERS: ${WORKER_KYC_WORKERS:-2}
       ENVIRONMENT: production
       CORS_ALLOWED_ORIGINS: "http://backend:8080"
       WORKER_KYC_ENABLED: ${WORKER_KYC_ENABLED:-true}
@@ -170,7 +176,7 @@ services:
     volumes:
       - worker_kyc_prod_models:/app/models/worker_kyc
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8001/health || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:8001/ready || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -226,6 +232,18 @@ services:
         max-size: "20m"
         max-file: "5"
 
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: infrapulse-prod-prometheus
+    profiles: ["monitoring"]
+    restart: always
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_prod_data:/prometheus
+    networks:
+      - infrapulse-prod-net
+
 networks:
   infrapulse-prod-net:
     driver: bridge
@@ -242,4 +260,6 @@ volumes:
   contracts_prod_data:
     driver: local
   worker_kyc_prod_models:
+    driver: local
+  prometheus_prod_data:
     driver: local

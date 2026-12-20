@@ -65,6 +65,7 @@ public class WorkerKycClient {
         factory.setConnectTimeout(Math.min(5000, timeoutMs));
         factory.setReadTimeout(timeoutMs);
         this.restTemplate = new RestTemplate(factory);
+        com.infrapulse.observability.CorrelationIdPropagationInterceptor.attach(this.restTemplate);
     }
 
     public WorkerKycClient(

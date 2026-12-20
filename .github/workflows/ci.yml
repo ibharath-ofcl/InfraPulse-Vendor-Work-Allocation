@@ -2,7 +2,7 @@ name: InfraPulse AI - CI Quality Gate Pipeline
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop, 'feature/**' ]
   pull_request:
     branches: [ main ]
 
@@ -32,7 +32,14 @@ jobs:
       - name: Install Frontend Dependencies
         run: npm ci
 
-      - name: Type Check & Lint
+      - name: Static UI Guard (No Blocking Native Dialogs)
+        run: |
+          if grep -rnE '\bwindow\.(alert|confirm|prompt)\(' src/pages src/components src/layouts; then
+            echo "Blocking window.alert/confirm/prompt call detected."
+            exit 1
+          fi
+
+      - name: Type Check
         run: npx tsc --noEmit
 
       - name: Run Frontend Vitest Suite
@@ -49,7 +56,7 @@ jobs:
           retention-days: 7
 
   backend-quality-gate:
-    name: Backend Test & Build Gate
+    name: Backend Test & PostgreSQL Flyway Gate
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -69,21 +76,23 @@ jobs:
       - name: Run Backend Test Suite with JaCoCo Coverage
         run: mvn clean test -B
 
-      - name: Validate Flyway V1..V22 Against PostgreSQL + PostGIS (Docker)
+      - name: Validate All Flyway Migrations Against PostgreSQL + PostGIS
         run: mvn test -Dtest=FlywayPostgresMigrationIntegrationTest -B
 
       - name: Build Backend Executable JAR
         run: mvn package -DskipTests=true -B
 
-      - name: Archive JaCoCo Coverage Report
+      - name: Archive Backend JAR & JaCoCo Report
         uses: actions/upload-artifact@v4
         with:
-          name: jacoco-coverage-report
-          path: backend/target/site/jacoco/
-          retention-days: 14
+          name: backend-artifacts
+          path: |
+            backend/target/site/jacoco/
+            backend/target/*.jar
+          retention-days: 7
 
   ai-service-quality-gate:
-    name: AI Service Resilience & Inference Gate
+    name: AI Service & WorkerKYC Gate
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -93,33 +102,176 @@ jobs:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Setup Python 3.12
+      - name: Setup Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
           cache: 'pip'
           cache-dependency-path: ai-service/requirements.txt
 
-      - name: Install Dependencies
+      - name: Install AI Service & WorkerKYC CPU Test Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install pydantic-settings || true
 
-      - name: Run Pytest Suite
+      - name: Run AI Service & WorkerKYC Pytest Suite
         run: pytest -v --tb=short
 
-  security-scan:
-    name: Supply Chain & Security Audit
+  infra-and-security-gate:
+    name: Backup Scripts, Compose Validation & Security Scan
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
 
-      - name: Frontend Dependency Security Audit
+      - name: Validate Backup Scripts & Checksum Integrity Behavior
+        run: |
+          bash -n scripts/*.sh
+          mkdir -p /tmp/bp_test
+          printf 'dummy_dump' > /tmp/bp_test/sample.dump
+          printf '0000000000000000000000000000000000000000000000000000000000000000  sample.dump\n' > /tmp/bp_test/sample.dump.sha256
+          if DB_HOST=127.0.0.1 bash scripts/restore-postgres.sh /tmp/bp_test/sample.dump 2>/dev/null; then
+            echo "restore-postgres.sh should fail closed on mismatched checksum!"
+            exit 1
+          fi
+          rm -rf /tmp/bp_test
+
+      - name: Validate Docker Compose Configurations
+        env:
+          DB_PASSWORD: ci_dummy_db_password_24chars
+          INFRAPULSE_JWT_SECRET: ci_dummy_jwt_secret_key_for_compose_validation_at_least_64_chars
+          WORKERTRUST_STORAGE_ENCRYPTION_KEY: ci_dummy_workertrust_encryption_key_32b
+          WORKER_KYC_SERVICE_SECRET: ci_dummy_worker_kyc_secret_value
+        run: |
+          docker compose -f docker-compose.yml config -q
+          docker compose -f docker-compose.prod.yml config -q
+
+      - name: Frontend Production Dependency Audit
         working-directory: frontend
-        run: npm audit --audit-level=high || true
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Secret Scan with Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Vulnerability & Config Scan with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'CRITICAL,HIGH'
+          ignore-unfixed: true
+
+  e2e-verification-gate:
+    name: Full-Stack PostgreSQL + Playwright Cross-Portal E2E
+    needs: [frontend-quality-gate, backend-quality-gate, ai-service-quality-gate]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4-alpine
+        env:
+          POSTGRES_DB: infrapulse_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_pg_password_strong_24c
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d infrapulse_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: ai-service/requirements.txt
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Download Built Frontend & Backend Artifacts
+        uses: actions/download-artifact@v4
+
+      - name: Start AI Vision Service (:8000) & WorkerKYC (:8001)
+        run: |
+          pip install -r ai-service/requirements.txt
+          WORKER_KYC_SERVICE_SECRET=ci-worker-kyc-secret WORKER_KYC_REQUIRE_SECRET=true \
+            PYTHONPATH=ai-service nohup uvicorn app.worker_kyc.main:app --host 127.0.0.1 --port 8001 >/tmp/worker-kyc.log 2>&1 &
+          PYTHONPATH=ai-service nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 >/tmp/ai-service.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/ready >/dev/null && curl -sf http://127.0.0.1:8001/ready >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/ai-service.log /tmp/worker-kyc.log
+          exit 1
+
+      - name: Start Spring Boot Backend Against PostgreSQL + Flyway (:8080)
+        env:
+          SPRING_PROFILES_ACTIVE: local
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_NAME: infrapulse_db
+          DB_USER: postgres
+          DB_PASSWORD: ci_pg_password_strong_24c
+          APP_SEED_DEMO_DATA: "true"
+          INFRAPULSE_ADMIN_BOOTSTRAP_ENABLED: "true"
+          INFRAPULSE_JWT_SECRET: ci-e2e-jwt-signing-secret-key-at-least-64-chars-long-verified!
+          WORKER_KYC_SERVICE_SECRET: ci-worker-kyc-secret
+        run: |
+          BACKEND_JAR=$(find backend-artifacts -name '*.jar' ! -name '*.original' | head -n 1)
+          echo "Starting backend JAR: $BACKEND_JAR"
+          nohup java -jar "$BACKEND_JAR" >/tmp/backend.log 2>&1 &
+          for i in $(seq 1 45); do
+            if curl -sf http://127.0.0.1:8080/actuator/health >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/backend.log
+          exit 1
+
+      - name: Serve Built Frontend & Run Playwright Cross-Portal Smoke E2E
+        working-directory: frontend
+        run: |
+          mkdir -p dist
+          cp -r ../frontend-dist/* dist/
+          npm ci
+          npm install --no-save playwright
+          npx playwright install chromium
+          nohup npx vite preview --host 127.0.0.1 --port 3000 --strictPort >/tmp/frontend.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:3000 >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          node scripts/ci_smoke_e2e.mjs

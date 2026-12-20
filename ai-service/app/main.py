@@ -12,6 +12,7 @@ from app.api.intelligence import router as intelligence_router
 from app.api.models import router as models_router
 from app.api.smartbid import router as smartbid_router
 from app.core.config import get_ai_settings
+from app.core.observability import install_observability
 from app.core.runtime import (
     get_inference_executor,
     get_runtime_metrics,
@@ -145,6 +146,17 @@ def create_ai_app() -> FastAPI:
     service_app.include_router(intelligence_router)
     service_app.include_router(smartbid_router)
     service_app.include_router(worker_kyc_router)
+
+    def _ai_service_gauges() -> Dict[str, float]:
+        cfg = get_ai_settings()
+        return {
+            "infrapulse_ai_workers_configured": float(cfg.workers),
+            "infrapulse_ai_threadpool_max_workers": float(cfg.threadpool_size),
+            "infrapulse_ai_inference_timeout_seconds": float(cfg.inference_timeout_seconds),
+            "infrapulse_ai_max_image_upload_bytes": float(cfg.max_image_upload_bytes),
+        }
+
+    install_observability(service_app, "infrapulse-ai-service", extra_gauges_fn=_ai_service_gauges)
     return service_app
 
 

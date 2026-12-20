@@ -5,6 +5,7 @@ import com.infrapulse.modules.auth.model.*;
 import com.infrapulse.modules.auth.repository.AuthenticationAuditRepository;
 import com.infrapulse.modules.auth.repository.RefreshTokenRepository;
 import com.infrapulse.modules.auth.repository.UserRepository;
+import com.infrapulse.observability.InfraPulseMetricsRecorder;
 import com.infrapulse.security.ClientIpResolver;
 import com.infrapulse.security.HashUtil;
 import com.infrapulse.security.JwtTokenProvider;
@@ -37,6 +38,12 @@ public class AuthService {
     private final long refreshTokenExpirationMs;
     private final boolean cookieSecure;
     private final String cookieSameSite;
+    private InfraPulseMetricsRecorder metricsRecorder;
+
+    @Autowired(required = false)
+    public void setMetricsRecorder(InfraPulseMetricsRecorder metricsRecorder) {
+        this.metricsRecorder = metricsRecorder;
+    }
 
     public AuthService(
         UserRepository userRepository,
@@ -301,6 +308,9 @@ public class AuthService {
     }
 
     private void recordAudit(String userId, String email, String eventType, String outcome, String ip, String ua, String meta) {
+        if (metricsRecorder != null && eventType != null && eventType.startsWith("LOGIN")) {
+            metricsRecorder.recordAuthLogin(eventType);
+        }
         try {
             AuthenticationAudit audit = new AuthenticationAudit(userId, email, eventType, outcome, ip, ua, meta);
             auditRepository.save(audit);

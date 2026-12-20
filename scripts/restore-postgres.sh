@@ -10,18 +10,55 @@ if [[ $# -lt 1 ]]; then
 fi
 
 DUMP_FILE="$1"
-DB_CONTAINER="${DB_CONTAINER:-infrapulse-postgres}"
 DB_NAME="${DB_NAME:-infrapulse_db}"
 DB_USER="${DB_USER:-postgres}"
+REQUIRE_CHECKSUM="${REQUIRE_CHECKSUM:-true}"
 
-if [[ ! -f "${DUMP_FILE}" ]]; then
-  echo "Error: Dump file not found: ${DUMP_FILE}" >&2
+verify_sha256() {
+  local checksum_file="$1"
+  if command -v shasum >/dev/null 2>&1; then
+    (cd "$(dirname "${checksum_file}")" && shasum -a 256 -c "$(basename "${checksum_file}")")
+  elif command -v sha256sum >/dev/null 2>&1; then
+    (cd "$(dirname "${checksum_file}")" && sha256sum -c "$(basename "${checksum_file}")")
+  else
+    python3 -c '
+import hashlib, sys, pathlib
+cfile = pathlib.Path(sys.argv[1])
+expected, target = cfile.read_text().strip().split(None, 1)
+target_path = cfile.parent / pathlib.Path(target.strip()).name
+actual = hashlib.sha256(target_path.read_bytes()).hexdigest()
+if actual != expected:
+    sys.exit(f"Checksum mismatch: expected {expected}, got {actual}")
+' "${checksum_file}"
+  fi
+}
+
+resolve_db_container() {
+  if [[ -n "${DB_CONTAINER:-}" ]]; then
+    echo "${DB_CONTAINER}"
+    return 0
+  fi
+  for candidate in infrapulse-prod-postgres infrapulse-postgres; do
+    if docker ps --format '{{.Names}}' | grep -qx "${candidate}"; then
+      echo "${candidate}"
+      return 0
+    fi
+  done
+  echo "infrapulse-postgres"
+}
+
+if [[ ! -s "${DUMP_FILE}" ]]; then
+  echo "Error: Dump file missing or empty: ${DUMP_FILE}" >&2
   exit 1
 fi
 
-if [[ -f "${DUMP_FILE}.sha256" ]]; then
-  echo "Verifying backup checksum..."
-  shasum -a 256 -c "${DUMP_FILE}.sha256"
+CHECKSUM_FILE="${DUMP_FILE}.sha256"
+if [[ -f "${CHECKSUM_FILE}" ]]; then
+  echo "Verifying backup SHA-256 checksum (${CHECKSUM_FILE})..."
+  verify_sha256 "${CHECKSUM_FILE}"
+elif [[ "${REQUIRE_CHECKSUM}" == "true" ]]; then
+  echo "Error: Required checksum sidecar '${CHECKSUM_FILE}' not found. Set REQUIRE_CHECKSUM=false to override." >&2
+  exit 1
 fi
 
 if command -v pg_restore >/dev/null 2>&1 && [[ -n "${PGHOST:-}" || -n "${DB_HOST:-}" ]]; then
@@ -32,11 +69,16 @@ if command -v pg_restore >/dev/null 2>&1 && [[ -n "${PGHOST:-}" || -n "${DB_HOST
     -p "${DB_PORT:-5432}" \
     -U "${DB_USER}" \
     -d "${DB_NAME}" "${DUMP_FILE}"
-elif command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -qx "${DB_CONTAINER}"; then
-  echo "Restoring ${DUMP_FILE} inside container ${DB_CONTAINER}..."
-  cat "${DUMP_FILE}" | docker exec -i "${DB_CONTAINER}" pg_restore --clean --if-exists --no-owner -U "${DB_USER}" -d "${DB_NAME}"
+elif command -v docker >/dev/null 2>&1; then
+  RESOLVED_CONTAINER="$(resolve_db_container)"
+  if ! docker ps --format '{{.Names}}' | grep -qx "${RESOLVED_CONTAINER}"; then
+    echo "Error: Neither pg_restore with DB_HOST nor running container '${RESOLVED_CONTAINER}' was found." >&2
+    exit 1
+  fi
+  echo "Restoring ${DUMP_FILE} inside container ${RESOLVED_CONTAINER}..."
+  docker exec -i "${RESOLVED_CONTAINER}" pg_restore --clean --if-exists --no-owner -U "${DB_USER}" -d "${DB_NAME}" < "${DUMP_FILE}"
 else
-  echo "Error: Neither pg_restore with DB_HOST nor running container '${DB_CONTAINER}' was found." >&2
+  echo "Error: Neither pg_restore with DB_HOST nor Docker daemon was found." >&2
   exit 1
 fi
 

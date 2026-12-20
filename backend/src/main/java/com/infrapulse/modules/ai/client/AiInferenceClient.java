@@ -42,6 +42,7 @@ public class AiInferenceClient {
         factory.setConnectTimeout(connectTimeout);
         factory.setReadTimeout(readTimeout);
         this.restTemplate = new RestTemplate(factory);
+        com.infrapulse.observability.CorrelationIdPropagationInterceptor.attach(this.restTemplate);
     }
 
     public static class AiRawAnalysisResult {

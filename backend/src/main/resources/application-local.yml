@@ -1,20 +1,29 @@
 spring:
   application:
-    name: InfraPulse AI Local Dev
+    name: InfraPulse AI Local Dev (PostgreSQL)
   datasource:
-    url: jdbc:h2:mem:infrapulse_local;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;INIT=CREATE SEQUENCE IF NOT EXISTS work_assignment_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS work_evidence_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS ai_inference_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS quality_assessment_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS human_review_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS corrective_action_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS measurement_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS agreement_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS milestone_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS payment_request_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS payment_auth_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS financial_txn_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS audit_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS report_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS worker_code_seq START WITH 100001\;CREATE SEQUENCE IF NOT EXISTS worker_incident_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS public_project_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS public_media_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS worker_kyc_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS worker_shift_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS worker_auth_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS smartbid_tender_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS smartbid_bid_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS smartbid_award_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS smartbid_validation_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS smartbid_anomaly_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS smartbid_deviation_seq START WITH 1001;
-    username: sa
-    password: ""
-    driver-class-name: org.h2.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:infrapulse_db}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USER:postgres}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:postgres}}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 12
+      minimum-idle: 2
+      idle-timeout: 30000
+      connection-timeout: 20000
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: false
+    open-in-view: false
   flyway:
-    enabled: false
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 management:
   endpoints:
@@ -23,23 +32,27 @@ management:
         include: health,info
 
 cors:
-  allowed-origins: "http://localhost:3000,http://localhost:5173,http://localhost:8080"
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173,http://localhost:8080}
 
 security:
   jwt:
-    secret: infrapulse-super-secure-production-jwt-signing-secret-key-256-bits-minimum!
+    secret: ${INFRAPULSE_JWT_SECRET:infrapulse-super-secure-production-jwt-signing-secret-key-256-bits-minimum!}
     access-token-expiration-ms: 900000
     refresh-token-expiration-ms: 604800000
     issuer: InfraPulse AI Local
   bootstrap:
-    admin-email: admin@infrapulse.gov.in
-    admin-password: Admin@InfraPulse2025!
+    enabled: ${INFRAPULSE_ADMIN_BOOTSTRAP_ENABLED:true}
+    admin-email: ${INFRAPULSE_ADMIN_EMAIL:admin@infrapulse.gov.in}
+    admin-password: ${INFRAPULSE_ADMIN_PASSWORD:Admin@InfraPulse2025!}
     admin-name: Platform Administrator
+
+app:
+  seed-demo-data: ${APP_SEED_DEMO_DATA:true}
 
 evidence:
   storage:
-    provider: LOCAL
-    local-dir: uploads/evidence
+    provider: ${EVIDENCE_STORAGE_PROVIDER:LOCAL}
+    local-dir: ${EVIDENCE_LOCAL_DIR:uploads/evidence}
   validation:
     max-file-size: 10485760
     max-files-per-request: 10
@@ -52,17 +65,27 @@ evidence:
 
 ai:
   service:
-    url: http://localhost:8000
+    url: ${AI_SERVICE_URL:http://localhost:8000}
     connect-timeout-ms: 5000
     read-timeout-ms: 30000
 
 worker-kyc:
-  enabled: true
-  service-url: http://localhost:8000
-  service-secret: ""
+  enabled: ${WORKER_KYC_ENABLED:true}
+  service-url: ${WORKER_KYC_SERVICE_URL:http://localhost:8001}
+  service-secret: ${WORKER_KYC_SERVICE_SECRET:}
   processing-timeout-seconds: 60
   max-gps-accuracy-meters: 50.0
 
+workertrust:
+  storage:
+    local-dir: ${WORKERTRUST_LOCAL_DIR:uploads/workertrust}
+    encryption-key: ${WORKERTRUST_STORAGE_ENCRYPTION_KEY:local-dev-workertrust-vault-encryption-key-256bit}
+    encrypt-at-rest: ${WORKERTRUST_ENCRYPT_AT_REST:true}
+
 smartbid:
   storage:
-    local-dir: uploads/smartbid
+    local-dir: ${SMARTBID_LOCAL_DIR:uploads/smartbid}
+
+contract:
+  storage:
+    local-dir: ${CONTRACT_LOCAL_DIR:uploads/contracts}

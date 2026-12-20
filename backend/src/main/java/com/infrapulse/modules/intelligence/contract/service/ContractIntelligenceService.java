@@ -3,7 +3,11 @@ package com.infrapulse.modules.intelligence.contract.service;
 import com.infrapulse.common.audit.AuditService;
 import com.infrapulse.common.exception.ApiException;
 import com.infrapulse.modules.auth.model.User;
+import com.infrapulse.modules.evidence.model.StorageProvider;
+import com.infrapulse.modules.evidence.storage.FileRegistryService;
 import com.infrapulse.modules.intelligence.contract.dto.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import com.infrapulse.modules.intelligence.contract.entity.ContractDocument;
 import com.infrapulse.modules.intelligence.contract.entity.ContractRequirement;
 import com.infrapulse.modules.intelligence.contract.entity.ContractRequirementEvidence;
@@ -51,6 +55,17 @@ public class ContractIntelligenceService {
     private final WorkZoneRepository workZoneRepository;
     private final ContractExtractionClient extractionClient;
     private final AuditService auditService;
+    private ContractDocumentStorageService contractStorageService;
+    private FileRegistryService fileRegistryService;
+
+    @Autowired(required = false)
+    public void setContractStorageServices(
+        ContractDocumentStorageService contractStorageService,
+        FileRegistryService fileRegistryService
+    ) {
+        this.contractStorageService = contractStorageService;
+        this.fileRegistryService = fileRegistryService;
+    }
 
     public ContractIntelligenceService(
             ProjectContractRepository contractRepository,
@@ -150,19 +165,53 @@ public class ContractIntelligenceService {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Failed to read uploaded document: " + e.getMessage());
             }
         } else if (textFallback != null && !textFallback.isBlank()) {
-            bytes = textFallback.getBytes();
+            bytes = textFallback.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             size = bytes.length;
         } else {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Either document file or text specification must be uploaded");
         }
 
-        String sha256 = computeSha256(bytes);
-        String storagePath = "contracts/" + contract.getId() + "/" + fileName;
+        String sha256;
+        String safeFileName;
+        String storagePath;
+        if (contractStorageService != null) {
+            ContractDocumentStorageService.StoredContractFile stored =
+                contractStorageService.storeBytes(contract.getId(), fileName, bytes);
+            sha256 = stored.sha256Hash();
+            safeFileName = stored.sanitizedFileName();
+            storagePath = stored.storageKey();
+        } else {
+            sha256 = computeSha256(bytes);
+            safeFileName = java.nio.file.Paths.get(fileName.replace('\\', '/')).getFileName().toString()
+                .replaceAll("[^a-zA-Z0-9._-]", "_");
+            storagePath = "contracts/" + contract.getId() + "/" + UUID.randomUUID() + "-" + safeFileName;
+        }
 
         // Persist Document Record
-        ContractDocument document = new ContractDocument(contract, fileName, fileType, size, storagePath, sha256, currentUser);
+        ContractDocument document = new ContractDocument(contract, safeFileName, fileType, size, storagePath, sha256, currentUser);
         document.setExtractionStatus("EXTRACTING");
         ContractDocument savedDoc = documentRepository.save(document);
+
+        if (fileRegistryService != null) {
+            try {
+                fileRegistryService.registerFile(
+                    safeFileName,
+                    StorageProvider.LOCAL,
+                    storagePath,
+                    file != null && file.getContentType() != null ? file.getContentType() : "text/plain",
+                    size,
+                    sha256,
+                    "CONTRACT_INTELLIGENCE",
+                    savedDoc.getId(),
+                    contract.getProject() != null ? contract.getProject().getId() : null,
+                    currentUser != null ? currentUser.getId() : null,
+                    "INTERNAL_RESTRICTED",
+                    false
+                );
+            } catch (Exception regEx) {
+                log.debug("Skipped contract file registry entry: {}", regEx.getMessage());
+            }
+        }
 
         // Run Extraction Pipeline via AI Service
         ContractExtractionClient.ExtractionClientResult extractionResult = extractionClient.extractRequirements(bytes, fileName, textFallback);
@@ -487,6 +536,25 @@ public class ContractIntelligenceService {
                 e.getCreatedAt()
         );
     }
+
+    @Transactional(readOnly = true)
+    public ContractDocumentDownload loadContractDocument(String documentId) {
+        ContractDocument doc = documentRepository.findById(documentId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Contract document not found: " + documentId));
+        if (contractStorageService == null) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Contract document storage service unavailable");
+        }
+        Resource resource = contractStorageService.loadAsResource(doc.getStoragePath());
+        String contentType = switch (doc.getFileType() != null ? doc.getFileType().toUpperCase() : "TXT") {
+            case "PDF" -> "application/pdf";
+            case "DOCX" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+            case "XLSX" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            default -> "text/plain";
+        };
+        return new ContractDocumentDownload(doc.getFileName(), contentType, resource);
+    }
+
+    public record ContractDocumentDownload(String fileName, String contentType, Resource resource) {}
 
     private RequirementCategory parseCategory(String raw) {
         if (raw == null) return RequirementCategory.SPECIFICATION;

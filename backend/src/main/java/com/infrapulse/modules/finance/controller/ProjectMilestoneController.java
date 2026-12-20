@@ -81,7 +81,7 @@ public class ProjectMilestoneController {
         Pageable pageable = PageRequest.of(page, size, sortObj);
 
         Page<ProjectMilestoneResponse> response = projectId != null && !projectId.isBlank()
-                ? milestoneService.getMilestones(pageable) // Or filter by project
+                ? milestoneService.getMilestonesByProject(projectId, pageable)
                 : milestoneService.getMilestones(pageable);
 
         return ResponseEntity.ok(ApiResponse.success("Milestones retrieved successfully", response));

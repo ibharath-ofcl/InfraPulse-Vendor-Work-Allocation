@@ -26,13 +26,13 @@ import {
   AuditIntegrityReport 
 } from '../types/analytics';
 import { useAuth } from '../auth/useAuth';
-import { getAllMergedAuditEvents } from '../data/mockAuditEvents';
 import { CustomSelect } from '../components/common/CustomSelect';
 
 export const AuditTrailPage: React.FC = () => {
   const { hasPermission } = useAuth();
   const [events, setEvents] = useState<AuditEventItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [totalElements, setTotalElements] = useState(0);
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState('');
@@ -55,6 +55,7 @@ export const AuditTrailPage: React.FC = () => {
   const fetchEvents = useCallback(async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const res = await auditService.getAuditEvents({
         search: search.trim() || undefined,
         category,
@@ -68,6 +69,9 @@ export const AuditTrailPage: React.FC = () => {
       setTotalElements(res.totalElements || 0);
     } catch (err) {
       console.error('Failed to load audit events', err);
+      setEvents([]);
+      setTotalElements(0);
+      setLoadError('Unable to retrieve audit events from backend ledger.');
     } finally {
       setLoading(false);
     }
@@ -144,14 +148,17 @@ export const AuditTrailPage: React.FC = () => {
   };
 
   const handlePresetToday = () => {
-    setStartDate('2026-11-20');
-    setEndDate('2026-11-20');
+    const today = new Date().toISOString().slice(0, 10);
+    setStartDate(today);
+    setEndDate(today);
     setPage(0);
   };
 
   const handlePresetLast7Days = () => {
-    setStartDate('2026-11-14');
-    setEndDate('2026-11-20');
+    const end = new Date();
+    const start = new Date(end.getTime() - 6 * 24 * 60 * 60 * 1000);
+    setStartDate(start.toISOString().slice(0, 10));
+    setEndDate(end.toISOString().slice(0, 10));
     setPage(0);
   };
 
@@ -246,6 +253,18 @@ export const AuditTrailPage: React.FC = () => {
       />
 
       {/* Filter and Search Bar */}
+      {loadError && (
+        <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center justify-between gap-3">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={fetchEvents}
+            className="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-700"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
           <div className="relative md:col-span-2">
@@ -397,7 +416,7 @@ export const AuditTrailPage: React.FC = () => {
               onClick={handleResetFilters}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#1D4ED8] transition"
             >
-              <FilterX className="w-3.5 h-3.5" /> Reset Filters to View All Records ({getAllMergedAuditEvents().length} Available)
+              <FilterX className="w-3.5 h-3.5" /> Reset Filters to View All Records
             </button>
           </div>
         ) : (

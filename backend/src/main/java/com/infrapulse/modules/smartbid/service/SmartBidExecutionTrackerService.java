@@ -5,10 +5,13 @@ import com.infrapulse.common.exception.ForbiddenException;
 import com.infrapulse.common.exception.ResourceNotFoundException;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.auth.model.UserRole;
+import com.infrapulse.modules.finance.entity.MilestoneWorkAssignment;
 import com.infrapulse.modules.finance.entity.ProjectMilestone;
 import com.infrapulse.modules.finance.entity.VendorAgreement;
 import com.infrapulse.modules.finance.enums.AgreementStatus;
 import com.infrapulse.modules.finance.enums.MilestoneStatus;
+import com.infrapulse.modules.finance.enums.PaymentPolicy;
+import com.infrapulse.modules.finance.repository.MilestoneWorkAssignmentRepository;
 import com.infrapulse.modules.finance.repository.ProjectMilestoneRepository;
 import com.infrapulse.modules.finance.repository.VendorAgreementRepository;
 import com.infrapulse.modules.humanreview.entity.CorrectiveAction;
@@ -30,11 +33,17 @@ import com.infrapulse.modules.smartbid.repository.*;
 import com.infrapulse.modules.vendor.entity.Vendor;
 import com.infrapulse.modules.vendor.repository.VendorRepository;
 import com.infrapulse.modules.workassignment.entity.WorkAssignment;
+import com.infrapulse.modules.workassignment.enums.AssignmentPriority;
+import com.infrapulse.modules.workassignment.enums.WorkType;
 import com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository;
 import com.infrapulse.modules.workertrust.entity.WorkerProjectAssignment;
 import com.infrapulse.modules.workertrust.enums.AssignmentStatus;
 import com.infrapulse.modules.workertrust.repository.WorkerProjectAssignmentRepository;
 import com.infrapulse.modules.workertrust.service.WorkerNotificationService;
+import com.infrapulse.modules.workzone.entity.WorkZone;
+import com.infrapulse.modules.workzone.enums.ZoneStatus;
+import com.infrapulse.modules.workzone.repository.WorkZoneRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,6 +73,17 @@ public class SmartBidExecutionTrackerService {
     private final VendorRepository vendorRepository;
     private final SmartBidAuditService auditService;
     private final WorkerNotificationService notificationService;
+    private WorkZoneRepository workZoneRepository;
+    private MilestoneWorkAssignmentRepository milestoneWorkAssignmentRepository;
+
+    @Autowired(required = false)
+    public void setExecutionProvisioningRepositories(
+        WorkZoneRepository workZoneRepository,
+        MilestoneWorkAssignmentRepository milestoneWorkAssignmentRepository
+    ) {
+        this.workZoneRepository = workZoneRepository;
+        this.milestoneWorkAssignmentRepository = milestoneWorkAssignmentRepository;
+    }
 
     public SmartBidExecutionTrackerService(
         BidExecutionBaselineRepository baselineRepository,
@@ -200,6 +220,10 @@ public class SmartBidExecutionTrackerService {
                 equipmentAssetRepository.save(eq);
             }
         }
+
+        // Provision execution baseline work zones, work assignments, and payment milestones if absent
+        WorkAssignment initialAssignment = ensureExecutionZonesAndAssignments(project, tender, contractor, start, end, actor);
+        ensureExecutionMilestones(project, tender, agreement, award, saved, initialAssignment, contractor, start, end, actor);
 
         auditService.recordTenderEvent(tender, winningBid.getId(), actor, "EXECUTION_BASELINE_CREATED", Map.of(
             "baselineId", saved.getId(),
@@ -423,6 +447,134 @@ public class SmartBidExecutionTrackerService {
                 .orElseThrow(() -> new ForbiddenException("No contractor linked to caller"));
             if (!callerVendor.getId().equals(baseline.getContractor().getId())) {
                 throw new ForbiddenException("Contractors may only inspect their own awarded baselines");
+            }
+        }
+    }
+
+    private WorkAssignment ensureExecutionZonesAndAssignments(
+        Project project,
+        Tender tender,
+        Vendor contractor,
+        LocalDate start,
+        LocalDate end,
+        User actor
+    ) {
+        if (workZoneRepository == null) {
+            return workAssignmentRepository.findByProjectId(project.getId()).stream().findFirst().orElse(null);
+        }
+
+        WorkZone primaryZone = workZoneRepository.findByProjectId(project.getId()).stream().findFirst().orElse(null);
+        if (primaryZone == null) {
+            primaryZone = new WorkZone(
+                UUID.randomUUID().toString(),
+                "WZ-SB-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase(),
+                project,
+                (tender.getWorkZoneSummary() != null && !tender.getWorkZoneSummary().isBlank())
+                    ? tender.getWorkZoneSummary()
+                    : project.getProjectName() + " Primary Corridor",
+                tender.getScopeOfWork() != null ? tender.getScopeOfWork() : tender.getDescription(),
+                tender.getPinCode() != null && !tender.getPinCode().isBlank() ? tender.getPinCode() : "560001",
+                tender.getLocation() != null && !tender.getLocation().isBlank() ? tender.getLocation() : "Project Site",
+                tender.getDistrict() != null && !tender.getDistrict().isBlank() ? tender.getDistrict() : "Metro District",
+                tender.getState() != null && !tender.getState().isBlank() ? tender.getState() : "Karnataka",
+                tender.getLatitude(),
+                tender.getLongitude(),
+                ZoneStatus.ACTIVE,
+                actor
+            );
+            primaryZone = workZoneRepository.save(primaryZone);
+        }
+
+        List<WorkAssignment> existingAssignments = workAssignmentRepository.findByProjectId(project.getId());
+        if (!existingAssignments.isEmpty()) {
+            return existingAssignments.get(0);
+        }
+
+        User creator = actor != null ? actor : project.getCreatedBy();
+        if (creator == null) {
+            return null;
+        }
+        WorkType initialType = (tender.getCategory() == InfrastructureCategory.ROAD_CONSTRUCTION
+            || tender.getCategory() == InfrastructureCategory.ROAD_RESURFACING)
+            ? WorkType.ROAD_RESURFACING
+            : WorkType.TRENCHING;
+
+        WorkAssignment assignment = new WorkAssignment(
+            UUID.randomUUID().toString(),
+            "WA-SB-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase(),
+            project,
+            primaryZone,
+            contractor,
+            initialType,
+            tender.getTitle() + " — Initial Package",
+            tender.getScopeOfWork() != null ? tender.getScopeOfWork() : "Awarded SmartBid execution package",
+            start,
+            end.isAfter(start) ? end : start.plusDays(30),
+            AssignmentPriority.HIGH,
+            com.infrapulse.modules.workassignment.enums.AssignmentStatus.ASSIGNED,
+            "Auto-provisioned from SmartBid Award; submit pre-execution QA & safety evidence.",
+            creator
+        );
+        return workAssignmentRepository.save(assignment);
+    }
+
+    private void ensureExecutionMilestones(
+        Project project,
+        Tender tender,
+        VendorAgreement agreement,
+        TenderAward award,
+        BidExecutionBaseline baseline,
+        WorkAssignment primaryAssignment,
+        Vendor contractor,
+        LocalDate start,
+        LocalDate end,
+        User actor
+    ) {
+        if (!milestoneRepository.findByAgreementIdOrderBySequenceNumberAsc(agreement.getId()).isEmpty()) {
+            return;
+        }
+
+        int count = Math.max(1, Math.min(6, baseline.getPromisedMilestones()));
+        BigDecimal totalAmount = award.getApprovedAmount() != null && award.getApprovedAmount().compareTo(BigDecimal.ZERO) > 0
+            ? award.getApprovedAmount()
+            : BigDecimal.ONE;
+        BigDecimal evenValue = totalAmount.divide(BigDecimal.valueOf(count), 2, RoundingMode.DOWN);
+        BigDecimal allocatedSoFar = BigDecimal.ZERO;
+        long totalDays = Math.max(count, ChronoUnit.DAYS.between(start, end.isAfter(start) ? end : start.plusDays(count * 15L)));
+        long stepDays = Math.max(1L, totalDays / count);
+
+        for (int i = 1; i <= count; i++) {
+            BigDecimal tranche = (i == count)
+                ? totalAmount.subtract(allocatedSoFar)
+                : evenValue;
+            allocatedSoFar = allocatedSoFar.add(tranche);
+
+            LocalDate mStart = start.plusDays((i - 1L) * stepDays);
+            LocalDate mEnd = (i == count) ? start.plusDays(totalDays) : start.plusDays(i * stepDays);
+
+            ProjectMilestone m = new ProjectMilestone();
+            m.setMilestoneCode("MLS-SB-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase());
+            m.setProject(project);
+            m.setAgreement(agreement);
+            m.setVendor(contractor);
+            m.setName(String.format("Tranche %d — %s", i, i == 1 ? "Mobilization & Site Prep" : (i == count ? "Final Commissioning & Handover" : "Execution Phase " + i)));
+            m.setDescription("Execution milestone anchored to SmartBid Award " + award.getAwardNumber());
+            m.setSequenceNumber(i);
+            m.setMilestoneType(i == count ? "FINAL_HANDOVER" : "EXECUTION_STAGE");
+            m.setMilestoneValue(tranche);
+            m.setCurrency(award.getCurrency() != null ? award.getCurrency() : "INR");
+            if (totalAmount.compareTo(BigDecimal.ZERO) > 0) {
+                m.setPercentageOfContract(tranche.multiply(BigDecimal.valueOf(100)).divide(totalAmount, 2, RoundingMode.HALF_UP));
+            }
+            m.setPlannedStartDate(mStart);
+            m.setPlannedEndDate(mEnd);
+            m.setStatus(i == 1 ? MilestoneStatus.IN_PROGRESS : MilestoneStatus.SCHEDULED);
+            m.setPaymentPolicy(PaymentPolicy.SINGLE_PAYMENT);
+            m.setCreatedBy(actor);
+            ProjectMilestone savedMilestone = milestoneRepository.save(m);
+
+            if (primaryAssignment != null && milestoneWorkAssignmentRepository != null && i == 1) {
+                milestoneWorkAssignmentRepository.save(new MilestoneWorkAssignment(savedMilestone, primaryAssignment));
             }
         }
     }

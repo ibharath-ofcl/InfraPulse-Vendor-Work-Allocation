@@ -5,6 +5,7 @@ import {
   EvidenceIntegrityResponse,
   EvidenceCategory,
   EvidenceReviewStatus,
+  EvidenceGeofenceStatus,
 } from '../types/evidence';
 
 interface ApiResponse<T> {
@@ -14,6 +15,41 @@ interface ApiResponse<T> {
 }
 
 export const evidenceService = {
+  listEvidence: async (params?: {
+    projectId?: string;
+    assignmentId?: string;
+    category?: EvidenceCategory | 'ALL';
+    reviewStatus?: EvidenceReviewStatus | 'ALL';
+    geofenceStatus?: EvidenceGeofenceStatus | 'ALL';
+    search?: string;
+    page?: number;
+    size?: number;
+  }): Promise<EvidenceListResponse> => {
+    const cleanParams: Record<string, unknown> = {
+      page: params?.page ?? 0,
+      size: params?.size ?? 30,
+    };
+    if (params?.projectId && params.projectId !== 'ALL') cleanParams.projectId = params.projectId;
+    if (params?.assignmentId && params.assignmentId !== 'ALL') cleanParams.assignmentId = params.assignmentId;
+    if (params?.category && params.category !== 'ALL') cleanParams.category = params.category;
+    if (params?.reviewStatus && params.reviewStatus !== 'ALL') cleanParams.reviewStatus = params.reviewStatus;
+    if (params?.geofenceStatus && params.geofenceStatus !== 'ALL') cleanParams.geofenceStatus = params.geofenceStatus;
+    if (params?.search?.trim()) cleanParams.search = params.search.trim();
+
+    const response = await backendClient.get<ApiResponse<EvidenceListResponse>>('/v1/evidence', {
+      params: cleanParams,
+    });
+    return response.data.data;
+  },
+
+  fetchAuthorizedImageBlobUrl: async (apiRelativePath: string): Promise<string> => {
+    const normalized = apiRelativePath.startsWith('/api/')
+      ? apiRelativePath.slice(4)
+      : apiRelativePath;
+    const response = await backendClient.get<Blob>(normalized, { responseType: 'blob' });
+    return URL.createObjectURL(response.data);
+  },
+
   uploadEvidence: async (
     assignmentId: string,
     files: File[],

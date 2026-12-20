@@ -39,10 +39,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
-@ActiveProfiles("local")
+@ActiveProfiles("test-seeded")
 @TestPropertySource(properties = {
-    "spring.jpa.hibernate.ddl-auto=create-drop",
-    "evidence.storage.local-dir=target/test-sweep-uploads/evidence",
     "server.port=0"
 })
 public class FullWebsiteSeededAuditTest {

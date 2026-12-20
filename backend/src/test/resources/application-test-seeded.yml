@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: InfraPulse AI Seeded Audit Test
+  datasource:
+    url: jdbc:h2:mem:infrapulse_seeded_audit;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;INIT=CREATE SEQUENCE IF NOT EXISTS work_assignment_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS work_evidence_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS ai_inference_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS quality_assessment_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS human_review_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS corrective_action_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS measurement_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS agreement_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS milestone_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS payment_request_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS payment_auth_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS financial_txn_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS audit_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS report_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS worker_code_seq START WITH 100001\;CREATE SEQUENCE IF NOT EXISTS worker_incident_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS public_project_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS public_media_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS worker_kyc_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS worker_shift_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS worker_auth_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS smartbid_tender_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS smartbid_bid_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS smartbid_award_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS smartbid_validation_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS smartbid_anomaly_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS smartbid_deviation_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS citizen_report_seq START WITH 1001\;CREATE SEQUENCE IF NOT EXISTS file_object_seq START WITH 1001;
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  flyway:
+    enabled: false
+
+server:
+  port: 0
+
+cors:
+  allowed-origins: "http://localhost:3000"
+
+security:
+  jwt:
+    secret: test-jwt-secret-key-for-unit-testing-purposes-must-be-256-bits-long!
+    access-token-expiration-ms: 900000
+    refresh-token-expiration-ms: 604800000
+    issuer: InfraPulse AI Test
+  bootstrap:
+    enabled: true
+    admin-email: admin@infrapulse.gov.in
+    admin-password: Admin@InfraPulse2025!
+    admin-name: Platform Administrator
+
+app:
+  seed-demo-data: true
+
+evidence:
+  storage:
+    provider: LOCAL
+    local-dir: target/test-sweep-uploads/evidence
+
+workertrust:
+  storage:
+    local-dir: target/test-sweep-uploads/workertrust
+    encryption-key: test-workertrust-aes-256-gcm-key-material-32bytes
+    encrypt-at-rest: true
+
+smartbid:
+  storage:
+    local-dir: target/test-sweep-uploads/smartbid
+
+contract:
+  storage:
+    local-dir: target/test-sweep-uploads/contracts
+
+ai:
+  service:
+    url: http://localhost:8000
+    connect-timeout-ms: 2000
+    read-timeout-ms: 5000
+
+worker-kyc:
+  enabled: true
+  service-url: http://localhost:8001
+  service-secret: test-kyc-secret
+  processing-timeout-seconds: 10
+  max-gps-accuracy-meters: 50.0

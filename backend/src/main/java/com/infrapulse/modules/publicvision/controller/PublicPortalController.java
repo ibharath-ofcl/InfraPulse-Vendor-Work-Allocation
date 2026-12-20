@@ -2,13 +2,22 @@ package com.infrapulse.modules.publicvision.controller;
 
 import com.infrapulse.common.ApiResponse;
 import com.infrapulse.modules.publicvision.dto.*;
+import com.infrapulse.modules.publicvision.dto.CitizenConnectDtos.*;
+import com.infrapulse.modules.publicvision.enums.CitizenReportCategory;
+import com.infrapulse.modules.publicvision.enums.CitizenReportStatus;
 import com.infrapulse.modules.publicvision.enums.PublicMediaType;
 import com.infrapulse.modules.publicvision.enums.PublicProjectStatus;
+import com.infrapulse.modules.publicvision.service.CitizenConnectService;
 import com.infrapulse.modules.publicvision.service.PublicVisionPortalService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,9 +35,15 @@ import java.util.concurrent.TimeUnit;
 public class PublicPortalController {
 
     private final PublicVisionPortalService portalService;
+    private CitizenConnectService citizenConnectService;
 
     public PublicPortalController(PublicVisionPortalService portalService) {
         this.portalService = portalService;
+    }
+
+    @Autowired(required = false)
+    public void setCitizenConnectService(CitizenConnectService citizenConnectService) {
+        this.citizenConnectService = citizenConnectService;
     }
 
     @GetMapping("/overview")
@@ -134,5 +149,49 @@ public class PublicPortalController {
             .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + payload.publicMediaCode() + "\"")
             .header("X-Content-Type-Options", "nosniff")
             .body(payload.resource());
+    }
+
+    @PostMapping("/citizen-reports")
+    public ResponseEntity<ApiResponse<PublicCitizenReportResponse>> submitCitizenReport(
+        @Valid @RequestBody SubmitCitizenReportRequest request
+    ) {
+        if (citizenConnectService == null) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ApiResponse.error("Citizen Connect service unavailable"));
+        }
+        PublicCitizenReportResponse saved = citizenConnectService.submitPublicReport(request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(ApiResponse.success("Civic issue submitted successfully", saved));
+    }
+
+    @GetMapping("/citizen-reports")
+    public ResponseEntity<ApiResponse<Page<PublicCitizenReportResponse>>> listCitizenReports(
+        @RequestParam(required = false) String publicProjectId,
+        @RequestParam(required = false) CitizenReportStatus status,
+        @RequestParam(required = false) CitizenReportCategory category,
+        @RequestParam(required = false) String pinCode,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size
+    ) {
+        if (citizenConnectService == null) {
+            return ResponseEntity.ok(ApiResponse.success(Page.empty()));
+        }
+        Page<PublicCitizenReportResponse> result = citizenConnectService.listPublicReports(
+            publicProjectId,
+            status,
+            category,
+            pinCode,
+            PageRequest.of(page, Math.min(size, 50), Sort.by(Sort.Direction.DESC, "createdAt"))
+        );
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.maxAge(15, TimeUnit.SECONDS).cachePublic())
+            .body(ApiResponse.success(result));
+    }
+
+    @GetMapping("/citizen-reports/{reportCode}")
+    public ResponseEntity<ApiResponse<PublicCitizenReportResponse>> trackCitizenReport(
+        @PathVariable String reportCode
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(citizenConnectService.getPublicReportByCode(reportCode)));
     }
 }

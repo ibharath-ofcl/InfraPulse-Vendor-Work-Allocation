@@ -333,12 +333,17 @@ public class SmartBidEndToEndIntegrationTest {
             .andReturn();
         assertTrue(pdfRes.getResponse().getContentAsString().startsWith("%PDF-1.4"));
 
-        // 10. Execution Baseline + Promise Tracking Deviation + Audit Integrity Chain
+        // 10. Execution Baseline + Auto-Provisioned Milestones + Promise Tracking Deviation + Audit Integrity Chain
         mockMvc.perform(get("/api/smartbid/awards/" + awardId + "/execution-baseline")
                 .header("Authorization", "Bearer " + pmToken))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.promisedWorkers").value(20))
             .andExpect(jsonPath("$.data.promisedExcavators").value(3));
+
+        mockMvc.perform(get("/api/v1/milestones?projectId=" + linkedProjectId)
+                .header("Authorization", "Bearer " + pmToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.content").isNotEmpty());
 
         MvcResult devRes = mockMvc.perform(post("/api/smartbid/projects/" + linkedProjectId + "/deviations")
                 .header("Authorization", "Bearer " + fieldToken)

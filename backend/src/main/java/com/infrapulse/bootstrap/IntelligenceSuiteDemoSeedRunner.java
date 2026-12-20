@@ -38,6 +38,7 @@ import com.infrapulse.modules.workzone.entity.WorkZone;
 import com.infrapulse.modules.workzone.repository.WorkZoneRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -52,10 +53,13 @@ import java.util.List;
 
 @Component
 @Order(4)
-@Profile("!test")
+@Profile("!prod & !staging & !test")
 public class IntelligenceSuiteDemoSeedRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(IntelligenceSuiteDemoSeedRunner.class);
+
+    @Value("${app.seed-demo-data:false}")
+    private boolean seedDemoData;
 
     private final ProjectContractRepository contractRepository;
     private final ContractDocumentRepository documentRepository;
@@ -108,6 +112,9 @@ public class IntelligenceSuiteDemoSeedRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        if (!seedDemoData) {
+            return;
+        }
         try {
             if (contractRepository.count() > 0) {
                 log.info("Intelligence Suite seed data already exists. Skipping initialization.");

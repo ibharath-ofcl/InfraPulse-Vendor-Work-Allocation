@@ -30,6 +30,9 @@ import com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -297,6 +300,33 @@ public class QualityInspectionService {
         );
 
         return QualityAssessmentResponse.fromEntity(assessment);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<QualityAssessmentResponse> listAssessments(
+            String projectId,
+            AssessmentStatus status,
+            String search,
+            Pageable pageable) {
+        Specification<QualityAssessment> spec = (root, query, cb) -> {
+            List<jakarta.persistence.criteria.Predicate> preds = new ArrayList<>();
+            if (projectId != null && !projectId.isBlank()) {
+                preds.add(cb.equal(root.get("assignment").get("project").get("id"), projectId));
+            }
+            if (status != null) {
+                preds.add(cb.equal(root.get("status"), status));
+            }
+            if (search != null && !search.isBlank()) {
+                String pattern = "%" + search.trim().toLowerCase() + "%";
+                preds.add(cb.or(
+                    cb.like(cb.lower(root.get("assessmentCode")), pattern),
+                    cb.like(cb.lower(root.get("assignment").get("workZone").get("zoneName")), pattern),
+                    cb.like(cb.lower(root.get("assignment").get("vendor").get("companyName")), pattern)
+                ));
+            }
+            return cb.and(preds.toArray(new jakarta.persistence.criteria.Predicate[0]));
+        };
+        return assessmentRepository.findAll(spec, pageable).map(QualityAssessmentResponse::fromEntity);
     }
 
     @Transactional(readOnly = true)

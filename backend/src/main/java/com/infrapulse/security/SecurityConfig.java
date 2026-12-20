@@ -69,8 +69,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/auth/refresh").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
 
-                // InfraPulse Public Vision read-only public API endpoints (strictly rate-limited, no auth required)
+                // InfraPulse Public Vision & Citizen Connect public API endpoints (strictly rate-limited)
                 .requestMatchers(HttpMethod.GET, "/api/public/v1/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/public/v1/citizen-reports").permitAll()
 
                 // Admin-only user management endpoints
                 .requestMatchers("/api/users/**").hasAuthority("MANAGE_USERS")

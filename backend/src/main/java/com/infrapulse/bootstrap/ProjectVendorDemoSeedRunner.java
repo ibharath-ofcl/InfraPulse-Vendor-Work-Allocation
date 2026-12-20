@@ -32,7 +32,7 @@ import java.util.UUID;
 
 @Component
 @Order(2)
-@Profile("!test")
+@Profile("!prod & !staging & !test")
 public class ProjectVendorDemoSeedRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(ProjectVendorDemoSeedRunner.class);
@@ -46,7 +46,7 @@ public class ProjectVendorDemoSeedRunner implements ApplicationRunner {
     private final com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository workAssignmentRepository;
     private final com.infrapulse.modules.workdependency.repository.WorkTypeDependencyRepository dependencyRepository;
 
-    @Value("${app.seed-demo-data:true}")
+    @Value("${app.seed-demo-data:false}")
     private boolean seedDemoData;
 
     public ProjectVendorDemoSeedRunner(

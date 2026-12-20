@@ -8,10 +8,13 @@ import com.infrapulse.modules.intelligence.contract.model.RequirementApprovalSta
 import com.infrapulse.modules.intelligence.contract.model.RequirementCategory;
 import com.infrapulse.modules.intelligence.contract.service.ContractIntelligenceService;
 import jakarta.validation.Valid;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -68,6 +71,18 @@ public class ContractIntelligenceController {
     ) {
         ContractResponse res = contractService.uploadAndExtractDocument(id, file, textSpecification, principal.getUser());
         return ResponseEntity.ok(ApiResponse.success("Document analyzed and draft requirements extracted successfully", res));
+    }
+
+    @GetMapping("/contracts/documents/{documentId}/download")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER', 'FINANCE_OFFICER') or hasAuthority('CONTRACT_VIEW')")
+    public ResponseEntity<Resource> downloadContractDocument(@PathVariable String documentId) {
+        ContractIntelligenceService.ContractDocumentDownload download = contractService.loadContractDocument(documentId);
+        MediaType mediaType = MediaType.parseMediaType(download.contentType());
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + download.fileName() + "\"")
+                .header("X-Content-Type-Options", "nosniff")
+                .body(download.resource());
     }
 
     @PostMapping("/contracts/{id}/requirements")

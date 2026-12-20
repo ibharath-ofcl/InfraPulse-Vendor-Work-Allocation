@@ -54,6 +54,8 @@ services:
     environment:
       SERVER_PORT: 8080
       SPRING_PROFILES_ACTIVE: prod
+      APP_SEED_DEMO_DATA: "false"
+      INFRAPULSE_ADMIN_BOOTSTRAP_ENABLED: ${INFRAPULSE_ADMIN_BOOTSTRAP_ENABLED:-true}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-infrapulse_db}
       SPRING_DATASOURCE_USERNAME: ${DB_USER:-infrapulse_app}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
@@ -62,8 +64,18 @@ services:
       INFRAPULSE_ADMIN_EMAIL: ${INFRAPULSE_ADMIN_EMAIL:-admin@infrapulse.gov.in}
       INFRAPULSE_ADMIN_PASSWORD: ${INFRAPULSE_ADMIN_PASSWORD}
       INFRAPULSE_ADMIN_NAME: ${INFRAPULSE_ADMIN_NAME:-Platform Administrator}
-      EVIDENCE_STORAGE_PROVIDER: LOCAL
+      EVIDENCE_STORAGE_PROVIDER: ${EVIDENCE_STORAGE_PROVIDER:-LOCAL}
       EVIDENCE_LOCAL_DIR: /app/uploads/evidence
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_BUCKET: ${S3_BUCKET:-infrapulse-media}
+      S3_REGION: ${S3_REGION:-ap-south-1}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      WORKERTRUST_LOCAL_DIR: /app/uploads/workertrust
+      WORKERTRUST_STORAGE_ENCRYPTION_KEY: ${WORKERTRUST_STORAGE_ENCRYPTION_KEY:?WorkerTrust vault encryption key is mandatory in production}
+      WORKERTRUST_ENCRYPT_AT_REST: "true"
+      SMARTBID_LOCAL_DIR: /app/uploads/smartbid
+      CONTRACT_LOCAL_DIR: /app/uploads/contracts
       AI_SERVICE_URL: http://ai-service:8000
       WORKER_KYC_ENABLED: ${WORKER_KYC_ENABLED:-true}
       WORKER_KYC_SERVICE_URL: ${WORKER_KYC_SERVICE_URL:-http://worker-kyc:8001}
@@ -76,6 +88,9 @@ services:
       WORKER_AUTH_EXPIRY_MINUTES: ${WORKER_AUTH_EXPIRY_MINUTES:-480}
     volumes:
       - evidence_prod_data:/app/uploads/evidence
+      - workertrust_prod_data:/app/uploads/workertrust
+      - smartbid_prod_data:/app/uploads/smartbid
+      - contracts_prod_data:/app/uploads/contracts
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8080/api/health || exit 1"]
       interval: 15s
@@ -213,6 +228,12 @@ volumes:
   postgres_prod_data:
     driver: local
   evidence_prod_data:
+    driver: local
+  workertrust_prod_data:
+    driver: local
+  smartbid_prod_data:
+    driver: local
+  contracts_prod_data:
     driver: local
   worker_kyc_prod_models:
     driver: local

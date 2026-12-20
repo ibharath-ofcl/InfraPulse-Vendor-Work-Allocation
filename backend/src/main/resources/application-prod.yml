@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: InfraPulse AI Production
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/${DB_NAME:infrapulse_db}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USER:infrapulse_app}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD}}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:20}
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      idle-timeout: 30000
+      connection-timeout: 20000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
+
+app:
+  seed-demo-data: false
+
+security:
+  bootstrap:
+    enabled: ${INFRAPULSE_ADMIN_BOOTSTRAP_ENABLED:false}
+
+workertrust:
+  storage:
+    local-dir: ${WORKERTRUST_LOCAL_DIR:/app/uploads/workertrust}
+    encryption-key: ${WORKERTRUST_STORAGE_ENCRYPTION_KEY:}
+    encrypt-at-rest: true
+
+smartbid:
+  storage:
+    local-dir: ${SMARTBID_LOCAL_DIR:/app/uploads/smartbid}
+
+contract:
+  storage:
+    local-dir: ${CONTRACT_LOCAL_DIR:/app/uploads/contracts}

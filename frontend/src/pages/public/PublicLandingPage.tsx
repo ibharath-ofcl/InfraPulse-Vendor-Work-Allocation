@@ -9,7 +9,6 @@ import {
   Compass,
   Layers,
   MapPin,
-  MessageSquarePlus,
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
@@ -24,6 +23,7 @@ import {
   formatSafeDate,
 } from '../../components/publicvision/PublicVisionBadges';
 import { InteractiveInfra3DViewer } from '../../components/publicvision/InteractiveInfra3DViewer';
+import { CitizenConnectSection } from '../../components/publicvision/CitizenConnectSection';
 import { MapZoneData, WorkZoneMap } from '../../components/maps/WorkZoneMap';
 import {
   APPLE_EASE,
@@ -855,44 +855,13 @@ export const PublicLandingPage: React.FC = () => {
         </MotionRevealSection>
       )}
 
-      {/* 7. Citizen Connect Footer CTA */}
+      {/* 7. Citizen Connect Interactive Grievance Reporting & Public Ledger */}
       <MotionRevealSection>
-        <LiquidSpotlightCard
-          hoverEffect="glow-only"
-          spotlightTone="adaptive"
-          spotlightSize={520}
-          className="rounded-3xl liquid-glass-panel scroll-mt-24"
-          contentClassName="relative z-10 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6"
-        >
-          <section id="citizen-connect" className="w-full flex flex-col md:flex-row md:items-center justify-between gap-6 scroll-mt-24">
-            <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#1F3FAC] dark:text-blue-400">
-                <MessageSquarePlus className="w-4 h-4" />
-                <span>Citizen Connect & Public Transparency</span>
-              </div>
-              <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
-                Your City. Your Voice.
-              </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Every published project separates approved milestone verification from illustrative visualizations so residents see clear facts alongside future corridor designs.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link
-                to="/public/projects"
-                className="px-5 py-3 rounded-xl bg-[#1F3FAC] text-white text-sm font-semibold hover:bg-[#2563EB] hover:-translate-y-0.5 hover:shadow-md transition-all"
-              >
-                Browse All Projects
-              </Link>
-              <Link
-                to="/login"
-                className="px-5 py-3 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-sm font-semibold hover:bg-white dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-md transition-all"
-              >
-                Official Team Login
-              </Link>
-            </div>
-          </section>
-        </LiquidSpotlightCard>
+        <CitizenConnectSection
+          projects={[...(overview?.featuredProjects || []), ...(overview?.ongoingProjects || [])].filter(
+            (proj, idx, arr) => arr.findIndex((p) => p.publicId === proj.publicId) === idx
+          )}
+        />
       </MotionRevealSection>
     </div>
   );

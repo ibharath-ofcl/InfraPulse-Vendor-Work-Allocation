@@ -268,6 +268,11 @@ public class ProjectMilestoneService {
         return milestoneRepository.findAll(pageable).map(this::mapToResponse);
     }
 
+    @Transactional(readOnly = true)
+    public Page<ProjectMilestoneResponse> getMilestonesByProject(String projectId, Pageable pageable) {
+        return milestoneRepository.findByProjectId(projectId, pageable).map(this::mapToResponse);
+    }
+
     private String generateMilestoneCode() {
         try {
             Object res = entityManager.createNativeQuery("SELECT nextval('milestone_seq')").getSingleResult();

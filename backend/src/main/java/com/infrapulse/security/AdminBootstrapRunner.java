@@ -9,10 +9,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
+import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import org.springframework.core.annotation.Order;
+import java.util.Arrays;
 import java.util.UUID;
 
 @Component
@@ -23,6 +25,13 @@ public class AdminBootstrapRunner implements ApplicationRunner {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final Environment environment;
+
+    @Value("${security.bootstrap.enabled:true}")
+    private boolean bootstrapEnabled;
+
+    @Value("${app.seed-demo-data:false}")
+    private boolean seedDemoData;
 
     @Value("${security.bootstrap.admin-email:admin@infrapulse.gov.in}")
     private String adminEmail;
@@ -33,15 +42,30 @@ public class AdminBootstrapRunner implements ApplicationRunner {
     @Value("${security.bootstrap.admin-name:Platform Administrator}")
     private String adminName;
 
-    public AdminBootstrapRunner(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AdminBootstrapRunner(UserRepository userRepository, PasswordEncoder passwordEncoder, Environment environment) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.environment = environment;
     }
 
     @Override
     public void run(ApplicationArguments args) {
-        provisionInitialAdmin();
-        provisionDemoAccountsIfEmpty();
+        boolean prodOrStaging = Arrays.stream(environment.getActiveProfiles())
+            .anyMatch(p -> "prod".equalsIgnoreCase(p) || "staging".equalsIgnoreCase(p));
+
+        if (bootstrapEnabled) {
+            if (prodOrStaging && "Admin@InfraPulse2025!".equals(adminPassword)) {
+                log.warn("Refusing to bootstrap default admin password in staging/prod profile. Configure INFRAPULSE_ADMIN_PASSWORD explicitly.");
+            } else {
+                provisionInitialAdmin();
+            }
+        }
+
+        if (seedDemoData && !prodOrStaging) {
+            provisionDemoAccountsIfEmpty();
+        } else {
+            log.info("Skipping demo role account seeding (seedDemoData={}, prodOrStaging={}).", seedDemoData, prodOrStaging);
+        }
     }
 
     private void provisionInitialAdmin() {

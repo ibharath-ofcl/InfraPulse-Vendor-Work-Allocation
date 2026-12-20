@@ -32,9 +32,18 @@ services:
         condition: service_healthy
     environment:
       SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      APP_SEED_DEMO_DATA: ${APP_SEED_DEMO_DATA:-true}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-infrapulse_db}
       SPRING_DATASOURCE_USERNAME: ${DB_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-postgres}
+      EVIDENCE_STORAGE_PROVIDER: ${EVIDENCE_STORAGE_PROVIDER:-LOCAL}
+      EVIDENCE_LOCAL_DIR: /app/uploads/evidence
+      WORKERTRUST_LOCAL_DIR: /app/uploads/workertrust
+      WORKERTRUST_STORAGE_ENCRYPTION_KEY: ${WORKERTRUST_STORAGE_ENCRYPTION_KEY:-local-dev-workertrust-vault-encryption-key-256bit}
+      WORKERTRUST_ENCRYPT_AT_REST: ${WORKERTRUST_ENCRYPT_AT_REST:-true}
+      SMARTBID_LOCAL_DIR: /app/uploads/smartbid
+      CONTRACT_LOCAL_DIR: /app/uploads/contracts
       AI_SERVICE_URL: http://ai-service:8000
       WORKER_KYC_ENABLED: ${WORKER_KYC_ENABLED:-true}
       WORKER_KYC_SERVICE_URL: ${WORKER_KYC_SERVICE_URL:-http://worker-kyc:8001}
@@ -45,6 +54,11 @@ services:
       WORKER_AUTH_PRIVATE_KEY_PEM: ${WORKER_AUTH_PRIVATE_KEY_PEM:-}
       WORKER_AUTH_PUBLIC_KEY_PEM: ${WORKER_AUTH_PUBLIC_KEY_PEM:-}
       WORKER_AUTH_EXPIRY_MINUTES: ${WORKER_AUTH_EXPIRY_MINUTES:-480}
+    volumes:
+      - evidence_data:/app/uploads/evidence
+      - workertrust_data:/app/uploads/workertrust
+      - smartbid_data:/app/uploads/smartbid
+      - contracts_data:/app/uploads/contracts
     ports:
       - "8080:8080"
     healthcheck:
@@ -128,6 +142,14 @@ networks:
 
 volumes:
   postgres_data:
+    driver: local
+  evidence_data:
+    driver: local
+  workertrust_data:
+    driver: local
+  smartbid_data:
+    driver: local
+  contracts_data:
     driver: local
   worker_kyc_models:
     driver: local

@@ -1,10 +1,16 @@
 import React, { useEffect, useRef, useMemo, useCallback, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Maximize2, MapPin, RotateCcw, WifiOff } from 'lucide-react';
+import { Maximize2, MapPin, RotateCcw, WifiOff, Layers } from 'lucide-react';
 import { DistanceUnit, useTheme } from '../../context/ThemeContext';
 import { formatRadiusFromMeters } from '../../utils/settingsFormatters';
 import { ErrorBoundary } from '../common/ErrorBoundary';
+import {
+  clusterZonesForZoom,
+  filterZonesInViewport,
+  GeoBounds,
+  simplifyGeoJsonGeometry,
+} from '../../utils/mapGeometry';
 
 export interface MapZoneData {
   id: string;
@@ -124,6 +130,34 @@ const createMarkerIcon = (isSelected: boolean, color: string): L.DivIcon => {
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -size / 2 - 4],
+  });
+};
+
+const createClusterIcon = (count: number, color: string): L.DivIcon => {
+  const size = count >= 20 ? 44 : 38;
+  return L.divIcon({
+    className: 'infrapulse-zone-cluster',
+    html: `
+      <div style="
+        width: ${size}px;
+        height: ${size}px;
+        border-radius: 9999px;
+        background: ${color};
+        border: 3px solid #ffffff;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(15,23,42,0.28);
+        cursor: pointer;
+      " title="${count} work zones clustered (click to zoom in)">
+        ${count}
+      </div>
+    `,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
   });
 };
 
@@ -270,6 +304,12 @@ const WorkZoneMapInner: React.FC<WorkZoneMapProps> = ({
   const markersMapRef = useRef<{ [key: string]: L.Marker }>({});
   const lastZoneIdsRef = useRef<string>('');
   const [tileStatus, setTileStatus] = useState<'primary' | 'fallback' | 'offline'>('primary');
+  const [showMarkers, setShowMarkers] = useState(true);
+  const [showBoundaries, setShowBoundaries] = useState(true);
+  const [showGeofences, setShowGeofences] = useState(true);
+  const [clusteringEnabled, setClusteringEnabled] = useState(true);
+  const [viewportZoom, setViewportZoom] = useState(12);
+  const [viewportBounds, setViewportBounds] = useState<GeoBounds | null>(null);
 
   // Filter only zones that have valid numerical coordinates
   const validZones = useMemo(() => {
@@ -368,14 +408,34 @@ const WorkZoneMapInner: React.FC<WorkZoneMapProps> = ({
     markersLayerRef.current = markersLayer;
     mapInstanceRef.current = map;
 
+    const syncViewport = () => {
+      try {
+        const b = map.getBounds();
+        setViewportZoom(map.getZoom());
+        setViewportBounds({
+          north: b.getNorth(),
+          south: b.getSouth(),
+          east: b.getEast(),
+          west: b.getWest(),
+        });
+      } catch {
+        // Ignore reads during teardown
+      }
+    };
+    map.on('zoomend', syncViewport);
+    map.on('moveend', syncViewport);
+
     // Trigger initial layout calculation cleanly
     const initTimer = setTimeout(() => {
       map.invalidateSize({ pan: false });
+      syncViewport();
     }, 120);
 
     return () => {
       clearTimeout(initTimer);
       try {
+        map.off('zoomend', syncViewport);
+        map.off('moveend', syncViewport);
         (map as any)._panAnim?.stop?.();
         map.stop();
         map.remove();
@@ -388,7 +448,7 @@ const WorkZoneMapInner: React.FC<WorkZoneMapProps> = ({
     };
   }, []);
 
-  // Update Markers when validZones list changes
+  // Update Markers, Clusters, Simplified Polygons & Geofence Circles
   useEffect(() => {
     const map = mapInstanceRef.current;
     const markersLayer = markersLayerRef.current;
@@ -398,7 +458,7 @@ const WorkZoneMapInner: React.FC<WorkZoneMapProps> = ({
     const currentZoneIds = validZones.map((z) => z.id).sort().join(',');
     const zonesListChanged = lastZoneIdsRef.current !== currentZoneIds;
 
-    // Clear previous markers from group
+    // Clear previous layers cleanly
     markersLayer.clearLayers();
     markersMapRef.current = {};
 
@@ -407,67 +467,7 @@ const WorkZoneMapInner: React.FC<WorkZoneMapProps> = ({
       return;
     }
 
-    const latLngs: L.LatLngExpression[] = [];
-
-    validZones.forEach((zone) => {
-      const isSelected = zone.id === selectedZoneId;
-      const color = getMarkerColor(zone.status);
-      latLngs.push([zone.lat, zone.lng]);
-
-      const icon = createMarkerIcon(isSelected, color);
-      const marker = L.marker([zone.lat, zone.lng], {
-        icon,
-        title: `${zone.name} (${zone.code})`,
-        zIndexOffset: isSelected ? 1000 : 0,
-      });
-
-      const popupEl = createPopupElement(
-        zone,
-        color,
-        siteSettings.distanceUnit,
-        siteSettings.enableWorkerTrustBadges
-      );
-      marker.bindPopup(popupEl, {
-        minWidth: 240,
-        maxWidth: 300,
-        maxHeight: 360,
-        className: 'infrapulse-map-popup',
-        autoPan: true, // Auto-pan so popup is always inside the visible canvas
-        autoPanPadding: [24, 24],
-        autoPanPaddingTopLeft: [30, 30],
-        keepInView: true,
-      });
-
-      marker.on('click', () => {
-        if (onSelectZone) {
-          onSelectZone(zone);
-        }
-      });
-
-      marker.addTo(markersLayer);
-      markersMapRef.current[zone.id] = marker;
-
-      // Render stored zone geometry polygon when persisted in boundaryPolygonJson
-      if (zone.boundaryPolygonJson) {
-        try {
-          const geo = JSON.parse(zone.boundaryPolygonJson);
-          const polyLayer = L.geoJSON(geo, {
-            style: {
-              color,
-              weight: isSelected ? 3 : 2,
-              fillColor: color,
-              fillOpacity: isSelected ? 0.24 : 0.12,
-            },
-          });
-          polyLayer.on('click', () => {
-            if (onSelectZone) onSelectZone(zone);
-          });
-          polyLayer.addTo(markersLayer);
-        } catch {
-          // Ignore malformed optional geometry without blocking markers
-        }
-      }
-    });
+    const latLngs: L.LatLngExpression[] = validZones.map((z) => [z.lat, z.lng]);
 
     // Auto-fit bounds ONLY when the set of zones has changed (e.g. search/filter applied)
     if (zonesListChanged) {
@@ -487,7 +487,138 @@ const WorkZoneMapInner: React.FC<WorkZoneMapProps> = ({
         map.setView(latLngs[0], 14, { animate: false });
       }
     }
-  }, [validZones, onSelectZone, siteSettings.distanceUnit, siteSettings.enableWorkerTrustBadges]);
+
+    // Viewport culling for dense datasets while preserving selected zone
+    const culledZones =
+      validZones.length > 15 && viewportBounds
+        ? filterZonesInViewport(validZones, viewportBounds)
+        : validZones;
+    const visibleZones =
+      selectedZoneId && !culledZones.some((z) => z.id === selectedZoneId)
+        ? [...culledZones, ...validZones.filter((z) => z.id === selectedZoneId)]
+        : culledZones;
+
+    // Boundaries & Geofences layers (zoom-adaptive GeoJSON simplification)
+    visibleZones.forEach((zone) => {
+      const isSelected = zone.id === selectedZoneId;
+      const color = getMarkerColor(zone.status);
+
+      if (showGeofences && zone.geofenceRadiusMeters && zone.geofenceRadiusMeters > 0) {
+        try {
+          const circle = L.circle([zone.lat, zone.lng], {
+            radius: zone.geofenceRadiusMeters,
+            color,
+            weight: isSelected ? 2 : 1,
+            dashArray: '4 4',
+            fillColor: color,
+            fillOpacity: isSelected ? 0.14 : 0.06,
+          });
+          circle.on('click', () => {
+            if (onSelectZone) onSelectZone(zone);
+          });
+          circle.addTo(markersLayer);
+        } catch {
+          // Ignore malformed circle inputs cleanly
+        }
+      }
+
+      if (showBoundaries && zone.boundaryPolygonJson) {
+        const simplifiedGeo = simplifyGeoJsonGeometry(zone.boundaryPolygonJson, viewportZoom);
+        if (simplifiedGeo) {
+          try {
+            const polyLayer = L.geoJSON(simplifiedGeo as any, {
+              style: {
+                color,
+                weight: isSelected ? 3 : 2,
+                fillColor: color,
+                fillOpacity: isSelected ? 0.24 : 0.12,
+              },
+            });
+            polyLayer.on('click', () => {
+              if (onSelectZone) onSelectZone(zone);
+            });
+            polyLayer.addTo(markersLayer);
+          } catch {
+            // Ignore malformed optional geometry without blocking markers
+          }
+        }
+      }
+    });
+
+    if (showMarkers) {
+      const { singles, clusters } = clusterZonesForZoom(visibleZones, viewportZoom, {
+        selectedZoneId,
+        clusterMinCount: clusteringEnabled ? 3 : 999999,
+        clusterMaxZoom: 12,
+      });
+
+      clusters.forEach((cluster) => {
+        const color = getMarkerColor(cluster.dominantStatus);
+        const clusterMarker = L.marker([cluster.lat, cluster.lng], {
+          icon: createClusterIcon(cluster.count, color),
+          title: `${cluster.count} work zones in corridor`,
+          zIndexOffset: 500,
+        });
+        clusterMarker.on('click', () => {
+          const cb = L.latLngBounds([
+            [cluster.bounds.south, cluster.bounds.west],
+            [cluster.bounds.north, cluster.bounds.east],
+          ]);
+          map.fitBounds(cb, { padding: [56, 56], maxZoom: 15, animate: true });
+        });
+        clusterMarker.addTo(markersLayer);
+      });
+
+      singles.forEach((zone) => {
+        const isSelected = zone.id === selectedZoneId;
+        const color = getMarkerColor(zone.status);
+        const icon = createMarkerIcon(isSelected, color);
+        const marker = L.marker([zone.lat, zone.lng], {
+          icon,
+          title: `${zone.name} (${zone.code})`,
+          zIndexOffset: isSelected ? 1000 : 0,
+        });
+
+        const popupEl = createPopupElement(
+          zone,
+          color,
+          siteSettings.distanceUnit,
+          siteSettings.enableWorkerTrustBadges
+        );
+        marker.bindPopup(popupEl, {
+          minWidth: 240,
+          maxWidth: 300,
+          maxHeight: 360,
+          className: 'infrapulse-map-popup',
+          autoPan: true,
+          autoPanPadding: [24, 24],
+          autoPanPaddingTopLeft: [30, 30],
+          keepInView: true,
+        });
+
+        marker.on('click', () => {
+          if (onSelectZone) {
+            onSelectZone(zone);
+          }
+        });
+
+        marker.addTo(markersLayer);
+        markersMapRef.current[zone.id] = marker;
+      });
+    }
+  }, [
+    validZones,
+    selectedZoneId,
+    showMarkers,
+    showBoundaries,
+    showGeofences,
+    clusteringEnabled,
+    viewportZoom,
+    viewportBounds,
+    onSelectZone,
+    siteSettings.distanceUnit,
+    siteSettings.enableWorkerTrustBadges,
+  ]);
 
   // Handle selectedZoneId change (smooth pan and open popup without recreating markers)
   useEffect(() => {
@@ -577,17 +708,75 @@ const WorkZoneMapInner: React.FC<WorkZoneMapProps> = ({
       />
 
       {/* Map Header Controls Overlay (Top Left beside Leaflet zoom buttons) */}
-      <div className="absolute top-3 left-14 z-[400] flex items-center gap-2 pointer-events-auto">
+      <div className="absolute top-3 left-14 right-3 z-[400] flex flex-wrap items-center justify-between gap-2 pointer-events-none">
         {validZones.length > 0 && (
           <button
             type="button"
             onClick={handleResetView}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white/95 hover:bg-white text-slate-700 hover:text-slate-900 text-[11px] font-semibold rounded-lg border border-slate-200 shadow-sm backdrop-blur transition-colors"
+            className="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1.5 bg-white/95 dark:bg-slate-900/90 hover:bg-white text-slate-700 dark:text-slate-100 hover:text-slate-900 text-[11px] font-semibold rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm backdrop-blur transition-colors"
             title="Fit map bounds to all currently displayed work zones"
           >
             <Maximize2 className="w-3.5 h-3.5 text-blue-600" />
             <span>Fit All Zones ({validZones.length})</span>
           </button>
+        )}
+
+        {validZones.length > 0 && (
+          <div
+            role="group"
+            aria-label="Map layer controls"
+            className="pointer-events-auto inline-flex items-center gap-1 px-1.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 shadow-sm backdrop-blur text-[10.5px] font-semibold"
+          >
+            <Layers className="w-3 h-3 text-blue-600 ml-1 mr-0.5 hidden sm:inline" aria-hidden="true" />
+            <button
+              type="button"
+              aria-pressed={showMarkers}
+              onClick={() => setShowMarkers((v) => !v)}
+              className={`px-2 py-0.5 rounded transition-colors ${
+                showMarkers
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              Markers
+            </button>
+            <button
+              type="button"
+              aria-pressed={clusteringEnabled}
+              onClick={() => setClusteringEnabled((v) => !v)}
+              className={`px-2 py-0.5 rounded transition-colors ${
+                clusteringEnabled
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              Cluster
+            </button>
+            <button
+              type="button"
+              aria-pressed={showBoundaries}
+              onClick={() => setShowBoundaries((v) => !v)}
+              className={`px-2 py-0.5 rounded transition-colors ${
+                showBoundaries
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              Zones
+            </button>
+            <button
+              type="button"
+              aria-pressed={showGeofences}
+              onClick={() => setShowGeofences((v) => !v)}
+              className={`px-2 py-0.5 rounded transition-colors ${
+                showGeofences
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              Geofence
+            </button>
+          </div>
         )}
       </div>
 

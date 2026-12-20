@@ -2,6 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { MapZoneData } from '../components/maps/WorkZoneMap';
 import { WorkZoneItem } from '../types/workZone';
 import { WorkAssignmentItem } from '../types/workAssignment';
+import {
+  clusterZonesForZoom,
+  filterZonesInViewport,
+  simplifyGeoJsonGeometry,
+  simplifyRingRdp,
+} from '../utils/mapGeometry';
 
 describe('WorkZoneMap & OpenStreetMap Integration Tests', () => {
   const sampleZones: WorkZoneItem[] = [
@@ -270,5 +276,50 @@ describe('WorkZoneMap & OpenStreetMap Integration Tests', () => {
     expect(mapZone.activeWork).toBe(1);
     expect(mapZone.lat).toBe(13.085);
     expect(mapZone.lng).toBe(80.2101);
+  });
+
+  it('clusters dense corridor markers at low zoom while preserving selected zone unclustered', () => {
+    const denseZones: MapZoneData[] = [
+      { id: 'z1', code: 'C1', name: 'Z1', pinCode: '600001', status: 'COMPLETED', lat: 13.081, lng: 80.271 },
+      { id: 'z2', code: 'C2', name: 'Z2', pinCode: '600001', status: 'BLOCKED', lat: 13.082, lng: 80.272 },
+      { id: 'z3', code: 'C3', name: 'Z3', pinCode: '600001', status: 'ACTIVE', lat: 13.083, lng: 80.273 },
+      { id: 'z4', code: 'C4', name: 'Z4', pinCode: '560001', status: 'AVAILABLE', lat: 12.971, lng: 77.606 },
+    ];
+
+    const zoomedOut = clusterZonesForZoom(denseZones, 8, { selectedZoneId: 'z1' });
+    expect(zoomedOut.singles.map((z) => z.id)).toContain('z1');
+    expect(zoomedOut.clusters).toHaveLength(1);
+    expect(zoomedOut.clusters[0].count).toBe(2);
+    expect(zoomedOut.clusters[0].dominantStatus).toBe('BLOCKED');
+
+    const zoomedIn = clusterZonesForZoom(denseZones, 14, { selectedZoneId: 'z1' });
+    expect(zoomedIn.clusters).toHaveLength(0);
+    expect(zoomedIn.singles).toHaveLength(4);
+  });
+
+  it('culls out-of-viewport markers with padding and simplifies redundant polygon vertices via RDP', () => {
+    const points: MapZoneData[] = [
+      { id: 'in', code: 'IN', name: 'Inside', pinCode: '600001', status: 'ACTIVE', lat: 13.08, lng: 80.27 },
+      { id: 'out', code: 'OUT', name: 'Far', pinCode: '110001', status: 'ACTIVE', lat: 28.61, lng: 77.20 },
+    ];
+    const culled = filterZonesInViewport(points, { north: 13.2, south: 12.9, east: 80.4, west: 80.1 });
+    expect(culled.map((p) => p.id)).toEqual(['in']);
+
+    const noisyRing: Array<[number, number]> = [
+      [80.27, 13.08],
+      [80.275, 13.08001],
+      [80.28, 13.08],
+      [80.28, 13.09],
+      [80.27, 13.09],
+      [80.27, 13.08],
+    ];
+    const simplified = simplifyRingRdp(noisyRing, 0.0005);
+    expect(simplified.length).toBeLessThan(noisyRing.length);
+    expect(simplified[0]).toEqual(simplified[simplified.length - 1]);
+
+    const rawGeo = JSON.stringify({ type: 'Polygon', coordinates: [noisyRing] });
+    const parsedLowZoom = simplifyGeoJsonGeometry(rawGeo, 10) as { type: string; coordinates: number[][][] };
+    expect(parsedLowZoom.type).toBe('Polygon');
+    expect(parsedLowZoom.coordinates[0].length).toBeLessThan(noisyRing.length);
   });
 });

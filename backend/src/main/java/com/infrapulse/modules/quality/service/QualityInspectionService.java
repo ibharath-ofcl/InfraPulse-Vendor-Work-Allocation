@@ -285,12 +285,12 @@ public class QualityInspectionService {
                 criteria.size(), passedCount, flaggedCount, failedCount, completenessScore
         ));
 
-        assessment = assessmentRepository.save(assessment);
         for (QualityAssessmentFinding f : findings) {
             f.setAssessment(assessment);
         }
-        findingRepository.saveAll(findings);
-        assessment.setFindings(findings);
+        assessment.getFindings().clear();
+        assessment.getFindings().addAll(findings);
+        assessment = assessmentRepository.save(assessment);
 
         // Auto-create or ensure human inspection review queue item
         try {

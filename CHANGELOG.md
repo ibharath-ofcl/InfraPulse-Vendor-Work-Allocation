@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.0] - 2026-12-20
+
+### Enterprise Production Readiness & Full-Stack Optimization (Phases 1–10)
+
+#### Added & Hardened
+- **PostgreSQL Persistence & Storage (`V22`–`V24`)**: Configured PostgreSQL 16 + PostGIS 3.4 primary profiles (`application*.yml`), persistent `citizen_reports` (Citizen Connect) and `stored_file_objects` registry (`V22`), S3-compatible / encrypted local AES-256-GCM WorkerTrust file vault, and idempotent least-privilege PostgreSQL setup (`scripts/postgres/init-least-privilege.sql`).
+- **Security, IDOR Isolation & Concurrency Safety (`V23`)**: Fixed `SEC-01`..`SEC-09` vulnerabilities, enforced cross-role/cross-vendor `TenantAccessGuard` scoping, added `AuthRateLimitFilter` & `PublicRateLimitFilter`, locked `/actuator/**` to `PLATFORM_ADMIN`, added `@Version` + `PESSIMISTIC_WRITE` locks across SmartBid/Finance/WorkAssignments, moved `AuditService` to DB sequence `audit_seq`, and decoupled blocking AI HTTP calls onto bounded `@Async("aiTaskExecutor")` (`ai_async_jobs`).
+- **Frontend Performance, Map & Clean State Architecture**: Implemented route-level `React.lazy` code splitting (cutting initial entry JS chunk from `3.2M` to `223K` and `frontend/dist` from `9.6M` to `5.0M`), WebP conversion (`6.0M -> 1.3M` assets), `ErrorBoundary` isolation with client telemetry, `WorkZoneMap` viewport culling + zoom clustering + RDP geometry simplification (`mapGeometry.ts`), accessible `FeedbackContext` `<dialog>` modals, and eliminated all non-test `mock*`/`FALLBACK_*` UI imports (enforced via CI guard).
+- **AI Stabilization & Observability**: Added `run_offloaded` bounded FastAPI threadpool execution with `413`/`504` enforcement, offline `pdf_text_extractor.py`, WorkerKYC `:8001` readiness telemetry, Micrometer/Prometheus metrics, `X-Correlation-ID` propagation across `:8080`/`:8000`/`:8001`, persistent notifications + `SseEmitter` real-time push (`V24`), unbuffered Nginx SSE routing, `.dockerignore` files, backup/restore SHA-256 drills (`scripts/verify-backup-restore-drill.sh`), `MasterLifecycleRestartPersistenceIntegrationTest`, and [Master Final Delivery Report](docs/INFRAPULSE_PRODUCTION_READINESS_REPORT.md).
+
+---
+
 ## [1.2.0] - 2026-12-16
 
 ### WorkerTrust — Video KYC & Pre-Shift Identity Verification Gate (Stages 1–7)

@@ -755,20 +755,20 @@ export const LoginPage: React.FC = () => {
             {/* Ambient Luminous Halo inside Droplet Belly */}
             <div
               aria-hidden="true"
-              className="hidden lg:block lg:absolute lg:left-[64%] lg:w-[29%] lg:top-[44%] lg:h-[34%] rounded-full bg-blue-400/20 blur-2xl pointer-events-none"
+              className="hidden lg:block lg:absolute lg:left-[69.5%] lg:w-[25%] lg:top-[41%] lg:h-[34%] rounded-full bg-blue-400/20 blur-2xl pointer-events-none"
             />
 
-            {/* Dedicated Floating Hologram Carousel Centered in Widest Droplet Belly (x 63.5%..94%, center 78.75%) */}
+            {/* Dedicated Floating Hologram Carousel Centered at Exact Inscribed Circle (cx 82.25%, cy 57.75%) */}
             <div
-              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[30.5%] lg:top-[35%] lg:bottom-[24%] lg:z-10 flex items-center justify-center"
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[69.5%] lg:w-[25.5%] lg:top-[39%] lg:bottom-[23.5%] lg:z-10 flex items-center justify-center"
               onMouseEnter={() => setCarouselPaused(true)}
               onMouseLeave={() => setCarouselPaused(false)}
             >
-              <div className="relative w-full max-w-[270px] xl:max-w-[310px] flex items-center justify-center">
+              <div className="relative w-full max-w-[232px] xl:max-w-[276px] flex items-center justify-center">
                 <LiquidSpotlightCard
                   hoverEffect="tilt"
                   spotlightTone="cobalt"
-                  spotlightSize={290}
+                  spotlightSize={250}
                   rimGlow={false}
                   className="group w-full aspect-square rounded-full bg-transparent"
                   contentClassName="relative z-10 w-full h-full"
@@ -779,9 +779,9 @@ export const LoginPage: React.FC = () => {
                     aria-label={`Advance project showcase (${currentSlide.title})`}
                     style={{
                       WebkitMaskImage:
-                        'radial-gradient(circle at 50% 50%, #000000 54%, rgba(0,0,0,0.82) 70%, rgba(0,0,0,0.20) 87%, transparent 98%)',
+                        'radial-gradient(circle at 50% 50%, #000000 50%, rgba(0,0,0,0.78) 68%, rgba(0,0,0,0.16) 86%, transparent 96%)',
                       maskImage:
-                        'radial-gradient(circle at 50% 50%, #000000 54%, rgba(0,0,0,0.82) 70%, rgba(0,0,0,0.20) 87%, transparent 98%)',
+                        'radial-gradient(circle at 50% 50%, #000000 50%, rgba(0,0,0,0.78) 68%, rgba(0,0,0,0.16) 86%, transparent 96%)',
                     }}
                     className="relative w-full h-full overflow-hidden rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
                   >
@@ -792,7 +792,7 @@ export const LoginPage: React.FC = () => {
                         alt={slide.alt}
                         loading={idx === 0 ? 'eager' : 'lazy'}
                         decoding="async"
-                        className={`absolute inset-0 w-full h-full object-cover scale-[1.06] select-none transition-all duration-700 ease-out motion-reduce:transition-none group-hover:scale-[1.10] ${
+                        className={`absolute inset-0 w-full h-full object-cover scale-[0.98] select-none transition-all duration-700 ease-out motion-reduce:transition-none group-hover:scale-[1.02] ${
                           idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
                         }`}
                       />
@@ -804,7 +804,7 @@ export const LoginPage: React.FC = () => {
 
             {/* Dynamic Image Heading synced with active showcase slide inside lower cobalt teardrop floor */}
             <div
-              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63%] lg:w-[24.5%] lg:bottom-[16.5%] flex items-center justify-center px-2"
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[24.5%] lg:bottom-[16.5%] flex items-center justify-center px-2"
               aria-live="polite"
             >
               <motion.h3

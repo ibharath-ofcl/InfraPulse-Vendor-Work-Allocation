@@ -21,7 +21,7 @@ import heroIllustration from '../assets/login-hero-illustration.jpg';
 import heroDependencyClearance from '../assets/hero-dependency-clearance.jpg';
 import heroWorkerTrustQa from '../assets/hero-workertrust-qa.jpg';
 import heroCommandMilestones from '../assets/hero-command-milestones.jpg';
-import infrapulseBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
+import loginLockscreenWallpaper from '../assets/login-lockscreen-wallpaper.jpg';
 import {
   PhEnvelope,
   PhLock,
@@ -339,7 +339,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="font-geist relative min-h-screen flex items-center justify-center p-3 sm:p-5 lg:py-4 lg:px-6 text-zinc-900 dark:text-[#FAFAFA] overflow-x-hidden">
-      {/* Dual-Mode Civil Infrastructure Backdrop Matching Authenticated Shell */}
+      {/* Dual-Mode Cable-Stayed Highway & Harbor Lockscreen Wallpaper */}
       <div
         aria-hidden="true"
         data-wallpaper-container="login"
@@ -352,12 +352,12 @@ export const LoginPage: React.FC = () => {
         {siteSettings.showBackgroundWallpaper && (
           <>
             <img
-              src={infrapulseBackdrop}
+              src={loginLockscreenWallpaper}
               alt=""
               data-wallpaper-layer="true"
               loading="eager"
               decoding="async"
-              className="h-full w-full object-cover object-center transition-all duration-500 ease-out brightness-[1.08] contrast-[0.95] saturate-[1.04] dark:brightness-[0.80] dark:contrast-[1.06] dark:saturate-[1.12]"
+              className="h-full w-full object-cover object-center origin-top-left scale-[1.07] transition-all duration-500 ease-out brightness-[1.10] contrast-[0.96] saturate-[1.05] dark:brightness-[0.82] dark:contrast-[1.06] dark:saturate-[1.12]"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[#DCE8F8]/26 via-[#E8F0FB]/16 to-[#EEF3FB]/34 dark:from-[#040B1B]/52 dark:via-[#061128]/38 dark:to-[#040A18]/60 transition-colors duration-300" />
           </>

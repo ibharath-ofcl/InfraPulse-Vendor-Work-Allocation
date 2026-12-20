@@ -474,8 +474,8 @@ export const LoginPage: React.FC = () => {
 
               {/* Row 2: Upper Twin Columns — Sign-In Form Left (15.5%..49.5%) + Welcome Identity Right (51.5%..75.5%) */}
               <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1.12fr_0.88fr] lg:items-start lg:gap-5 xl:gap-6 lg:pointer-events-none lg:pl-[15.5%] lg:pr-[24.5%]">
-                {/* Right Welcome Identity Plaque (first on mobile, right upper bay on desktop) */}
-                <div className="order-1 lg:order-2 lg:pointer-events-auto flex flex-col items-center text-center space-y-1.5 lg:pt-3 xl:pt-4">
+                {/* Right Welcome Identity Plaque (first on mobile, lifted upward into wide upper-right bay on desktop) */}
+                <div className="order-1 lg:order-2 lg:pointer-events-auto flex flex-col items-center text-center space-y-1 lg:-mt-3 xl:-mt-5">
                   <BrandLogo size="lg" showText={true} showTagline={false} theme={resolvedTheme} />
                   <div className="space-y-1 pt-0.5">
                     <span className="inline-block text-xs xl:text-[13px] font-semibold tracking-wide text-[#1F3FAC] dark:text-blue-400">

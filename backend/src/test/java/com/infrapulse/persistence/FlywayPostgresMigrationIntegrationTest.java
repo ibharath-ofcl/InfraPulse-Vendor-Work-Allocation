@@ -15,7 +15,7 @@ import org.testcontainers.utility.DockerImageName;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Verifies every Flyway migration (V1 through V22) executes cleanly against real PostgreSQL + PostGIS
+ * Verifies every Flyway migration (V1 through V24) executes cleanly against real PostgreSQL + PostGIS
  * and Hibernate ddl-auto=validate passes against the migrated schema.
  */
 @SpringBootTest
@@ -49,14 +49,14 @@ class FlywayPostgresMigrationIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void allFlywayMigrationsThroughV22ApplyCleanlyOnPostgisPostgres() {
+    void allFlywayMigrationsThroughV24ApplyCleanlyOnPostgisPostgres() {
         var applied = flyway.info().applied();
-        assertThat(applied.length).isGreaterThanOrEqualTo(22);
+        assertThat(applied.length).isGreaterThanOrEqualTo(24);
 
         String currentVersion = flyway.info().current() != null
             ? flyway.info().current().getVersion().getVersion()
             : null;
-        assertThat(currentVersion).isEqualTo("22");
+        assertThat(currentVersion).isEqualTo("24");
 
         Integer postgisCount = jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM pg_extension WHERE extname = 'postgis'",
@@ -72,7 +72,17 @@ class FlywayPostgresMigrationIntegrationTest {
             "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'stored_file_objects'",
             Integer.class
         );
+        Integer aiAsyncJobsTable = jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'ai_async_jobs'",
+            Integer.class
+        );
+        Integer platformNotificationsTable = jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'platform_notifications'",
+            Integer.class
+        );
         assertThat(citizenReportsTable).isEqualTo(1);
         assertThat(storedObjectsTable).isEqualTo(1);
+        assertThat(aiAsyncJobsTable).isEqualTo(1);
+        assertThat(platformNotificationsTable).isEqualTo(1);
     }
 }

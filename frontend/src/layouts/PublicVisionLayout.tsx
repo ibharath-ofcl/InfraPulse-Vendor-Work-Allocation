@@ -50,7 +50,7 @@ export const PublicVisionLayout: React.FC = () => {
               src={liquidBackdrop}
               alt=""
               data-wallpaper-layer="true"
-              className="w-full h-full object-cover scale-105 opacity-35 dark:opacity-30"
+              className="w-full h-full object-cover object-center origin-top-left scale-[1.07] opacity-60 dark:opacity-50 brightness-[1.06] dark:brightness-[0.85]"
             />
             <div className="absolute inset-0 liquid-glass-backdrop-glaze" />
           </>

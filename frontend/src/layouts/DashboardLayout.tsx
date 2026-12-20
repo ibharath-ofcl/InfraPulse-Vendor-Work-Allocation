@@ -54,7 +54,7 @@ export const DashboardLayout: React.FC = () => {
               data-wallpaper-layer="true"
               loading="eager"
               decoding="async"
-              className="h-full w-full object-cover object-center transition-all duration-500 ease-out brightness-[1.08] contrast-[0.95] saturate-[1.04] dark:brightness-[0.80] dark:contrast-[1.06] dark:saturate-[1.12]"
+              className="h-full w-full object-cover object-center origin-top-left scale-[1.07] transition-all duration-500 ease-out brightness-[1.08] contrast-[0.95] saturate-[1.04] dark:brightness-[0.80] dark:contrast-[1.06] dark:saturate-[1.12]"
             />
 
             {/* Theme-Adaptive & Clarity-Adaptive Atmospheric Glaze */}

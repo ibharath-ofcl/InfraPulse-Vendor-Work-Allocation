@@ -90,7 +90,7 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
           <img
             src={infrapulseBackdrop}
             alt="InfraPulse Liquid Glass preview"
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-center origin-top-left scale-[1.07]"
           />
         )}
 

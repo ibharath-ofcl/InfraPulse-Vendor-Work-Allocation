@@ -60,7 +60,7 @@ export const AuthTransitionOverlay: React.FC = () => {
                 src={infrapulseBackdrop}
                 alt=""
                 data-wallpaper-layer="true"
-                className="w-full h-full object-cover object-center brightness-95 dark:brightness-75 contrast-105 saturate-110"
+                className="w-full h-full object-cover object-center origin-top-left scale-[1.07] brightness-95 dark:brightness-75 contrast-105 saturate-110"
               />
             )}
             <div

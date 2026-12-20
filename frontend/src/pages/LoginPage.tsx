@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Eye, Settings } from 'lucide-react';
+import { Eye, Settings } from 'lucide-react';
 import { LoginInfraHorizonPlinth } from '../components/auth/LoginInfraHorizonPlinth';
 import { useAuth } from '../auth/useAuth';
 import { UserRole } from '../types';
@@ -760,27 +760,17 @@ export const LoginPage: React.FC = () => {
 
             {/* Dedicated Floating Hologram Carousel Centered in Widest Droplet Belly (x 63.5%..94%, center 78.75%) */}
             <div
-              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[30.5%] lg:top-[35%] lg:bottom-[24%] flex items-center justify-center"
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[30.5%] lg:top-[35%] lg:bottom-[24%] lg:z-10 flex items-center justify-center"
               onMouseEnter={() => setCarouselPaused(true)}
               onMouseLeave={() => setCarouselPaused(false)}
             >
-              <div className="relative w-full max-w-[300px] xl:max-w-[380px] flex items-center justify-center px-8 xl:px-10">
-                {/* Prev Chevron cleanly on Left Edge inside Droplet Belly */}
-                <button
-                  type="button"
-                  onClick={() => setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-                  aria-label="Previous showcase slide"
-                  className="w-8 h-8 xl:w-9 xl:h-9 rounded-full bg-white/10 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white/90 hover:text-white transition-all absolute left-0.5 top-1/2 -translate-y-1/2 z-30 backdrop-blur-md shadow-sm"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
+              <div className="relative w-full max-w-[270px] xl:max-w-[310px] flex items-center justify-center">
                 <LiquidSpotlightCard
                   hoverEffect="tilt"
                   spotlightTone="cobalt"
                   spotlightSize={290}
                   rimGlow={false}
-                  className="group w-full max-w-[235px] xl:max-w-[295px] aspect-square rounded-full bg-transparent"
+                  className="group w-full aspect-square rounded-full bg-transparent"
                   contentClassName="relative z-10 w-full h-full"
                 >
                   <button
@@ -809,16 +799,6 @@ export const LoginPage: React.FC = () => {
                     ))}
                   </button>
                 </LiquidSpotlightCard>
-
-                {/* Next Chevron cleanly on Right Edge inside Droplet Belly */}
-                <button
-                  type="button"
-                  onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
-                  aria-label="Next showcase slide"
-                  className="w-8 h-8 xl:w-9 xl:h-9 rounded-full bg-white/10 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white/90 hover:text-white transition-all absolute right-0.5 top-1/2 -translate-y-1/2 z-30 backdrop-blur-md shadow-sm"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
               </div>
             </div>
 

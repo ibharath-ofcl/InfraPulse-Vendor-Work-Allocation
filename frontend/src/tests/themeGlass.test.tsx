@@ -535,8 +535,12 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
       </MotionConfig>
     );
 
-    const nextSlideBtn = host.querySelector('button[aria-label="Next showcase slide"]') as HTMLButtonElement | null;
-    expect(nextSlideBtn).toBeTruthy();
+    expect(host.querySelector('button[aria-label="Next showcase slide"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Previous showcase slide"]')).toBeNull();
+    const advanceSlideBtn = host.querySelector(
+      'button[aria-label^="Advance project showcase"]'
+    ) as HTMLButtonElement | null;
+    expect(advanceSlideBtn).toBeTruthy();
     expect(host.textContent).not.toContain('InfraPulse Civic Infrastructure Pedestal');
     expect(host.textContent).not.toContain('Release 1.1.0');
     expect(host.textContent).toContain('Municipal work zone coordination');
@@ -545,7 +549,7 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     expect(host.querySelectorAll('animateMotion').length).toBe(12);
 
     await act(async () => {
-      nextSlideBtn?.click();
+      advanceSlideBtn?.click();
       await new Promise((resolve) => setTimeout(resolve, 350));
     });
     expect(host.textContent).toContain('Sequential dependency clearance');

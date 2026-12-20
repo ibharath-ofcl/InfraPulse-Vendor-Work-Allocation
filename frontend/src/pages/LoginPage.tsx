@@ -760,7 +760,7 @@ export const LoginPage: React.FC = () => {
 
             {/* Dedicated Floating Hologram Carousel Centered in Widest Droplet Belly (x 63.5%..94%, center 78.75%) */}
             <div
-              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[30.5%] lg:top-[36.5%] lg:bottom-[22%] flex items-center justify-center"
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[30.5%] lg:top-[35%] lg:bottom-[24%] flex items-center justify-center"
               onMouseEnter={() => setCarouselPaused(true)}
               onMouseLeave={() => setCarouselPaused(false)}
             >
@@ -824,7 +824,7 @@ export const LoginPage: React.FC = () => {
 
             {/* Dynamic Image Heading synced with active showcase slide inside lower cobalt teardrop floor */}
             <div
-              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[22.5%] lg:bottom-[13%] flex items-center justify-center px-2"
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63%] lg:w-[24.5%] lg:bottom-[16.5%] flex items-center justify-center px-2"
               aria-live="polite"
             >
               <motion.h3

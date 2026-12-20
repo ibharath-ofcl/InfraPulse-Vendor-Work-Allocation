@@ -2,13 +2,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, Settings } from 'lucide-react';
+import { LoginInfraHorizonPlinth } from '../components/auth/LoginInfraHorizonPlinth';
 import { useAuth } from '../auth/useAuth';
 import { UserRole } from '../types';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
+import { BackgroundWallpaperToggle } from '../components/settings/BackgroundWallpaperToggle';
+import { LanguageSelector } from '../components/settings/LanguageSelector';
 import {
   APPLE_EASE,
-  APPLE_SNAPPY_SPRING,
   APPLE_SPRING,
   AnimatedDropdown,
   LiquidSpotlightButton,
@@ -50,6 +52,7 @@ interface HeroSlide {
   alt: string;
   title: string;
   description: string;
+  highlights: Array<{ label: string; detail: string }>;
 }
 
 const HERO_SLIDES: HeroSlide[] = [
@@ -59,6 +62,10 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Municipal work zone coordination',
     description:
       'Allocate PIN code utility corridors across empanelled civil contractors without zone overlap or scheduling collisions.',
+    highlights: [
+      { label: 'Zone Control', detail: 'PIN-Locked Corridors' },
+      { label: 'Allocation', detail: 'Zero Contractor Overlap' },
+    ],
   },
   {
     image: heroDependencyClearance,
@@ -66,6 +73,10 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Sequential dependency clearance',
     description:
       'Enforce upstream prerequisites from excavated utility trenching through fiber conduit bracing before surface paving begins.',
+    highlights: [
+      { label: 'Work Order DAG', detail: 'Trenching to Paving' },
+      { label: 'Gate Validation', detail: 'Upstream Clearances' },
+    ],
   },
   {
     image: heroWorkerTrustQa,
@@ -73,6 +84,10 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Visual QA and WorkerTrust safety',
     description:
       'Combine geotagged site inspection verification with WorkerTrust credentials, safety barriers, and opaque QR gate check-ins.',
+    highlights: [
+      { label: 'Identity Gate', detail: 'Video KYC & QR Pass' },
+      { label: 'Site Review', detail: 'Geotagged Evidence' },
+    ],
   },
   {
     image: heroCommandMilestones,
@@ -80,6 +95,10 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Command telemetry and milestone escrow',
     description:
       'Monitor active corridor health, triage operational alerts, and release contractor milestones after verified engineering approval.',
+    highlights: [
+      { label: 'Command View', detail: 'Portfolio Telemetry' },
+      { label: 'Finance Gate', detail: 'Verified Escrow Pay' },
+    ],
   },
 ];
 
@@ -154,7 +173,11 @@ const LoginSettingsPopover: React.FC = () => {
   }, [open]);
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative w-full flex items-center justify-between gap-4" ref={ref}>
+      <span className="text-xs xl:text-[13px] font-medium text-slate-600 dark:text-slate-300">
+        Authorized operator portal
+      </span>
+
       <motion.button
         type="button"
         onClick={() => setOpen((p) => !p)}
@@ -164,38 +187,43 @@ const LoginSettingsPopover: React.FC = () => {
         whileHover={{ y: -1.5, scale: 1.03 }}
         whileTap={{ scale: 0.97 }}
         transition={APPLE_SPRING}
-        className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/10 border border-slate-200/90 dark:border-white/15 text-xs font-semibold text-slate-700 dark:text-slate-100 hover:bg-white dark:hover:bg-white/15 hover:shadow-md transition-colors shadow-xs"
+        className="group inline-flex items-center gap-1.5 px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-full bg-white/85 dark:bg-white/10 border border-slate-200/90 dark:border-white/15 text-xs xl:text-[13px] font-semibold text-slate-700 dark:text-slate-100 hover:bg-white dark:hover:bg-white/15 hover:shadow-md transition-colors shadow-xs"
       >
-        <Settings className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400 transition-transform duration-300 group-hover:rotate-45" />
+        <Settings className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-[#1F3FAC] dark:text-blue-400 transition-transform duration-300 group-hover:rotate-45" />
         <span>Settings</span>
       </motion.button>
 
       <AnimatePresence>
         {open && (
-          <AnimatedDropdown className="absolute right-0 mt-2 w-[min(90vw,540px)] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/15 shadow-2xl p-4 sm:p-5 z-50 space-y-3">
+          <AnimatedDropdown className="absolute right-0 left-0 sm:left-auto top-full mt-2.5 w-full sm:w-[440px] max-h-[min(64vh,520px)] flex flex-col overflow-hidden rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/15 shadow-2xl z-50">
             <div
               role="dialog"
               aria-label="Portal Display Settings"
-              className="space-y-3"
+              className="flex flex-col min-h-0 flex-1"
             >
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
                     Portal Appearance &amp; Glass Settings
                   </h3>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                    Choose display theme and Clear to Tinted Liquid Glass style
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate">
+                    Choose display theme, glass clarity, wallpaper, and language
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="px-3 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-700 shrink-0"
                 >
                   Done
                 </button>
               </div>
-              <ThemeSwitcher variant="cards" />
+
+              <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 space-y-3">
+                <ThemeSwitcher variant="cards" compact />
+                <BackgroundWallpaperToggle compact />
+                <LanguageSelector variant="compact" />
+              </div>
             </div>
           </AnimatedDropdown>
         )}
@@ -206,7 +234,7 @@ const LoginSettingsPopover: React.FC = () => {
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme, siteSettings } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -310,20 +338,30 @@ export const LoginPage: React.FC = () => {
   const currentSlide = HERO_SLIDES[activeSlide];
 
   return (
-    <div className="font-geist relative min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-10 text-zinc-900 dark:text-[#FAFAFA] overflow-x-hidden">
+    <div className="font-geist relative min-h-screen flex items-center justify-center p-3 sm:p-5 lg:py-4 lg:px-6 text-zinc-900 dark:text-[#FAFAFA] overflow-x-hidden">
       {/* Dual-Mode Civil Infrastructure Backdrop Matching Authenticated Shell */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#DCE6F5] dark:bg-[#050C1B] transition-colors duration-300"
+        data-wallpaper-container="login"
+        className={`fixed inset-0 z-0 pointer-events-none select-none overflow-hidden transition-colors duration-300 ${
+          siteSettings.showBackgroundWallpaper
+            ? 'bg-[#DCE6F5] dark:bg-[#050C1B]'
+            : 'bg-[#F1F5F9] dark:bg-[#090E1A]'
+        }`}
       >
-        <img
-          src={infrapulseBackdrop}
-          alt=""
-          loading="eager"
-          decoding="async"
-          className="h-full w-full object-cover object-center transition-all duration-500 ease-out brightness-[1.08] contrast-[0.95] saturate-[1.04] dark:brightness-[0.80] dark:contrast-[1.06] dark:saturate-[1.12]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#DCE8F8]/26 via-[#E8F0FB]/16 to-[#EEF3FB]/34 dark:from-[#040B1B]/52 dark:via-[#061128]/38 dark:to-[#040A18]/60 transition-colors duration-300" />
+        {siteSettings.showBackgroundWallpaper && (
+          <>
+            <img
+              src={infrapulseBackdrop}
+              alt=""
+              data-wallpaper-layer="true"
+              loading="eager"
+              decoding="async"
+              className="h-full w-full object-cover object-center origin-top-left scale-[1.07] transition-all duration-500 ease-out brightness-[1.10] contrast-[0.96] saturate-[1.05] dark:brightness-[0.82] dark:contrast-[1.06] dark:saturate-[1.12]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#DCE8F8]/26 via-[#E8F0FB]/16 to-[#EEF3FB]/34 dark:from-[#040B1B]/52 dark:via-[#061128]/38 dark:to-[#040A18]/60 transition-colors duration-300" />
+          </>
+        )}
       </div>
 
       <a
@@ -333,419 +371,457 @@ export const LoginPage: React.FC = () => {
         Skip to sign in form
       </a>
 
-      {/* Floating Apple Liquid Glass Split Portal Container */}
+      {/* Sculptural Twin-Vessel Liquid Glass Stage + Bottom Architectural Horizon Pedestal */}
       <motion.div
         initial={{ opacity: 0, y: 18, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.36, ease: APPLE_EASE }}
-        className="relative z-10 w-full max-w-[1160px] rounded-[24px] overflow-hidden border border-white/60 dark:border-white/15 shadow-[0_24px_70px_rgba(8,24,64,0.28)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.62)] flex flex-col lg:flex-row"
+        className="relative z-10 w-full max-w-[1320px] xl:max-w-[1360px] flex flex-col gap-3.5 xl:gap-4"
       >
-        {/* Left Column: Translucent Cobalt Liquid Glass Architectural Showcase */}
-        <aside className="lg:w-1/2 order-2 lg:order-1 flex">
-          <LiquidSpotlightCard
-            hoverEffect="glow-only"
-            spotlightTone="cobalt"
-            spotlightSize={520}
-            rimGlow={false}
-            className="w-full h-full bg-gradient-to-br from-[#183896]/[0.86] via-[#1C3FA8]/[0.82] to-[#122B78]/[0.88] dark:from-[#0E1E52]/[0.84] dark:via-[#112666]/[0.78] dark:to-[#09153D]/[0.88] backdrop-blur-2xl backdrop-saturate-[185%] border-b lg:border-b-0 lg:border-r border-white/25 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] text-white"
-            contentClassName="relative z-10 h-full flex flex-col justify-between p-6 sm:p-10 lg:p-12"
-          >
-            <div className="flex items-center justify-between gap-4">
-              <BrandLogo size="md" showText={true} showTagline={false} theme="dark" />
-              <motion.span
-                whileHover={{ scale: 1.05 }}
-                transition={APPLE_SPRING}
-                className="caption-4 text-blue-100 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-colors"
-              >
-                Release 1.1.0
-              </motion.span>
-            </div>
+        {/* Normalized SVG Clip Paths & 3D Sculpted Bevel Frame Matching Twin Organic Reference */}
+        <svg
+          aria-hidden="true"
+          width="0"
+          height="0"
+          className="absolute pointer-events-none"
+        >
+          <defs>
+            <clipPath id="infra-left-pebble-clip" clipPathUnits="objectBoundingBox">
+              <path d="M 0.025 0.48 C 0.025 0.06, 0.28 0.015, 0.72 0.025 C 0.85 0.03, 0.90 0.11, 0.84 0.21 C 0.78 0.30, 0.63 0.40, 0.59 0.58 C 0.555 0.72, 0.565 0.87, 0.62 0.96 C 0.42 0.99, 0.06 0.92, 0.025 0.48 Z" />
+            </clipPath>
+            <clipPath id="infra-right-teardrop-clip" clipPathUnits="objectBoundingBox">
+              <path d="M 0.845 0.265 C 0.805 0.355, 0.665 0.44, 0.625 0.60 C 0.59 0.73, 0.605 0.87, 0.655 0.945 C 0.785 0.985, 0.965 0.83, 0.96 0.58 C 0.955 0.41, 0.90 0.32, 0.845 0.265 Z" />
+            </clipPath>
+          </defs>
+        </svg>
 
-            {/* Centered Bespoke Infrastructure Artwork + Rotating Feature Showcase */}
+        {/* Overlapping Twin Organic Stage: Desktop = Scaled Interlocking S-Curve Sculpture; Mobile = Clean Stack */}
+        <div className="relative w-full flex flex-col gap-4 lg:block lg:h-[clamp(660px,74vh,820px)]">
+          {/* Desktop Liquid Glass Background Vessels (clipped to exact sculptural paths) */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block lg:absolute lg:inset-0 pointer-events-none select-none drop-shadow-[0_24px_60px_rgba(8,24,64,0.26)] dark:drop-shadow-[0_28px_72px_rgba(0,0,0,0.62)]"
+          >
+            {/* Big Left Organic Pebble Glass Backdrop */}
+            <div className="absolute inset-0 infra-sculpture-left-clip liquid-glass-login-surface" />
+
+            {/* Smaller Nestled Right Sculpted Teardrop Glass Backdrop */}
+            <div className="absolute inset-0 infra-sculpture-right-clip bg-gradient-to-br from-[#173694]/[0.92] via-[#1C3FA8]/[0.88] to-[#0E2264]/[0.95] dark:from-[#0E1E52]/[0.92] dark:via-[#112666]/[0.86] dark:to-[#09153D]/[0.94] backdrop-blur-2xl backdrop-saturate-[185%]" />
+
+            {/* Sculptural 3D Architectural Bevel Rim Matching Reference Frame */}
+            <svg
+              viewBox="0 0 1000 700"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full"
+            >
+              <defs>
+                <linearGradient id="rim-left-grad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor={resolvedTheme === 'dark' ? '#93C5FD' : '#FFFFFF'} stopOpacity="0.96" />
+                  <stop offset="52%" stopColor={resolvedTheme === 'dark' ? '#3B82F6' : '#B4CEF6'} stopOpacity="0.68" />
+                  <stop offset="100%" stopColor={resolvedTheme === 'dark' ? '#1E3A8A' : '#1F3FAC'} stopOpacity="0.52" />
+                </linearGradient>
+                <linearGradient id="rim-right-grad" x1="0.2" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#E0ECFF" stopOpacity="0.92" />
+                  <stop offset="55%" stopColor="#60A5FA" stopOpacity="0.55" />
+                  <stop offset="100%" stopColor="#93C5FD" stopOpacity="0.78" />
+                </linearGradient>
+              </defs>
+              {/* Left Organic Pebble Sculpted Frame */}
+              <path
+                d="M 25 336 C 25 42, 280 10.5, 720 17.5 C 850 21, 900 77, 840 147 C 780 210, 630 280, 590 406 C 555 504, 565 609, 620 672 C 420 693, 60 644, 25 336 Z"
+                fill="none"
+                stroke="url(#rim-left-grad)"
+                strokeWidth="10"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M 25 336 C 25 42, 280 10.5, 720 17.5 C 850 21, 900 77, 840 147 C 780 210, 630 280, 590 406 C 555 504, 565 609, 620 672 C 420 693, 60 644, 25 336 Z"
+                fill="none"
+                stroke={resolvedTheme === 'dark' ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.95)'}
+                strokeWidth="2"
+              />
+
+              {/* Nestled Right Teardrop Flame Sculpted Frame */}
+              <path
+                d="M 845 185.5 C 805 248.5, 665 308, 625 420 C 590 511, 605 609, 655 661.5 C 785 689.5, 965 581, 960 406 C 955 287, 900 224, 845 185.5 Z"
+                fill="none"
+                stroke="url(#rim-right-grad)"
+                strokeWidth="9"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M 845 185.5 C 805 248.5, 665 308, 625 420 C 590 511, 605 609, 655 661.5 C 785 689.5, 965 581, 960 406 C 955 287, 900 224, 845 185.5 Z"
+                fill="none"
+                stroke="rgba(255,255,255,0.58)"
+                strokeWidth="2"
+              />
+            </svg>
+          </div>
+
+          {/* LEFT BIG SCULPTURAL PEBBLE CONTENT: Contour-Mapped Stack Hugging Exact Bezier Silhouette */}
+          <main
+            id="login-form"
+            className="infra-login-pebble-mobile relative z-20 w-full rounded-[28px] p-5 sm:p-7 flex flex-col gap-4 lg:absolute lg:inset-0 lg:bg-transparent lg:border-0 lg:shadow-none lg:rounded-none lg:p-0 lg:pointer-events-none"
+          >
+            <div className="flex flex-col gap-4 lg:pointer-events-none lg:h-full lg:justify-between lg:pt-[5.5%] lg:pb-[5.2%]">
+              {/* Row 1: Top Utility Strip (x 26%..77.5% inside curved upper arch & upper-right lobe) */}
+              <div className="relative z-50 lg:pointer-events-none lg:pl-[26%] lg:pr-[22.5%]">
+                <div className="lg:pointer-events-auto">
+                  <LoginSettingsPopover />
+                </div>
+              </div>
+
+              {/* Row 2: Upper Twin Columns — Sign-In Form Left (15.5%..49.5%) + Welcome Identity Right (51.5%..75.5%) */}
+              <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1.12fr_0.88fr] lg:items-start lg:gap-5 xl:gap-6 lg:pointer-events-none lg:pl-[15.5%] lg:pr-[24.5%]">
+                {/* Right Welcome Identity Plaque (first on mobile, lifted upward into wide upper-right bay on desktop) */}
+                <div className="order-1 lg:order-2 lg:pointer-events-auto flex flex-col items-center text-center space-y-1 lg:-mt-3 xl:-mt-5">
+                  <BrandLogo size="lg" showText={true} showTagline={false} theme={resolvedTheme} />
+                  <div className="space-y-1 pt-0.5">
+                    <span className="inline-block text-xs xl:text-[13px] font-semibold tracking-wide text-[#1F3FAC] dark:text-blue-400">
+                      Official Portal
+                    </span>
+                    <h2 className="text-xl xl:text-[25px] font-bold tracking-tight leading-tight text-slate-900 dark:text-white text-balance">
+                      Welcome to InfraPulse
+                    </h2>
+                    <p className="text-xs xl:text-[13px] leading-snug text-slate-600 dark:text-slate-300 text-pretty max-w-[260px] mx-auto">
+                      Sign in with your departmental or contractor account
+                    </p>
+                  </div>
+                </div>
+
+                {/* Left Email / Password Sign-In Form */}
+                <div className="order-2 lg:order-1 lg:pointer-events-auto space-y-2">
+                  {errorMessage && (
+                    <div
+                      role="alert"
+                      className="p-2 rounded-xl bg-rose-50/90 dark:bg-rose-950/70 backdrop-blur-md border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 flex items-start gap-2"
+                    >
+                      <PhWarningCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
+                      <div className="space-y-0.5 min-w-0">
+                        <p className="caption-3">Authentication denied</p>
+                        <p className="caption-5">{errorMessage}</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {recoveryNotice && (
+                    <div className="p-2 rounded-xl bg-blue-50/90 dark:bg-slate-800/80 backdrop-blur-md border border-blue-200 dark:border-white/15 text-blue-900 dark:text-blue-200 flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-2">
+                        <PhInfo className="w-4 h-4 shrink-0 text-[#2563EB] dark:text-blue-400 mt-0.5" />
+                        <p className="caption-5 text-pretty">
+                          Credential recovery is managed by your Platform administrator, or select a role preset below.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setRecoveryNotice(false)}
+                        className="caption-3 underline shrink-0"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  )}
+
+                  <form onSubmit={handleSubmit} noValidate className="space-y-2.5 xl:space-y-3">
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="email"
+                        className="block text-xs xl:text-[13px] font-semibold text-slate-700 dark:text-slate-200"
+                      >
+                        Official email address
+                      </label>
+                      <div className="relative">
+                        <PhEnvelope className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="email"
+                          name="email"
+                          type="email"
+                          autoComplete="username"
+                          spellCheck={false}
+                          enterKeyHint="next"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="admin@infrapulse.gov.in"
+                          required
+                          className="liquid-glass-pill-input w-full pl-10 pr-4 py-2 xl:py-2.5 text-[13px] xl:text-sm rounded-full text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="password"
+                          className="block text-xs xl:text-[13px] font-semibold text-slate-700 dark:text-slate-200"
+                        >
+                          Password
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setRecoveryNotice((prev) => !prev)}
+                          className="text-[11px] xl:text-xs font-medium text-[#1F3FAC] dark:text-blue-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded px-1"
+                        >
+                          Forgot password
+                        </button>
+                      </div>
+                      <div className="relative">
+                        <PhLock className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="password"
+                          name="password"
+                          type={showPassword ? 'text' : 'password'}
+                          autoComplete="current-password"
+                          enterKeyHint="done"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="••••••••••••"
+                          required
+                          className="liquid-glass-pill-input w-full pl-10 pr-12 py-2 xl:py-2.5 text-[13px] xl:text-sm rounded-full text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="liquid-glass-circle absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white w-7 h-7 xl:w-8 xl:h-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        >
+                          {showPassword ? <PhEyeSlash className="w-3.5 h-3.5 xl:w-4 xl:h-4" /> : <PhEye className="w-3.5 h-3.5 xl:w-4 xl:h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="pt-1 flex justify-center">
+                      {loading ? (
+                        <div
+                          role="status"
+                          aria-live="polite"
+                          className="w-full sm:w-52 py-2 xl:py-2.5 px-5 rounded-full bg-[#1F3FAC] text-white text-[13px] xl:text-sm font-semibold flex items-center justify-center gap-2.5 shadow-[0_8px_24px_rgba(31,63,172,0.32)]"
+                        >
+                          <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                          <span>Verifying access</span>
+                        </div>
+                      ) : (
+                        <LiquidSpotlightButton
+                          type="submit"
+                          hoverEffect="soft"
+                          spotlightTone="cobalt"
+                          spotlightSize={240}
+                          className="w-full sm:w-52 py-2 xl:py-2.5 px-5 bg-[#1F3FAC]/[0.96] hover:bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(31,63,172,0.32)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_12px_28px_rgba(37,99,235,0.44)] text-white text-[13px] xl:text-sm font-semibold rounded-full transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1F3FAC] touch-target"
+                          contentClassName="relative z-10 w-full flex items-center justify-center"
+                        >
+                          Sign in to platform
+                        </LiquidSpotlightButton>
+                      )}
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              {/* Row 3: Widest Middle Belly (x 10%..56.5%) — InfraPulse Public Vision Entry */}
+              <div className="lg:pointer-events-none lg:pl-[10%] lg:pr-[43.5%]">
+                <LiquidSpotlightCard
+                  hoverEffect="soft"
+                  spotlightTone="adaptive"
+                  spotlightSize={280}
+                  className="lg:pointer-events-auto group px-4 py-2.5 xl:px-5 xl:py-3 rounded-[22px] xl:rounded-[26px] bg-white/55 dark:bg-blue-950/35 hover:bg-white/80 dark:hover:bg-blue-950/55 border border-white/75 dark:border-blue-400/25 hover:border-[#1F3FAC]/40 dark:hover:border-blue-400/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-none hover:shadow-[0_10px_24px_rgba(31,63,172,0.12)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-colors"
+                  contentClassName="relative z-10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs xl:text-[13.5px] font-semibold text-slate-900 dark:text-white">
+                      InfraPulse Public Vision
+                    </p>
+                    <p className="text-[11px] xl:text-xs leading-snug text-slate-600 dark:text-slate-300 mt-0.5">
+                      No login required to browse published projects
+                    </p>
+                  </div>
+                  <Link
+                    to="/public"
+                    data-testid="explore-public-projects-link"
+                    className="liquid-glass-capsule inline-flex items-center gap-1.5 px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-full text-xs xl:text-[13px] font-semibold text-[#1F3FAC] dark:text-blue-300 hover:bg-[#1F3FAC] hover:text-white dark:hover:bg-blue-500 dark:hover:text-white hover:-translate-y-0.5 transition-all duration-200 shrink-0"
+                  >
+                    <Eye className="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
+                    <span>Explore Public Projects</span>
+                  </Link>
+                </LiquidSpotlightCard>
+              </div>
+
+              {/* Row 4: Tapered Lower Bowl Role Presets (x 15.5%..54.5% keeping generous curve clearance) */}
+              <div className="lg:pointer-events-none lg:pl-[15.5%] lg:pr-[45.5%]">
+                <div className="space-y-2 lg:pointer-events-auto">
+                  <div className="flex items-center gap-3 text-[11px] xl:text-xs text-slate-500 dark:text-slate-400 px-3">
+                    <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/12" />
+                    <span>or select an official role preset</span>
+                    <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/12" />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {DEMO_ROLES.map((role, idx) => {
+                      const RoleIcon = role.icon;
+                      const isPicked = selectedDemoRole === role.id;
+                      const isFullRow = idx === DEMO_ROLES.length - 1;
+
+                      return (
+                        <LiquidSpotlightButton
+                          key={role.id}
+                          type="button"
+                          onClick={() => handleQuickFill(role)}
+                          ariaPressed={isPicked}
+                          hoverEffect="lift"
+                          spotlightTone="adaptive"
+                          spotlightSize={220}
+                          className={`group ${
+                            isFullRow ? 'sm:col-span-2 sm:w-[56%] sm:mx-auto rounded-full' : 'rounded-full'
+                          } px-3.5 py-2 xl:px-4 xl:py-2.5 text-left border transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                            isPicked
+                              ? 'bg-white/95 dark:bg-blue-500/25 border-[#1F3FAC] dark:border-blue-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_20px_rgba(31,63,172,0.16)] text-slate-900 dark:text-white'
+                              : 'bg-white/70 dark:bg-white/[0.06] hover:bg-white/95 dark:hover:bg-white/[0.12] hover:border-blue-300/80 dark:hover:border-blue-400/35 border-white/80 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-none hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)] dark:hover:shadow-[0_12px_26px_rgba(0,0,0,0.36)] text-slate-900 dark:text-white'
+                          }`}
+                          contentClassName="relative z-10 w-full flex items-center gap-2.5"
+                        >
+                          <motion.span
+                            whileHover={{ rotate: -6, scale: 1.15 }}
+                            transition={APPLE_SPRING}
+                            className="shrink-0"
+                          >
+                            <RoleIcon className={`w-4 h-4 ${role.iconColorClass}`} />
+                          </motion.span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-1.5">
+                              <p className="text-xs xl:text-[13px] font-semibold text-slate-900 dark:text-white truncate">
+                                {role.label}
+                              </p>
+                              {isPicked && (
+                                <motion.span
+                                  initial={{ scale: 0.5, opacity: 0 }}
+                                  animate={{ scale: 1, opacity: 1 }}
+                                  transition={APPLE_SPRING}
+                                  className="shrink-0"
+                                >
+                                  <PhCheck className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-[#1F3FAC] dark:text-blue-400" />
+                                </motion.span>
+                              )}
+                            </div>
+                            <p className="text-[11px] xl:text-[11.5px] leading-tight text-slate-600 dark:text-slate-300 truncate">
+                              {role.shortTag}
+                            </p>
+                          </div>
+                        </LiquidSpotlightButton>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 5: Bottom Bowl Centered Footer Links (x 28%..57%, center 42.5% above lower curve) */}
+              <footer className="lg:pointer-events-none lg:pl-[28%] lg:pr-[43%]">
+                <div className="space-y-1.5 lg:pointer-events-auto">
+                {policyNotice && (
+                  <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-white/75 dark:border-white/12 flex items-center justify-between gap-3 shadow-lg">
+                    <p className="text-[11px] xl:text-xs text-slate-700 dark:text-slate-300">
+                      Stateless portal sessions use JSON web tokens with role-verified routes and encrypted WorkerTrust audit trails.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setPolicyNotice(false)}
+                      className="caption-3 text-[#1F3FAC] dark:text-blue-400 hover:underline shrink-0"
+                    >
+                      Close
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-center gap-6 text-[11px] xl:text-xs text-slate-600 dark:text-slate-300">
+                  <button
+                    type="button"
+                    onClick={() => setPolicyNotice((p) => !p)}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors duration-200 rounded"
+                  >
+                    Privacy policy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPolicyNotice((p) => !p)}
+                    className="hover:text-slate-900 dark:hover:text-white transition-colors duration-200 rounded"
+                  >
+                    Access terms
+                  </button>
+                </div>
+                </div>
+              </footer>
+            </div>
+          </main>
+
+          {/* RIGHT SMALLER SCULPTED FLAME / TEARDROP CONTENT: Seamless Holographic Showcase Inside Cobalt Teardrop */}
+          <aside className="infra-login-petal-mobile relative z-10 w-full rounded-[28px] p-5 sm:p-7 text-white flex flex-col items-center text-center gap-3 lg:static lg:inset-0 lg:bg-transparent lg:border-0 lg:shadow-none lg:rounded-none lg:p-0 lg:pointer-events-none">
+            {/* Ambient Luminous Halo inside Droplet Belly */}
             <div
-              className="my-auto py-8 flex flex-col items-center text-center"
+              aria-hidden="true"
+              className="hidden lg:block lg:absolute lg:left-[69.5%] lg:w-[25%] lg:top-[41%] lg:h-[34%] rounded-full bg-blue-400/20 blur-2xl pointer-events-none"
+            />
+
+            {/* Dedicated Floating Hologram Carousel Centered at Exact Inscribed Circle (cx 82.25%, cy 57.75%) */}
+            <div
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[69.5%] lg:w-[25.5%] lg:top-[39%] lg:bottom-[23.5%] lg:z-10 flex items-center justify-center"
               onMouseEnter={() => setCarouselPaused(true)}
               onMouseLeave={() => setCarouselPaused(false)}
             >
-              <LiquidSpotlightCard
-                hoverEffect="tilt"
-                spotlightTone="cobalt"
-                spotlightSize={340}
-                className="group w-full max-w-[390px] aspect-square rounded-2xl bg-[#1F3FAC] border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_36px_rgba(6,16,52,0.38)] hover:shadow-[0_24px_48px_rgba(6,16,52,0.52)]"
-                contentClassName="relative z-10 w-full h-full"
-              >
-                <button
-                  type="button"
-                  onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
-                  aria-label={`Advance project showcase (${currentSlide.title})`}
-                  className="relative w-full h-full overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+              <div className="relative w-full max-w-[232px] xl:max-w-[276px] flex items-center justify-center">
+                <LiquidSpotlightCard
+                  hoverEffect="tilt"
+                  spotlightTone="cobalt"
+                  spotlightSize={250}
+                  rimGlow={false}
+                  className="group w-full aspect-square rounded-full bg-transparent"
+                  contentClassName="relative z-10 w-full h-full"
                 >
-                  {HERO_SLIDES.map((slide, idx) => (
-                    <img
-                      key={slide.title}
-                      src={slide.image}
-                      alt={slide.alt}
-                      loading={idx === 0 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      className={`absolute inset-0 w-full h-full object-cover select-none transition-all duration-700 ease-out motion-reduce:transition-none group-hover:scale-[1.035] ${
-                        idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-                      }`}
-                    />
-                  ))}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-tr from-transparent via-white/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                  />
-                </button>
-              </LiquidSpotlightCard>
-
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={activeSlide}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.28, ease: APPLE_EASE }}
-                  className="mt-6 max-w-[460px] min-h-[84px] space-y-2"
-                >
-                  <h1 className="heading-5 text-white text-balance">
-                    {currentSlide.title}
-                  </h1>
-                  <p className="body-6 text-blue-100/95 text-pretty">
-                    {currentSlide.description}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Interactive Slide Dots Indicator */}
-              <div
-                className="mt-6 flex items-center justify-center gap-2"
-                role="tablist"
-                aria-label="Platform overview slides"
-              >
-                {HERO_SLIDES.map((slide, idx) => {
-                  const isSelected = idx === activeSlide;
-                  return (
-                    <motion.button
-                      key={slide.title}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      aria-label={`Show slide ${idx + 1}: ${slide.title}`}
-                      onClick={() => setActiveSlide(idx)}
-                      whileHover={{ scale: 1.25 }}
-                      whileTap={{ scale: 0.92 }}
-                      transition={APPLE_SNAPPY_SPRING}
-                      className={`h-2 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] ${
-                        isSelected ? 'w-7 bg-[#FFFFFF]' : 'w-2 bg-[#FFFFFF]/45 hover:bg-[#FFFFFF]/80'
-                      }`}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-4 caption-5 text-blue-100/90">
-              <span>InfraPulse civic operations command</span>
-              <span>Geospatial verification portal</span>
-            </div>
-          </LiquidSpotlightCard>
-        </aside>
-
-        {/* Right Column: Translucent Apple Liquid Glass Sign In Surface */}
-        <main
-          id="login-form"
-          className="w-full lg:w-1/2 order-1 lg:order-2 flex"
-        >
-          <LiquidSpotlightCard
-            hoverEffect="glow-only"
-            spotlightTone="adaptive"
-            spotlightSize={500}
-            rimGlow={false}
-            className="w-full h-full liquid-glass-login-surface transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            contentClassName="relative z-10 h-full flex flex-col justify-between p-6 sm:p-10 lg:p-12"
-          >
-          {/* Top Utility Row */}
-          <div className="flex items-center justify-between gap-4">
-            <span className="caption-4 text-slate-600 dark:text-slate-300">
-              Authorized operator portal
-            </span>
-            <LoginSettingsPopover />
-          </div>
-
-          {/* Centered Sign In Block */}
-          <div className="w-full max-w-[420px] mx-auto my-auto py-8 space-y-6">
-            <div className="flex flex-col items-center text-center space-y-3">
-              <BrandLogo size="md" showText={true} showTagline={false} theme={resolvedTheme} />
-              <div className="space-y-1">
-                <span className="inline-block text-[11px] font-semibold tracking-wide text-[#1F3FAC] dark:text-blue-400">
-                  Official Portal
-                </span>
-                <h2 className="heading-5 text-slate-900 dark:text-white text-balance">
-                  Welcome to InfraPulse
-                </h2>
-                <p className="body-6 text-slate-600 dark:text-slate-300 text-pretty">
-                  Sign in with your departmental or contractor account
-                </p>
-              </div>
-            </div>
-
-            {/* Error Banner */}
-            {errorMessage && (
-              <div
-                role="alert"
-                className="p-4 rounded-xl bg-rose-50/90 dark:bg-rose-950/70 backdrop-blur-md border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 flex items-start gap-3"
-              >
-                <PhWarningCircle className="w-5 h-5 shrink-0 text-rose-600 dark:text-rose-400" />
-                <div className="space-y-1">
-                  <p className="caption-3">Authentication denied</p>
-                  <p className="caption-5">{errorMessage}</p>
-                </div>
-              </div>
-            )}
-
-            {/* Password Recovery Notice */}
-            {recoveryNotice && (
-              <div className="p-4 rounded-xl bg-blue-50/90 dark:bg-slate-800/80 backdrop-blur-md border border-blue-200 dark:border-white/15 text-blue-900 dark:text-blue-200 flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <PhInfo className="w-5 h-5 shrink-0 text-[#2563EB] dark:text-blue-400" />
-                  <p className="caption-5 text-pretty">
-                    Credential recovery is managed by your Platform administrator, or select a role preset below.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setRecoveryNotice(false)}
-                  className="caption-3 underline shrink-0"
-                >
-                  Dismiss
-                </button>
-              </div>
-            )}
-
-            {/* Sign In Form */}
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              <div className="space-y-2">
-                <label
-                  htmlFor="email"
-                  className="block caption-3 text-slate-700 dark:text-slate-200"
-                >
-                  Official email address
-                </label>
-                <div className="relative">
-                  <PhEnvelope className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="username"
-                    spellCheck={false}
-                    enterKeyHint="next"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@infrapulse.gov.in"
-                    required
-                    className="w-full pl-10 pr-3 py-2 body-6 bg-white/80 dark:bg-white/[0.08] border border-slate-900/12 dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-none rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="password"
-                    className="block caption-3 text-slate-700 dark:text-slate-200"
-                  >
-                    Password
-                  </label>
                   <button
                     type="button"
-                    onClick={() => setRecoveryNotice((prev) => !prev)}
-                    className="caption-4 text-[#1F3FAC] dark:text-blue-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded px-1"
+                    onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+                    aria-label={`Advance project showcase (${currentSlide.title})`}
+                    style={{
+                      WebkitMaskImage:
+                        'radial-gradient(circle at 50% 50%, #000000 50%, rgba(0,0,0,0.78) 68%, rgba(0,0,0,0.16) 86%, transparent 96%)',
+                      maskImage:
+                        'radial-gradient(circle at 50% 50%, #000000 50%, rgba(0,0,0,0.78) 68%, rgba(0,0,0,0.16) 86%, transparent 96%)',
+                    }}
+                    className="relative w-full h-full overflow-hidden rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
                   >
-                    Forgot password
+                    {HERO_SLIDES.map((slide, idx) => (
+                      <img
+                        key={slide.title}
+                        src={slide.image}
+                        alt={slide.alt}
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className={`absolute inset-0 w-full h-full object-cover scale-[0.98] select-none transition-all duration-700 ease-out motion-reduce:transition-none group-hover:scale-[1.02] ${
+                          idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                        }`}
+                      />
+                    ))}
                   </button>
-                </div>
-                <div className="relative">
-                  <PhLock className="w-4 h-4 text-slate-500 dark:text-slate-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    enterKeyHint="done"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    required
-                    className="w-full pl-10 pr-10 py-2 body-6 bg-white/80 dark:bg-white/[0.08] border border-slate-900/12 dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-none rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3FAC] dark:focus-visible:ring-[#3B82F6] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <PhEyeSlash className="w-4 h-4" /> : <PhEye className="w-4 h-4" />}
-                  </button>
-                </div>
+                </LiquidSpotlightCard>
               </div>
+            </div>
 
-              <div className="pt-2 flex justify-center">
-                {loading ? (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="w-full sm:w-64 py-2.5 px-4 rounded-full bg-[#1F3FAC] text-white button-sm flex items-center justify-center gap-2.5 shadow-[0_8px_24px_rgba(31,63,172,0.32)]"
-                  >
-                    <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                    <span>Verifying access</span>
-                  </div>
-                ) : (
-                  <LiquidSpotlightButton
-                    type="submit"
-                    hoverEffect="soft"
-                    spotlightTone="cobalt"
-                    spotlightSize={240}
-                    className="w-full sm:w-64 py-2.5 px-4 bg-[#1F3FAC]/[0.96] hover:bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(31,63,172,0.32)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_12px_28px_rgba(37,99,235,0.44)] text-white button-sm rounded-full transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1F3FAC] touch-target"
-                    contentClassName="relative z-10 w-full flex items-center justify-center"
-                  >
-                    Sign in to platform
-                  </LiquidSpotlightButton>
-                )}
-              </div>
-            </form>
-
-            {/* Subtle Divider + Translucent Liquid Glass Public Entry + Role Presets */}
-            <div className="space-y-4 pt-2">
-              <LiquidSpotlightCard
-                hoverEffect="soft"
-                spotlightTone="adaptive"
-                spotlightSize={300}
-                className="group p-4 rounded-2xl bg-blue-50/75 dark:bg-blue-950/35 hover:bg-blue-50/95 dark:hover:bg-blue-950/55 border border-blue-200/80 dark:border-blue-400/25 hover:border-[#1F3FAC]/45 dark:hover:border-blue-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-none hover:shadow-[0_12px_28px_rgba(31,63,172,0.14)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-colors"
-                contentClassName="relative z-10 flex items-center justify-between gap-4"
+            {/* Dynamic Image Heading synced with active showcase slide inside lower cobalt teardrop floor */}
+            <div
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[24.5%] lg:bottom-[16.5%] flex items-center justify-center px-2"
+              aria-live="polite"
+            >
+              <motion.h3
+                key={currentSlide.title}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.26, ease: APPLE_EASE }}
+                className="text-sm xl:text-[15.5px] font-semibold tracking-tight text-white text-center text-balance leading-snug max-w-[250px] drop-shadow-[0_2px_10px_rgba(4,12,42,0.45)]"
               >
-                <div className="min-w-0">
-                  <p className="caption-3 text-slate-900 dark:text-white">
-                    InfraPulse Public Vision
-                  </p>
-                  <p className="caption-5 text-slate-600 dark:text-slate-300 mt-0.5">
-                    No login required to browse published projects and milestones
-                  </p>
-                </div>
-                <Link
-                  to="/public"
-                  data-testid="explore-public-projects-link"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 dark:bg-slate-900 border border-[#1F3FAC]/30 dark:border-blue-400/40 text-xs font-semibold text-[#1F3FAC] dark:text-blue-300 hover:bg-[#1F3FAC] hover:text-white dark:hover:bg-blue-500 dark:hover:text-white hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 shrink-0 shadow-sm"
-                >
-                  <Eye className="w-3.5 h-3.5 shrink-0" />
-                  <span>Explore Public Projects</span>
-                </Link>
-              </LiquidSpotlightCard>
-
-              <div className="flex items-center gap-3 caption-5 text-slate-500 dark:text-slate-400">
-                <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/12" />
-                <span>or select an official role preset</span>
-                <span className="h-px flex-1 bg-slate-900/10 dark:bg-white/12" />
-              </div>
-
-              <div className="p-2 rounded-2xl bg-white/45 dark:bg-white/[0.04] border border-white/65 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] dark:shadow-none grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {DEMO_ROLES.map((role, idx) => {
-                  const RoleIcon = role.icon;
-                  const isPicked = selectedDemoRole === role.id;
-                  const isFullRow = idx === DEMO_ROLES.length - 1;
-
-                  return (
-                    <LiquidSpotlightButton
-                      key={role.id}
-                      type="button"
-                      onClick={() => handleQuickFill(role)}
-                      ariaPressed={isPicked}
-                      hoverEffect="lift"
-                      spotlightTone="adaptive"
-                      spotlightSize={220}
-                      className={`group ${
-                        isFullRow ? 'sm:col-span-2' : ''
-                      } p-3 text-left rounded-xl border transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
-                        isPicked
-                          ? 'bg-white/95 dark:bg-blue-500/20 border-[#1F3FAC] dark:border-blue-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_20px_rgba(31,63,172,0.16)] text-slate-900 dark:text-white'
-                          : 'bg-white/65 dark:bg-white/[0.06] hover:bg-white/95 dark:hover:bg-white/[0.12] hover:border-blue-300/80 dark:hover:border-blue-400/35 border-white/75 dark:border-white/12 hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)] dark:hover:shadow-[0_12px_26px_rgba(0,0,0,0.36)] text-slate-900 dark:text-white'
-                      }`}
-                      contentClassName="relative z-10 w-full flex items-center gap-3"
-                    >
-                      <motion.span
-                        whileHover={{ rotate: -6, scale: 1.15 }}
-                        transition={APPLE_SPRING}
-                        className="shrink-0"
-                      >
-                        <RoleIcon className={`w-4 h-4 ${role.iconColorClass}`} />
-                      </motion.span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="caption-3 text-slate-900 dark:text-white truncate">
-                            {role.label}
-                          </p>
-                          {isPicked && (
-                            <motion.span
-                              initial={{ scale: 0.5, opacity: 0 }}
-                              animate={{ scale: 1, opacity: 1 }}
-                              transition={APPLE_SPRING}
-                              className="shrink-0"
-                            >
-                              <PhCheck className="w-4 h-4 text-[#1F3FAC] dark:text-blue-400" />
-                            </motion.span>
-                          )}
-                        </div>
-                        <p className="caption-5 text-slate-600 dark:text-slate-300 truncate">
-                          {role.shortTag}
-                        </p>
-                      </div>
-                    </LiquidSpotlightButton>
-                  );
-                })}
-              </div>
+                {currentSlide.title}
+              </motion.h3>
             </div>
-          </div>
+          </aside>
+        </div>
 
-          {/* Footer */}
-          <footer className="space-y-3">
-            {policyNotice && (
-              <div className="p-4 rounded-xl bg-white/75 dark:bg-white/[0.06] backdrop-blur-md border border-white/75 dark:border-white/12 flex items-center justify-between gap-4">
-                <p className="caption-5 text-slate-700 dark:text-slate-300">
-                  Access sessions use stateless JSON web tokens with role verified routes and encrypted WorkerTrust audit trails.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setPolicyNotice(false)}
-                  className="caption-3 text-[#1F3FAC] dark:text-blue-400 hover:underline shrink-0"
-                >
-                  Close
-                </button>
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center justify-center sm:justify-between gap-4 caption-5 text-slate-600 dark:text-slate-300">
-              <span>Stateless portal session</span>
-              <div className="flex items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => setPolicyNotice((p) => !p)}
-                  className="hover:text-slate-900 dark:hover:text-white transition-colors duration-200 rounded"
-                >
-                  Privacy policy
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPolicyNotice((p) => !p)}
-                  className="hover:text-slate-900 dark:hover:text-white transition-colors duration-200 rounded"
-                >
-                  Access terms
-                </button>
-              </div>
-            </div>
-          </footer>
-          </LiquidSpotlightCard>
-        </main>
+        {/* BOTTOM ARCHITECTURAL DIORAMA: Pure Live Animated Cities, Highways & Bridges Traffic */}
+        <LoginInfraHorizonPlinth />
       </motion.div>
     </div>
   );

@@ -23,6 +23,10 @@ public class EvidenceUploadRequest {
 
     private String perceptualHash;
 
+    private String workerId;
+
+    private String shiftAuthorizationRef;
+
     public EvidenceUploadRequest() {}
 
     public EvidenceUploadRequest(EvidenceCategory category, String description, String captureTimestamp, BigDecimal latitude, BigDecimal longitude) {
@@ -95,5 +99,21 @@ public class EvidenceUploadRequest {
 
     public void setPerceptualHash(String perceptualHash) {
         this.perceptualHash = perceptualHash;
+    }
+
+    public String getWorkerId() {
+        return workerId;
+    }
+
+    public void setWorkerId(String workerId) {
+        this.workerId = workerId;
+    }
+
+    public String getShiftAuthorizationRef() {
+        return shiftAuthorizationRef;
+    }
+
+    public void setShiftAuthorizationRef(String shiftAuthorizationRef) {
+        this.shiftAuthorizationRef = shiftAuthorizationRef;
     }
 }

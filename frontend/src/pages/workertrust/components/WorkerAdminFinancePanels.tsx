@@ -3,6 +3,7 @@ import { Shield, History, Settings, DollarSign, Save } from 'lucide-react';
 import {
   FinanceWorkforceRecordDto,
   WorkerAuditEventDto,
+  WorkerKycPolicyDto,
   WorkerTrustPolicyDto,
 } from '../../../types/workertrust';
 import { workertrustService } from '../../../services/workertrustService';
@@ -20,17 +21,21 @@ export const WorkerAdminAuditPolicyPanel: React.FC<AdminAuditPolicyPanelProps> =
 }) => {
   const [auditEvents, setAuditEvents] = useState<WorkerAuditEventDto[]>([]);
   const [policy, setPolicy] = useState<WorkerTrustPolicyDto | null>(null);
+  const [kycPolicy, setKycPolicy] = useState<WorkerKycPolicyDto | null>(null);
   const [savingPolicy, setSavingPolicy] = useState(false);
+  const [savingKycPolicy, setSavingKycPolicy] = useState(false);
 
   useEffect(() => {
     const load = async () => {
       try {
-        const [auditRes, polRes] = await Promise.all([
+        const [auditRes, polRes, kycRes] = await Promise.all([
           workertrustService.listAuditEvents(undefined, 0, 30),
           workertrustService.getPolicies(),
+          workertrustService.getKycPolicy().catch(() => null),
         ]);
         setAuditEvents(auditRes.content || []);
         setPolicy(polRes);
+        if (kycRes) setKycPolicy(kycRes);
       } catch {
         // Handled cleanly
       }
@@ -61,6 +66,35 @@ export const WorkerAdminAuditPolicyPanel: React.FC<AdminAuditPolicyPanelProps> =
       onError(ex.response?.data?.message || 'Only Platform Admin can modify WorkerTrust policies.');
     } finally {
       setSavingPolicy(false);
+    }
+  };
+
+  const handleSaveKycPolicy = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!kycPolicy) return;
+    setSavingKycPolicy(true);
+    try {
+      const updated = await workertrustService.updateKycPolicy({
+        kycEnabled: kycPolicy.kycEnabled,
+        kycFaceMatchThreshold: kycPolicy.kycFaceMatchThreshold,
+        kycWeakMatchThreshold: kycPolicy.kycWeakMatchThreshold,
+        kycLivenessThreshold: kycPolicy.kycLivenessThreshold,
+        kycMaxGpsAccuracyMeters: kycPolicy.kycMaxGpsAccuracyMeters,
+        kycChallengeTtlSeconds: kycPolicy.kycChallengeTtlSeconds,
+        kycAuthExpiryMinutes: kycPolicy.kycAuthExpiryMinutes,
+        kycTempRetentionSeconds: kycPolicy.kycTempRetentionSeconds,
+        activeSigningKeyVersion: kycPolicy.activeSigningKeyVersion,
+        requirePreShiftKycForSiteEntry: kycPolicy.requirePreShiftKycForSiteEntry,
+        requirePreShiftKycForEvidence: kycPolicy.requirePreShiftKycForEvidence,
+        requirePreShiftKycForWorkExecution: kycPolicy.requirePreShiftKycForWorkExecution,
+      });
+      setKycPolicy(updated);
+      onSuccess('Video KYC thresholds and Pre-Shift gate enforcement policy updated.');
+    } catch (err: unknown) {
+      const ex = err as { response?: { data?: { message?: string } } };
+      onError(ex.response?.data?.message || 'Only Platform Admin can update Video KYC gate policy.');
+    } finally {
+      setSavingKycPolicy(false);
     }
   };
 
@@ -146,6 +180,133 @@ export const WorkerAdminAuditPolicyPanel: React.FC<AdminAuditPolicyPanelProps> =
                 max={25}
                 value={policy.maxDocumentSizeMb}
                 onChange={(e) => setPolicy({ ...policy, maxDocumentSizeMb: Number(e.target.value) })}
+                className="w-full rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2"
+              />
+            </div>
+          </div>
+        </form>
+      )}
+
+      {kycPolicy && (
+        <form onSubmit={handleSaveKycPolicy} className="bg-surface-card p-6 rounded-2xl border border-surface-border shadow-card space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border pb-3">
+            <div>
+              <h3 className="text-sm font-bold text-ink-primary flex items-center gap-2">
+                <Shield className="w-4 h-4 text-blue-600" />
+                Video KYC &amp; Pre-Shift Verification Gate Policy
+              </h3>
+              <p className="text-xs text-ink-muted">
+                Policy {kycPolicy.kycPolicyVersion} | Active Signing Key {kycPolicy.activeSigningKeyVersion}
+                {kycPolicy.publicKeyFingerprintSha256
+                  ? ` | Key Fingerprint ${kycPolicy.publicKeyFingerprintSha256.slice(0, 16)}...`
+                  : ''}
+              </p>
+            </div>
+            {isAdmin && (
+              <button
+                type="submit"
+                disabled={savingKycPolicy}
+                className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                <Save className="w-3.5 h-3.5" />
+                {savingKycPolicy ? 'Saving...' : 'Save KYC Gate Policy'}
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            {[
+              { key: 'kycEnabled', label: 'Enable Pre-Shift Video KYC Workflow' },
+              { key: 'requirePreShiftKycForSiteEntry', label: 'Enforce Pre-Shift KYC on Gate Check-In' },
+              { key: 'requirePreShiftKycForEvidence', label: 'Enforce Pre-Shift KYC on Field Evidence Upload' },
+              { key: 'requirePreShiftKycForWorkExecution', label: 'Enforce Pre-Shift KYC on Start / Complete Work' },
+            ].map((item) => (
+              <label key={item.key} className="p-3 rounded-xl border border-surface-border bg-surface-hover/40 flex items-center justify-between gap-2 cursor-pointer">
+                <span className="font-semibold text-ink-primary">{item.label}</span>
+                <input
+                  type="checkbox"
+                  disabled={!isAdmin}
+                  checked={Boolean(kycPolicy[item.key as keyof WorkerKycPolicyDto])}
+                  onChange={(e) => setKycPolicy({ ...kycPolicy, [item.key]: e.target.checked })}
+                  className="rounded text-blue-600"
+                />
+              </label>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+            <div>
+              <label className="block font-bold text-ink-secondary mb-1">Strong Face Match</label>
+              <input
+                type="number"
+                step="0.01"
+                min={0.3}
+                max={0.98}
+                disabled={!isAdmin}
+                value={kycPolicy.kycFaceMatchThreshold}
+                onChange={(e) => setKycPolicy({ ...kycPolicy, kycFaceMatchThreshold: Number(e.target.value) })}
+                className="w-full rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-ink-secondary mb-1">Weak Match Band</label>
+              <input
+                type="number"
+                step="0.01"
+                min={0.2}
+                max={0.95}
+                disabled={!isAdmin}
+                value={kycPolicy.kycWeakMatchThreshold}
+                onChange={(e) => setKycPolicy({ ...kycPolicy, kycWeakMatchThreshold: Number(e.target.value) })}
+                className="w-full rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-ink-secondary mb-1">Liveness Min Score</label>
+              <input
+                type="number"
+                step="0.01"
+                min={0.25}
+                max={0.98}
+                disabled={!isAdmin}
+                value={kycPolicy.kycLivenessThreshold}
+                onChange={(e) => setKycPolicy({ ...kycPolicy, kycLivenessThreshold: Number(e.target.value) })}
+                className="w-full rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-ink-secondary mb-1">Max GPS Acc (m)</label>
+              <input
+                type="number"
+                min={5}
+                max={250}
+                disabled={!isAdmin}
+                value={kycPolicy.kycMaxGpsAccuracyMeters}
+                onChange={(e) => setKycPolicy({ ...kycPolicy, kycMaxGpsAccuracyMeters: Number(e.target.value) })}
+                className="w-full rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-ink-secondary mb-1">Challenge TTL (s)</label>
+              <input
+                type="number"
+                min={30}
+                max={600}
+                disabled={!isAdmin}
+                value={kycPolicy.kycChallengeTtlSeconds}
+                onChange={(e) => setKycPolicy({ ...kycPolicy, kycChallengeTtlSeconds: Number(e.target.value) })}
+                className="w-full rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-ink-secondary mb-1">Auth Expiry (min)</label>
+              <input
+                type="number"
+                min={15}
+                max={1440}
+                disabled={!isAdmin}
+                value={kycPolicy.kycAuthExpiryMinutes}
+                onChange={(e) => setKycPolicy({ ...kycPolicy, kycAuthExpiryMinutes: Number(e.target.value) })}
                 className="w-full rounded-lg border border-surface-border bg-surface-card text-ink-primary p-2"
               />
             </div>

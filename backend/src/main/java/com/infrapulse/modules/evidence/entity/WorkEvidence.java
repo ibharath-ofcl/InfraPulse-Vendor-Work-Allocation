@@ -5,6 +5,7 @@ import com.infrapulse.modules.evidence.model.*;
 import com.infrapulse.modules.project.entity.Project;
 import com.infrapulse.modules.vendor.entity.Vendor;
 import com.infrapulse.modules.workassignment.entity.WorkAssignment;
+import com.infrapulse.modules.workertrust.entity.Worker;
 import com.infrapulse.modules.workzone.entity.WorkZone;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
@@ -143,6 +144,13 @@ public class WorkEvidence {
 
     @Column(name = "is_deleted", nullable = false)
     private boolean isDeleted = false;
+
+    @Column(name = "shift_authorization_ref", length = 64)
+    private String shiftAuthorizationRef;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "worker_id")
+    private Worker worker;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -519,6 +527,22 @@ public class WorkEvidence {
 
     public void setDeviceIntegrityStatus(DeviceIntegrityStatus deviceIntegrityStatus) {
         this.deviceIntegrityStatus = deviceIntegrityStatus != null ? deviceIntegrityStatus : DeviceIntegrityStatus.WEB_UNATTESTED;
+    }
+
+    public String getShiftAuthorizationRef() {
+        return shiftAuthorizationRef;
+    }
+
+    public void setShiftAuthorizationRef(String shiftAuthorizationRef) {
+        this.shiftAuthorizationRef = shiftAuthorizationRef;
+    }
+
+    public Worker getWorker() {
+        return worker;
+    }
+
+    public void setWorker(Worker worker) {
+        this.worker = worker;
     }
 
     @Override

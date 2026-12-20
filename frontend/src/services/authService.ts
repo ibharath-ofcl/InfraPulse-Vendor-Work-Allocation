@@ -32,44 +32,56 @@ export const rolePermissionsMap: Record<UserRole, Permission[]> = {
     'DEPENDENCY_VIEW', 'DEPENDENCY_MANAGE', 'VIEW_ANALYTICS', 'EXPORT_REPORTS', 'VERIFY_AUDIT_INTEGRITY',
     'WORKER_VIEW', 'WORKER_REGISTER', 'WORKER_VERIFY', 'WORKER_APPROVE', 'WORKER_ASSIGN',
     'WORKER_SITE_ACCESS', 'WORKER_SAFETY', 'WORKER_HEADCOUNT', 'WORKER_ANALYTICS',
-    'INTELLIGENCE_VIEW', 'CONTRACT_VIEW', 'CONTRACT_MANAGE', 'DEFECT_VIEW', 'DEFECT_MANAGE', 'RISK_VIEW', 'RISK_MANAGE'
+    'INTELLIGENCE_VIEW', 'CONTRACT_VIEW', 'CONTRACT_MANAGE', 'DEFECT_VIEW', 'DEFECT_MANAGE', 'RISK_VIEW', 'RISK_MANAGE',
+    'SMARTBID_VIEW', 'SMARTBID_TENDER_CREATE', 'SMARTBID_TENDER_PUBLISH', 'SMARTBID_BID_SUBMIT',
+    'SMARTBID_EVALUATE_TECHNICAL', 'SMARTBID_OPEN_FINANCIAL', 'SMARTBID_EVALUATE_FINANCIAL',
+    'SMARTBID_AWARD_MANAGE', 'SMARTBID_EXECUTION_VERIFY', 'SMARTBID_AUDIT_VIEW'
   ],
   PROJECT_MANAGER: [
     'VIEW_OVERVIEW', 'MANAGE_PROJECTS', 'VIEW_PROJECTS', 'VIEW_WORK_ZONES',
     'ALLOCATE_WORK', 'VIEW_ASSIGNED_WORK', 'VIEW_MILESTONES', 'VIEW_AUDIT_TRAIL',
-    'PROJECT_UPDATE', 'PROJECT_VENDOR_ASSOCIATE', 'VENDOR_VIEW', 'VENDOR_PROJECT_ASSOCIATE',
-    'WORK_ZONE_VIEW', 'WORK_ASSIGNMENT_VIEW', 'WORK_ASSIGNMENT_CREATE', 'WORK_ASSIGNMENT_UPDATE', 'WORK_ASSIGNMENT_RELEASE',
+    'PROJECT_CREATE', 'PROJECT_UPDATE', 'PROJECT_VENDOR_ASSOCIATE', 'VENDOR_VIEW', 'VENDOR_PROJECT_ASSOCIATE',
+    'WORK_ZONE_VIEW', 'WORK_ZONE_CREATE', 'WORK_ZONE_UPDATE', 'WORK_ZONE_STATUS_MANAGE',
+    'WORK_ASSIGNMENT_VIEW', 'WORK_ASSIGNMENT_CREATE', 'WORK_ASSIGNMENT_UPDATE', 'WORK_ASSIGNMENT_CANCEL', 'WORK_ASSIGNMENT_RELEASE',
     'DEPENDENCY_VIEW', 'DEPENDENCY_MANAGE', 'VIEW_ANALYTICS', 'EXPORT_REPORTS',
-    'WORKER_VIEW', 'WORKER_VERIFY', 'WORKER_APPROVE', 'WORKER_ASSIGN', 'WORKER_SITE_ACCESS', 'WORKER_SAFETY', 'WORKER_HEADCOUNT', 'WORKER_ANALYTICS',
-    'INTELLIGENCE_VIEW', 'CONTRACT_VIEW', 'CONTRACT_MANAGE', 'DEFECT_VIEW', 'RISK_VIEW'
+    'WORKER_VIEW', 'WORKER_REGISTER', 'WORKER_VERIFY', 'WORKER_APPROVE', 'WORKER_ASSIGN', 'WORKER_SITE_ACCESS', 'WORKER_SAFETY', 'WORKER_HEADCOUNT', 'WORKER_ANALYTICS',
+    'INTELLIGENCE_VIEW', 'CONTRACT_VIEW', 'CONTRACT_MANAGE', 'DEFECT_VIEW', 'DEFECT_MANAGE', 'RISK_VIEW', 'RISK_MANAGE',
+    'SMARTBID_VIEW', 'SMARTBID_TENDER_CREATE', 'SMARTBID_EVALUATE_TECHNICAL', 'SMARTBID_EXECUTION_VERIFY', 'SMARTBID_AUDIT_VIEW'
   ],
   VENDOR: [
     'VIEW_ASSIGNED_WORK', 'SUBMIT_EVIDENCE', 'VIEW_MILESTONES', 'VIEW_PROJECTS',
-    'VENDOR_VIEW', 'WORK_ASSIGNMENT_VIEW', 'WORK_ASSIGNMENT_ACCEPT', 'WORK_ASSIGNMENT_REJECT',
-    'WORK_ASSIGNMENT_START', 'WORK_ASSIGNMENT_COMPLETE', 'WORKER_VIEW', 'WORKER_REGISTER', 'WORKER_ASSIGN', 'WORKER_SAFETY'
+    'VENDOR_VIEW', 'WORK_ZONE_VIEW', 'DEPENDENCY_VIEW',
+    'WORK_ASSIGNMENT_VIEW', 'WORK_ASSIGNMENT_ACCEPT', 'WORK_ASSIGNMENT_REJECT',
+    'WORK_ASSIGNMENT_START', 'WORK_ASSIGNMENT_COMPLETE',
+    'WORKER_VIEW', 'WORKER_REGISTER', 'WORKER_VERIFY', 'WORKER_ASSIGN', 'WORKER_SAFETY',
+    'INTELLIGENCE_VIEW', 'CONTRACT_VIEW', 'DEFECT_VIEW', 'RISK_VIEW',
+    'SMARTBID_VIEW', 'SMARTBID_BID_SUBMIT', 'SMARTBID_EXECUTION_VERIFY'
   ],
   FIELD_ENGINEER: [
     'VIEW_OVERVIEW', 'VIEW_PROJECTS', 'VIEW_WORK_ZONES', 'VIEW_ASSIGNED_WORK',
     'REVIEW_EVIDENCE', 'APPROVE_QUALITY_REVIEW', 'VIEW_MILESTONES', 'VIEW_AUDIT_TRAIL',
     'VENDOR_VIEW', 'WORK_ZONE_VIEW', 'WORK_ASSIGNMENT_VIEW', 'WORK_ASSIGNMENT_RELEASE',
-    'DEPENDENCY_VIEW', 'WORKER_VIEW', 'WORKER_SITE_ACCESS', 'WORKER_SAFETY', 'WORKER_HEADCOUNT',
-    'INTELLIGENCE_VIEW', 'CONTRACT_VIEW', 'DEFECT_VIEW', 'DEFECT_MANAGE', 'RISK_VIEW'
+    'DEPENDENCY_VIEW', 'VIEW_ANALYTICS', 'EXPORT_REPORTS',
+    'WORKER_VIEW', 'WORKER_SITE_ACCESS', 'WORKER_SAFETY', 'WORKER_HEADCOUNT', 'WORKER_ANALYTICS',
+    'INTELLIGENCE_VIEW', 'CONTRACT_VIEW', 'DEFECT_VIEW', 'DEFECT_MANAGE', 'RISK_VIEW',
+    'SMARTBID_VIEW', 'SMARTBID_EXECUTION_VERIFY', 'SMARTBID_AUDIT_VIEW'
   ],
   FINANCE_OFFICER: [
     'VIEW_OVERVIEW', 'VIEW_PROJECTS', 'VIEW_WORK_ZONES', 'VIEW_MILESTONES',
     'AUTHORIZE_PAYMENTS', 'VIEW_AUDIT_TRAIL', 'VENDOR_VIEW',
     'VIEW_ANALYTICS', 'EXPORT_REPORTS', 'WORKER_VIEW', 'WORKER_HEADCOUNT', 'WORKER_ANALYTICS',
-    'INTELLIGENCE_VIEW', 'CONTRACT_VIEW', 'RISK_VIEW'
+    'INTELLIGENCE_VIEW', 'CONTRACT_VIEW', 'DEFECT_VIEW', 'RISK_VIEW',
+    'SMARTBID_VIEW', 'SMARTBID_OPEN_FINANCIAL', 'SMARTBID_EVALUATE_FINANCIAL', 'SMARTBID_AUDIT_VIEW'
   ],
 };
 
-const demoRoleAccounts: Record<string, { role: UserRole; name: string; pass: string }> = {
-  'admin@infrapulse.gov.in': { role: 'PLATFORM_ADMIN', name: 'Platform Administrator', pass: 'Admin@InfraPulse2025!' },
-  'pm@infrapulse.gov.in': { role: 'PROJECT_MANAGER', name: 'Priya Sharma (PM)', pass: 'Password123!' },
-  'vendor@infrapulse.gov.in': { role: 'VENDOR', name: 'Apex Infrastructure Ltd (Vendor)', pass: 'Password123!' },
-  'field@infrapulse.gov.in': { role: 'FIELD_ENGINEER', name: 'Kavita Reddy (Field QA)', pass: 'Password123!' },
-  'finance@infrapulse.gov.in': { role: 'FINANCE_OFFICER', name: 'Rohan Mehta (Finance)', pass: 'Password123!' },
-};
+export const demoRoleAccounts: Array<{ role: UserRole; name: string; email: string; password: string }> = [
+  { role: 'PLATFORM_ADMIN', name: 'Platform Administrator', email: 'admin@infrapulse.gov.in', password: 'Admin@InfraPulse2025!' },
+  { role: 'PROJECT_MANAGER', name: 'Priya Sharma (PM)', email: 'pm@infrapulse.gov.in', password: 'Password123!' },
+  { role: 'VENDOR', name: 'Apex Infrastructure Ltd (Vendor)', email: 'vendor@infrapulse.gov.in', password: 'Password123!' },
+  { role: 'FIELD_ENGINEER', name: 'Kavita Reddy (Field QA)', email: 'field@infrapulse.gov.in', password: 'Password123!' },
+  { role: 'FINANCE_OFFICER', name: 'Rohan Mehta (Finance)', email: 'finance@infrapulse.gov.in', password: 'Password123!' },
+];
 
 export const authService = {
   login: async (credentials: LoginPayload): Promise<AuthResponse> => {
@@ -84,9 +96,9 @@ export const authService = {
     } catch (err: unknown) {
       // If backend network error occurs during offline frontend development, provide fallback for seed demo roles
       const normalizedEmail = credentials.email.toLowerCase().trim();
-      const demoAccount = demoRoleAccounts[normalizedEmail];
+      const demoAccount = demoRoleAccounts.find((a) => a.email === normalizedEmail);
 
-      if (demoAccount && demoAccount.pass === credentials.password) {
+      if (demoAccount && demoAccount.password === credentials.password) {
         const simulatedToken = `simulated-jwt-${demoAccount.role.toLowerCase()}-${Date.now()}`;
         setInMemoryToken(simulatedToken);
         return {

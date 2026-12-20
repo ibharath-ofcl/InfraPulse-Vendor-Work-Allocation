@@ -89,6 +89,9 @@ public class WorkAssignment {
     @Column(name = "release_notes", columnDefinition = "TEXT")
     private String releaseNotes;
 
+    @Column(name = "shift_authorization_ref", length = 64)
+    private String shiftAuthorizationRef;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", nullable = false)
     private User createdBy;
@@ -323,6 +326,14 @@ public class WorkAssignment {
 
     public void setReleaseNotes(String releaseNotes) {
         this.releaseNotes = releaseNotes;
+    }
+
+    public String getShiftAuthorizationRef() {
+        return shiftAuthorizationRef;
+    }
+
+    public void setShiftAuthorizationRef(String shiftAuthorizationRef) {
+        this.shiftAuthorizationRef = shiftAuthorizationRef;
     }
 
     public Instant getUpdatedAt() {

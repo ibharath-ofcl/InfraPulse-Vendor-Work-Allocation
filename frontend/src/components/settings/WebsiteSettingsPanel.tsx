@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Globe,
+  Languages,
   Layers,
   MonitorCog,
   Palette,
@@ -21,7 +22,10 @@ import {
   TimezonePreference,
   useTheme,
 } from '../../context/ThemeContext';
+import { getIndianLanguageMeta } from '../../i18n/indianLanguages';
 import { ThemeSwitcher } from '../common/ThemeSwitcher';
+import { BackgroundWallpaperToggle } from './BackgroundWallpaperToggle';
+import { LanguageSelector } from './LanguageSelector';
 import { APPLE_EASE, APPLE_SPRING } from '../common/MotionPrimitives';
 import {
   formatDistanceFromKm,
@@ -31,6 +35,7 @@ import {
 
 export type SettingsSectionId =
   | 'appearance'
+  | 'language'
   | 'display'
   | 'notifications'
   | 'regional'
@@ -52,8 +57,14 @@ const SETTINGS_SECTIONS: SectionMeta[] = [
   {
     id: 'appearance',
     label: 'Appearance & Liquid Glass',
-    subtitle: 'Theme palette, Light/Dark mode, and Clear to Tinted glass clarity',
+    subtitle: 'Theme palette, Light/Dark mode, background wallpaper, and Clear to Tinted glass clarity',
     icon: Palette,
+  },
+  {
+    id: 'language',
+    label: 'Language & Localization',
+    subtitle: 'All 22 Indian Scheduled Languages and English adapted site-wide',
+    icon: Languages,
   },
   {
     id: 'display',
@@ -146,6 +157,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
 
   const currentMeta =
     visibleSections.find((s) => s.id === activeSection) || visibleSections[0];
+  const activeLanguageMeta = getIndianLanguageMeta(siteSettings.language);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -167,7 +179,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                   key={section.id}
                   type="button"
                   onClick={() => setActiveSection(section.id)}
-                  className={`relative w-full text-left px-3.5 py-2.5 rounded-2xl flex items-start gap-3 transition-colors ${
+                  className={`relative w-full text-left px-3.5 py-2.5 rounded-full flex items-start gap-3 transition-colors ${
                     selected
                       ? 'text-white'
                       : 'text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10'
@@ -177,7 +189,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                     <motion.span
                       layoutId="settings-rail-pill"
                       transition={APPLE_SPRING}
-                      className="absolute inset-0 rounded-2xl bg-[#1F3FAC] shadow-sm z-0"
+                      className="absolute inset-0 rounded-full bg-[#1F3FAC] shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] z-0"
                     />
                   )}
                   <Icon
@@ -215,9 +227,21 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
             </span>
           </div>
           <div className="flex items-center justify-between">
+            <span>Wallpaper</span>
+            <span className="font-semibold text-slate-900 dark:text-white">
+              {siteSettings.showBackgroundWallpaper ? 'On' : 'Plain Canvas'}
+            </span>
+          </div>
+          <div className="flex items-center justify-between">
             <span>Density</span>
             <span className="font-semibold text-slate-900 dark:text-white capitalize">
               {siteSettings.density}
+            </span>
+          </div>
+          <div className="flex items-center justify-between" data-i18n-skip="true">
+            <span>Language</span>
+            <span className="font-semibold text-[#1F3FAC] dark:text-blue-400">
+              {activeLanguageMeta.nativeName}
             </span>
           </div>
         </div>
@@ -250,6 +274,14 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
           {activeSection === 'appearance' && (
             <div className="space-y-5">
               <ThemeSwitcher variant="cards" />
+              <BackgroundWallpaperToggle />
+            </div>
+          )}
+
+          {/* SECTION 1B: LANGUAGE & LOCALIZATION (ALL 22 INDIAN SCHEDULED + ENGLISH) */}
+          {activeSection === 'language' && (
+            <div className="space-y-5">
+              <LanguageSelector variant="full" />
             </div>
           )}
 
@@ -394,7 +426,12 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                     Live Display Calibration Preview
                   </p>
                   <p className="text-sm font-bold text-slate-900 dark:text-white">
-                    {formatSiteTimestamp(now, siteSettings.timeFormat, siteSettings.timezone)}
+                    {formatSiteTimestamp(
+                      now,
+                      siteSettings.timeFormat,
+                      siteSettings.timezone,
+                      activeLanguageMeta.bcp47
+                    )}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -519,7 +556,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
                   Active Workspace Configuration
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
                   <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
                     <span className="text-slate-500 dark:text-slate-400 block">Theme</span>
                     <span className="font-semibold text-slate-900 dark:text-white capitalize">
@@ -533,6 +570,12 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                    <span className="text-slate-500 dark:text-slate-400 block">Wallpaper</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                      {siteSettings.showBackgroundWallpaper ? 'Bridge Image' : 'Plain Canvas'}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
                     <span className="text-slate-500 dark:text-slate-400 block">Density &amp; Sidebar</span>
                     <span className="font-semibold text-slate-900 dark:text-white capitalize">
                       {siteSettings.density}
@@ -543,6 +586,12 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                     <span className="text-slate-500 dark:text-slate-400 block">Clock &amp; Units</span>
                     <span className="font-semibold text-slate-900 dark:text-white uppercase">
                       {siteSettings.timeFormat} {siteSettings.timezone} / {siteSettings.distanceUnit}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700" data-i18n-skip="true">
+                    <span className="text-slate-500 dark:text-slate-400 block">Language</span>
+                    <span className="font-semibold text-[#1F3FAC] dark:text-blue-400">
+                      {activeLanguageMeta.nativeName}
                     </span>
                   </div>
                 </div>
@@ -581,7 +630,7 @@ export const WebsiteSettingsPanel: React.FC<WebsiteSettingsPanelProps> = ({ mode
                     Reset Website Settings
                   </p>
                   <p className="text-xs text-rose-800/85 dark:text-rose-300">
-                    Restores theme mode (System), glass style (Balanced 42%), comfortable spacing, expanded sidebar default, and metric regional clocks.
+                    Restores theme mode (System), glass style (Balanced 42%), background wallpaper on, comfortable spacing, expanded sidebar default, and metric regional clocks.
                   </p>
                 </div>
 

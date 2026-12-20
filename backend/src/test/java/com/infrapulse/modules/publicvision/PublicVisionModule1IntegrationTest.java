@@ -504,6 +504,43 @@ class PublicVisionModule1IntegrationTest {
     }
 
     @Test
+    @DisplayName("Authorized project registration can auto-initialize and publish interactive corridor demonstration media cleanly")
+    void initializeProjectDemonstrationCreatesMediaTimelineAndPublishes() throws Exception {
+        // Unauthorized roles cannot initialize demonstrations
+        mockMvc.perform(post("/api/v1/public-publications/project/" + uninitializedProject.getId() + "/initialize-demo?publish=true")
+                .header("Authorization", vendorToken))
+            .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/public-publications/project/" + uninitializedProject.getId() + "/initialize-demo?publish=true")
+                .header("Authorization", financeToken))
+            .andExpect(status().isForbidden());
+
+        MvcResult initRes = mockMvc.perform(post("/api/v1/public-publications/project/" + uninitializedProject.getId() + "/initialize-demo?publish=true")
+                .header("Authorization", adminToken))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.publicationStatus").value("PUBLISHED"))
+            .andExpect(jsonPath("$.data.demonstration").value(true))
+            .andExpect(jsonPath("$.data.mediaAssets", hasSize(3)))
+            .andExpect(jsonPath("$.data.timelineEvents", hasSize(greaterThanOrEqualTo(2))))
+            .andReturn();
+
+        var rootNode = com.fasterxml.jackson.databind.json.JsonMapper.builder().build()
+            .readTree(initRes.getResponse().getContentAsString())
+            .path("data");
+        String pubCode = rootNode.path("publicCode").asText();
+        String firstMediaCode = rootNode.path("mediaAssets").get(0).path("publicMediaCode").asText();
+
+        // Anonymous citizen can immediately open the published project demonstration & image stream
+        mockMvc.perform(get("/api/public/v1/projects/" + pubCode))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.title").value("Bengaluru New Feeder Corridor"))
+            .andExpect(jsonPath("$.data.demonstration").value(true));
+
+        mockMvc.perform(get("/api/public/v1/media/" + firstMediaCode + "/content"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType("image/jpeg"));
+    }
+
+    @Test
     @DisplayName("Rate limiter enforces HTTP 429 on excessive bursts against /api/public/v1/**")
     void rateLimiterReturns429() throws Exception {
         rateLimitFilter.setLimitOverrideForTests(3);

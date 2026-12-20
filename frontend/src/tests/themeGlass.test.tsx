@@ -13,6 +13,15 @@ import {
 import { LiquidGlassControl } from '../components/common/LiquidGlassControl';
 import { WebsiteSettingsPanel } from '../components/settings/WebsiteSettingsPanel';
 import { CommandRoleSummaryBanner } from '../components/commandcenter/CommandRoleSummaryBanner';
+import { SearchInput } from '../components/common/SearchInput';
+import { FilterBar } from '../components/common/FilterBar';
+import { BrandLogo } from '../components/common/BrandLogo';
+import { Modal } from '../components/common/Modal';
+import { AuthContext } from '../auth/AuthContext';
+import { AuthContextType } from '../auth/authTypes';
+import { PublicVisionLayout } from '../layouts/PublicVisionLayout';
+import { LoginPage } from '../pages/LoginPage';
+import { AuthTransitionOverlay } from '../components/auth/AuthTransitionOverlay';
 import {
   formatDistanceFromKm,
   formatRadiusFromMeters,
@@ -50,6 +59,7 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     Object.defineProperty(globalThis, 'localStorage', { value: storageMock, configurable: true });
     Object.defineProperty(window, 'localStorage', { value: storageMock, configurable: true });
     document.documentElement.removeAttribute('data-glass-mode');
+    document.documentElement.removeAttribute('data-wallpaper');
     document.documentElement.style.cssText = '';
   });
 
@@ -363,5 +373,212 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     expect(localStorage.getItem('infrapulse-site-settings')).toContain('"distanceUnit":"imperial"');
     expect(host.textContent).toContain('820 ft');
     expect(host.textContent).toContain('UTC');
+  });
+
+  it('renders Apple Liquid Glass capsules, pill inputs, lens badges, and circular icon orbs across shared primitives', () => {
+    const host = renderControl(
+      <MotionConfig reducedMotion="always">
+        <ThemeProvider>
+          <BrandLogo />
+          <SearchInput value="NH-44" onChange={() => {}} placeholder="Search..." />
+          <FilterBar
+            options={[
+              { label: 'All', value: 'ALL' },
+              { label: 'Active', value: 'ACTIVE' },
+            ]}
+            selected="ALL"
+            onSelect={() => {}}
+          />
+          <Modal isOpen={true} onClose={() => {}} title="Inspect">
+            <div>Body</div>
+          </Modal>
+        </ThemeProvider>
+      </MotionConfig>
+    );
+
+    expect(host.querySelector('.liquid-glass-lens-badge')).toBeTruthy();
+    expect(host.querySelector('.liquid-glass-pill-input.rounded-full')).toBeTruthy();
+    expect(host.querySelector('button[aria-label="Clear search"].liquid-glass-circle')).toBeTruthy();
+    expect(host.querySelector('.liquid-glass-capsule')).toBeTruthy();
+    expect(document.body.querySelector('button[aria-label="Close modal"].liquid-glass-circle')).toBeTruthy();
+    expect(document.body.querySelector('.liquid-glass-panel.rounded-3xl')).toBeTruthy();
+  });
+
+  it('toggles Background Wallpaper on/off in Appearance Settings across Public Vision, Login, and Auth Transition overlay', () => {
+    const mockAuth: AuthContextType = {
+      user: null,
+      permissions: [],
+      isAuthenticated: false,
+      isLoading: false,
+      authTransition: {
+        phase: 'SIGNING_IN',
+        role: 'PLATFORM_ADMIN',
+        fullName: 'Platform Admin',
+      },
+      login: async () => ({
+        id: 'usr-admin',
+        fullName: 'Platform Admin',
+        email: 'admin@infrapulse.gov.in',
+        role: 'PLATFORM_ADMIN',
+        status: 'ACTIVE',
+      }),
+      logout: async () => {},
+      refreshSession: async () => false,
+      hasPermission: () => false,
+      updateUser: () => {},
+      switchRole: () => {},
+    };
+
+    const host = renderControl(
+      <MotionConfig reducedMotion="always">
+        <AuthContext.Provider value={mockAuth}>
+          <ThemeProvider>
+            <MemoryRouter>
+              <WebsiteSettingsPanel mode="internal" />
+              <PublicVisionLayout />
+              <LoginPage />
+              <AuthTransitionOverlay />
+            </MemoryRouter>
+          </ThemeProvider>
+        </AuthContext.Provider>
+      </MotionConfig>
+    );
+
+    // Default state renders wallpaper layers and sets data-wallpaper="on"
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('on');
+    expect(host.querySelectorAll('img[data-wallpaper-layer="true"]').length).toBeGreaterThanOrEqual(3);
+    expect(host.textContent).toContain('Wallpaper On');
+
+    // Toggle Background Wallpaper OFF in Appearance & Liquid Glass section
+    const wallpaperSwitch = Array.from(host.querySelectorAll('button[role="switch"]')).find(
+      (b) => b.getAttribute('aria-label') === 'Show Background Wallpaper'
+    ) as HTMLButtonElement | undefined;
+    expect(wallpaperSwitch).toBeTruthy();
+    expect(wallpaperSwitch?.getAttribute('aria-checked')).toBe('true');
+
+    act(() => {
+      wallpaperSwitch?.click();
+    });
+
+    expect(wallpaperSwitch?.getAttribute('aria-checked')).toBe('false');
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('off');
+    expect(localStorage.getItem('infrapulse-site-settings')).toContain('"showBackgroundWallpaper":false');
+    expect(host.textContent).toContain('Plain Canvas');
+    expect(host.querySelectorAll('img[data-wallpaper-layer="true"]').length).toBe(0);
+
+    // Re-enable wallpaper via same switch
+    act(() => {
+      wallpaperSwitch?.click();
+    });
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('on');
+    expect(localStorage.getItem('infrapulse-site-settings')).toContain('"showBackgroundWallpaper":true');
+    expect(host.querySelectorAll('img[data-wallpaper-layer="true"]').length).toBeGreaterThanOrEqual(3);
+
+    // Reset to Defaults restores wallpaper on
+    act(() => {
+      wallpaperSwitch?.click();
+    });
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('off');
+
+    const systemNav = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Preferences & Reset')
+    );
+    act(() => {
+      systemNav?.click();
+    });
+    const resetTrigger = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Reset to Defaults')
+    );
+    act(() => {
+      resetTrigger?.click();
+    });
+    const confirmBtn = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Confirm Reset')
+    );
+    act(() => {
+      confirmBtn?.click();
+    });
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('on');
+    expect(host.querySelectorAll('img[data-wallpaper-layer="true"]').length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('opens the bounded aligned Login Settings popover without truncating labels and toggles wallpaper cleanly', async () => {
+    const mockAuth: AuthContextType = {
+      user: null,
+      permissions: [],
+      isAuthenticated: false,
+      isLoading: false,
+      authTransition: null,
+      login: async () => ({
+        id: 'usr-admin',
+        fullName: 'Platform Admin',
+        email: 'admin@infrapulse.gov.in',
+        role: 'PLATFORM_ADMIN',
+        status: 'ACTIVE',
+      }),
+      logout: async () => {},
+      refreshSession: async () => false,
+      hasPermission: () => false,
+      updateUser: () => {},
+      switchRole: () => {},
+    };
+
+    const host = renderControl(
+      <MotionConfig reducedMotion="always">
+        <AuthContext.Provider value={mockAuth}>
+          <ThemeProvider>
+            <MemoryRouter>
+              <LoginPage />
+            </MemoryRouter>
+          </ThemeProvider>
+        </AuthContext.Provider>
+      </MotionConfig>
+    );
+
+    expect(host.querySelector('button[aria-label="Next showcase slide"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Previous showcase slide"]')).toBeNull();
+    const advanceSlideBtn = host.querySelector(
+      'button[aria-label^="Advance project showcase"]'
+    ) as HTMLButtonElement | null;
+    expect(advanceSlideBtn).toBeTruthy();
+    expect(host.textContent).not.toContain('InfraPulse Civic Infrastructure Pedestal');
+    expect(host.textContent).not.toContain('Release 1.1.0');
+    expect(host.textContent).toContain('Municipal work zone coordination');
+    expect(host.querySelector('[role="img"][aria-label*="cable-stayed bridges"]')).toBeTruthy();
+    expect(host.querySelectorAll('[data-highway-vehicle]').length).toBeGreaterThanOrEqual(12);
+    expect(host.querySelectorAll('animateMotion').length).toBe(12);
+
+    await act(async () => {
+      advanceSlideBtn?.click();
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    });
+    expect(host.textContent).toContain('Sequential dependency clearance');
+    expect(
+      host.querySelector('button[aria-label="Advance project showcase (Sequential dependency clearance)"]')
+    ).toBeTruthy();
+
+    const openBtn = host.querySelector('button[aria-label="Open Display Settings"]') as HTMLButtonElement | null;
+    expect(openBtn).toBeTruthy();
+
+    act(() => {
+      openBtn?.click();
+    });
+
+    const dialog = host.querySelector('[role="dialog"][aria-label="Portal Display Settings"]');
+    expect(dialog).toBeTruthy();
+    expect(dialog?.textContent).toContain('System Preference');
+    expect(dialog?.textContent).toContain('Background Wallpaper');
+    expect(dialog?.textContent).toContain('Language (All 22 Indian + English)');
+
+    const wallpaperSwitch = dialog?.querySelector(
+      'button[role="switch"][aria-label="Show Background Wallpaper"]'
+    ) as HTMLButtonElement | null;
+    expect(wallpaperSwitch).toBeTruthy();
+
+    act(() => {
+      wallpaperSwitch?.click();
+    });
+    expect(document.documentElement.getAttribute('data-wallpaper')).toBe('off');
+    expect(host.querySelectorAll('img[data-wallpaper-layer="true"]').length).toBe(0);
   });
 });

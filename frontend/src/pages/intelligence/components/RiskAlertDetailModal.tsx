@@ -18,6 +18,7 @@ interface RiskAlertDetailModalProps {
   onClose: () => void;
   onSuccess: () => void;
   alert: ProjectRiskAlert | null;
+  canManage?: boolean;
 }
 
 export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
@@ -25,6 +26,7 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
   onClose,
   onSuccess,
   alert,
+  canManage = true,
 }) => {
   const [resolutionNotes, setResolutionNotes] = useState('');
   const [targetStatus, setTargetStatus] = useState<RiskAlertStatus>('ACKNOWLEDGED');
@@ -165,54 +167,69 @@ export const RiskAlertDetailModal: React.FC<RiskAlertDetailModalProps> = ({
           </div>
 
           {/* Alert Resolution Form */}
-          <form onSubmit={handleUpdate} className="pt-4 border-t border-surface-border space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-ink-secondary">
-              Mitigate / Resolve Risk Alert
-            </h4>
+          {canManage ? (
+            <form onSubmit={handleUpdate} className="pt-4 border-t border-surface-border space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-secondary">
+                Mitigate / Resolve Risk Alert
+              </h4>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-ink-primary mb-1">Alert Decision Status</label>
-                <CustomSelect
-                  value={targetStatus}
-                  onChange={(e) => setTargetStatus(e.target.value as RiskAlertStatus)}
-                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-ink-primary mb-1">Alert Decision Status</label>
+                  <CustomSelect
+                    value={targetStatus}
+                    onChange={(e) => setTargetStatus(e.target.value as RiskAlertStatus)}
+                    className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  >
+                    <option value="ACKNOWLEDGED">ACKNOWLEDGED (Under Monitoring)</option>
+                    <option value="RESOLVED">RESOLVED (Mitigation Verified)</option>
+                    <option value="DISMISSED">DISMISSED (Exception Granted)</option>
+                  </CustomSelect>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-ink-primary mb-1">Resolution Summary / Order No.</label>
+                  <input
+                    type="text"
+                    value={resolutionNotes}
+                    onChange={(e) => setResolutionNotes(e.target.value)}
+                    placeholder="e.g. Core test validated 41mm, shift re-sequenced"
+                    className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 flex justify-end gap-2 border-t border-surface-border">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-lg text-xs font-medium text-ink-secondary hover:text-ink-primary bg-white border border-surface-border hover:bg-slate-50 transition"
                 >
-                  <option value="ACKNOWLEDGED">ACKNOWLEDGED (Under Monitoring)</option>
-                  <option value="RESOLVED">RESOLVED (Mitigation Verified)</option>
-                  <option value="DISMISSED">DISMISSED (Exception Granted)</option>
-                </CustomSelect>
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  disabled={isUpdating}
+                  className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition flex items-center gap-1.5 shadow-xs"
+                >
+                  {isUpdating ? 'Saving...' : 'Update Risk Status'}
+                </button>
               </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-ink-primary mb-1">Resolution Summary / Order No.</label>
-                <input
-                  type="text"
-                  value={resolutionNotes}
-                  onChange={(e) => setResolutionNotes(e.target.value)}
-                  placeholder="e.g. Core test validated 41mm, shift re-sequenced"
-                  className="w-full px-3 py-2 bg-white border border-surface-border rounded-lg text-sm text-ink-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-
-            <div className="pt-3 flex justify-end gap-2 border-t border-surface-border">
+            </form>
+          ) : (
+            <div className="pt-4 border-t border-surface-border flex items-center justify-between gap-3">
+              <p className="text-xs text-ink-secondary">
+                Read-only explainability view. Only Project Managers or Platform Administrators can resolve risk alerts.
+              </p>
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-ink-secondary hover:text-ink-primary bg-white border border-surface-border hover:bg-slate-50 transition"
+                className="px-4 py-2 rounded-lg text-xs font-medium text-ink-secondary hover:text-ink-primary bg-white border border-surface-border hover:bg-slate-50 transition shrink-0"
               >
                 Close
               </button>
-              <button
-                type="submit"
-                disabled={isUpdating}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition flex items-center gap-1.5 shadow-xs"
-              >
-                {isUpdating ? 'Saving...' : 'Update Risk Status'}
-              </button>
             </div>
-          </form>
+          )}
         </div>
       </div>
     </div>

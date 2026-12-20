@@ -138,15 +138,15 @@ public class PublicVisionPortalService {
 
         List<PublicProjectCardResponse> ongoingCards = allCards.stream()
             .filter(c -> c.status() != PublicProjectStatus.COMPLETED)
-            .limit(7)
+            .limit(24)
             .toList();
 
         List<PublicProjectCardResponse> completedCards = allCards.stream()
             .filter(c -> c.status() == PublicProjectStatus.COMPLETED)
-            .limit(4)
+            .limit(12)
             .toList();
 
-        // Pick one lead approved non-3D visual per published project (up to 8) so every corridor is represented
+        // Pick one lead approved non-3D visual per published project (up to 16) so every corridor is represented
         List<PublicMediaItemResponse> previewMedia = new ArrayList<>();
         for (PublicProjectProfile profile : published) {
             mediaRepository
@@ -159,7 +159,7 @@ public class PublicVisionPortalService {
                 .findFirst()
                 .map(this::toMediaDto)
                 .ifPresent(previewMedia::add);
-            if (previewMedia.size() >= 8) {
+            if (previewMedia.size() >= 16) {
                 break;
             }
         }

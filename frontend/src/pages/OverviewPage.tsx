@@ -82,7 +82,7 @@ interface CachedOverviewResolved {
 
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   const { siteSettings } = useTheme();
   const cacheScope = buildAuthCacheScope(user?.id, user?.role);
   const initialCached = getRouteCache<CachedOverviewResolved>(cacheScope, 'overview:resolved:ALL');
@@ -412,14 +412,14 @@ export const OverviewPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/command-center')}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-xl text-xs font-semibold transition-colors shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-full text-xs font-semibold transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_12px_rgba(37,99,235,0.3)] cursor-pointer"
           >
             <Radar className="w-3.5 h-3.5" />
             <span>Command Center</span>
           </button>
 
-          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-surface-border rounded-xl shadow-xs text-xs text-ink-primary">
-            <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <div className="liquid-glass-capsule rounded-full flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-ink-primary">
+            <Building className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 shrink-0" />
             <CustomSelect
               value={filters.projectId || 'ALL'}
               onChange={(e) => {
@@ -440,11 +440,11 @@ export const OverviewPage: React.FC = () => {
           <button
             type="button"
             onClick={handleRefresh}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:text-[#2563EB] hover:border-blue-200 transition-all shadow-xs"
+            className="liquid-glass-circle w-9 h-9 text-ink-primary cursor-pointer"
             title="Refresh operational data"
+            aria-label="Refresh operational data"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] ${isRefreshing ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">Refresh</span>
+            <RefreshCw className={`w-4 h-4 text-[#2563EB] dark:text-blue-400 ${isRefreshing ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
@@ -535,7 +535,7 @@ export const OverviewPage: React.FC = () => {
                 subtitle="Qualified contractors"
                 icon={HardHat}
                 accentColor="amber"
-                onClick={() => navigate('/vendors')}
+                onClick={() => navigate(hasPermission('VENDOR_VIEW') ? '/vendors' : '/projects')}
               />
             </MotionStaggerCard>
 
@@ -546,7 +546,15 @@ export const OverviewPage: React.FC = () => {
                 subtitle="Field work orders"
                 icon={Sliders}
                 accentColor="blue"
-                onClick={() => navigate('/work-allocation')}
+                onClick={() =>
+                  navigate(
+                    isVendorRole
+                      ? '/my-work'
+                      : hasPermission('VIEW_ASSIGNED_WORK')
+                      ? '/work-allocation'
+                      : '/projects'
+                  )
+                }
               />
             </MotionStaggerCard>
 
@@ -562,7 +570,13 @@ export const OverviewPage: React.FC = () => {
                     ? 'Review'
                     : undefined
                 }
-                onClick={() => navigate('/quality-inspection')}
+                onClick={() =>
+                  navigate(
+                    hasPermission('REVIEW_EVIDENCE')
+                      ? '/human-review'
+                      : '/quality-inspection'
+                  )
+                }
               />
             </MotionStaggerCard>
 

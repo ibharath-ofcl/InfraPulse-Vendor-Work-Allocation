@@ -5,6 +5,7 @@ import { LiquidGlassControl } from './LiquidGlassControl';
 
 interface ThemeSwitcherProps {
   variant?: 'pill' | 'cards';
+  compact?: boolean;
   className?: string;
 }
 
@@ -40,14 +41,19 @@ const MODES: Array<{
 
 export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
   variant = 'pill',
+  compact = false,
   className = '',
 }) => {
   const { preference, resolvedTheme, systemTheme, setTheme, toggleTheme } = useTheme();
 
   if (variant === 'cards') {
     return (
-      <div className={`space-y-4 ${className}`}>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5" role="radiogroup" aria-label="Appearance Theme Preference">
+      <div className={`${compact ? 'space-y-3' : 'space-y-4'} ${className}`}>
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-3 ${compact ? 'gap-2.5' : 'gap-3.5'}`}
+          role="radiogroup"
+          aria-label="Appearance Theme Preference"
+        >
         {MODES.map((mode) => {
           const Icon = mode.icon;
           const isSelected = preference === mode.id;
@@ -60,14 +66,20 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
               role="radio"
               aria-checked={isSelected}
               onClick={() => setTheme(mode.id)}
-              className={`group text-left rounded-xl p-3.5 border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+              className={`group flex flex-col text-left rounded-2xl border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                compact ? 'p-2.5' : 'p-3.5'
+              } ${
                 isSelected
-                  ? 'border-[#2563EB] bg-blue-50/70 ring-2 ring-blue-500/20 shadow-sm'
-                  : 'border-slate-200/90 bg-slate-50/50 hover:border-blue-300 hover:bg-slate-50'
+                  ? 'border-[#2563EB] dark:border-blue-400 bg-blue-50/80 dark:bg-blue-950/45 ring-2 ring-blue-500/20 shadow-sm'
+                  : 'border-slate-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 hover:border-blue-300 dark:hover:border-blue-500/50 hover:bg-slate-50 dark:hover:bg-slate-800/80'
               }`}
             >
               {/* Miniature UI Wireframe Preview (fixed colors so previews stay accurate regardless of active theme) */}
-              <div className="mb-3 rounded-lg overflow-hidden border border-slate-200/90 h-20 relative">
+              <div
+                className={`w-full rounded-xl overflow-hidden border border-slate-200/90 dark:border-slate-700/80 relative ${
+                  compact ? 'h-14 mb-2' : 'h-20 mb-3'
+                }`}
+              >
                 {mode.id === 'light' && (
                   <div className="w-full h-full p-2 flex flex-col gap-1.5" style={{ backgroundColor: '#F4F6FA' }}>
                     <div
@@ -181,20 +193,20 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <Icon
                     className={`w-3.5 h-3.5 shrink-0 ${
                       isSelected
-                        ? 'text-[#2563EB]'
+                        ? 'text-[#2563EB] dark:text-blue-400'
                         : mode.id === 'light'
                         ? 'text-amber-500'
                         : mode.id === 'dark'
-                        ? 'text-indigo-500'
-                        : 'text-slate-500'
+                        ? 'text-indigo-500 dark:text-indigo-400'
+                        : 'text-slate-500 dark:text-slate-400'
                     }`}
                   />
-                  <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                  <span className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
                     {mode.label}
                   </span>
                 </div>
@@ -205,14 +217,14 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
                 )}
               </div>
 
-              <p className="text-[10.5px] text-slate-500 dark:text-slate-300 mt-1 leading-relaxed">
+              <p className={`text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed ${compact ? 'text-[10px] leading-snug' : 'text-[10.5px]'}`}>
                 {mode.description}
               </p>
             </button>
           );
         })}
         </div>
-        <LiquidGlassControl variant="panel" />
+        <LiquidGlassControl variant="panel" compactPreview={compact} />
       </div>
     );
   }

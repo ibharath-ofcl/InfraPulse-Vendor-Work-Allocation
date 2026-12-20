@@ -32,6 +32,23 @@ import {
   IncidentStatus,
   IncidentSeverity,
   DocumentType,
+  KycAuthorizationStatus,
+  KycChallengeResponse,
+  KycConsentNoticeResponse,
+  KycConsentResponse,
+  KycEligibilityResponse,
+  WorkerVerifyResponse,
+  VerifyWorkerPreShiftPayload,
+  WorkerShiftDto,
+  CreateWorkerShiftPayload,
+  WorkerShiftAuthorizationDto,
+  ManualKycReviewPayload,
+  ValidateShiftAuthorizationPayload,
+  ShiftAuthorizationValidationResponse,
+  VerificationReceiptDto,
+  PythonKycHealthDto,
+  WorkerKycPolicyDto,
+  UpdateWorkerKycPolicyPayload,
 } from '../types/workertrust';
 import { PageResponse } from '../types/project';
 
@@ -324,6 +341,234 @@ export const workertrustService = {
     const res = await backendClient.get<ApiResponse<WorkforceAnalyticsResponse>>('/v1/workertrust/analytics', {
       params: { projectId, vendorId },
     });
+    return res.data.data;
+  },
+
+  // ---- Stage 3-5: Pre-Shift Video KYC, Authorizations, Receipts & Policy ----
+
+  checkKycEligibility: async (
+    workerId: string,
+    projectId: string,
+    workZoneId: string,
+    shiftId: string,
+  ): Promise<KycEligibilityResponse> => {
+    const res = await backendClient.get<ApiResponse<KycEligibilityResponse>>(
+      `/v1/workertrust/workers/${workerId}/kyc/eligibility`,
+      { params: { projectId, workZoneId, shiftId } },
+    );
+    return res.data.data;
+  },
+
+  getKycConsentNotice: async (workerId?: string): Promise<KycConsentNoticeResponse> => {
+    const res = await backendClient.get<ApiResponse<KycConsentNoticeResponse>>(
+      '/v1/workertrust/kyc/consent-notice',
+      { params: workerId ? { workerId } : undefined },
+    );
+    return res.data.data;
+  },
+
+  recordKycConsent: async (
+    workerId: string,
+    consentConfirmed: boolean,
+    policyVersion?: string,
+  ): Promise<KycConsentResponse> => {
+    const res = await backendClient.post<ApiResponse<KycConsentResponse>>(
+      `/v1/workertrust/workers/${workerId}/kyc/consent`,
+      { consentConfirmed, policyVersion },
+    );
+    return res.data.data;
+  },
+
+  withdrawKycConsent: async (workerId: string): Promise<KycConsentResponse> => {
+    const res = await backendClient.post<ApiResponse<KycConsentResponse>>(
+      `/v1/workertrust/workers/${workerId}/kyc/consent/withdraw`,
+    );
+    return res.data.data;
+  },
+
+  issueKycChallenge: async (
+    workerId: string,
+    projectId: string,
+    workZoneId: string,
+    shiftId: string,
+  ): Promise<KycChallengeResponse> => {
+    const res = await backendClient.post<ApiResponse<KycChallengeResponse>>(
+      `/v1/workertrust/workers/${workerId}/kyc/challenge`,
+      { projectId, workZoneId, shiftId },
+    );
+    return res.data.data;
+  },
+
+  verifyWorkerPreShift: async (payload: VerifyWorkerPreShiftPayload): Promise<WorkerVerifyResponse> => {
+    const formData = new FormData();
+    formData.append('worker_id', payload.workerId);
+    formData.append('assigned_project_id', payload.projectId);
+    formData.append('zone_id', payload.workZoneId);
+    formData.append('shift_id', payload.shiftId);
+    formData.append('challenge_id', payload.challengeId);
+    formData.append('document_type', payload.documentType);
+    formData.append('consent_confirmed', String(payload.consentConfirmed));
+    if (payload.gpsLat !== undefined) formData.append('gps_lat', String(payload.gpsLat));
+    if (payload.gpsLng !== undefined) formData.append('gps_lng', String(payload.gpsLng));
+    if (payload.gpsAccuracy !== undefined) formData.append('gps_accuracy', String(payload.gpsAccuracy));
+    if (payload.captureMetadata) formData.append('capture_metadata', payload.captureMetadata);
+    formData.append('id_image', payload.idImage);
+    payload.selfieFrames.forEach((blob, idx) => {
+      const filename = blob instanceof File && blob.name ? blob.name : `selfie_frame_${idx + 1}.jpg`;
+      formData.append('selfie_frames', blob, filename);
+    });
+
+    const res = await backendClient.post<ApiResponse<WorkerVerifyResponse>>(
+      '/workers/verify',
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 65000,
+      },
+    );
+    return res.data.data;
+  },
+
+  getWorkerKycHistory: async (workerId: string): Promise<WorkerVerifyResponse[]> => {
+    const res = await backendClient.get<ApiResponse<WorkerVerifyResponse[]>>(
+      `/v1/workertrust/workers/${workerId}/kyc/sessions`,
+    );
+    return res.data.data;
+  },
+
+  getKycSessionById: async (sessionId: string): Promise<WorkerVerifyResponse> => {
+    const res = await backendClient.get<ApiResponse<WorkerVerifyResponse>>(
+      `/v1/workertrust/kyc/sessions/${sessionId}`,
+    );
+    return res.data.data;
+  },
+
+  listKycSessions: async (params?: {
+    projectId?: string;
+    status?: KycAuthorizationStatus | 'ALL';
+    page?: number;
+    size?: number;
+  }): Promise<PageResponse<WorkerVerifyResponse>> => {
+    const cleanParams: Record<string, unknown> = {
+      page: params?.page ?? 0,
+      size: params?.size ?? 15,
+    };
+    if (params?.projectId) cleanParams.projectId = params.projectId;
+    if (params?.status && params.status !== 'ALL') cleanParams.status = params.status;
+    const res = await backendClient.get<ApiResponse<PageResponse<WorkerVerifyResponse>>>(
+      '/v1/workertrust/kyc/sessions',
+      { params: cleanParams },
+    );
+    return res.data.data;
+  },
+
+  listKycShifts: async (params?: {
+    projectId?: string;
+    workZoneId?: string;
+    activeOnly?: boolean;
+  }): Promise<WorkerShiftDto[]> => {
+    const res = await backendClient.get<ApiResponse<WorkerShiftDto[]>>(
+      '/v1/workertrust/kyc/shifts',
+      { params },
+    );
+    return res.data.data;
+  },
+
+  createKycShift: async (payload: CreateWorkerShiftPayload): Promise<WorkerShiftDto> => {
+    const res = await backendClient.post<ApiResponse<WorkerShiftDto>>(
+      '/v1/workertrust/kyc/shifts',
+      payload,
+    );
+    return res.data.data;
+  },
+
+  getKycServiceHealth: async (): Promise<PythonKycHealthDto> => {
+    const res = await backendClient.get<ApiResponse<PythonKycHealthDto>>('/v1/workertrust/kyc/health');
+    return res.data.data;
+  },
+
+  submitManualKycDecision: async (
+    sessionId: string,
+    payload: ManualKycReviewPayload,
+  ): Promise<WorkerShiftAuthorizationDto | null> => {
+    const res = await backendClient.post<ApiResponse<WorkerShiftAuthorizationDto | null>>(
+      `/v1/workertrust/kyc/sessions/${sessionId}/manual-decision`,
+      payload,
+    );
+    return res.data.data;
+  },
+
+  revokeShiftAuthorization: async (
+    referenceOrId: string,
+    reason: string,
+  ): Promise<WorkerShiftAuthorizationDto> => {
+    const res = await backendClient.post<ApiResponse<WorkerShiftAuthorizationDto>>(
+      `/v1/workertrust/kyc/authorizations/${referenceOrId}/revoke`,
+      { reason },
+    );
+    return res.data.data;
+  },
+
+  validateShiftAuthorization: async (
+    payload: ValidateShiftAuthorizationPayload,
+  ): Promise<ShiftAuthorizationValidationResponse> => {
+    const res = await backendClient.post<ApiResponse<ShiftAuthorizationValidationResponse>>(
+      '/v1/workertrust/kyc/authorizations/validate',
+      payload,
+    );
+    return res.data.data;
+  },
+
+  getShiftAuthorization: async (referenceOrId: string): Promise<WorkerShiftAuthorizationDto> => {
+    const res = await backendClient.get<ApiResponse<WorkerShiftAuthorizationDto>>(
+      `/v1/workertrust/kyc/authorizations/${referenceOrId}`,
+    );
+    return res.data.data;
+  },
+
+  listWorkerShiftAuthorizations: async (workerId: string): Promise<WorkerShiftAuthorizationDto[]> => {
+    const res = await backendClient.get<ApiResponse<WorkerShiftAuthorizationDto[]>>(
+      `/v1/workertrust/workers/${workerId}/kyc/authorizations`,
+    );
+    return res.data.data;
+  },
+
+  listShiftAuthorizations: async (params?: {
+    projectId?: string;
+    status?: KycAuthorizationStatus | 'ALL';
+    page?: number;
+    size?: number;
+  }): Promise<PageResponse<WorkerShiftAuthorizationDto>> => {
+    const cleanParams: Record<string, unknown> = {
+      page: params?.page ?? 0,
+      size: params?.size ?? 15,
+    };
+    if (params?.projectId) cleanParams.projectId = params.projectId;
+    if (params?.status && params.status !== 'ALL') cleanParams.status = params.status;
+    const res = await backendClient.get<ApiResponse<PageResponse<WorkerShiftAuthorizationDto>>>(
+      '/v1/workertrust/kyc/authorizations',
+      { params: cleanParams },
+    );
+    return res.data.data;
+  },
+
+  getKycVerificationReceipt: async (sessionOrAuthRef: string): Promise<VerificationReceiptDto> => {
+    const res = await backendClient.get<ApiResponse<VerificationReceiptDto>>(
+      `/v1/workertrust/kyc/receipts/${sessionOrAuthRef}`,
+    );
+    return res.data.data;
+  },
+
+  getKycPolicy: async (): Promise<WorkerKycPolicyDto> => {
+    const res = await backendClient.get<ApiResponse<WorkerKycPolicyDto>>('/v1/workertrust/kyc/policy');
+    return res.data.data;
+  },
+
+  updateKycPolicy: async (payload: UpdateWorkerKycPolicyPayload): Promise<WorkerKycPolicyDto> => {
+    const res = await backendClient.put<ApiResponse<WorkerKycPolicyDto>>(
+      '/v1/workertrust/kyc/policy',
+      payload,
+    );
     return res.data.data;
   },
 };

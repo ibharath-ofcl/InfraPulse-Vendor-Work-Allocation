@@ -60,6 +60,9 @@ public class EvidenceDetailResponse {
     private String duplicateOfEvidenceId;
     private String deviceOrientationJson;
     private String deviceIntegrityStatus;
+    private String shiftAuthorizationRef;
+    private String workerId;
+    private String workerCode;
 
     public EvidenceDetailResponse() {}
 
@@ -134,6 +137,11 @@ public class EvidenceDetailResponse {
         r.setDeviceOrientationJson(e.getDeviceOrientationJson());
         if (e.getDeviceIntegrityStatus() != null) {
             r.setDeviceIntegrityStatus(e.getDeviceIntegrityStatus().name());
+        }
+        r.setShiftAuthorizationRef(e.getShiftAuthorizationRef());
+        if (e.getWorker() != null) {
+            r.setWorkerId(e.getWorker().getId());
+            r.setWorkerCode(e.getWorker().getWorkerCode());
         }
 
         if (e.getProcessingStatus() != null) {
@@ -327,4 +335,13 @@ public class EvidenceDetailResponse {
 
     public String getDeviceIntegrityStatus() { return deviceIntegrityStatus; }
     public void setDeviceIntegrityStatus(String deviceIntegrityStatus) { this.deviceIntegrityStatus = deviceIntegrityStatus; }
+
+    public String getShiftAuthorizationRef() { return shiftAuthorizationRef; }
+    public void setShiftAuthorizationRef(String shiftAuthorizationRef) { this.shiftAuthorizationRef = shiftAuthorizationRef; }
+
+    public String getWorkerId() { return workerId; }
+    public void setWorkerId(String workerId) { this.workerId = workerId; }
+
+    public String getWorkerCode() { return workerCode; }
+    public void setWorkerCode(String workerCode) { this.workerCode = workerCode; }
 }

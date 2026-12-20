@@ -482,7 +482,7 @@ export const WorkZoneMap: React.FC<WorkZoneMapProps> = ({
   useEffect(() => {
     const map = mapInstanceRef.current;
     const container = mapContainerRef.current;
-    if (!map || !container) return;
+    if (!map || !container || typeof ResizeObserver === 'undefined') return;
 
     let resizeTimer: any = null;
     const observer = new ResizeObserver((entries) => {

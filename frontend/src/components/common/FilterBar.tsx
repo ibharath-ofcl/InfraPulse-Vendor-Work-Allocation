@@ -25,7 +25,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
   return (
     <LayoutGroup id={`filter-bar-${groupId}`}>
-      <div className={`flex items-center gap-1.5 overflow-x-auto pb-1 ${className}`}>
+      <div className={`inline-flex max-w-full items-center gap-1 overflow-x-auto custom-scrollbar liquid-glass-capsule p-1 ${className}`}>
         {options.map((opt) => {
           const isSelected = selected === opt.value;
           return (
@@ -33,17 +33,17 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               key={opt.value}
               type="button"
               onClick={() => onSelect(opt.value)}
-              className={`relative px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap flex items-center gap-1.5 border ${
+              className={`relative px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors whitespace-nowrap flex items-center gap-1.5 ${
                 isSelected
-                  ? 'text-white border-transparent'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-blue-50/50 hover:border-blue-200 hover:text-slate-900'
+                  ? 'text-white'
+                  : 'text-ink-secondary hover:text-ink-primary hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
               }`}
             >
               {isSelected && (
                 <motion.span
                   layoutId="filter-active-pill"
                   transition={APPLE_SPRING}
-                  className="absolute inset-0 rounded-xl bg-[#2563EB] shadow-[0_2px_8px_rgba(37,99,235,0.22)] z-0"
+                  className="absolute inset-0 rounded-full bg-[#2563EB] shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_4px_12px_rgba(37,99,235,0.28)] z-0"
                 />
               )}
               <span className="relative z-10">{opt.label}</span>
@@ -51,8 +51,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 <span
                   className={`relative z-10 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
                     isSelected
-                      ? 'bg-blue-700 text-white'
-                      : 'bg-slate-100 text-slate-600'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-black/[0.06] dark:bg-white/10 text-ink-secondary'
                   }`}
                 >
                   {opt.count}

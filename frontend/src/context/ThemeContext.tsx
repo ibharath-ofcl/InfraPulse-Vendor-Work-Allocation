@@ -1,4 +1,10 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import {
+  DEFAULT_LANGUAGE,
+  getIndianLanguageMeta,
+  IndianLanguageCode,
+  isSupportedIndianLanguage,
+} from '../i18n/indianLanguages';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
@@ -13,11 +19,13 @@ export interface WebsiteSettings {
   reduceMotion: boolean;
   sidebarDefaultCollapsed: boolean;
   showHeaderSubtitle: boolean;
+  showBackgroundWallpaper: boolean;
   timeFormat: TimeFormatPreference;
   timezone: TimezonePreference;
   distanceUnit: DistanceUnit;
   enableOperationalAlerts: boolean;
   enableWorkerTrustBadges: boolean;
+  language: IndianLanguageCode;
 }
 
 export const DEFAULT_GLASS_TINT = 42;
@@ -26,11 +34,13 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   reduceMotion: false,
   sidebarDefaultCollapsed: false,
   showHeaderSubtitle: true,
+  showBackgroundWallpaper: true,
   timeFormat: '12h',
   timezone: 'LOCAL',
   distanceUnit: 'metric',
   enableOperationalAlerts: true,
   enableWorkerTrustBadges: true,
+  language: DEFAULT_LANGUAGE,
 };
 
 const STORAGE_KEY = 'color-scheme';
@@ -134,11 +144,13 @@ const sanitizeWebsiteSettings = (raw: unknown): WebsiteSettings => {
     reduceMotion: Boolean(obj.reduceMotion),
     sidebarDefaultCollapsed: Boolean(obj.sidebarDefaultCollapsed),
     showHeaderSubtitle: obj.showHeaderSubtitle !== false,
+    showBackgroundWallpaper: obj.showBackgroundWallpaper !== false,
     timeFormat: obj.timeFormat === '24h' ? '24h' : '12h',
     timezone: obj.timezone === 'UTC' ? 'UTC' : 'LOCAL',
     distanceUnit: obj.distanceUnit === 'imperial' ? 'imperial' : 'metric',
     enableOperationalAlerts: obj.enableOperationalAlerts !== false,
     enableWorkerTrustBadges: obj.enableWorkerTrustBadges !== false,
+    language: isSupportedIndianLanguage(obj.language) ? obj.language : DEFAULT_LANGUAGE,
   };
 };
 
@@ -175,6 +187,12 @@ const applyThemeToDom = (
   root.setAttribute('data-glass-tint', String(clampGlassTint(glassTint)));
   root.setAttribute('data-density', siteSettings.density);
   root.setAttribute('data-reduce-motion', String(siteSettings.reduceMotion));
+  root.setAttribute('data-wallpaper', siteSettings.showBackgroundWallpaper ? 'on' : 'off');
+
+  const langMeta = getIndianLanguageMeta(siteSettings.language);
+  root.setAttribute('lang', langMeta.bcp47);
+  root.setAttribute('dir', langMeta.dir);
+  root.setAttribute('data-language', langMeta.code);
 
   const tokens = computeGlassCssTokens(glassTint);
   for (const [key, val] of Object.entries(tokens)) {

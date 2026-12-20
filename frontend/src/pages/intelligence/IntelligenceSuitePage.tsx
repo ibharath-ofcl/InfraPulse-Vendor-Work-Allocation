@@ -375,28 +375,32 @@ export const IntelligenceSuitePage: React.FC = () => {
             </CustomSelect>
           </div>
 
-          <button
-            onClick={handleEvaluateRisk}
-            disabled={loading}
-            className="px-3.5 py-2 bg-white hover:bg-blue-50/50 text-slate-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200 hover:border-blue-300 shadow-2xs cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] ${loading ? 'animate-spin' : ''}`} />
-            <span>Evaluate Project Risk</span>
-          </button>
+          {(user?.role === 'PLATFORM_ADMIN' || user?.role === 'PROJECT_MANAGER') && (
+            <>
+              <button
+                onClick={handleEvaluateRisk}
+                disabled={loading}
+                className="liquid-glass-capsule px-4 py-2 text-ink-primary rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 ${loading ? 'animate-spin' : ''}`} />
+                <span>Evaluate Project Risk</span>
+              </button>
 
-          <button
-            onClick={() => setIsContractModalOpen(true)}
-            className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-[0_2px_8px_rgba(37,99,235,0.28)] cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Upload className="w-3.5 h-3.5 text-blue-100" />
-            <span>Upload Contract / BOQ</span>
-          </button>
+              <button
+                onClick={() => setIsContractModalOpen(true)}
+                className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_14px_rgba(37,99,235,0.32)] cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Upload className="w-3.5 h-3.5 text-blue-100" />
+                <span>Upload Contract / BOQ</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
       {/* Navigation Sub-Tabs */}
       <LayoutGroup id="intel-suite-tabs">
-        <div className="bg-white border border-surface-border rounded-xl p-1.5 flex flex-wrap gap-1.5 shadow-card">
+        <div className="liquid-glass-capsule rounded-full p-1.5 flex items-center gap-1.5 overflow-x-auto custom-scrollbar max-w-full">
           {[
             { id: 'overview', label: 'Suite Overview', icon: Cpu },
             { id: 'contracts', label: 'Module A: Contract Intelligence', icon: FileText, count: requirements.length },
@@ -409,17 +413,17 @@ export const IntelligenceSuitePage: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`relative flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
+                className={`relative flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   isActive
                     ? 'text-white'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                    : 'text-ink-secondary hover:text-ink-primary hover:bg-white/60 dark:hover:bg-white/10'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="intel-suite-pill"
                     transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-xl bg-[#2563EB] shadow-[0_2px_8px_rgba(37,99,235,0.25)] z-0"
+                    className="absolute inset-0 rounded-full bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_14px_rgba(37,99,235,0.34)] z-0"
                   />
                 )}
                 <Icon className={`relative z-10 w-4 h-4 ${isActive ? 'text-blue-100' : 'text-slate-400'}`} />
@@ -1068,13 +1072,15 @@ export const IntelligenceSuitePage: React.FC = () => {
                 <h3 className="text-sm font-bold text-slate-900">Registered Contracts & BOQ Schedules</h3>
                 <p className="text-xs text-ink-secondary">Contracts parsed by Document Extractor Engine</p>
               </div>
-              <button
-                onClick={() => setIsContractModalOpen(true)}
-                className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>New Contract</span>
-              </button>
+              {(user?.role === 'PLATFORM_ADMIN' || user?.role === 'PROJECT_MANAGER') && (
+                <button
+                  onClick={() => setIsContractModalOpen(true)}
+                  className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>New Contract</span>
+                </button>
+              )}
             </div>
 
             <div className="overflow-x-auto">
@@ -1187,20 +1193,24 @@ export const IntelligenceSuitePage: React.FC = () => {
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         {req.approvalStatus !== 'APPROVED' ? (
-                          <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-                            <button
-                              onClick={() => handleApproveRequirement(req.id)}
-                              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[10px] font-bold transition shadow-xs cursor-pointer"
-                            >
-                              Approve
-                            </button>
-                            <button
-                              onClick={() => handleRejectRequirement(req.id)}
-                              className="px-2.5 py-1 bg-white hover:bg-red-50 text-red-700 border border-red-200 rounded-md text-[10px] font-bold transition shadow-xs cursor-pointer"
-                            >
-                              Reject
-                            </button>
-                          </div>
+                          user?.role === 'PLATFORM_ADMIN' || user?.role === 'PROJECT_MANAGER' ? (
+                            <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                onClick={() => handleApproveRequirement(req.id)}
+                                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[10px] font-bold transition shadow-xs cursor-pointer"
+                              >
+                                Approve
+                              </button>
+                              <button
+                                onClick={() => handleRejectRequirement(req.id)}
+                                className="px-2.5 py-1 bg-white hover:bg-red-50 text-red-700 border border-red-200 rounded-md text-[10px] font-bold transition shadow-xs cursor-pointer"
+                              >
+                                Reject
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-slate-500 text-[11px] font-medium">PM Review</span>
+                          )
                         ) : (
                           <span className="text-emerald-700 text-[11px] font-bold flex items-center justify-end gap-1">
                             <Check className="w-3.5 h-3.5" /> Approved
@@ -1265,29 +1275,32 @@ export const IntelligenceSuitePage: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      {selectedRequirement.requiresPhysicalMeasurement && link.status !== 'VERIFIED' && (
-                        <button
-                          onClick={() => {
-                            setSelectedEvidenceLink(link);
-                            setIsMeasurementModalOpen(true);
-                          }}
-                          className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
-                        >
-                          <Ruler className="w-3.5 h-3.5" />
-                          <span>Record Measurement</span>
-                        </button>
-                      )}
-                      {link.status !== 'WAIVED_WITH_AUTHORIZATION' && (
-                        <button
-                          onClick={() => {
-                            setSelectedEvidenceLink(link);
-                            setIsWaiverModalOpen(true);
-                          }}
-                          className="px-3 py-1.5 bg-white hover:bg-purple-50 text-purple-700 hover:text-purple-800 rounded-lg text-xs font-bold transition border border-purple-200 cursor-pointer shadow-xs"
-                        >
-                          Authorize Waiver
-                        </button>
-                      )}
+                      {selectedRequirement.requiresPhysicalMeasurement &&
+                        link.status !== 'VERIFIED' &&
+                        (user?.role === 'PLATFORM_ADMIN' || user?.role === 'PROJECT_MANAGER' || user?.role === 'FIELD_ENGINEER') && (
+                          <button
+                            onClick={() => {
+                              setSelectedEvidenceLink(link);
+                              setIsMeasurementModalOpen(true);
+                            }}
+                            className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+                          >
+                            <Ruler className="w-3.5 h-3.5" />
+                            <span>Record Measurement</span>
+                          </button>
+                        )}
+                      {link.status !== 'WAIVED_WITH_AUTHORIZATION' &&
+                        (user?.role === 'PLATFORM_ADMIN' || user?.role === 'PROJECT_MANAGER') && (
+                          <button
+                            onClick={() => {
+                              setSelectedEvidenceLink(link);
+                              setIsWaiverModalOpen(true);
+                            }}
+                            className="px-3 py-1.5 bg-white hover:bg-purple-50 text-purple-700 hover:text-purple-800 rounded-lg text-xs font-bold transition border border-purple-200 cursor-pointer shadow-xs"
+                          >
+                            Authorize Waiver
+                          </button>
+                        )}
                     </div>
                   </div>
                 ))}
@@ -1442,12 +1455,14 @@ export const IntelligenceSuitePage: React.FC = () => {
                     Evaluated by Multi-Dimensional Heuristic Engine. Overall Risk Score: {riskAssessment.overallScore} / 100
                   </p>
                 </div>
-                <button
-                  onClick={handleEvaluateRisk}
-                  className="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-ink-primary rounded-lg text-xs font-bold transition border border-surface-border shadow-xs cursor-pointer"
-                >
-                  Re-Calculate Metrics
-                </button>
+                {(user?.role === 'PLATFORM_ADMIN' || user?.role === 'PROJECT_MANAGER') && (
+                  <button
+                    onClick={handleEvaluateRisk}
+                    className="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-ink-primary rounded-lg text-xs font-bold transition border border-surface-border shadow-xs cursor-pointer"
+                  >
+                    Re-Calculate Metrics
+                  </button>
+                )}
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2">
@@ -1585,6 +1600,17 @@ export const IntelligenceSuitePage: React.FC = () => {
         onClose={() => setIsDefectModalOpen(false)}
         onSuccess={() => loadProjectIntelligence(selectedProjectId)}
         defect={selectedDefect}
+        canUpdateStatus={
+          user?.role === 'PLATFORM_ADMIN' ||
+          user?.role === 'PROJECT_MANAGER' ||
+          user?.role === 'FIELD_ENGINEER' ||
+          user?.role === 'VENDOR'
+        }
+        canConfirmRecurrence={
+          user?.role === 'PLATFORM_ADMIN' ||
+          user?.role === 'PROJECT_MANAGER' ||
+          user?.role === 'FIELD_ENGINEER'
+        }
       />
 
       <RiskAlertDetailModal
@@ -1592,6 +1618,7 @@ export const IntelligenceSuitePage: React.FC = () => {
         onClose={() => setIsRiskModalOpen(false)}
         onSuccess={() => loadProjectIntelligence(selectedProjectId)}
         alert={selectedAlert}
+        canManage={user?.role === 'PLATFORM_ADMIN' || user?.role === 'PROJECT_MANAGER'}
       />
     </PageContainer>
   );

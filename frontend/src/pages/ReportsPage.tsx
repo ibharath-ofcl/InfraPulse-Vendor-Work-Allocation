@@ -160,8 +160,9 @@ export const ReportsPage: React.FC = () => {
           <button
             onClick={fetchJobs}
             disabled={loading}
-            className="p-1.5 text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50"
+            className="liquid-glass-circle w-9 h-9 text-ink-primary disabled:opacity-50 cursor-pointer"
             title="Refresh Jobs"
+            aria-label="Refresh Jobs"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>

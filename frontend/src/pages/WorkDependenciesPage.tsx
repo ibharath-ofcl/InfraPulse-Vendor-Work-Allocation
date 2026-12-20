@@ -290,7 +290,7 @@ export const WorkDependenciesPage: React.FC = () => {
         <button
           onClick={fetchRules}
           disabled={loading}
-          className="px-3.5 py-2 text-sm text-ink-primary bg-slate-100 hover:bg-slate-200 border border-surface-border rounded-lg font-semibold flex items-center gap-1.5 transition-all"
+          className="liquid-glass-capsule px-4 py-2 text-sm text-ink-primary rounded-full font-semibold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Rules</span>

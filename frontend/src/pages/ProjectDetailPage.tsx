@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { 
   ArrowLeft, 
   Calendar, 
@@ -37,14 +37,21 @@ import { WorkZoneItem } from '../types/workZone';
 import { FALLBACK_WORK_ZONES } from '../data/fallbackWorkZones';
 import { CustomSelect } from '../components/common/CustomSelect';
 import { ProjectPublicVisionPanel } from '../components/publicvision/ProjectPublicVisionPanel';
+import { ProjectDemonstrationShowcase } from '../components/projects/ProjectDemonstrationShowcase';
+import { publicVisionService } from '../services/publicVisionService';
+import { PublicPublicationConfig } from '../types/publicVision';
 
 export const ProjectDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const justCreated = searchParams.get('demo') === '1';
 
   const [project, setProject] = useState<ProjectDetailResponse | null>(null);
   const [workZones, setWorkZones] = useState<WorkZoneItem[]>([]);
+  const [publicConfig, setPublicConfig] = useState<PublicPublicationConfig | null>(null);
+  const [publishingDemo, setPublishingDemo] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -152,6 +159,46 @@ export const ProjectDetailPage: React.FC = () => {
   const isAdmin = user?.role === 'PLATFORM_ADMIN';
   const isAssignedPm = user?.role === 'PROJECT_MANAGER' && project?.projectManager?.id === user?.id;
   const canManage = isAdmin || isAssignedPm;
+
+  useEffect(() => {
+    if (!project || !canManage) return;
+    let active = true;
+    publicVisionService
+      .getPublicationConfig(project.id)
+      .then((cfg) => {
+        if (active) setPublicConfig(cfg);
+      })
+      .catch(() => {
+        // Defer cleanly if uninitialized or fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, [project?.id, canManage]);
+
+  useEffect(() => {
+    if (!justCreated || loading || !project) return;
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById('project-demonstration');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [justCreated, loading, project?.id]);
+
+  const handlePublishDemo = async () => {
+    if (!project) return;
+    try {
+      setPublishingDemo(true);
+      const updated = await publicVisionService.initializeProjectDemonstration(project.id, true);
+      setPublicConfig(updated);
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Unable to publish demonstration to Public Vision');
+    } finally {
+      setPublishingDemo(false);
+    }
+  };
 
   // Open assign manager modal: fetch project managers
   const handleOpenAssignModal = async () => {
@@ -323,7 +370,7 @@ export const ProjectDetailPage: React.FC = () => {
             {canManage && (
               <button
                 onClick={() => setIsEditModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 text-ink-primary rounded-lg text-xs font-semibold hover:bg-slate-50 transition-all shadow-sm"
+                className="liquid-glass-capsule flex items-center gap-1.5 px-3.5 py-2 text-ink-primary rounded-full text-xs font-semibold transition-all cursor-pointer"
               >
                 <Edit className="w-3.5 h-3.5 text-ink-muted" />
                 <span>Edit Project</span>
@@ -332,7 +379,7 @@ export const ProjectDetailPage: React.FC = () => {
             {canManage && (
               <button
                 onClick={() => setIsStatusModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 text-ink-primary rounded-lg text-xs font-semibold hover:bg-slate-50 transition-all shadow-sm"
+                className="liquid-glass-capsule flex items-center gap-1.5 px-3.5 py-2 text-ink-primary rounded-full text-xs font-semibold transition-all cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5 text-ink-muted" />
                 <span>Change Status</span>
@@ -341,7 +388,7 @@ export const ProjectDetailPage: React.FC = () => {
             {isAdmin && (
               <button
                 onClick={handleOpenAssignModal}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 text-ink-primary rounded-lg text-xs font-semibold hover:bg-slate-50 transition-all shadow-sm"
+                className="liquid-glass-capsule flex items-center gap-1.5 px-3.5 py-2 text-ink-primary rounded-full text-xs font-semibold transition-all cursor-pointer"
               >
                 <UserCheck className="w-3.5 h-3.5 text-blue-600" />
                 <span>Assign PM</span>
@@ -350,14 +397,25 @@ export const ProjectDetailPage: React.FC = () => {
             {canManage && (
               <button
                 onClick={handleOpenAssociateModal}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#2563EB] text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] rounded-lg text-xs font-semibold hover:bg-[#1D4ED8] transition-all shadow-sm"
+                className="flex items-center gap-1.5 px-4 py-2 bg-[#2563EB] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_12px_rgba(37,99,235,0.28)] rounded-full text-xs font-semibold hover:bg-[#1D4ED8] transition-all cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 text-blue-400" />
+                <Plus className="w-3.5 h-3.5 text-blue-100" />
                 <span>Associate Vendor</span>
               </button>
             )}
           </div>
         }
+      />
+
+      {/* Interactive 3D & Stage-by-Stage Corridor Demonstration */}
+      <ProjectDemonstrationShowcase
+        project={project}
+        workZones={workZones}
+        publicConfig={publicConfig}
+        justCreated={justCreated}
+        canManage={canManage}
+        publishingDemo={publishingDemo}
+        onPublishDemo={handlePublishDemo}
       />
 
       {/* Main Details Grid */}
@@ -657,7 +715,12 @@ export const ProjectDetailPage: React.FC = () => {
 
       {canManage && project && (
         <div className="mt-6">
-          <ProjectPublicVisionPanel projectId={project.id} canManage={canManage} />
+          <ProjectPublicVisionPanel
+            projectId={project.id}
+            canManage={canManage}
+            externalConfig={publicConfig}
+            onConfigUpdated={setPublicConfig}
+          />
         </div>
       )}
 

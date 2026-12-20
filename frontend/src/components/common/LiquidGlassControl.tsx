@@ -7,6 +7,7 @@ import infrapulseBackdrop from '../../assets/infrapulse-liquid-backdrop.jpg';
 
 interface LiquidGlassControlProps {
   variant?: 'popover' | 'panel';
+  compactPreview?: boolean;
   className?: string;
 }
 
@@ -48,7 +49,7 @@ const GlassPaneIcon: React.FC<{ filled?: boolean; className?: string }> = ({
 );
 
 const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
-  const { glassTint, glassMode, resolvedTheme, setGlassTint } = useTheme();
+  const { glassTint, glassMode, resolvedTheme, setGlassTint, siteSettings } = useTheme();
   const t = glassTint / 100;
   const isDark = resolvedTheme === 'dark';
 
@@ -75,17 +76,23 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
 
   return (
     <div className="space-y-3.5">
-      {/* Live Visual Preview over InfraPulse Architectural Bridge Backdrop */}
+      {/* Live Visual Preview over InfraPulse Architectural Bridge Backdrop or Plain Readability Canvas */}
       <div
-        className={`relative rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/15 shadow-inner ${
-          compact ? 'h-36' : 'h-44 sm:h-48'
+        className={`relative rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/15 shadow-inner ${
+          compact ? 'h-28' : 'h-44 sm:h-48'
+        } ${
+          siteSettings.showBackgroundWallpaper
+            ? ''
+            : 'bg-gradient-to-br from-slate-200 via-slate-100 to-blue-100/75 dark:from-slate-900 dark:via-[#0B1222] dark:to-slate-950'
         }`}
       >
-        <img
-          src={infrapulseBackdrop}
-          alt="InfraPulse Liquid Glass preview"
-          className="w-full h-full object-cover object-center"
-        />
+        {siteSettings.showBackgroundWallpaper && (
+          <img
+            src={infrapulseBackdrop}
+            alt="InfraPulse Liquid Glass preview"
+            className="w-full h-full object-cover object-center origin-top-left scale-[1.07]"
+          />
+        )}
 
         {/* Floating Apple Liquid Glass Pills reacting live to Clear <-> Tinted slider */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
@@ -183,9 +190,9 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
           </button>
         </div>
 
-        {/* Crisp Clickable Presets with spring pill */}
+        {/* Crisp Clickable Presets inside Apple Segmented Glass Capsule */}
         <LayoutGroup id={`glass-presets-${compact ? 'popover' : 'panel'}`}>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-1 liquid-glass-capsule p-1">
             {PRESETS.map((preset) => {
               const active = glassMode === preset.id;
               return (
@@ -193,17 +200,17 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
                   key={preset.id}
                   type="button"
                   onClick={() => setGlassTint(preset.value)}
-                  className={`relative py-1.5 px-2.5 rounded-xl text-xs font-semibold border transition-colors ${
+                  className={`relative py-1.5 px-2.5 rounded-full text-xs font-semibold transition-colors ${
                     active
-                      ? 'text-white border-transparent'
-                      : 'bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+                      ? 'text-white'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="glass-preset-pill"
                       transition={APPLE_SPRING}
-                      className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-xs z-0"
+                      className="absolute inset-0 rounded-full bg-[#1F3FAC] shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] z-0"
                     />
                   )}
                   <span className="relative z-10">{preset.label}</span>
@@ -219,6 +226,7 @@ const GlassStageBody: React.FC<{ compact?: boolean }> = ({ compact = false }) =>
 
 export const LiquidGlassControl: React.FC<LiquidGlassControlProps> = ({
   variant = 'popover',
+  compactPreview = false,
   className = '',
 }) => {
   const { glassMode, glassTint } = useTheme();
@@ -245,7 +253,11 @@ export const LiquidGlassControl: React.FC<LiquidGlassControlProps> = ({
 
   if (variant === 'panel') {
     return (
-      <div className={`rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/60 p-4 space-y-3 ${className}`}>
+      <div
+        className={`rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 space-y-3 ${
+          compactPreview ? 'p-3.5' : 'p-4'
+        } ${className}`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
@@ -259,7 +271,7 @@ export const LiquidGlassControl: React.FC<LiquidGlassControlProps> = ({
             {glassMode}
           </span>
         </div>
-        <GlassStageBody compact={false} />
+        <GlassStageBody compact={compactPreview} />
       </div>
     );
   }

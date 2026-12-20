@@ -54,7 +54,12 @@ public enum UserRole {
         Permission.DEFECT_VIEW,
         Permission.DEFECT_MANAGE,
         Permission.RISK_VIEW,
-        Permission.RISK_MANAGE
+        Permission.RISK_MANAGE,
+        Permission.SMARTBID_VIEW,
+        Permission.SMARTBID_TENDER_CREATE,
+        Permission.SMARTBID_EVALUATE_TECHNICAL,
+        Permission.SMARTBID_EXECUTION_VERIFY,
+        Permission.SMARTBID_AUDIT_VIEW
     )),
     
     VENDOR(EnumSet.of(
@@ -78,7 +83,10 @@ public enum UserRole {
         Permission.WORKER_SAFETY,
         Permission.INTELLIGENCE_VIEW,
         Permission.CONTRACT_VIEW,
-        Permission.DEFECT_VIEW
+        Permission.DEFECT_VIEW,
+        Permission.SMARTBID_VIEW,
+        Permission.SMARTBID_BID_SUBMIT,
+        Permission.SMARTBID_EXECUTION_VERIFY
     )),
     
     FIELD_ENGINEER(EnumSet.of(
@@ -106,7 +114,10 @@ public enum UserRole {
         Permission.CONTRACT_VIEW,
         Permission.DEFECT_VIEW,
         Permission.DEFECT_MANAGE,
-        Permission.RISK_VIEW
+        Permission.RISK_VIEW,
+        Permission.SMARTBID_VIEW,
+        Permission.SMARTBID_EXECUTION_VERIFY,
+        Permission.SMARTBID_AUDIT_VIEW
     )),
     
     FINANCE_OFFICER(EnumSet.of(
@@ -129,7 +140,11 @@ public enum UserRole {
         Permission.WORKER_ANALYTICS,
         Permission.INTELLIGENCE_VIEW,
         Permission.CONTRACT_VIEW,
-        Permission.RISK_VIEW
+        Permission.RISK_VIEW,
+        Permission.SMARTBID_VIEW,
+        Permission.SMARTBID_OPEN_FINANCIAL,
+        Permission.SMARTBID_EVALUATE_FINANCIAL,
+        Permission.SMARTBID_AUDIT_VIEW
     ));
 
 

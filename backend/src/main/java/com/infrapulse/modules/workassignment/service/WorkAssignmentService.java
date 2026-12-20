@@ -23,10 +23,13 @@ import com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository
 import com.infrapulse.modules.workdependency.dto.AssignmentValidationRequest;
 import com.infrapulse.modules.workdependency.dto.PrerequisiteReleaseRequest;
 import com.infrapulse.modules.workdependency.dto.ValidationResultResponse;
+import com.infrapulse.modules.workertrust.entity.WorkerShiftAuthorization;
+import com.infrapulse.modules.workertrust.service.WorkerAuthorizationService;
 import com.infrapulse.modules.workzone.entity.WorkZone;
 import com.infrapulse.modules.workzone.enums.ZoneStatus;
 import com.infrapulse.modules.workzone.repository.WorkZoneRepository;
 import jakarta.persistence.criteria.Predicate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -49,6 +52,8 @@ public class WorkAssignmentService {
     private final WorkAssignmentValidationService validationService;
     private final AuditService auditService;
 
+    private WorkerAuthorizationService authorizationService;
+
     public WorkAssignmentService(
         WorkAssignmentRepository workAssignmentRepository,
         ProjectRepository projectRepository,
@@ -63,6 +68,11 @@ public class WorkAssignmentService {
         this.vendorRepository = vendorRepository;
         this.validationService = validationService;
         this.auditService = auditService;
+    }
+
+    @Autowired(required = false)
+    public void setAuthorizationService(WorkerAuthorizationService authorizationService) {
+        this.authorizationService = authorizationService;
     }
 
     @Transactional
@@ -353,6 +363,15 @@ public class WorkAssignmentService {
             }
         }
 
+        if (targetStatus == AssignmentStatus.IN_PROGRESS && authorizationService != null) {
+            WorkerShiftAuthorization verifiedAuth = authorizationService.enforceWorkExecutionPreShiftGate(
+                assignment, request.shiftAuthorizationRef(), "WORK_EXECUTION_START"
+            );
+            if (verifiedAuth != null) {
+                assignment.setShiftAuthorizationRef(verifiedAuth.getPublicReference());
+            }
+        }
+
         assignment.setStatus(targetStatus);
         WorkAssignment updated = workAssignmentRepository.save(assignment);
 
@@ -523,6 +542,14 @@ public class WorkAssignmentService {
         assignment.setReleaseNotes(request.notes().trim());
 
         if (decision == ReleaseStatus.RELEASED) {
+            if (authorizationService != null) {
+                WorkerShiftAuthorization verifiedAuth = authorizationService.enforceWorkExecutionPreShiftGate(
+                    assignment, null, "PREREQUISITE_RELEASE"
+                );
+                if (verifiedAuth != null && assignment.getShiftAuthorizationRef() == null) {
+                    assignment.setShiftAuthorizationRef(verifiedAuth.getPublicReference());
+                }
+            }
             if (assignment.getStatus() != AssignmentStatus.COMPLETED) {
                 assignment.setStatus(AssignmentStatus.COMPLETED);
                 if (assignment.getActualEndDate() == null) {

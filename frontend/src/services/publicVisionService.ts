@@ -142,6 +142,18 @@ export const publicVisionService = {
     return res.data.data;
   },
 
+  async initializeProjectDemonstration(
+    projectId: string,
+    publish = false
+  ): Promise<PublicPublicationConfig> {
+    const res = await backendClient.post<ApiEnvelope<PublicPublicationConfig>>(
+      `/v1/public-publications/project/${encodeURIComponent(projectId)}/initialize-demo`,
+      null,
+      { params: { publish } }
+    );
+    return res.data.data;
+  },
+
   async transitionPublicationStatus(
     projectId: string,
     targetStatus: PublicPublicationStatus,

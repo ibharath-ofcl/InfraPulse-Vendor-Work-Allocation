@@ -7,12 +7,31 @@ import { DistanceUnit, TimeFormatPreference, TimezonePreference } from '../conte
 export const formatSiteTimestamp = (
   dateInput: Date | string | number,
   timeFormat: TimeFormatPreference,
-  timezone: TimezonePreference
+  timezone: TimezonePreference,
+  locale = 'en-US'
 ): string => {
   const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
   if (Number.isNaN(date.getTime())) return 'Unavailable';
 
   const isUtc = timezone === 'UTC';
+  const safeLocale = locale || 'en-US';
+  if (safeLocale !== 'en-US' && !safeLocale.startsWith('en-')) {
+    try {
+      const formatted = new Intl.DateTimeFormat(safeLocale, {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: timeFormat === '24h' ? 'h23' : 'h12',
+        timeZone: isUtc ? 'UTC' : undefined,
+      }).format(date);
+      return `${formatted}${isUtc ? ' UTC' : ''}`;
+    } catch {
+      // Fallback safely to en-US if host browser lacks ICU tables for a minority locale
+    }
+  }
+
   const day = String(isUtc ? date.getUTCDate() : date.getDate()).padStart(2, '0');
   const month = date.toLocaleString('en-US', {
     month: 'short',
@@ -31,13 +50,14 @@ export const formatSiteTimestamp = (
 export const formatSiteTimeOnly = (
   dateInput: Date | string | number,
   timeFormat: TimeFormatPreference,
-  timezone: TimezonePreference
+  timezone: TimezonePreference,
+  locale = 'en-US'
 ): string => {
   const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
   if (Number.isNaN(date.getTime())) return '--:--';
 
   const isUtc = timezone === 'UTC';
-  const time = date.toLocaleString('en-US', {
+  const time = date.toLocaleString(locale || 'en-US', {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',

@@ -21,7 +21,9 @@ export const evidenceService = {
     description?: string,
     captureTimestamp?: string,
     latitude?: number,
-    longitude?: number
+    longitude?: number,
+    workerId?: string,
+    shiftAuthorizationRef?: string
   ): Promise<EvidenceDetail[]> => {
     const formData = new FormData();
     files.forEach((file) => {
@@ -32,6 +34,8 @@ export const evidenceService = {
     if (captureTimestamp) formData.append('captureTimestamp', captureTimestamp);
     if (latitude !== undefined) formData.append('latitude', latitude.toString());
     if (longitude !== undefined) formData.append('longitude', longitude.toString());
+    if (workerId) formData.append('workerId', workerId);
+    if (shiftAuthorizationRef) formData.append('shiftAuthorizationRef', shiftAuthorizationRef);
 
     const response = await backendClient.post<ApiResponse<EvidenceDetail[]>>(
       `/v1/work-assignments/${assignmentId}/evidence`,

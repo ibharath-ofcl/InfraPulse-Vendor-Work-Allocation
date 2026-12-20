@@ -4,6 +4,9 @@ import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { useAuth } from '../auth/useAuth';
+import { demoRoleAccounts } from '../services/authService';
+import { getInMemoryToken } from '../services/api';
+import { clearRouteDataCache } from '../utils/routeDataCache';
 import { UserRole, UserStatus } from '../types';
 import { recordAuditEvent, getAllMergedAuditEvents } from '../data/mockAuditEvents';
 import { useTheme } from '../context/ThemeContext';
@@ -139,7 +142,7 @@ const PERMISSION_DESCRIPTIONS: Record<string, { label: string; desc: string; cat
 };
 
 export const ProfilePage: React.FC = () => {
-  const { user, permissions, logout, updateUser, switchRole } = useAuth();
+  const { user, permissions, login, logout, updateUser, switchRole } = useAuth();
   const { preference, resolvedTheme, glassMode, glassTint } = useTheme();
   const navigate = useNavigate();
 
@@ -345,7 +348,25 @@ export const ProfilePage: React.FC = () => {
 
     setIsSwitchingPersona(true);
     try {
-      // 1. Switch role in AuthProvider
+      clearRouteDataCache();
+      const matchingAccount = demoRoleAccounts.find((a) => a.role === persona.role);
+      const hasBackendSession = Boolean(getInMemoryToken());
+
+      if (hasBackendSession && matchingAccount) {
+        try {
+          await login({ email: matchingAccount.email, password: matchingAccount.password });
+          setNotification({
+            type: 'info',
+            title: `Authenticated Persona Switched to ${persona.name}`,
+            description: `Issued live JWT session for ${persona.role}. Workspace menus and API data updated immediately.`
+          });
+          return;
+        } catch {
+          // Fall back to local persona switching if backend credentials differ or server offline
+        }
+      }
+
+      // Offline / local fallback persona switch
       switchRole(persona.role, persona.name, persona.email);
       updateUser({
         phoneNumber: persona.phone,

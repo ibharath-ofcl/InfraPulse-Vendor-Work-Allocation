@@ -51,6 +51,19 @@ public class PublicPublicationAdminController {
         ));
     }
 
+    @PostMapping("/project/{projectId}/initialize-demo")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER')")
+    public ResponseEntity<ApiResponse<PublicPublicationConfigResponse>> initializeProjectDemonstration(
+        @PathVariable String projectId,
+        @RequestParam(defaultValue = "false") boolean publish,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(
+            publish ? "Project demonstration initialized and published" : "Project demonstration initialized",
+            adminService.initializeProjectDemonstration(projectId, publish, principal.getUser())
+        ));
+    }
+
     @PatchMapping("/project/{projectId}/transition")
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER')")
     public ResponseEntity<ApiResponse<PublicPublicationConfigResponse>> transitionPublicationStatus(

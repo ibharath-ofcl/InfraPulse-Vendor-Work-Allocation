@@ -25,6 +25,7 @@ import {
   History,
   Bell,
   DollarSign,
+  Video,
 } from 'lucide-react';
 import {
   WorkerSummaryResponse,
@@ -65,6 +66,7 @@ import {
   WorkerAdminAuditPolicyPanel,
   FinanceWorkforcePanel,
 } from './components/WorkerAdminFinancePanels';
+import { WorkerVideoKycPanel } from './components/WorkerVideoKycPanel';
 import { CustomSelect } from '../../components/common/CustomSelect';
 import {
   APPLE_EASE,
@@ -90,6 +92,7 @@ type WorkerTrustTab =
   | 'identity'
   | 'documents'
   | 'verification'
+  | 'video-kyc'
   | 'certifications'
   | 'assignments'
   | 'site-access'
@@ -136,6 +139,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
 
   // Gate Scanner State
   const [scannerInput, setScannerInput] = useState('');
+  const [gateShiftAuthRef, setGateShiftAuthRef] = useState('');
   const [selectedScanProject, setSelectedScanProject] = useState('');
   const [selectedScanZone, setSelectedScanZone] = useState('');
   const [scanResult, setScanResult] = useState<SiteAccessScanResult | null>(null);
@@ -176,6 +180,11 @@ export const WorkerTrustDashboardPage: React.FC = () => {
   const isFinance = user?.role === 'FINANCE_OFFICER';
 
   useEffect(() => {
+    const queryTab = new URLSearchParams(window.location.search).get('tab');
+    if (queryTab === 'video-kyc' && !isFinance) {
+      setActiveTab('video-kyc');
+      return;
+    }
     if (isVendor) {
       setActiveTab((prev) => (prev === 'overview' ? 'directory' : prev));
     } else if (isField) {
@@ -307,6 +316,9 @@ export const WorkerTrustDashboardPage: React.FC = () => {
       } else if (activeTab === 'attendance') {
         const res = await workertrustService.getAttendanceHistory(undefined, 0, 50);
         setAttendanceLogs(res.content || []);
+      } else if (activeTab === 'video-kyc') {
+        const res = await workertrustService.listWorkers({ size: 50 });
+        setWorkers(res.content || []);
       }
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
@@ -348,6 +360,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
         tokenOrWorkerCode: scannerInput.trim(),
         projectId: selectedScanProject,
         workZoneId: selectedScanZone || undefined,
+        shiftAuthorizationRef: gateShiftAuthRef.trim() || undefined,
       });
       setScanResult(result);
       if (result.allowed) {
@@ -377,6 +390,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
         gpsLatitude: gps?.lat,
         gpsLongitude: gps?.lng,
         locationSource: gps ? 'DEVICE_REPORTED' : 'NOT_PROVIDED',
+        shiftAuthorizationRef: gateShiftAuthRef.trim() || undefined,
       });
       setScanResult(result);
       if (result.allowed) {
@@ -483,6 +497,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
     { id: 'identity', label: 'Identity Verification', icon: Shield, visible: isAdmin || isPM || isVendor },
     { id: 'documents', label: 'Document Review', icon: FileText, visible: isAdmin || isPM || isVendor },
     { id: 'verification', label: 'Approval Queue', icon: UserCheck, visible: isAdmin || isPM },
+    { id: 'video-kyc', label: 'Video KYC Gate', icon: Video, visible: isAdmin || isPM || isVendor || isField },
     { id: 'certifications', label: 'Certifications', icon: Award, visible: !isFinance },
     { id: 'assignments', label: 'Project Assignments', icon: MapPin, visible: isAdmin || isPM || isVendor },
     { id: 'site-access', label: 'QR Gate Terminal', icon: QrCode, visible: isAdmin || isPM || isField },
@@ -519,7 +534,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               onClick={() => setShowNotifDrawer((p) => !p)}
-              className="relative px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold text-white flex items-center gap-2 transition-all"
+              className="relative px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] text-xs font-semibold text-white flex items-center gap-2 transition-all cursor-pointer"
             >
               <Bell className="w-3.5 h-3.5" />
               Alerts
@@ -533,7 +548,8 @@ export const WorkerTrustDashboardPage: React.FC = () => {
             <button
               onClick={() => refreshData()}
               disabled={loading}
-              className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold text-white flex items-center gap-2 transition-all disabled:opacity-50"
+              aria-label="Refresh WorkerTrust"
+              className="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] text-xs font-semibold text-white flex items-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh
@@ -542,7 +558,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
             {(isAdmin || isVendor) && (
               <button
                 onClick={() => setActiveTab('register')}
-                className="px-4 py-2 rounded-lg bg-white hover:bg-blue-50 text-xs font-bold text-[#1D4ED8] dark:bg-[#0F172A] dark:text-white dark:border dark:border-blue-300/40 dark:hover:bg-slate-800 shadow-sm flex items-center gap-2 transition-colors"
+                className="px-4 py-2 rounded-full bg-white hover:bg-blue-50 text-xs font-bold text-[#1D4ED8] dark:bg-[#0F172A] dark:text-white dark:border dark:border-blue-300/40 dark:hover:bg-slate-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_12px_rgba(15,23,42,0.16)] flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
                 Register Worker
@@ -601,8 +617,8 @@ export const WorkerTrustDashboardPage: React.FC = () => {
         )}
       </div>
 
-      {/* Role-Aware Tab Navigation Bar with Spring Sliding Highlight */}
-      <div className="bg-surface-card rounded-xl shadow-card border border-surface-border p-1.5 flex flex-wrap gap-1 overflow-x-auto">
+      {/* Role-Aware Tab Navigation Bar with Spring Sliding Optical Capsule */}
+      <div className="liquid-glass-capsule rounded-full p-1.5 flex items-center gap-1 overflow-x-auto custom-scrollbar max-w-full">
         {tabs
           .filter((t) => t.visible)
           .map((tab) => {
@@ -612,17 +628,17 @@ export const WorkerTrustDashboardPage: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                className={`relative px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
                     ? 'text-white'
-                    : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
+                    : 'text-ink-secondary hover:text-ink-primary hover:bg-white/60 dark:hover:bg-white/10'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="workertrust-tab-pill"
                     transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-lg bg-[#2563EB] shadow-sm z-0"
+                    className="absolute inset-0 rounded-full bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_14px_rgba(37,99,235,0.34)] z-0"
                   />
                 )}
                 <Icon className="relative z-10 w-3.5 h-3.5" />
@@ -928,10 +944,22 @@ export const WorkerTrustDashboardPage: React.FC = () => {
                   </h3>
                   <button
                     type="button"
-                    onClick={() => setActiveTab(isAdmin || isPM || isField ? 'site-access' : 'emergency-headcount')}
+                    onClick={() =>
+                      setActiveTab(
+                        isAdmin || isPM || isField
+                          ? 'site-access'
+                          : isFinance
+                          ? 'emergency-headcount'
+                          : 'attendance'
+                      )
+                    }
                     className="text-xs font-semibold text-[#2563EB] dark:text-blue-400 hover:underline"
                   >
-                    Gate Terminal
+                    {isAdmin || isPM || isField
+                      ? 'Gate Terminal'
+                      : isFinance
+                      ? 'Emergency Headcount'
+                      : 'Attendance Log'}
                   </button>
                 </div>
 
@@ -1274,6 +1302,21 @@ export const WorkerTrustDashboardPage: React.FC = () => {
         <WorkerApprovalQueuePanel workers={workers} onInspectWorker={handleOpenWorkerModal} />
       )}
 
+      {/* TAB 6B: VIDEO KYC & PRE-SHIFT VERIFICATION GATE */}
+      {activeTab === 'video-kyc' && !isFinance && (
+        <WorkerVideoKycPanel
+          workers={workers}
+          projects={projects}
+          canCheckEngineHealth={isAdmin || isPM || isField}
+          canReviewOrRevoke={isAdmin || isPM || isField}
+          onSuccess={(m) => {
+            setSuccessMsg(m);
+            setErrorMsg(null);
+          }}
+          onError={(m) => setErrorMsg(m)}
+        />
+      )}
+
       {/* TAB 7: SAFETY CERTIFICATIONS */}
       {activeTab === 'certifications' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -1368,6 +1411,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
           selectedProject={selectedScanProject}
           selectedZone={selectedScanZone}
           scannerInput={scannerInput}
+          shiftAuthorizationRef={gateShiftAuthRef}
           scanResult={scanResult}
           scanning={scanning}
           headcount={headcount}
@@ -1377,6 +1421,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
           }}
           onZoneChange={setSelectedScanZone}
           onScannerInputChange={setScannerInput}
+          onShiftAuthRefChange={setGateShiftAuthRef}
           onValidateOnly={handleValidateQrOnly}
           onCheckIn={handleGateCheckIn}
           onCheckOut={handleCheckOut}

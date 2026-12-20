@@ -44,6 +44,19 @@ public interface WorkerProjectAssignmentRepository extends JpaRepository<WorkerP
         @Param("date") LocalDate date
     );
 
+    @Query("SELECT wpa FROM WorkerProjectAssignment wpa " +
+           "WHERE wpa.worker.id = :workerId " +
+           "AND wpa.project.id = :projectId " +
+           "AND wpa.workZone.id = :workZoneId " +
+           "AND wpa.assignmentStatus = 'ACTIVE' " +
+           "AND :date BETWEEN wpa.startDate AND wpa.endDate")
+    Optional<WorkerProjectAssignment> findActiveAssignmentForWorkerAndProjectAndZone(
+        @Param("workerId") String workerId,
+        @Param("projectId") String projectId,
+        @Param("workZoneId") String workZoneId,
+        @Param("date") LocalDate date
+    );
+
     long countByAssignmentStatus(AssignmentStatus status);
 }
 

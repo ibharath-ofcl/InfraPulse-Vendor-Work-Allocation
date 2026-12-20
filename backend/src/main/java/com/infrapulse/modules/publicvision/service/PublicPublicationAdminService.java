@@ -135,6 +135,227 @@ public class PublicPublicationAdminService {
         return toConfigDto(saved, project);
     }
 
+    /**
+     * Initializes a Public Vision demonstration showcase with domain-matched illustrative visuals
+     * and timeline milestones for a newly registered or existing project, optionally publishing it live.
+     */
+    @Transactional
+    public PublicPublicationConfigResponse initializeProjectDemonstration(
+        String projectIdOrCode,
+        boolean publishToPublic,
+        User actor
+    ) {
+        Project project = resolveProject(projectIdOrCode);
+        requireAuthorizedPublisher(project, actor);
+
+        PublicProjectProfile profile = profileRepository.findByProjectId(project.getId())
+            .orElseGet(() -> createNewProfileShell(project));
+
+        if (!hasText(profile.getPublicTitle())) {
+            profile.setPublicTitle(project.getProjectName());
+        }
+        if (!hasText(profile.getPublicSummary())) {
+            String district = hasText(project.getDistrict()) ? project.getDistrict() : project.getRegion();
+            profile.setPublicSummary(String.format(
+                "Corridor infrastructure initiative (%s) in %s, %s (PIN %s) coordinated under %s.",
+                formatCategory(project).replace('_', ' ').toLowerCase(),
+                district,
+                project.getState(),
+                project.getPrimaryPincode(),
+                project.getClientName()
+            ));
+        }
+        if (!hasText(profile.getPublicAuthority())) {
+            profile.setPublicAuthority(project.getClientName());
+        }
+        if (!hasText(profile.getCityLocality())) {
+            profile.setCityLocality(hasText(project.getDistrict()) ? project.getDistrict() : project.getRegion());
+        }
+        profile.setPublicCategory(formatCategory(project));
+        profile.setDemonstration(true);
+        profile.setLastVerifiedAt(Instant.now());
+
+        if (publishToPublic && profile.getPublicationStatus() != PublicPublicationStatus.PUBLISHED) {
+            Instant now = Instant.now();
+            profile.setPublicationStatus(PublicPublicationStatus.PUBLISHED);
+            if (profile.getSubmittedAt() == null) {
+                profile.setSubmittedBy(actor);
+                profile.setSubmittedAt(now);
+            }
+            profile.setApprovedBy(actor);
+            profile.setApprovedAt(now);
+            profile.setPublishedAt(now);
+            profile.setLastVerifiedAt(now);
+            profile.setRejectionReason(null);
+        }
+
+        PublicProjectProfile savedProfile = profileRepository.save(profile);
+
+        List<ProjectMediaAsset> existingMedia = mediaRepository
+            .findByPublicProfileIdOrderByDisplayOrderAscCreatedAtDesc(savedProfile.getId());
+        if (existingMedia.isEmpty()) {
+            Instant now = Instant.now();
+            List<DemoVisualTemplate> templates = resolveDemoVisualTemplates(project);
+            int order = 1;
+            String heroCode = null;
+            for (DemoVisualTemplate tpl : templates) {
+                ProjectMediaAsset asset = new ProjectMediaAsset();
+                String code = nextMediaCode();
+                if (heroCode == null) {
+                    heroCode = code;
+                }
+                asset.setPublicMediaCode(code);
+                asset.setPublicProfile(savedProfile);
+                asset.setStorageKey("classpath:demo-media/public-vision/" + tpl.file());
+                asset.setMediaType(tpl.mediaType());
+                asset.setApprovalStatus(PublicMediaApprovalStatus.PUBLISHED);
+                asset.setTitle(tpl.title());
+                asset.setCaption(tpl.caption());
+                asset.setSourceLabel(defaultSourceLabel(tpl.mediaType()));
+                asset.setDisclosureText(
+                    "Illustrative demonstration visual mapped to " + project.getProjectCode() + " (" + formatCategory(project) + ")."
+                );
+                asset.setDemonstration(true);
+                asset.setDisplayOrder(order++);
+                asset.setMimeType("image/jpeg");
+                asset.setCreatedBy(actor);
+                asset.setApprovedBy(actor);
+                asset.setApprovedAt(now);
+                asset.setPublishedAt(now);
+                mediaRepository.save(asset);
+            }
+            if (!hasText(savedProfile.getHeroMediaCode()) && heroCode != null) {
+                savedProfile.setHeroMediaCode(heroCode);
+                savedProfile = profileRepository.save(savedProfile);
+            }
+        }
+
+        List<PublicProjectTimelineEvent> existingTimeline = timelineRepository
+            .findByPublicProfileIdOrderByEventDateAscCreatedAtAsc(savedProfile.getId());
+        if (existingTimeline.isEmpty()) {
+            Instant now = Instant.now();
+            PublicProjectTimelineEvent e1 = new PublicProjectTimelineEvent();
+            e1.setPublicProfile(savedProfile);
+            e1.setEventType(PublicTimelineEventType.ANNOUNCEMENT);
+            e1.setEventDate(now);
+            e1.setTitle("Infrastructure Project Registered & Corridor Scoped");
+            e1.setDescription(String.format(
+                "%s (%s) initialized for %s, %s (PIN %s).",
+                project.getProjectName(),
+                project.getProjectCode(),
+                project.getDistrict(),
+                project.getState(),
+                project.getPrimaryPincode()
+            ));
+            e1.setSourceLabel("InfraPulse Project Registry");
+            e1.setPublished(true);
+            e1.setCreatedBy(actor);
+            timelineRepository.save(e1);
+
+            PublicProjectTimelineEvent e2 = new PublicProjectTimelineEvent();
+            e2.setPublicProfile(savedProfile);
+            e2.setEventType(PublicTimelineEventType.PUBLIC_UPDATE);
+            e2.setEventDate(now);
+            e2.setTitle("Interactive 3D & Corridor Demonstration Prepared");
+            e2.setDescription("Generated multi-angle concept cutaway and 3D stage explorer for project orientation.");
+            e2.setSourceLabel("Public Vision Studio");
+            e2.setPublished(true);
+            e2.setCreatedBy(actor);
+            timelineRepository.save(e2);
+        }
+
+        auditService.logEvent(
+            actor,
+            publishToPublic ? "PUBLIC_VISION_DEMO_PUBLISHED" : "PUBLIC_VISION_DEMO_INITIALIZED",
+            "PUBLIC_PROJECT_PROFILE",
+            savedProfile.getId(),
+            (publishToPublic ? "Initialized and published " : "Initialized ")
+                + "demonstration showcase " + savedProfile.getPublicCode() + " for project " + project.getProjectCode(),
+            "Project registration demonstration setup"
+        );
+
+        return toConfigDto(savedProfile, project);
+    }
+
+    private record DemoVisualTemplate(String file, PublicMediaType mediaType, String title, String caption) {}
+
+    private List<DemoVisualTemplate> resolveDemoVisualTemplates(Project project) {
+        String loc = hasText(project.getDistrict()) ? project.getDistrict() : project.getRegion();
+        String name = project.getProjectName();
+        com.infrapulse.modules.project.enums.ProjectType type = project.getProjectType();
+        if (type == null) {
+            type = com.infrapulse.modules.project.enums.ProjectType.OTHER;
+        }
+        return switch (type) {
+            case FIBER_OPTIC -> List.of(
+                new DemoVisualTemplate("che-101-corridor.jpg", PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    name + " — Fiber Corridor View",
+                    "High-capacity optical conduit corridor planned across " + loc + " (PIN " + project.getPrimaryPincode() + ")."),
+                new DemoVisualTemplate("che-101-cutaway.jpg", PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "Multi-Duct Optical Trench Cutaway",
+                    "Sub-surface HDPE micro-duct encasement, sand bedding, warning tape, and reinstatement cross-section."),
+                new DemoVisualTemplate("che-101-trench-spec.jpg", PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "Trench Safety & Compaction Spec",
+                    "Standard trench barricade, cover depth tolerance, and chamber splice layout for fiber rollout.")
+            );
+            case TELECOM -> List.of(
+                new DemoVisualTemplate("hyd-404-corridor.jpg", PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    name + " — Telecom Spine View",
+                    "Connected telecom corridor and smart streetscape blueprint for " + loc + "."),
+                new DemoVisualTemplate("hyd-404-subsurface-grid.jpg", PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "Backhaul & Micro-Cell Subsurface Grid",
+                    "Shared telecom duct bank feeding smart poles, traffic nodes, and edge micro-cell cabinets."),
+                new DemoVisualTemplate("hyd-404-mast-cad.jpg", PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "Smart Pole & Micro-Cell Architecture",
+                    "Elevation schematic showing underground fiber handhole entry to low-visual-impact telecom mast.")
+            );
+            case ROAD_INFRASTRUCTURE -> List.of(
+                new DemoVisualTemplate("mum-707-corridor.jpg", PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    name + " — Corridor Surface Plan",
+                    "Engineered carriageway, stormwater curb drainage, and pedestrian walkway layout for " + loc + "."),
+                new DemoVisualTemplate("kol-808-freight-viaduct.jpg", PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    "Heavy-Duty Carriageway & Junction Spec",
+                    "Multi-layer pavement strengthening and corridor drainage integration overview."),
+                new DemoVisualTemplate("mum-707-culvert-cad.jpg", PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "Pavement & Drainage Cutaway Schematic",
+                    "Granular sub-base, dense bituminous macadam, wearing course, and roadside stormwater culvert.")
+            );
+            case ELECTRICAL -> List.of(
+                new DemoVisualTemplate("pun-505-corridor.jpg", PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    name + " — Underground Power Corridor",
+                    "Safe undergrounding of overhead distribution feeders along " + loc + "."),
+                new DemoVisualTemplate("pun-505-substation-zone.jpg", PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    "Feeder Ring & Switching Station Concept",
+                    "Weather-protected RMU ring main unit and thermal-monitored duct corridor."),
+                new DemoVisualTemplate("pun-505-33kv-cad.jpg", PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "Insulated High-Voltage Trench Cross-Section",
+                    "Sand-cushioned cable separation, concrete protection tiles, and warning marker tape.")
+            );
+            case UTILITY -> List.of(
+                new DemoVisualTemplate("del-606-corridor.jpg", PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    name + " — Multi-Utility Corridor",
+                    "Coordinated non-disruptive utility gallery and pedestrian plaza for " + loc + "."),
+                new DemoVisualTemplate("del-606-vault-cutaway.jpg", PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "Precast Shared Utility Vault Cutaway",
+                    "Zero-re-excavation concrete service vault separating power, water, and optical conduits."),
+                new DemoVisualTemplate("del-606-vault-cad.jpg", PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "Service Chamber & Access Hatches CAD",
+                    "Structural engineering schematic with ventilation, sump pump, and operator access clearance.")
+            );
+            case OTHER -> List.of(
+                new DemoVisualTemplate("blr-202-corridor.jpg", PublicMediaType.APPROVED_ENGINEERING_RENDER,
+                    name + " — Corridor Demonstration View",
+                    "Integrated civic infrastructure modernization concept tailored for " + loc + "."),
+                new DemoVisualTemplate("blr-202-cutaway.jpg", PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "Layered Sub-Surface Corridor Cutaway",
+                    "Interactive multi-stage infrastructure cut-through illustrating underground-to-surface delivery."),
+                new DemoVisualTemplate("corridor-blueprint.jpg", PublicMediaType.ILLUSTRATIVE_DIAGRAM,
+                    "Engineering Survey & Blueprint Layout",
+                    "Reference corridor geometry, right-of-way zoning, and safety buffer specification.")
+            );
+        };
+    }
+
     @Transactional
     public PublicPublicationConfigResponse transitionPublicationStatus(
         String projectIdOrCode,
@@ -521,13 +742,33 @@ public class PublicPublicationAdminService {
     }
 
     private String nextPublicCode() {
-        Long seq = profileRepository.getNextPublicProjectSequence();
-        return String.format("INF-PUB-%d-%06d", Year.now().getValue(), seq != null ? seq : 1001L);
+        int year = Year.now().getValue();
+        long offset = 0L;
+        for (int i = 0; i < 25; i++) {
+            Long seq = profileRepository.getNextPublicProjectSequence();
+            long num = (seq != null ? seq : 9001L) + offset;
+            String code = String.format("INF-PUB-%d-%06d", year, num);
+            if (!profileRepository.existsByPublicCode(code)) {
+                return code;
+            }
+            offset += 1000L;
+        }
+        return "INF-PUB-" + year + "-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
     }
 
     private String nextMediaCode() {
-        Long seq = mediaRepository.getNextPublicMediaSequence();
-        return String.format("INF-MED-%d-%06d", Year.now().getValue(), seq != null ? seq : 1001L);
+        int year = Year.now().getValue();
+        long offset = 0L;
+        for (int i = 0; i < 25; i++) {
+            Long seq = mediaRepository.getNextPublicMediaSequence();
+            long num = (seq != null ? seq : 9001L) + offset;
+            String code = String.format("INF-MED-%d-%06d", year, num);
+            if (!mediaRepository.existsByPublicMediaCode(code)) {
+                return code;
+            }
+            offset += 1000L;
+        }
+        return "INF-MED-" + year + "-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
     }
 
     private Project resolveProject(String idOrCode) {

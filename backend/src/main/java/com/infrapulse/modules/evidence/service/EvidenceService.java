@@ -16,8 +16,11 @@ import com.infrapulse.modules.vendor.repository.VendorRepository;
 import com.infrapulse.modules.workassignment.entity.WorkAssignment;
 import com.infrapulse.modules.workassignment.enums.AssignmentStatus;
 import com.infrapulse.modules.workassignment.repository.WorkAssignmentRepository;
+import com.infrapulse.modules.workertrust.entity.WorkerShiftAuthorization;
+import com.infrapulse.modules.workertrust.service.WorkerAuthorizationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -52,6 +55,8 @@ public class EvidenceService {
     private final GeofenceVerificationService geofenceService;
     private final DuplicateEvidenceDetectionService duplicateService;
 
+    private WorkerAuthorizationService authorizationService;
+
     public EvidenceService(
             WorkEvidenceRepository evidenceRepository,
             WorkAssignmentRepository assignmentRepository,
@@ -74,6 +79,11 @@ public class EvidenceService {
         this.auditService = auditService;
         this.geofenceService = geofenceService;
         this.duplicateService = duplicateService;
+    }
+
+    @Autowired(required = false)
+    public void setAuthorizationService(WorkerAuthorizationService authorizationService) {
+        this.authorizationService = authorizationService;
     }
 
     @Transactional
@@ -100,6 +110,11 @@ public class EvidenceService {
 
         // 2. RBAC & Data Scoping check
         validateAssignmentAccessForUpload(assignment, currentUser);
+
+        // 3. Stage 5 Pre-Shift Video KYC & Shift Authorization Gate check (when required by policy or credentials presented)
+        WorkerShiftAuthorization verifiedShiftAuth = authorizationService != null
+                ? authorizationService.enforceEvidencePreShiftGate(assignment, request.getWorkerId(), request.getShiftAuthorizationRef())
+                : null;
 
         List<EvidenceDetailResponse> results = new ArrayList<>();
 
@@ -217,6 +232,10 @@ public class EvidenceService {
             evidence.setMetadataJson(extracted.metadataJson());
             evidence.setProcessingStatus(EvidenceProcessingStatus.READY);
             evidence.setReviewStatus(EvidenceReviewStatus.NOT_REVIEWED);
+            if (verifiedShiftAuth != null) {
+                evidence.setShiftAuthorizationRef(verifiedShiftAuth.getPublicReference());
+                evidence.setWorker(verifiedShiftAuth.getWorker());
+            }
 
             WorkEvidence saved = evidenceRepository.save(evidence);
 

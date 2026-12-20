@@ -608,7 +608,7 @@ export const PublicLandingPage: React.FC = () => {
               </p>
             </div>
             <LayoutGroup id="public-corridor-filter">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="liquid-glass-capsule rounded-full p-1 inline-flex flex-wrap items-center gap-1 max-w-full">
                 {(
                   [
                     { id: 'ALL', label: `All (${allProjects.length})` },
@@ -625,17 +625,17 @@ export const PublicLandingPage: React.FC = () => {
                       whileHover={active ? undefined : { y: -1.5 }}
                       whileTap={{ scale: 0.97 }}
                       transition={APPLE_SPRING}
-                      className={`relative px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+                      className={`relative px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'text-white'
-                          : 'bg-white/80 dark:bg-slate-900/75 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm'
+                          : 'text-ink-secondary hover:text-ink-primary hover:bg-white/60 dark:hover:bg-white/10'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="public-corridor-filter-pill"
                           transition={APPLE_SPRING}
-                          className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-sm z-0"
+                          className="absolute inset-0 rounded-full bg-[#1F3FAC] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_2px_10px_rgba(31,63,172,0.3)] z-0"
                         />
                       )}
                       <span className="relative z-10">{tab.label}</span>

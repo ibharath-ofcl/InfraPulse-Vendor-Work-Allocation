@@ -129,9 +129,9 @@ export const PublicDirectoryPage: React.FC = () => {
           )}
         </div>
 
-        {/* Phase Quick Tabs with Spring Sliding Pill */}
+        {/* Phase Quick Tabs with Optical Segmented Capsule */}
         <LayoutGroup id="public-directory-phase-tabs">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="liquid-glass-capsule rounded-full p-1.5 inline-flex flex-wrap items-center gap-1 max-w-full">
             {([
               { id: '', label: 'All published' },
               { id: 'ONGOING', label: 'Ongoing works' },
@@ -149,17 +149,17 @@ export const PublicDirectoryPage: React.FC = () => {
                   whileHover={active ? undefined : { y: -1.5 }}
                   whileTap={{ scale: 0.97 }}
                   transition={APPLE_SPRING}
-                  className={`relative px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                  className={`relative px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? 'text-white'
-                      : 'bg-white/75 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm'
+                      : 'text-ink-secondary hover:text-ink-primary hover:bg-white/60 dark:hover:bg-white/10'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="public-dir-phase-pill"
                       transition={APPLE_SPRING}
-                      className="absolute inset-0 rounded-xl bg-[#1F3FAC] shadow-sm z-0"
+                      className="absolute inset-0 rounded-full bg-[#1F3FAC] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_2px_10px_rgba(31,63,172,0.3)] z-0"
                     />
                   )}
                   <span className="relative z-10">{tab.label}</span>
@@ -172,16 +172,16 @@ export const PublicDirectoryPage: React.FC = () => {
         {/* Search & Filters Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div className="sm:col-span-2 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
             <input
-              type="text"
+              type="search"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(0);
               }}
               placeholder="Search title, public ID, locality, or PIN..."
-              className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl bg-white/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1F3FAC]"
+              className="liquid-glass-pill-input w-full pl-11 pr-4 py-2.5 text-sm rounded-full text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1F3FAC]"
             />
           </div>
 

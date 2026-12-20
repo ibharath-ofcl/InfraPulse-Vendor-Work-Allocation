@@ -284,6 +284,11 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
                       SHA-256
                     </span>
                   </div>
+                  {item.shiftAuthorizationRef && (
+                    <div className="pt-1 font-mono text-[10px] text-blue-600 truncate">
+                      KYC Ref: {item.shiftAuthorizationRef}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

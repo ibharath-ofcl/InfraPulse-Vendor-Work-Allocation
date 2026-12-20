@@ -141,8 +141,9 @@ export const ProjectActivityPage: React.FC = () => {
             <button
               onClick={fetchActivity}
               disabled={loading}
-              className="p-1.5 text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50"
+              className="liquid-glass-circle w-9 h-9 text-ink-primary disabled:opacity-50 cursor-pointer"
               title="Refresh"
+              aria-label="Refresh Project Activity"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -151,16 +152,16 @@ export const ProjectActivityPage: React.FC = () => {
       />
 
       {/* Filter Toolbar */}
-      <div className="bg-white rounded-xl p-4 border border-surface-border shadow-card mb-6">
+      <div className="liquid-glass-panel rounded-3xl p-4 mb-6">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="relative w-full md:w-80">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none z-10" />
             <input
-              type="text"
+              type="search"
               placeholder="Search actions, actors, descriptions..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              className="liquid-glass-pill-input w-full pl-10 pr-4 py-2 text-xs rounded-full text-ink-primary placeholder:text-ink-muted"
             />
           </div>
 

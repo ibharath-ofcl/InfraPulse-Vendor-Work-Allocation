@@ -64,6 +64,7 @@ export interface EvidenceDetail {
   hasPreview: boolean;
   fileDownloadUrl: string;
   previewUrl: string;
+  shiftAuthorizationRef?: string;
 }
 
 export interface EvidenceListResponse {

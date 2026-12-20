@@ -7,5 +7,11 @@ public record UpdateAssignmentStatusRequest(
     @NotNull(message = "New assignment status is mandatory")
     AssignmentStatus status,
 
-    String reason
-) {}
+    String reason,
+
+    String shiftAuthorizationRef
+) {
+    public UpdateAssignmentStatusRequest(AssignmentStatus status, String reason) {
+        this(status, reason, null);
+    }
+}

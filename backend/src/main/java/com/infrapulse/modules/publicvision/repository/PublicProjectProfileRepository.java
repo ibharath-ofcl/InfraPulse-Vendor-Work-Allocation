@@ -16,6 +16,8 @@ public interface PublicProjectProfileRepository
 
     Optional<PublicProjectProfile> findByPublicCode(String publicCode);
 
+    boolean existsByPublicCode(String publicCode);
+
     Optional<PublicProjectProfile> findByPublicCodeAndPublicationStatus(
         String publicCode,
         PublicPublicationStatus publicationStatus

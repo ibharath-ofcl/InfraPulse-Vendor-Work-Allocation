@@ -15,8 +15,14 @@ import { Modal } from '../components/common/Modal';
 import { getAllMergedMilestones, saveStoredMilestones } from '../data/mockMilestones';
 import { Milestone } from '../types';
 import { CustomSelect } from '../components/common/CustomSelect';
+import { useAuth } from '../auth/useAuth';
 
 export const MilestonesPage: React.FC = () => {
+  const { user, hasPermission } = useAuth();
+  const canAuthorizePayments =
+    user?.role === 'PLATFORM_ADMIN' ||
+    user?.role === 'FINANCE_OFFICER' ||
+    hasPermission('AUTHORIZE_PAYMENTS');
   const [milestones, setMilestones] = useState<Milestone[]>(() => getAllMergedMilestones());
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -36,8 +42,12 @@ export const MilestonesPage: React.FC = () => {
     .filter(m => m.paymentStatus === 'DISBURSED')
     .reduce((sum, m) => sum + m.amount, 0);
   const pendingAmount = milestones
-    .filter(m => m.approvalStatus === 'ELIGIBLE' || m.approvalStatus === 'LOCKED')
+    .filter(m => m.approvalStatus === 'ELIGIBLE')
     .reduce((sum, m) => sum + m.amount, 0);
+  const lockedMilestones = milestones.filter(
+    m => m.approvalStatus === 'LOCKED' || m.approvalStatus === 'REJECTED'
+  );
+  const blockedAmount = lockedMilestones.reduce((sum, m) => sum + m.amount, 0);
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -124,11 +134,11 @@ export const MilestonesPage: React.FC = () => {
         />
         <MetricCard
           title="Blocked Milestones"
-          value="₹ 14.0 Lakh"
-          subtitle="1 failed quality gate"
+          value={formatCurrency(blockedAmount)}
+          subtitle={`${lockedMilestones.length} locked or rejected quality gate${lockedMilestones.length === 1 ? '' : 's'}`}
           icon={Lock}
           accentColor="rose"
-          alertBadge="LOCKED"
+          alertBadge={lockedMilestones.length > 0 ? 'LOCKED' : undefined}
         />
       </div>
 
@@ -206,12 +216,18 @@ export const MilestonesPage: React.FC = () => {
                   </td>
                   <td className="py-3 px-4 text-right">
                     {m.approvalStatus === 'ELIGIBLE' ? (
-                      <button
-                        onClick={() => setConfirmModalMilestone(m)}
-                        className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] rounded-lg shadow-sm transition-colors"
-                      >
-                        Authorize Release
-                      </button>
+                      canAuthorizePayments ? (
+                        <button
+                          onClick={() => setConfirmModalMilestone(m)}
+                          className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] rounded-lg shadow-sm transition-colors"
+                        >
+                          Authorize Release
+                        </button>
+                      ) : (
+                        <span className="text-amber-700 dark:text-amber-400 font-semibold text-[11px] inline-flex items-center justify-end gap-1">
+                          <Clock className="w-3.5 h-3.5" /> Awaiting Finance
+                        </span>
+                      )
                     ) : m.approvalStatus === 'APPROVED' ? (
                       <span className="text-emerald-700 font-semibold text-[11px] flex items-center justify-end gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Disbursed

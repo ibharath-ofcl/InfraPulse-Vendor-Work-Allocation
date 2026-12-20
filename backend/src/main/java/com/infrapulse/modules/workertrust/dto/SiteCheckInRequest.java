@@ -17,9 +17,16 @@ public record SiteCheckInRequest(
 
     Double gpsLongitude,
 
-    String locationSource
+    String locationSource,
+
+    String shiftAuthorizationRef
 ) {
     public SiteCheckInRequest(String tokenOrWorkerCode, String projectId, String workZoneId, String deviceReference) {
-        this(tokenOrWorkerCode, projectId, workZoneId, deviceReference, null, null, null);
+        this(tokenOrWorkerCode, projectId, workZoneId, deviceReference, null, null, null, null);
+    }
+
+    public SiteCheckInRequest(String tokenOrWorkerCode, String projectId, String workZoneId, String deviceReference,
+                              Double gpsLatitude, Double gpsLongitude, String locationSource) {
+        this(tokenOrWorkerCode, projectId, workZoneId, deviceReference, gpsLatitude, gpsLongitude, locationSource, null);
     }
 }

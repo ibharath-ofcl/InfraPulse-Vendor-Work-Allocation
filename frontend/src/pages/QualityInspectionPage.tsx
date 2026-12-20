@@ -318,50 +318,52 @@ export const QualityInspectionPage: React.FC = () => {
               <div className="relative mt-2">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
-                  type="text"
+                  type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter by ID, zone, PIN, vendor, work..."
-                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500 outline-none transition-colors"
+                  className="liquid-glass-pill-input w-full pl-9 pr-8 py-2 text-xs rounded-full text-ink-primary placeholder:text-ink-muted"
                 />
                 {searchQuery && (
-                  <button 
+                  <button
+                    type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    aria-label="Clear search"
+                    className="liquid-glass-circle absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-secondary hover:text-ink-primary"
                   >
                     <X className="w-3 h-3" />
                   </button>
                 )}
               </div>
 
-              {/* Filter Pills */}
+              {/* Optical Segmented Capsule Filter */}
               <LayoutGroup id="qa-queue-filters">
-                <div className="flex items-center gap-1.5 mt-2.5 overflow-x-auto text-[11px]">
+                <div className="liquid-glass-capsule rounded-full p-1 flex items-center gap-1 mt-2.5 overflow-x-auto custom-scrollbar text-[11px]">
                   {(
                     [
                       {
                         id: 'ALL',
                         label: `All (${inspections.length})`,
-                        activeClass: 'bg-[#2563EB] shadow-[0_2px_8px_rgba(37,99,235,0.22)]',
-                        idleClass: 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                        activeClass: 'bg-[#2563EB] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_2px_10px_rgba(37,99,235,0.28)]',
+                        idleClass: 'text-ink-secondary hover:text-ink-primary hover:bg-white/60 dark:hover:bg-white/10',
                       },
                       {
                         id: 'REVIEW_REQUIRED',
                         label: `Review (${flaggedCount})`,
-                        activeClass: 'bg-amber-600',
-                        idleClass: 'bg-amber-50 text-amber-700 hover:bg-amber-100',
+                        activeClass: 'bg-amber-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_10px_rgba(217,119,6,0.28)]',
+                        idleClass: 'text-amber-700 dark:text-amber-300 hover:bg-amber-500/12',
                       },
                       {
                         id: 'PASS',
                         label: `Pass (${passedCount})`,
-                        activeClass: 'bg-emerald-600',
-                        idleClass: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+                        activeClass: 'bg-emerald-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_10px_rgba(5,150,105,0.28)]',
+                        idleClass: 'text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/12',
                       },
                       {
                         id: 'FAIL',
                         label: `Fail (${failedCount})`,
-                        activeClass: 'bg-rose-600',
-                        idleClass: 'bg-rose-50 text-rose-700 hover:bg-rose-100',
+                        activeClass: 'bg-rose-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_10px_rgba(225,29,72,0.28)]',
+                        idleClass: 'text-rose-700 dark:text-rose-300 hover:bg-rose-500/12',
                       },
                     ] as const
                   ).map((pill) => {
@@ -371,7 +373,7 @@ export const QualityInspectionPage: React.FC = () => {
                         key={pill.id}
                         type="button"
                         onClick={() => setStatusFilter(pill.id)}
-                        className={`relative px-2.5 py-1 rounded-md font-medium transition-colors ${
+                        className={`relative px-3 py-1.5 rounded-full font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                           active ? 'text-white font-semibold' : pill.idleClass
                         }`}
                       >
@@ -379,7 +381,7 @@ export const QualityInspectionPage: React.FC = () => {
                           <motion.span
                             layoutId="qa-queue-pill"
                             transition={APPLE_SPRING}
-                            className={`absolute inset-0 rounded-md z-0 ${pill.activeClass}`}
+                            className={`absolute inset-0 rounded-full z-0 ${pill.activeClass}`}
                           />
                         )}
                         <span className="relative z-10">{pill.label}</span>

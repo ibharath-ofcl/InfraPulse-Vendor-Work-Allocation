@@ -77,3 +77,27 @@ ai:
     url: ${AI_SERVICE_URL:http://localhost:8000}
     connect-timeout-ms: 5000
     read-timeout-ms: 30000
+
+worker-kyc:
+  enabled: ${WORKER_KYC_ENABLED:true}
+  service-url: ${WORKER_KYC_SERVICE_URL:http://localhost:8001}
+  service-secret: ${WORKER_KYC_SERVICE_SECRET:}
+  processing-timeout-seconds: ${WORKER_KYC_PROCESSING_TIMEOUT_SECONDS:60}
+  max-image-size-mb: ${WORKER_KYC_MAX_IMAGE_SIZE_MB:10}
+  liveness-threshold: ${WORKER_KYC_LIVENESS_THRESHOLD:0.55}
+  face-match-threshold: ${WORKER_KYC_FACE_MATCH_THRESHOLD:0.62}
+  temp-retention-seconds: ${WORKER_KYC_TEMP_RETENTION_SECONDS:0}
+  max-gps-accuracy-meters: ${WORKER_KYC_MAX_GPS_ACCURACY_METERS:50.0}
+  auth-token-issuer: ${WORKER_AUTH_TOKEN_ISSUER:InfraPulse WorkerTrust}
+  auth-token-audience: ${WORKER_AUTH_TOKEN_AUDIENCE:infrapulse-site-gate}
+  auth-expiry-minutes: ${WORKER_AUTH_EXPIRY_MINUTES:480}
+  signing:
+    private-key-pem: ${WORKER_AUTH_PRIVATE_KEY_PEM:${WORKER_AUTH_SIGNING_KEY:}}
+    public-key-pem: ${WORKER_AUTH_PUBLIC_KEY_PEM:${WORKER_AUTH_PUBLIC_KEY:}}
+
+smartbid:
+  storage:
+    local-dir: ${SMARTBID_LOCAL_DIR:uploads/smartbid}
+  validation:
+    max-file-size: 15728640 # 15MB
+    max-files-per-request: 10

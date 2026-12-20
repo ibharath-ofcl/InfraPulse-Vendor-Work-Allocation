@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 class FlywaySqlMigrationIntegrityTest {
 
     @Test
-    void allFlywaySqlFilesFromV1ToV22ExistSequentiallyWithValidSchema() throws Exception {
+    void allFlywaySqlFilesFromV1ToV24ExistSequentiallyWithValidSchema() throws Exception {
         Resource[] resources = new PathMatchingResourcePatternResolver()
             .getResources("classpath:db/migration/V*.sql");
 
@@ -45,7 +45,7 @@ class FlywaySqlMigrationIntegrityTest {
         }
 
         assertThat(byVersion.keySet()).containsAll(
-            java.util.stream.IntStream.rangeClosed(1, 22).boxed().toList()
+            java.util.stream.IntStream.rangeClosed(1, 24).boxed().toList()
         );
 
         String v22 = byVersion.get(22).getContentAsString(StandardCharsets.UTF_8);
@@ -53,6 +53,10 @@ class FlywaySqlMigrationIntegrityTest {
         assertThat(v22).contains("CREATE TABLE IF NOT EXISTS stored_file_objects");
         assertThat(v22).contains("CREATE SEQUENCE IF NOT EXISTS citizen_report_seq");
         assertThat(v22).contains("CREATE SEQUENCE IF NOT EXISTS file_object_seq");
+
+        String v24 = byVersion.get(24).getContentAsString(StandardCharsets.UTF_8);
+        assertThat(v24).contains("CREATE TABLE IF NOT EXISTS platform_notifications");
+        assertThat(v24).contains("idx_platform_notif_recipient_created");
     }
 
     @Test

@@ -26,6 +26,17 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('[InfraPulse ErrorBoundary]', error, info.componentStack);
+    void import('../../services/clientTelemetryService')
+      .then(({ reportClientError }) =>
+        reportClientError({
+          boundary: 'APP_SHELL',
+          errorName: error?.name || 'Error',
+          message: error?.message || 'Unhandled React rendering failure',
+          route: typeof window !== 'undefined' ? window.location.pathname : '/',
+          componentHint: info?.componentStack?.split('\n')[1]?.trim().slice(0, 64),
+        })
+      )
+      .catch(() => {});
   }
 
   private handleReset = () => {

@@ -11,6 +11,7 @@ import com.infrapulse.modules.finance.dto.PaymentAuthorizationResponse;
 import com.infrapulse.modules.finance.entity.*;
 import com.infrapulse.modules.finance.enums.*;
 import com.infrapulse.modules.finance.repository.*;
+import com.infrapulse.modules.notifications.service.PlatformNotificationService;
 import com.infrapulse.modules.vendor.entity.Vendor;
 import com.infrapulse.modules.vendor.repository.VendorRepository;
 import com.infrapulse.security.TenantAccessGuard;
@@ -28,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -47,6 +49,7 @@ public class PaymentAuthorizationService {
     private final EntityManager entityManager;
     private TenantAccessGuard tenantAccessGuard;
     private VendorRepository vendorRepository;
+    private PlatformNotificationService platformNotificationService;
 
     @Autowired(required = false)
     public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
@@ -56,6 +59,11 @@ public class PaymentAuthorizationService {
     @Autowired(required = false)
     public void setVendorRepository(VendorRepository vendorRepository) {
         this.vendorRepository = vendorRepository;
+    }
+
+    @Autowired(required = false)
+    public void setPlatformNotificationService(PlatformNotificationService platformNotificationService) {
+        this.platformNotificationService = platformNotificationService;
     }
 
     public PaymentAuthorizationService(
@@ -198,6 +206,28 @@ public class PaymentAuthorizationService {
 
         log.info("Simulated payment authorized: code={}, ref={}, amount={} {}, authorizer={}",
                 saved.getPaymentCode(), saved.getAuthorizationReference(), saved.getCurrency(), saved.getAuthorizedAmount(), authorizer.getEmail());
+
+        if (platformNotificationService != null) {
+            List<String> recipients = new ArrayList<>();
+            if (saved.getVendor() != null && saved.getVendor().getUser() != null) {
+                recipients.add(saved.getVendor().getUser().getId());
+            }
+            if (saved.getProject() != null && saved.getProject().getProjectManager() != null) {
+                recipients.add(saved.getProject().getProjectManager().getId());
+            }
+            platformNotificationService.publishSafeToUsers(
+                recipients,
+                "FINANCE",
+                "SUCCESS",
+                "PAYMENT_AUTHORIZED_SIMULATED",
+                "Payment Authorized: " + saved.getPaymentCode(),
+                "Milestone payment of " + saved.getCurrency() + " " + saved.getAuthorizedAmount() + " authorized (simulated).",
+                "PAYMENT_AUTHORIZATION",
+                saved.getId(),
+                "/milestones",
+                "pay-auth:" + saved.getId()
+            );
+        }
 
         return mapToResponse(saved);
     }

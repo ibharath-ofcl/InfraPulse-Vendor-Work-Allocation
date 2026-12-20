@@ -62,6 +62,23 @@ public class InfraPulseMetricsRecorder {
             .increment();
     }
 
+    public void recordNotificationDelivered(String channel, String category) {
+        Counter.builder("infrapulse.notifications.delivered")
+            .description("Persistent and real-time SSE notifications dispatched")
+            .tag("channel", safeTag(channel))
+            .tag("category", safeTag(category))
+            .register(meterRegistry)
+            .increment();
+    }
+
+    public void recordClientError(String boundary) {
+        Counter.builder("infrapulse.frontend.client.errors")
+            .description("Sanitized React UI boundary error reports received")
+            .tag("boundary", safeTag(boundary))
+            .register(meterRegistry)
+            .increment();
+    }
+
     private String safeTag(String value) {
         if (value == null || value.isBlank()) {
             return "UNKNOWN";

@@ -14,6 +14,7 @@ import com.infrapulse.modules.humanreview.dto.*;
 import com.infrapulse.modules.humanreview.entity.*;
 import com.infrapulse.modules.humanreview.model.*;
 import com.infrapulse.modules.humanreview.repository.*;
+import com.infrapulse.modules.notifications.service.PlatformNotificationService;
 import com.infrapulse.modules.quality.entity.QualityAssessment;
 import com.infrapulse.modules.quality.entity.QualityAssessmentFinding;
 import com.infrapulse.modules.quality.model.AssessmentStatus;
@@ -56,10 +57,16 @@ public class HumanReviewService {
     private final AiInferenceRepository inferenceRepository;
     private final AuditService auditService;
     private TenantAccessGuard tenantAccessGuard;
+    private PlatformNotificationService platformNotificationService;
 
     @Autowired(required = false)
     public void setTenantAccessGuard(TenantAccessGuard tenantAccessGuard) {
         this.tenantAccessGuard = tenantAccessGuard;
+    }
+
+    @Autowired(required = false)
+    public void setPlatformNotificationService(PlatformNotificationService platformNotificationService) {
+        this.platformNotificationService = platformNotificationService;
     }
 
     public HumanReviewService(
@@ -488,6 +495,35 @@ public class HumanReviewService {
         }
 
         review = reviewRepository.save(review);
+
+        if (platformNotificationService != null && assignment != null) {
+            List<String> targetUsers = new ArrayList<>();
+            if (assignment.getVendor() != null && assignment.getVendor().getUser() != null) {
+                targetUsers.add(assignment.getVendor().getUser().getId());
+            }
+            if (assignment.getProject() != null && assignment.getProject().getProjectManager() != null) {
+                targetUsers.add(assignment.getProject().getProjectManager().getId());
+            }
+            String decisionSeverity = switch (request.getDecisionType()) {
+                case APPROVED -> "SUCCESS";
+                case REJECTED, ESCALATED -> "HIGH";
+                case REWORK_REQUIRED, NEEDS_PHYSICAL_INSPECTION -> "WARNING";
+                default -> "INFO";
+            };
+            platformNotificationService.publishSafeToUsers(
+                targetUsers,
+                "QUALITY_REVIEW",
+                decisionSeverity,
+                "QUALITY_DECISION_" + request.getDecisionType().name(),
+                "QA Review " + review.getReviewCode() + ": " + request.getDecisionType().name(),
+                "Inspection decision recorded for " + assignment.getAssignmentCode() + " (" + request.getReason() + ").",
+                "HUMAN_REVIEW",
+                review.getId(),
+                "/human-review",
+                "review-decision:" + decision.getId()
+            );
+        }
+
         return DecisionResponseDto.fromEntity(decision);
     }
 

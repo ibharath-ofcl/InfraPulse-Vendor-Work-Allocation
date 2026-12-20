@@ -6,12 +6,14 @@ import com.infrapulse.common.exception.ResourceNotFoundException;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.auth.model.UserRole;
 import com.infrapulse.modules.auth.repository.UserRepository;
+import com.infrapulse.modules.notifications.service.PlatformNotificationService;
 import com.infrapulse.modules.smartbid.dto.SmartBidExecutionDtos.*;
 import com.infrapulse.modules.smartbid.dto.SmartBidIntelligenceDtos.ExplainableCriterionDto;
 import com.infrapulse.modules.smartbid.entity.*;
 import com.infrapulse.modules.smartbid.enums.*;
 import com.infrapulse.modules.smartbid.repository.*;
 import com.infrapulse.modules.workertrust.service.WorkerNotificationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +41,12 @@ public class SmartBidEvaluationAwardService {
     private final SmartBidAuditService auditService;
     private final SmartBidPdfGenerator pdfGenerator;
     private final WorkerNotificationService notificationService;
+    private PlatformNotificationService platformNotificationService;
+
+    @Autowired(required = false)
+    public void setPlatformNotificationService(PlatformNotificationService platformNotificationService) {
+        this.platformNotificationService = platformNotificationService;
+    }
 
     public SmartBidEvaluationAwardService(
         TenderRepository tenderRepository,
@@ -473,6 +481,20 @@ public class SmartBidEvaluationAwardService {
                 "TENDER",
                 tender.getId()
             );
+            if (platformNotificationService != null) {
+                platformNotificationService.publishSafeToRoles(
+                    List.of(UserRole.VENDOR, UserRole.PROJECT_MANAGER, UserRole.FINANCE_OFFICER, UserRole.FIELD_ENGINEER),
+                    "SMARTBID",
+                    "SUCCESS",
+                    "SMARTBID_TENDER_AWARDED",
+                    "Contract Awarded: " + savedAward.getAwardNumber(),
+                    "Tender " + tender.getTenderNumber() + " awarded to " + selectedBid.getContractor().getCompanyName() + ". Execution baseline initialized.",
+                    "TENDER",
+                    tender.getId(),
+                    "/smartbid/tenders/" + tender.getId(),
+                    "tender-award:" + savedAward.getId()
+                );
+            }
             return toAwardDto(savedAward);
         }
 

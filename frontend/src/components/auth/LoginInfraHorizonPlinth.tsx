@@ -1,13 +1,6 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Building2, GitBranch, MapPin, ShieldCheck } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
-import { APPLE_EASE, LiquidSpotlightCard } from '../common/MotionPrimitives';
-
-export interface LoginHorizonHighlight {
-  label: string;
-  detail: string;
-}
+import { LiquidSpotlightCard } from '../common/MotionPrimitives';
 
 type HighwayVehicleKind = 'sedan' | 'suv' | 'truck' | 'bus';
 
@@ -315,29 +308,16 @@ function renderAnimatedTrafficLayer(vehicles: HighwayVehicleSpec[], isDark: bool
 }
 
 interface LoginInfraHorizonPlinthProps {
-  activeSlideIndex?: number;
-  totalSlides?: number;
-  slideTitle?: string;
-  slideDescription?: string;
-  highlights?: LoginHorizonHighlight[];
-  onHoverChange?: (hovered: boolean) => void;
+  className?: string;
 }
 
 /**
- * Architectural horizontal plinth beneath the organic login vessels, depicting
- * smart civic skyscrapers, cable-stayed bridges, and elevated highways paired with
- * live rotating platform telemetry information synchronized to the showcase carousel.
+ * Architectural horizon diorama beneath the organic login vessels showcasing smart civic
+ * skyscrapers, twin cable-stayed bridges, elevated flyovers, and continuous live
+ * multi-lane highway vehicle traffic.
  */
 export const LoginInfraHorizonPlinth: React.FC<LoginInfraHorizonPlinthProps> = ({
-  activeSlideIndex = 0,
-  totalSlides = 4,
-  slideTitle = 'Municipal work zone coordination',
-  slideDescription = 'Allocate PIN code utility corridors across empanelled civil contractors without zone overlap or scheduling collisions.',
-  highlights = [
-    { label: 'Zone Control', detail: 'PIN-Locked Corridors' },
-    { label: 'Allocation', detail: 'Zero Contractor Overlap' },
-  ],
-  onHoverChange,
+  className = '',
 }) => {
   const { resolvedTheme, siteSettings } = useTheme();
   const isDark = resolvedTheme === 'dark';
@@ -399,20 +379,16 @@ export const LoginInfraHorizonPlinth: React.FC<LoginInfraHorizonPlinthProps> = (
     ));
 
   return (
-    <div
-      onMouseEnter={() => onHoverChange?.(true)}
-      onMouseLeave={() => onHoverChange?.(false)}
-      className="w-full max-w-[1160px] xl:max-w-[1200px] mx-auto"
-    >
+    <div className={`w-full max-w-[1160px] xl:max-w-[1200px] mx-auto ${className}`}>
     <LiquidSpotlightCard
       hoverEffect="glow-only"
       spotlightTone="adaptive"
       spotlightSize={680}
-      className="w-full rounded-[28px] lg:rounded-[38px] liquid-glass-panel border border-white/70 dark:border-white/15 shadow-[0_22px_60px_rgba(10,26,64,0.18)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.58)] overflow-hidden"
+      className="w-full rounded-[30px] lg:rounded-[40px] liquid-glass-panel border border-white/70 dark:border-white/15 shadow-[0_22px_60px_rgba(10,26,64,0.18)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.58)] overflow-hidden"
       contentClassName="relative z-10 w-full flex flex-col"
     >
-      {/* Panoramic Architectural City, Highways & Cable-Stayed Bridges Diorama */}
-      <div className="relative w-full h-[76px] sm:h-[88px] xl:h-[98px] overflow-hidden">
+      {/* Full-Height Live Smart City, Bridges & Highway Traffic Panorama */}
+      <div className="relative w-full h-[118px] sm:h-[136px] xl:h-[152px] overflow-hidden">
         <svg
           viewBox="0 0 1200 150"
           preserveAspectRatio="xMidYMax slice"
@@ -592,59 +568,6 @@ export const LoginInfraHorizonPlinth: React.FC<LoginInfraHorizonPlinthProps> = (
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-white/35 dark:from-slate-950/60 to-transparent"
         />
-      </div>
-
-      {/* Synchronized Live Information Bar integrated smoothly beneath the Skyline Horizon */}
-      <div className="px-6 sm:px-8 py-3 xl:py-3.5 border-t border-white/60 dark:border-white/12 bg-white/55 dark:bg-slate-950/55 backdrop-blur-xl">
-        <motion.div
-          key={activeSlideIndex}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: APPLE_EASE }}
-          className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5"
-        >
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] xl:text-xs font-semibold text-slate-600 dark:text-slate-300">
-              <span className="inline-flex items-center gap-1.5 text-[#1F3FAC] dark:text-blue-400">
-                <Building2 className="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
-                <span>InfraPulse Civic Infrastructure Pedestal</span>
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-blue-500/10 dark:bg-blue-500/20 text-[#1F3FAC] dark:text-blue-300 font-mono text-[10.5px] xl:text-[11px]">
-                0{activeSlideIndex + 1}/0{totalSlides}
-              </span>
-            </div>
-
-            <h1 className="text-[15px] sm:text-base xl:text-[17.5px] font-bold text-slate-900 dark:text-white leading-snug">
-              {slideTitle}
-            </h1>
-            <p className="text-xs xl:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
-              {slideDescription}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
-            {highlights.map((item, idx) => (
-              <div
-                key={item.label}
-                className="px-4 py-2.5 rounded-2xl bg-white/80 dark:bg-white/[0.08] border border-white/85 dark:border-white/14 shadow-xs min-w-[172px] xl:min-w-[192px] space-y-0.5"
-              >
-                <div className="flex items-center gap-1.5 text-[10.5px] xl:text-[11px] font-semibold text-[#1F3FAC] dark:text-blue-300">
-                  {idx === 0 ? (
-                    <MapPin className="w-3.5 h-3.5 shrink-0" />
-                  ) : activeSlideIndex === 1 ? (
-                    <GitBranch className="w-3.5 h-3.5 shrink-0" />
-                  ) : (
-                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                  )}
-                  <span className="truncate">{item.label}</span>
-                </div>
-                <p className="text-xs xl:text-[13px] font-semibold text-slate-900 dark:text-white truncate">
-                  {item.detail}
-                </p>
-              </div>
-            ))}
-          </div>
-        </motion.div>
       </div>
     </LiquidSpotlightCard>
     </div>

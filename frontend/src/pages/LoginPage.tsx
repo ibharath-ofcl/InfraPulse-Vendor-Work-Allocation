@@ -857,15 +857,8 @@ export const LoginPage: React.FC = () => {
           </aside>
         </div>
 
-        {/* BOTTOM ARCHITECTURAL PEDESTAL: Cities, Highways & Bridges + Live Synchronized Information Band */}
-        <LoginInfraHorizonPlinth
-          activeSlideIndex={activeSlide}
-          totalSlides={HERO_SLIDES.length}
-          slideTitle={currentSlide.title}
-          slideDescription={currentSlide.description}
-          highlights={currentSlide.highlights}
-          onHoverChange={setCarouselPaused}
-        />
+        {/* BOTTOM ARCHITECTURAL DIORAMA: Pure Live Animated Cities, Highways & Bridges Traffic */}
+        <LoginInfraHorizonPlinth />
       </motion.div>
     </div>
   );

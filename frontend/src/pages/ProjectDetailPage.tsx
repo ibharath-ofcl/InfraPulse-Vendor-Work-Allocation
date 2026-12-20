@@ -32,10 +32,8 @@ import {
 } from '../types/project';
 import { VendorResponse } from '../types/vendor';
 import { AuthUser } from '../types';
-import { getFallbackProjectDetail } from '../data/fallbackProjects';
 import { workZoneService } from '../services/workZoneService';
 import { WorkZoneItem } from '../types/workZone';
-import { FALLBACK_WORK_ZONES } from '../data/fallbackWorkZones';
 import { CustomSelect } from '../components/common/CustomSelect';
 import { ProjectPublicVisionPanel } from '../components/publicvision/ProjectPublicVisionPanel';
 import { ProjectDemonstrationShowcase } from '../components/projects/ProjectDemonstrationShowcase';
@@ -117,37 +115,15 @@ export const ProjectDetailPage: React.FC = () => {
       // Fetch linked work zones
       try {
         const wzRes = await workZoneService.getWorkZones({ projectId: data.projectCode || data.id, size: 50 });
-        if (wzRes && wzRes.content && wzRes.content.length > 0) {
-          setWorkZones(wzRes.content);
-        } else {
-          setWorkZones(FALLBACK_WORK_ZONES.filter(z => z.projectId === data.projectCode || z.projectId === data.id));
-        }
+        setWorkZones(Array.isArray(wzRes?.content) ? wzRes.content : []);
       } catch {
-        setWorkZones(FALLBACK_WORK_ZONES.filter(z => z.projectId === data.projectCode || z.projectId === data.id));
+        setWorkZones([]);
       }
     } catch (err: unknown) {
-      const fallback = getFallbackProjectDetail(id);
-      if (fallback) {
-        setProject(fallback);
-        setSelectedStatus(fallback.status);
-        setEditForm({
-          projectName: fallback.projectName,
-          description: fallback.description || '',
-          projectType: fallback.projectType,
-          clientName: fallback.clientName,
-          region: fallback.region,
-          state: fallback.state,
-          district: fallback.district,
-          primaryPincode: fallback.primaryPincode,
-          startDate: fallback.startDate,
-          targetEndDate: fallback.targetEndDate,
-          budget: fallback.budget,
-        });
-        setWorkZones(FALLBACK_WORK_ZONES.filter(z => z.projectId === fallback.projectCode || z.projectId === fallback.id));
-      } else {
-        const msg = err instanceof Error ? err.message : 'Failed to load project details';
-        setError(msg);
-      }
+      const msg = err instanceof Error ? err.message : 'Failed to load project details';
+      setProject(null);
+      setWorkZones([]);
+      setError(msg);
     } finally {
       setLoading(false);
     }

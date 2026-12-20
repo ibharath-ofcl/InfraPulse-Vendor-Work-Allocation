@@ -1,8 +1,21 @@
 import React from 'react';
-import { mockVendors } from '../../data/mockVendors';
 import { Award, CheckCircle, AlertCircle } from 'lucide-react';
 
-export const VendorPerformancePreview: React.FC = () => {
+export interface VendorPreviewItem {
+  id: string;
+  companyName: string;
+  status: string;
+  assignedZonesCount: number;
+  serviceCategories: string[];
+  completionRate: number;
+  qualityScore: number;
+}
+
+interface VendorPerformancePreviewProps {
+  vendors?: VendorPreviewItem[];
+}
+
+export const VendorPerformancePreview: React.FC<VendorPerformancePreviewProps> = ({ vendors = [] }) => {
   return (
     <div className="bg-white rounded-xl p-5 border border-surface-border shadow-card">
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-surface-border">
@@ -15,12 +28,17 @@ export const VendorPerformancePreview: React.FC = () => {
           </p>
         </div>
         <span className="text-[11px] text-ink-muted">
-          {mockVendors.length} Contracted Entities
+          {vendors.length} Contracted Entities
         </span>
       </div>
 
+      {vendors.length === 0 ? (
+        <div className="py-6 text-center text-xs text-ink-muted">
+          No contractor metrics loaded from database yet.
+        </div>
+      ) : (
       <div className="space-y-3.5">
-        {mockVendors.map((vendor) => (
+        {vendors.map((vendor) => (
           <div 
             key={vendor.id}
             className="flex items-center justify-between p-3 rounded-lg border border-slate-100 hover:border-slate-200 hover:bg-slate-50/70 transition-all"
@@ -71,6 +89,7 @@ export const VendorPerformancePreview: React.FC = () => {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 };

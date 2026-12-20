@@ -7,7 +7,8 @@ import { useAuth } from '../auth/useAuth';
 import { demoRoleAccounts, ENABLE_DEMO_AUTH_PRESETS } from '../services/authService';
 import { clearRouteDataCache } from '../utils/routeDataCache';
 import { UserRole, UserStatus } from '../types';
-import { recordAuditEvent, getAllMergedAuditEvents } from '../data/mockAuditEvents';
+import { auditService } from '../services/auditService';
+import { AuditEventItem } from '../types/analytics';
 import { useTheme } from '../context/ThemeContext';
 import { 
   User, 
@@ -296,41 +297,14 @@ export const ProfilePage: React.FC = () => {
         status: formStatus
       };
 
-      // 1. Update active AuthProvider context and localStorage
+      // Update active AuthProvider context
       updateUser(updatedData);
 
-      // 2. Record cryptographically chained audit event
-      await recordAuditEvent({
-        eventCategory: 'SECURITY_AUTH',
-        eventType: 'OPERATOR_PROFILE_UPDATED',
-        entityType: 'OPERATOR_IDENTITY',
-        entityId: user?.id || 'usr-operator',
-        entityReference: `${updatedData.fullName} (${user?.role || 'OPERATOR'})`,
-        action: 'UPDATE_OPERATOR_CREDENTIALS',
-        outcome: 'SUCCESS',
-        description: `Operator credentials updated for ${updatedData.fullName}: Phone ${updatedData.phoneNumber}, Department: ${updatedData.department}, Station: ${updatedData.dutyStation}. Replicated across platform.`,
-        actorId: user?.id || 'usr-operator',
-        actorName: updatedData.fullName,
-        actorRole: user?.role || 'OPERATOR',
-        eventPayload: JSON.stringify({
-          previous: {
-            fullName: user?.fullName,
-            email: user?.email,
-            phoneNumber: user?.phoneNumber,
-            department: user?.department,
-            status: user?.status
-          },
-          updated: updatedData,
-          replicatedTargets: ['TOP_NAVBAR', 'APP_SIDEBAR', 'CENTRAL_AUDIT_LEDGER', 'LOCAL_STORAGE'],
-          timestamp: new Date().toISOString()
-        })
-      });
-
-      // 3. Show confirmation feedback
+      // Show confirmation feedback
       setNotification({
         type: 'success',
-        title: 'Operator Profile Successfully Updated & Replicated',
-        description: `Changes for "${updatedData.fullName}" are now active in Top Navbar, App Sidebar, and recorded into the Centralized Enterprise Audit Trail.`
+        title: 'Operator Profile Preferences Updated',
+        description: `Display preferences for "${updatedData.fullName}" are updated across the navigation session.`
       });
 
       setIsEditModalOpen(false);
@@ -388,30 +362,7 @@ export const ProfilePage: React.FC = () => {
         dutyStation: persona.dutyStation
       });
 
-      // 2. Record audit trail event for persona switch
-      await recordAuditEvent({
-        eventCategory: 'SECURITY_AUTH',
-        eventType: 'OPERATOR_ROLE_SWITCHED',
-        entityType: 'OPERATOR_IDENTITY',
-        entityId: `usr-${persona.role.toLowerCase()}`,
-        entityReference: `${persona.name} (${persona.role})`,
-        action: 'SIMULATE_ROLE_TRANSITION',
-        outcome: 'SUCCESS',
-        description: `Active operator persona switched to ${persona.name} with role ${persona.role} (${persona.permCount} permissions granted). Live UI replicated across platform.`,
-        actorId: `usr-${persona.role.toLowerCase()}`,
-        actorName: persona.name,
-        actorRole: persona.role,
-        eventPayload: JSON.stringify({
-          role: persona.role,
-          name: persona.name,
-          email: persona.email,
-          permissionsCount: persona.permCount,
-          replicatedTargets: ['TOP_NAVBAR', 'APP_SIDEBAR', 'CENTRAL_AUDIT_LEDGER', 'LOCAL_STORAGE'],
-          switchedAt: new Date().toISOString()
-        })
-      });
-
-      // 3. Show notification
+      // Show notification
       setNotification({
         type: 'info',
         title: `Switched Persona to ${persona.name}`,
@@ -446,18 +397,26 @@ export const ProfilePage: React.FC = () => {
     });
   }, [permissions, permSearch, permCategoryFilter]);
 
-  // Fetch 3 most recent audit events for this operator
-  const recentOperatorAuditEvents = useMemo(() => {
-    try {
-      const allEvents = getAllMergedAuditEvents();
-      return allEvents
-        .filter(e => e.eventCategory === 'SECURITY_AUTH' || e.actorName === user?.fullName)
-        .slice(-3)
-        .reverse();
-    } catch {
-      return [];
+  // Fetch recent audit events for this operator from backend ledger
+  const [recentOperatorAuditEvents, setRecentOperatorAuditEvents] = useState<AuditEventItem[]>([]);
+  useEffect(() => {
+    let active = true;
+    if (!user?.id) {
+      setRecentOperatorAuditEvents([]);
+      return;
     }
-  }, [user?.fullName, notification]);
+    auditService
+      .getUserActivity(user.id, 0, 3)
+      .then((res) => {
+        if (active) setRecentOperatorAuditEvents(Array.isArray(res?.content) ? res.content : []);
+      })
+      .catch(() => {
+        if (active) setRecentOperatorAuditEvents([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id, notification]);
 
   return (
     <PageContainer className="space-y-6">

@@ -18,7 +18,6 @@ import { PageHeader } from '../components/common/PageHeader';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { Modal } from '../components/common/Modal';
 import { vendorService } from '../services/vendorService';
-import { resolveFallbackVendorById, upsertLocalFallbackVendor } from '../data/fallbackVendors';
 import { useAuth } from '../auth/useAuth';
 import { 
   VendorDetailResponse, 
@@ -97,12 +96,8 @@ export const VendorDetailPage: React.FC = () => {
       const data = await vendorService.getVendorById(id);
       applyVendorData(data);
     } catch (err: unknown) {
-      const fallback = resolveFallbackVendorById(id);
-      if (fallback) {
-        applyVendorData(fallback);
-        return;
-      }
       const msg = err instanceof Error ? err.message : 'Failed to retrieve vendor profile';
+      setVendor(null);
       setError(msg);
     } finally {
       setLoading(false);
@@ -136,23 +131,6 @@ export const VendorDetailPage: React.FC = () => {
       setStatusReason('');
       await fetchVendorDetails();
     } catch (err: unknown) {
-      const updated = upsertLocalFallbackVendor(
-        id,
-        { status: targetStatus },
-        {
-          eventType: 'VENDOR_STATUS_CHANGED',
-          entityType: 'VENDOR',
-          entityId: id,
-          summary: `Contractor status transitioned to ${targetStatus}.`,
-          reason: statusReason || undefined,
-        },
-      );
-      if (updated) {
-        applyVendorData(updated);
-        setIsStatusModalOpen(false);
-        setStatusReason('');
-        return;
-      }
       feedback.error(err instanceof Error ? err.message : 'Failed to change vendor status');
     } finally {
       setStatusSubmitting(false);
@@ -168,17 +146,6 @@ export const VendorDetailPage: React.FC = () => {
       setIsEditModalOpen(false);
       await fetchVendorDetails();
     } catch (err: unknown) {
-      const updated = upsertLocalFallbackVendor(id, editForm, {
-        eventType: 'VENDOR_PROFILE_UPDATED',
-        entityType: 'VENDOR',
-        entityId: id,
-        summary: `Updated corporate dossier for ${editForm.companyName}.`,
-      });
-      if (updated) {
-        applyVendorData(updated);
-        setIsEditModalOpen(false);
-        return;
-      }
       feedback.error(err instanceof Error ? err.message : 'Failed to update vendor');
     } finally {
       setEditSubmitting(false);

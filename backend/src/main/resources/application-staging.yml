@@ -49,3 +49,11 @@ workertrust:
     local-dir: ${WORKERTRUST_LOCAL_DIR:/app/uploads/workertrust}
     encryption-key: ${WORKERTRUST_STORAGE_ENCRYPTION_KEY:}
     encrypt-at-rest: true
+
+smartbid:
+  storage:
+    local-dir: ${SMARTBID_LOCAL_DIR:/app/uploads/smartbid}
+
+contract:
+  storage:
+    local-dir: ${CONTRACT_LOCAL_DIR:/app/uploads/contracts}

@@ -25,8 +25,6 @@ import { WorkZoneItem, ZoneStatus, CreateWorkZonePayload } from '../types/workZo
 import { ProjectResponse } from '../types/project';
 import { WorkAssignmentItem } from '../types/workAssignment';
 import { useAuth } from '../auth/useAuth';
-import { FALLBACK_WORK_ZONES } from '../data/fallbackWorkZones';
-import { FALLBACK_PROJECTS } from '../data/fallbackProjects';
 import { CustomSelect } from '../components/common/CustomSelect';
 import { buildAuthCacheScope, getRouteCache, setRouteCache } from '../utils/routeDataCache';
 
@@ -45,13 +43,13 @@ export const WorkZonesPage: React.FC = () => {
   
   // Master Data State
   const [allZones, setAllZones] = useState<WorkZoneItem[]>(
-    initialMaster?.zones?.length ? initialMaster.zones : FALLBACK_WORK_ZONES
+    initialMaster?.zones ?? []
   );
   const [allAssignments, setAllAssignments] = useState<WorkAssignmentItem[]>(
     initialMaster?.assignments ?? []
   );
   const [allProjects, setAllProjects] = useState<ProjectResponse[]>(
-    initialMaster?.projects?.length ? initialMaster.projects : FALLBACK_PROJECTS
+    initialMaster?.projects ?? []
   );
   const [loading, setLoading] = useState(!initialMaster);
   const [error, setError] = useState<string | null>(null);
@@ -94,20 +92,14 @@ export const WorkZonesPage: React.FC = () => {
       setError(null);
 
       const [zonesRes, assignmentsRes, projectsRes] = await Promise.all([
-        workZoneService.getWorkZones({ size: 100 }).catch(() => ({ content: [] })),
+        workZoneService.getWorkZones({ size: 100 }),
         workAssignmentService.getAssignments({ size: 100 }).catch(() => ({ content: [] })),
         projectService.getProjects({ size: 100 }).catch(() => ({ content: [] })),
       ]);
 
-      const loadedZones =
-        zonesRes && zonesRes.content && zonesRes.content.length > 0
-          ? zonesRes.content
-          : FALLBACK_WORK_ZONES;
-      const loadedProjects =
-        projectsRes && projectsRes.content && projectsRes.content.length > 0
-          ? projectsRes.content
-          : FALLBACK_PROJECTS;
-      const loadedAssignments = assignmentsRes.content || [];
+      const loadedZones = Array.isArray(zonesRes?.content) ? zonesRes.content : [];
+      const loadedProjects = Array.isArray(projectsRes?.content) ? projectsRes.content : [];
+      const loadedAssignments = Array.isArray(assignmentsRes?.content) ? assignmentsRes.content : [];
 
       setAllZones(loadedZones);
       setAllAssignments(loadedAssignments);
@@ -128,13 +120,12 @@ export const WorkZonesPage: React.FC = () => {
       } else {
         setSelectedZone(null);
       }
-    } catch (err: any) {
-      console.warn('Backend unavailable, using fallback work zones and projects:', err);
-      setAllZones(FALLBACK_WORK_ZONES);
-      setAllProjects(FALLBACK_PROJECTS);
-      if (FALLBACK_WORK_ZONES.length > 0) {
-        setSelectedZone(FALLBACK_WORK_ZONES[0]);
-      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to load geographical work zones from backend.';
+      setError(msg);
+      setAllZones([]);
+      setAllProjects([]);
+      setSelectedZone(null);
     } finally {
       setLoading(false);
     }

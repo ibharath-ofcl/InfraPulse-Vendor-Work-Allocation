@@ -40,104 +40,6 @@ import {
 } from '../types/humanReview';
 import { CustomSelect } from '../components/common/CustomSelect';
 
-const FALLBACK_DETAIL: HumanReviewDetailDto = {
-  id: 'hr-001',
-  reviewCode: 'HR-2026-0042',
-  assessmentId: 'QA-2026-0118',
-  assessmentCode: 'QA-2026-0118',
-  assignmentId: 'WA-2026-0091',
-  assignmentCode: 'WA-SGF-001',
-  projectId: 'PRJ-BLR-01',
-  projectName: 'Smart Grid Optical Fiber & Underground Ducting',
-  projectCode: 'SGF-BLR',
-  workZoneId: 'WZ-04',
-  workZoneName: 'Zone 4 — Indiranagar 100ft Rd',
-  workZoneCode: 'WZ-04',
-  vendorId: 'VND-001',
-  vendorName: 'Apex Infrastructure Ltd',
-  workType: 'UNDERGROUND_CONDUIT',
-  templateId: 'TPL-001',
-  templateName: 'Standard Optical Conduit Trenching Spec v2.1',
-  pincode: '560038',
-  evidenceCompletenessScore: 88,
-  totalCriteriaEvaluated: 10,
-  passedCount: 8,
-  flaggedCount: 2,
-  failedCount: 0,
-  findingsCount: 10,
-  evaluationSummary: 'Assessment computed against configured municipal ducting inspection template criteria.',
-  status: 'PENDING',
-  priority: 'HIGH',
-  assignedReviewerName: 'Kavita Reddy (Field QA)',
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
-  escalations: [],
-  findings: [
-    {
-      id: 'f-1',
-      criterionCode: 'EXC-DEP-01',
-      criterionName: 'Minimum Trench Depth Verification',
-      category: 'EXCAVATION_SAFETY',
-      severity: 'HIGH',
-      outcome: 'PASS',
-      title: 'Trench Depth Compliance',
-      description: 'Depth marker exceeds minimum 1.2m specification per municipal code.',
-      confidenceScore: 0.94,
-      requiresPhysicalMeasurement: true,
-      requiresHumanReview: false,
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: 'f-2',
-      criterionCode: 'BED-AGG-02',
-      criterionName: 'Conduit Bedding Aggregate Compaction',
-      category: 'MATERIAL_QUALITY',
-      severity: 'MEDIUM',
-      outcome: 'REQUIRES_PHYSICAL_MEASUREMENT',
-      title: 'Sub-base Bedding Compaction Check',
-      description: 'Sub-base compaction requires calibrated proctor penetration test.',
-      confidenceScore: 0.72,
-      requiresPhysicalMeasurement: true,
-      requiresHumanReview: true,
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: 'f-3',
-      criterionCode: 'SAF-BAR-03',
-      criterionName: 'Continuous Barricade & Warning Tape',
-      category: 'WORKZONE_SAFETY',
-      severity: 'HIGH',
-      outcome: 'PASS',
-      title: 'Workzone Barricade Integrity',
-      description: 'High-visibility safety cordon and dual-layer retroreflective tape detected.',
-      confidenceScore: 0.96,
-      requiresPhysicalMeasurement: false,
-      requiresHumanReview: false,
-      createdAt: new Date().toISOString(),
-    },
-  ],
-  measurements: [
-    {
-      id: 'm-1',
-      assessmentId: 'QA-2026-0118',
-      measurementCode: 'PM-2026-001',
-      measurementType: 'TRENCH_DEPTH',
-      measuredValue: 1.25,
-      unit: 'METERS',
-      specifiedTarget: 1.20,
-      specifiedMin: 1.15,
-      specifiedMax: 1.40,
-      verificationStatus: 'VERIFIED_PASS',
-      instrumentUsed: 'Calibrated Laser Dipstick #LS-402',
-      verifiedByName: 'Kavita Reddy (Field QA)',
-      createdAt: new Date().toISOString(),
-    },
-  ],
-  correctiveActions: [],
-  evidenceList: [],
-  decisions: [],
-};
-
 export const InspectionWorkspacePage: React.FC = () => {
   const { reviewId } = useParams<{ reviewId: string }>();
   const navigate = useNavigate();
@@ -205,12 +107,13 @@ export const InspectionWorkspacePage: React.FC = () => {
       if (data) {
         setReview(data);
       } else {
-        setReview({ ...FALLBACK_DETAIL, id: reviewId, reviewCode: `HR-${reviewId.toUpperCase()}` });
+        setReview(null);
+        setError('Inspection review record could not be located on the server.');
       }
     } catch (err: unknown) {
-      console.warn('Backend detail unavailable, using fallback demonstration:', err);
-      setReview({ ...FALLBACK_DETAIL, id: reviewId, reviewCode: `HR-${reviewId.toUpperCase()}` });
-      setError(null);
+      const msg = err instanceof Error ? err.message : 'Failed to load human inspection review detail.';
+      setReview(null);
+      setError(msg);
     } finally {
       setLoading(false);
     }

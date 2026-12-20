@@ -33,13 +33,6 @@ import {
   CreateProjectPayload 
 } from '../types/project';
 import { AuthUser } from '../types';
-import { 
-  FALLBACK_PMS,
-  getStoredProjects, 
-  saveStoredProject, 
-  getAllMergedProjects 
-} from '../data/fallbackProjects';
-import { recordAuditEvent } from '../data/mockAuditEvents';
 import { CustomSelect } from '../components/common/CustomSelect';
 import {
   MotionProgressFill,
@@ -125,76 +118,40 @@ export const ProjectsPage: React.FC = () => {
     projectManagerId: '',
   });
 
-  const applyFallbackFilter = useCallback((allList: ProjectResponse[]) => {
-    let filtered = [...allList];
-    if (statusFilter !== 'ALL') {
-      filtered = filtered.filter(p => p.status === statusFilter);
-    }
-    if (typeFilter !== 'ALL') {
-      filtered = filtered.filter(p => p.projectType === typeFilter);
-    }
-    if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      filtered = filtered.filter(p => 
-        p.projectCode.toLowerCase().includes(q) ||
-        p.projectName.toLowerCase().includes(q) ||
-        p.primaryPincode.includes(q) ||
-        p.region.toLowerCase().includes(q) ||
-        p.clientName.toLowerCase().includes(q)
-      );
-    }
-    setTotalElements(filtered.length);
-    setTotalPages(Math.ceil(filtered.length / pageSize) || 1);
-    const start = page * pageSize;
-    setProjects(filtered.slice(start, start + pageSize));
-  }, [search, statusFilter, typeFilter, page, pageSize]);
-
   const fetchProjects = useCallback(async () => {
     const cacheKey = `projects:${statusFilter}:${typeFilter}:${search.trim()}:${page}`;
     const hasCached = Boolean(getRouteCache<CachedProjectsPage>(cacheScope, cacheKey));
     try {
       if (!hasCached) setLoading(true);
       setError(null);
-      let list: ProjectResponse[] = [];
-
-      try {
-        const res = await projectService.getProjects({
-          search: search.trim() || undefined,
-          status: statusFilter !== 'ALL' ? statusFilter : undefined,
-          projectType: typeFilter !== 'ALL' ? typeFilter : undefined,
-          page,
-          size: pageSize,
-        });
-        if (res && res.content && res.content.length > 0) {
-          list = res.content;
-          // Merge user-created stored projects from localStorage
-          const stored = getStoredProjects();
-          const serverIds = new Set(list.map(p => p.id));
-          const serverCodes = new Set(list.map(p => p.projectCode));
-          const unsynced = stored.filter(s => !serverIds.has(s.id) && !serverCodes.has(s.projectCode));
-          const merged = [...unsynced, ...list];
-          const backendTotal = typeof res.totalElements === 'number' ? res.totalElements : list.length;
-          const totalCount = backendTotal + unsynced.length;
-          const computedPages = Math.max(res.totalPages || 1, Math.ceil(totalCount / pageSize), 1);
-          setProjects(merged);
-          setTotalElements(totalCount);
-          setTotalPages(computedPages);
-          setRouteCache<CachedProjectsPage>(cacheScope, cacheKey, {
-            content: merged,
-            totalElements: totalCount,
-            totalPages: computedPages,
-          });
-          return;
-        }
-      } catch (err: unknown) {
-        console.warn('Backend projects endpoint unreachable; loading local demonstration registry:', err);
-      }
-
-      applyFallbackFilter(getAllMergedProjects());
+      const res = await projectService.getProjects({
+        search: search.trim() || undefined,
+        status: statusFilter !== 'ALL' ? statusFilter : undefined,
+        projectType: typeFilter !== 'ALL' ? typeFilter : undefined,
+        page,
+        size: pageSize,
+      });
+      const list = Array.isArray(res?.content) ? res.content : [];
+      const totalCount = typeof res?.totalElements === 'number' ? res.totalElements : list.length;
+      const computedPages = Math.max(res?.totalPages || 1, Math.ceil(totalCount / pageSize), 1);
+      setProjects(list);
+      setTotalElements(totalCount);
+      setTotalPages(computedPages);
+      setRouteCache<CachedProjectsPage>(cacheScope, cacheKey, {
+        content: list,
+        totalElements: totalCount,
+        totalPages: computedPages,
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to fetch infrastructure projects from backend.';
+      setError(msg);
+      setProjects([]);
+      setTotalElements(0);
+      setTotalPages(1);
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter, typeFilter, page, pageSize, applyFallbackFilter, cacheScope]);
+  }, [search, statusFilter, typeFilter, page, pageSize, cacheScope]);
 
   useEffect(() => {
     fetchProjects();
@@ -244,16 +201,18 @@ export const ProjectsPage: React.FC = () => {
       startDate: today,
       targetEndDate: target,
       budget: 25000000,
-      projectManagerId: 'pm-001',
+      projectManagerId: '',
     });
 
     try {
       const allUsers = await userService.getUsers();
       const pms = allUsers.filter((u) => u.role === 'PROJECT_MANAGER' && u.status === 'ACTIVE');
-      setAvailablePms(pms.length > 0 ? pms : (FALLBACK_PMS as any));
-    } catch (e) {
-      console.warn('Failed to load PMs from server, using fallback PM list', e);
-      setAvailablePms(FALLBACK_PMS as any);
+      setAvailablePms(pms);
+      if (pms.length > 0) {
+        setCreateForm(prev => ({ ...prev, projectManagerId: pms[0].id }));
+      }
+    } catch {
+      setAvailablePms([]);
     }
   };
 
@@ -284,62 +243,17 @@ export const ProjectsPage: React.FC = () => {
 
     try {
       setSubmitting(true);
-      let createdProject: ProjectResponse;
+      const createdProject = await projectService.createProject({
+        ...createForm,
+        projectName: createForm.projectName.trim(),
+        clientName: createForm.clientName.trim(),
+        region: createForm.region.trim(),
+        state: createForm.state.trim(),
+        district: createForm.district.trim(),
+        primaryPincode: createForm.primaryPincode.trim(),
+        projectManagerId: createForm.projectManagerId || undefined,
+      });
 
-      try {
-        const res = await projectService.createProject({
-          ...createForm,
-          projectName: createForm.projectName.trim(),
-          clientName: createForm.clientName.trim(),
-          region: createForm.region.trim(),
-          state: createForm.state.trim(),
-          district: createForm.district.trim(),
-          primaryPincode: createForm.primaryPincode.trim(),
-          projectManagerId: createForm.projectManagerId || undefined,
-        });
-        createdProject = res;
-      } catch (backendErr: any) {
-        console.warn('Backend createProject endpoint unavailable, saving to persistent local storage:', backendErr);
-        const districtCode = (createForm.district || 'COR').slice(0, 3).toUpperCase().replace(/[^A-Z]/g, 'X');
-        const generatedCode = `PRJ-${districtCode}-${Math.floor(100 + Math.random() * 900)}`;
-        const selectedPm = availablePms.find(pm => pm.id === createForm.projectManagerId) || availablePms[0];
-
-        createdProject = {
-          id: `prj-${Date.now()}`,
-          projectCode: generatedCode,
-          projectName: createForm.projectName.trim(),
-          description: createForm.description?.trim() || undefined,
-          projectType: createForm.projectType,
-          clientName: createForm.clientName.trim(),
-          region: createForm.region.trim(),
-          state: createForm.state.trim(),
-          district: createForm.district.trim(),
-          primaryPincode: createForm.primaryPincode.trim(),
-          startDate: createForm.startDate,
-          targetEndDate: createForm.targetEndDate,
-          budget: Number(createForm.budget),
-          status: 'ACTIVE',
-          projectManager: selectedPm ? {
-            id: selectedPm.id,
-            fullName: selectedPm.fullName,
-            email: selectedPm.email,
-            role: selectedPm.role,
-          } : undefined,
-          createdBy: {
-            id: user?.id || 'admin-001',
-            fullName: user?.fullName || 'Platform Administrator',
-            email: user?.email || 'admin@infrapulse.gov.in',
-            role: user?.role || 'PLATFORM_ADMIN',
-          },
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          associatedVendorsCount: 3,
-          progressPercentage: 0,
-        };
-      }
-
-      // Persist to localStorage and initialize interactive demonstration
-      saveStoredProject(createdProject);
       invalidateRouteCachePrefix('projects:');
 
       let demoPublished = false;
@@ -353,21 +267,6 @@ export const ProjectsPage: React.FC = () => {
         console.warn('Public Vision demo initialization skipped or deferred:', demoErr);
       }
 
-      // Replicate to Centralized Enterprise Audit Trail
-      recordAuditEvent({
-        eventCategory: 'PROJECT_MANAGEMENT',
-        eventType: 'PROJECT_REGISTERED',
-        entityType: 'PROJECT',
-        entityId: createdProject.id,
-        entityReference: `${createdProject.projectCode} - ${createdProject.projectName}`,
-        action: 'REGISTER_INFRASTRUCTURE_PROJECT',
-        outcome: 'SUCCESS',
-        description: `Registered municipal infrastructure initiative ${createdProject.projectCode} (${createdProject.projectName}) with budget ₹${Number(createdProject.budget).toLocaleString('en-IN')}.`,
-        actorName: user?.fullName || 'Platform Administrator',
-        actorRole: user?.role || 'PLATFORM_ADMIN',
-        projectId: createdProject.id,
-        eventPayload: JSON.stringify(createdProject),
-      }).catch(err => console.warn('Audit recording warning', err));
       setNewProjectModal(false);
 
       setStatusFilter('ALL');

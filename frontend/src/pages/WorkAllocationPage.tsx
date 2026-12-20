@@ -31,10 +31,6 @@ import {
   ValidationResultResponse
 } from '../types/workAssignment';
 import { useAuth } from '../auth/useAuth';
-import { FALLBACK_PROJECTS, getFallbackProjectDetail } from '../data/fallbackProjects';
-import { FALLBACK_WORK_ZONES } from '../data/fallbackWorkZones';
-import { getAllMergedAssignments, saveStoredAssignment, getStoredAssignments } from '../data/fallbackAssignments';
-import { recordAuditEvent } from '../data/mockAuditEvents';
 
 const WORK_TYPE_OPTIONS: Array<{ code: WorkTypeEnum; label: string; desc: string }> = [
   { code: 'TRENCHING', label: 'Trenching', desc: 'Excavation and trench preparation' },
@@ -140,26 +136,21 @@ export const WorkAllocationPage: React.FC = () => {
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
 
-  // 1. Fetch accessible projects on mount (Backend + Local Fallback)
+  // 1. Fetch accessible projects on mount
   useEffect(() => {
     const fetchProjects = async () => {
       try {
         setLoadingProjects(true);
         const data = await projectService.getProjects({ size: 100, status: 'ACTIVE' });
-        const list = (data && data.content && data.content.length > 0) 
-          ? data.content 
-          : FALLBACK_PROJECTS.filter(p => p.status === 'ACTIVE' || p.status === 'PLANNED');
+        const list = Array.isArray(data?.content) ? data.content : [];
         setProjects(list);
         if (list.length > 0 && !formProjectId) {
           setFormProjectId(list[0].id);
         }
-      } catch (err: any) {
-        console.warn('Backend unavailable, loading local active projects fallback', err);
-        const list = FALLBACK_PROJECTS.filter(p => p.status === 'ACTIVE' || p.status === 'PLANNED');
-        setProjects(list);
-        if (list.length > 0 && !formProjectId) {
-          setFormProjectId(list[0].id);
-        }
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Unable to fetch active projects from backend.';
+        setFormError(msg);
+        setProjects([]);
       } finally {
         setLoadingProjects(false);
       }
@@ -176,28 +167,16 @@ export const WorkAllocationPage: React.FC = () => {
     const fetchProjectDetails = async () => {
       try {
         const detail = await projectService.getProjectById(formProjectId);
-        if (detail && detail.associatedVendors && detail.associatedVendors.length > 0) {
-          setSelectedProjectDetail(detail);
-          if (detail.primaryPincode) {
-            setFormPinCode(detail.primaryPincode);
-          }
-          return;
+        setSelectedProjectDetail(detail);
+        if (detail?.primaryPincode) {
+          setFormPinCode(detail.primaryPincode);
         }
-      } catch (err) {
-        console.warn('Backend project details not found, checking fallback details', err);
-      }
-
-      const fallbackDetail = getFallbackProjectDetail(formProjectId) || 
-        getFallbackProjectDetail(projects.find(p => p.id === formProjectId)?.projectCode || '');
-      if (fallbackDetail) {
-        setSelectedProjectDetail(fallbackDetail);
-        if (fallbackDetail.primaryPincode) {
-          setFormPinCode(fallbackDetail.primaryPincode);
-        }
+      } catch {
+        setSelectedProjectDetail(null);
       }
     };
     fetchProjectDetails();
-  }, [formProjectId, projects]);
+  }, [formProjectId]);
 
   // 3. Fetch matching work zones when project or PIN code changes
   useEffect(() => {
@@ -215,44 +194,22 @@ export const WorkAllocationPage: React.FC = () => {
           pincode: formPinCode,
           size: 50,
         });
-        if (data && data.content && data.content.length > 0) {
-          setMatchingZones(data.content);
-          setFormZoneId(data.content[0].id);
-          setLoadingZones(false);
-          return;
-        }
-      } catch (err) {
-        console.warn('Backend work zones query failed, matching local fallback zones', err);
-      }
-
-      const currentProj = projects.find(p => p.id === formProjectId);
-      let matches = FALLBACK_WORK_ZONES.filter(
-        z => (z.projectId === formProjectId || z.projectName === currentProj?.projectName) &&
-             z.pincode === formPinCode
-      );
-      if (matches.length === 0) {
-        matches = FALLBACK_WORK_ZONES.filter(z => z.pincode === formPinCode);
-      }
-      if (matches.length === 0) {
-        matches = FALLBACK_WORK_ZONES.filter(
-          z => z.projectId === formProjectId || z.projectName === currentProj?.projectName
-        );
-      }
-
-      setMatchingZones(matches);
-      if (matches.length > 0) {
-        setFormZoneId(matches[0].id);
-      } else {
+        const matches = Array.isArray(data?.content) ? data.content : [];
+        setMatchingZones(matches);
+        setFormZoneId(matches.length > 0 ? matches[0].id : '');
+      } catch {
+        setMatchingZones([]);
         setFormZoneId('');
+      } finally {
+        setLoadingZones(false);
       }
-      setLoadingZones(false);
     };
 
     fetchZones();
-  }, [formProjectId, formPinCode, projects]);
+  }, [formProjectId, formPinCode]);
 
   // Compute eligible vendors: active project vendors qualified for selected work type (normalized)
-  const eligibleVendors: ProjectVendorAssociation[] = useMemo(() => {
+  const activeVendors: ProjectVendorAssociation[] = useMemo(() => {
     const rawList = selectedProjectDetail?.associatedVendors || [];
     const normalizedTarget = formWorkType.toUpperCase().replace(/\s+/g, '_');
 
@@ -262,99 +219,6 @@ export const WorkAllocationPage: React.FC = () => {
       return normalizedCats.includes(normalizedTarget);
     });
   }, [selectedProjectDetail, formWorkType]);
-
-  // Fallback vendor roster guaranteeing qualified contractors for every work type
-  const fallbackQualifiedVendors: ProjectVendorAssociation[] = useMemo(() => [
-    {
-      id: 'pva-fb-01',
-      vendorId: 'vnd-1001',
-      vendorCode: 'VND-1001',
-      companyName: 'ABC Infrastructure Services',
-      contactPerson: 'Rajesh Kumar',
-      email: 'contact@abcinfra.example',
-      phoneNumber: '+91 98765 43210',
-      city: 'Chennai',
-      state: 'Tamil Nadu',
-      status: 'ACTIVE',
-      serviceCategories: ['TRENCHING', 'ROAD_RESURFACING'],
-      associationStatus: 'ACTIVE',
-      associatedAt: '2026-11-02T10:00:00Z',
-      notes: 'Primary civil trenching contractor.',
-    },
-    {
-      id: 'pva-fb-02',
-      vendorId: 'vnd-1002',
-      vendorCode: 'VND-1002',
-      companyName: 'Metro Utility Contractors',
-      contactPerson: 'Suresh Raina',
-      email: 'info@metroutility.example',
-      phoneNumber: '+91 98111 22334',
-      city: 'Bengaluru',
-      state: 'Karnataka',
-      status: 'ACTIVE',
-      serviceCategories: ['UNDERGROUND_CABLE_INSTALLATION', 'BACKFILLING'],
-      associationStatus: 'ACTIVE',
-      associatedAt: '2026-11-05T14:30:00Z',
-      notes: 'Sub-surface ducting partner.',
-    },
-    {
-      id: 'pva-fb-03',
-      vendorId: 'vnd-1003',
-      vendorCode: 'VND-1003',
-      companyName: 'Apex Infra Utilities Ltd',
-      contactPerson: 'Rajesh K. Sharma',
-      email: 'operations@apexinfra.in',
-      phoneNumber: '+91 98860 12345',
-      city: 'Bengaluru',
-      state: 'Karnataka',
-      status: 'ACTIVE',
-      serviceCategories: ['TRENCHING', 'BACKFILLING', 'UNDERGROUND_CABLE_INSTALLATION'],
-      associationStatus: 'ACTIVE',
-      associatedAt: '2026-11-03T11:00:00Z',
-      notes: 'Tier-1 municipal optical contractor.',
-    },
-    {
-      id: 'pva-fb-04',
-      vendorId: 'vnd-1004',
-      vendorCode: 'VND-1004',
-      companyName: 'Vanguard Civil Engineering',
-      contactPerson: 'Anita Deshmukh',
-      email: 'projects@vanguardcivil.com',
-      phoneNumber: '+91 99001 54321',
-      city: 'Bengaluru',
-      state: 'Karnataka',
-      status: 'ACTIVE',
-      serviceCategories: ['ROAD_RESURFACING', 'FINAL_INSPECTION', 'BACKFILLING'],
-      associationStatus: 'ACTIVE',
-      associatedAt: '2026-11-04T09:30:00Z',
-      notes: 'Specialist civil paving and QA inspection vendor.',
-    },
-    {
-      id: 'pva-fb-05',
-      vendorId: 'vnd-1005',
-      vendorCode: 'VND-1005',
-      companyName: 'TransGrid Power Infrastructure',
-      contactPerson: 'Mohammed Farooq',
-      email: 'contracts@transgrid.co.in',
-      phoneNumber: '+91 97412 88990',
-      city: 'Bengaluru',
-      state: 'Karnataka',
-      status: 'ACTIVE',
-      serviceCategories: ['UNDERGROUND_CABLE_INSTALLATION', 'TRENCHING', 'FINAL_INSPECTION'],
-      associationStatus: 'ACTIVE',
-      associatedAt: '2026-11-06T15:00:00Z',
-      notes: 'Power grid cable pulling and conduit commissioning.',
-    },
-  ], []);
-
-  // Combined active qualified vendors (ensuring zero blockages)
-  const activeVendors: ProjectVendorAssociation[] = useMemo(() => {
-    if (eligibleVendors.length > 0) return eligibleVendors;
-    const normalizedTarget = formWorkType.toUpperCase().replace(/\s+/g, '_');
-    return fallbackQualifiedVendors.filter(v => 
-      v.serviceCategories.some(c => c.toUpperCase().replace(/\s+/g, '_') === normalizedTarget)
-    );
-  }, [eligibleVendors, fallbackQualifiedVendors, formWorkType]);
 
   // Automatically select first eligible vendor when list changes
   useEffect(() => {
@@ -386,12 +250,12 @@ export const WorkAllocationPage: React.FC = () => {
           targetEndDate: formEndDate || undefined,
         });
         setValidationResult(res);
-      } catch (err: any) {
-        // Validation check safe fallback
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Unable to verify dependencies against backend DAG engine.';
         setValidationResult({
-          eligible: true,
-          code: 'READY',
-          message: `Sequential dependency check passed for ${formWorkType}. Ready for allocation.`,
+          eligible: false,
+          code: 'VALIDATION_UNAVAILABLE',
+          message: msg,
           blockedDependencies: [],
           conflicts: [],
           hasDuplicate: false,
@@ -405,73 +269,33 @@ export const WorkAllocationPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [formProjectId, formZoneId, formWorkType, formVendorId, formStartDate, formEndDate]);
 
-  // 4. Fetch assignments ledger from backend or merged local storage dataset
+  // 4. Fetch assignments ledger directly from backend
   const fetchAssignments = useCallback(async () => {
     try {
       setLoadingAssignments(true);
       setTableError(null);
 
-      let list: WorkAssignmentItem[] = [];
+      const data = await workAssignmentService.getAssignments({
+        projectId: projectFilter !== 'ALL' ? projectFilter : undefined,
+        status: statusFilter !== 'ALL' ? statusFilter : undefined,
+        workType: workTypeFilter !== 'ALL' ? workTypeFilter : undefined,
+        priority: priorityFilter !== 'ALL' ? priorityFilter : undefined,
+        search: search.trim() || undefined,
+        page,
+        size: pageSize,
+      });
 
-      try {
-        const data = await workAssignmentService.getAssignments({
-          projectId: projectFilter !== 'ALL' ? projectFilter : undefined,
-          status: statusFilter !== 'ALL' ? statusFilter : undefined,
-          workType: workTypeFilter !== 'ALL' ? workTypeFilter : undefined,
-          priority: priorityFilter !== 'ALL' ? priorityFilter : undefined,
-          search: search.trim() || undefined,
-          page,
-          size: pageSize,
-        });
-        if (data && data.content && data.content.length > 0) {
-          list = data.content;
-          // Merge locally stored assignments created in this browser session
-          const stored = getStoredAssignments();
-          const serverIds = new Set(list.map(item => item.id));
-          const unsyncedStored = stored.filter(s => !serverIds.has(s.id));
-          list = [...unsyncedStored, ...list];
-          setAssignments(list);
-          setTotalPages(Math.max(1, Math.ceil(list.length / pageSize)));
-          setTotalElements(list.length);
-          return;
-        }
-      } catch (err: any) {
-        console.warn('Backend assignments query failed, falling back to merged local dataset', err);
-      }
-
-      // Robust fallback filtering over all merged assignments
-      let all = getAllMergedAssignments();
-      if (projectFilter !== 'ALL') {
-        all = all.filter(a => a.projectId === projectFilter || a.projectCode === projectFilter);
-      }
-      if (statusFilter !== 'ALL') {
-        all = all.filter(a => a.status === statusFilter);
-      }
-      if (workTypeFilter !== 'ALL') {
-        all = all.filter(a => a.workType === workTypeFilter);
-      }
-      if (priorityFilter !== 'ALL') {
-        all = all.filter(a => a.priority === priorityFilter);
-      }
-      if (search.trim()) {
-        const q = search.trim().toLowerCase();
-        all = all.filter(a =>
-          a.assignmentCode.toLowerCase().includes(q) ||
-          a.zoneName.toLowerCase().includes(q) ||
-          (a.vendorCompanyName || a.vendorName || '').toLowerCase().includes(q) ||
-          a.pincode.includes(q) ||
-          a.projectName.toLowerCase().includes(q)
-        );
-      }
-
-      const total = all.length;
-      const paginated = all.slice(page * pageSize, (page + 1) * pageSize);
-      setAssignments(paginated);
+      const list = Array.isArray(data?.content) ? data.content : [];
+      const total = typeof data?.totalElements === 'number' ? data.totalElements : list.length;
+      setAssignments(list);
       setTotalElements(total);
-      setTotalPages(Math.max(1, Math.ceil(total / pageSize)));
-    } catch (err: any) {
-      console.error('Failed to load assignments ledger', err);
-      setTableError('Failed to load assignments ledger from server');
+      setTotalPages(Math.max(1, data?.totalPages || Math.ceil(total / pageSize)));
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to load assignments ledger from server';
+      setTableError(msg);
+      setAssignments([]);
+      setTotalElements(0);
+      setTotalPages(1);
     } finally {
       setLoadingAssignments(false);
     }
@@ -546,95 +370,30 @@ export const WorkAllocationPage: React.FC = () => {
 
       const zoneObj = matchingZones.find(z => z.id === formZoneId);
       const generatedTitle = formTitle.trim() || `${WORK_TYPE_OPTIONS.find(w => w.code === formWorkType)?.label || formWorkType} — ${zoneObj?.zoneName || 'Work Zone'}`;
-      const vendorObj = activeVendors.find(v => v.vendorId === formVendorId) || activeVendors[0];
-      const projectObj = projects.find(p => p.id === formProjectId) || selectedProjectDetail;
 
-      let createdItem: WorkAssignmentItem;
+      const createdItem = await workAssignmentService.createAssignment({
+        projectId: formProjectId,
+        workZoneId: formZoneId,
+        vendorId: formVendorId,
+        workType: formWorkType,
+        title: generatedTitle,
+        description: formDescription.trim() || undefined,
+        plannedStartDate: formStartDate,
+        targetEndDate: formEndDate,
+        priority: formPriority,
+        instructions: formInstructions.trim() || undefined,
+      });
 
-      try {
-        const res = await workAssignmentService.createAssignment({
-          projectId: formProjectId,
-          workZoneId: formZoneId,
-          vendorId: formVendorId,
-          workType: formWorkType,
-          title: generatedTitle,
-          description: formDescription.trim() || undefined,
-          plannedStartDate: formStartDate,
-          targetEndDate: formEndDate,
-          priority: formPriority,
-          instructions: formInstructions.trim() || undefined,
-        });
-        createdItem = res;
-      } catch (backendErr: any) {
-        console.warn('Backend create assignment API unavailable, saving to persistent local storage:', backendErr);
-        // Synthesize authoritative database-compatible record with unique sequence code
-        const sequenceCode = `INF-WA-2026-${Math.floor(100000 + Math.random() * 900000)}`;
-        createdItem = {
-          id: `asn-${Date.now()}`,
-          assignmentCode: sequenceCode,
-          projectId: formProjectId,
-          projectCode: projectObj?.projectCode || formProjectId,
-          projectName: projectObj?.projectName || 'Infrastructure Project',
-          workZoneId: formZoneId,
-          zoneCode: zoneObj?.zoneCode || formZoneId,
-          zoneName: zoneObj?.zoneName || 'Work Zone',
-          pincode: formPinCode,
-          locality: zoneObj?.locality || 'Urban Corridor',
-          vendorId: vendorObj.vendorId,
-          vendorCode: vendorObj.vendorCode,
-          vendorName: vendorObj.companyName,
-          workType: formWorkType,
-          workTypeDisplayName: WORK_TYPE_OPTIONS.find(w => w.code === formWorkType)?.label || formWorkType,
-          title: generatedTitle,
-          description: formDescription.trim() || undefined,
-          plannedStartDate: formStartDate,
-          targetEndDate: formEndDate,
-          priority: formPriority,
-          status: 'ASSIGNED',
-          instructions: formInstructions.trim() || undefined,
-          createdBy: {
-            id: user?.id || 'admin-001',
-            fullName: user?.fullName || 'Platform Administrator',
-            email: user?.email || 'admin@infrapulse.gov.in',
-            role: user?.role || 'PLATFORM_ADMIN',
-          },
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        };
-      }
+      await fetchAssignments();
 
-      // 1. Save to persistent localStorage
-      saveStoredAssignment(createdItem);
-
-      // Replicate to Centralized Enterprise Audit Trail
-      recordAuditEvent({
-        eventCategory: 'WORK_ALLOCATION',
-        eventType: 'WORK_PACKAGE_ALLOCATED',
-        entityType: 'ASSIGNMENT',
-        entityId: createdItem.id,
-        entityReference: `${createdItem.assignmentCode} (${createdItem.zoneName || createdItem.pincode})`,
-        action: 'ISSUE_WORK_ASSIGNMENT',
-        outcome: 'SUCCESS',
-        description: `Issued infrastructure work package ${createdItem.assignmentCode} (${createdItem.workType}) to vendor ${createdItem.vendorName} in PIN ${createdItem.pincode}.`,
-        actorName: user?.fullName || 'Platform Administrator',
-        actorRole: user?.role || 'PLATFORM_ADMIN',
-        projectId: createdItem.projectId,
-        vendorId: createdItem.vendorId,
-        eventPayload: JSON.stringify(createdItem),
-      }).catch(err => console.warn('Audit recording warning', err));
-
-      // 2. Prepend to assignments state immediately (replicates data on website)
-      setAssignments(prev => [createdItem, ...prev.filter(a => a.id !== createdItem.id)]);
-      setTotalElements(prev => prev + 1);
-
-      // 3. Increment active tasks count on the matched work zone
+      // Increment active tasks count on the matched work zone
       setMatchingZones(prev => prev.map(z => z.id === formZoneId ? { ...z, activeAssignmentsCount: (z.activeAssignmentsCount || 0) + 1 } : z));
 
       setShowConfirmModal(false);
       const daysCount = getDurationDays(formStartDate, formEndDate);
       setSuccessToast({
         code: createdItem.assignmentCode,
-        message: `Work package ${createdItem.assignmentCode} (${daysCount ? `${daysCount} days duration: ` : ''}${startDayInfo?.dayName || ''} ${formStartDate} → ${endDayInfo?.dayName || ''} ${formEndDate}) assigned to ${createdItem.vendorName}! Data saved and replicated in ledger.`,
+        message: `Work package ${createdItem.assignmentCode} (${daysCount ? `${daysCount} days duration: ` : ''}${startDayInfo?.dayName || ''} ${formStartDate} → ${endDayInfo?.dayName || ''} ${formEndDate}) assigned to ${createdItem.vendorName || 'contractor'}.`,
       });
 
       // Reset directives
@@ -679,13 +438,11 @@ export const WorkAllocationPage: React.FC = () => {
       setCancelError(null);
       await workAssignmentService.cancelAssignment(cancelModalAssignment.id, {
         reason: cancelReason.trim(),
-      }).catch(() => null);
+      });
 
-      // Update in state
-      setAssignments(prev => prev.map(a => a.id === cancelModalAssignment.id ? { ...a, status: 'CANCELLED' as const } : a));
       setCancelModalAssignment(null);
       setCancelReason('');
-      fetchAssignments();
+      await fetchAssignments();
     } catch (err: any) {
       setCancelError(err.response?.data?.message || 'Failed to cancel work assignment.');
     } finally {

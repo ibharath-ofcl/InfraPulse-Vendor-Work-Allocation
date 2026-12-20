@@ -10,22 +10,49 @@ if [[ "${1:-}" == "--skip-maven" ]]; then
   SKIP_MAVEN=true
 fi
 
-echo "==> [1/5] Validating shell scripts syntax..."
+echo "==> [1/6] Validating shell scripts syntax..."
 for script in "${ROOT_DIR}"/scripts/*.sh; do
   bash -n "${script}"
 done
 
-echo "==> [2/5] Checking repository secret hygiene..."
+echo "==> [2/6] Validating container build contexts, Nginx SSE proxy, staging profile & PostgreSQL SQL..."
+for ignore_file in ".dockerignore" "backend/.dockerignore" "frontend/.dockerignore" "ai-service/.dockerignore"; do
+  if [[ ! -f "${ROOT_DIR}/${ignore_file}" ]]; then
+    echo "Error: Missing required ${ignore_file}!" >&2
+    exit 1
+  fi
+done
+if ! grep -q "location = /api/v1/notifications/stream" "${ROOT_DIR}/frontend/nginx.conf" || \
+   ! grep -q "proxy_buffering off;" "${ROOT_DIR}/frontend/nginx.conf"; then
+  echo "Error: frontend/nginx.conf is missing non-buffered SSE /api/v1/notifications/stream location!" >&2
+  exit 1
+fi
+for profile_file in "backend/src/main/resources/application-staging.yml" "backend/src/main/resources/application-prod.yml"; do
+  if ! grep -q "smartbid:" "${ROOT_DIR}/${profile_file}" || ! grep -q "contract:" "${ROOT_DIR}/${profile_file}"; then
+    echo "Error: ${profile_file} is missing smartbid/contract storage configuration!" >&2
+    exit 1
+  fi
+done
+if ! grep -q "NOSUPERUSER" "${ROOT_DIR}/scripts/postgres/init-least-privilege.sql"; then
+  echo "Error: scripts/postgres/init-least-privilege.sql missing least-privilege NOSUPERUSER role guard!" >&2
+  exit 1
+fi
+
+echo "==> [3/6] Checking repository secret hygiene..."
 if git -C "${ROOT_DIR}" ls-files | grep -E '(^\.env$|\.pem$|\.key$|secret.*\.json$)' >/dev/null; then
   echo "Error: Sensitive credential files appear tracked in Git!" >&2
   exit 1
 fi
 
-echo "==> [3/5] Checking frontend static quality, types, tests, and production bundle..."
+echo "==> [4/6] Checking frontend static quality, types, tests, and production bundle..."
 (
   cd "${ROOT_DIR}/frontend"
   if grep -rnE '\bwindow\.(alert|confirm|prompt)\(' src/pages src/components src/layouts; then
     echo "Error: Native blocking alert/confirm/prompt dialogs detected in UI source!" >&2
+    exit 1
+  fi
+  if grep -rnE "from ['\"].*data/(mock|fallback)" src/pages src/components src/layouts; then
+    echo "Error: Production UI source imports mock/fallback data modules!" >&2
     exit 1
   fi
   npx tsc --noEmit
@@ -33,7 +60,7 @@ echo "==> [3/5] Checking frontend static quality, types, tests, and production b
   npm run build
 )
 
-echo "==> [4/5] Running AI Service & WorkerKYC Pytest suite..."
+echo "==> [5/6] Running AI Service & WorkerKYC Pytest suite..."
 (
   cd "${ROOT_DIR}"
   if [[ -x ai-service/.venv/bin/pytest ]]; then
@@ -44,10 +71,10 @@ echo "==> [4/5] Running AI Service & WorkerKYC Pytest suite..."
 )
 
 if [[ "${SKIP_MAVEN}" == "false" ]]; then
-  echo "==> [5/5] Running Spring Boot Maven test suite..."
+  echo "==> [6/6] Running Spring Boot Maven test suite..."
   mvn -f "${ROOT_DIR}/backend/pom.xml" test -B
 else
-  echo "==> [5/5] Skipping Maven suite (--skip-maven specified)."
+  echo "==> [6/6] Skipping Maven suite (--skip-maven specified)."
 fi
 
 echo "Release readiness verification passed cleanly."

@@ -22,7 +22,6 @@ import { CustomSelect } from '../components/common/CustomSelect';
 import { Modal } from '../components/common/Modal';
 import { projectService } from '../services/projectService';
 import { ProjectResponse } from '../types/project';
-import { FALLBACK_PROJECTS } from '../data/fallbackProjects';
 import {
   CURATED_NANO_ASSETS,
   CuratedNanoAsset,
@@ -128,19 +127,19 @@ export const NanoStudioPage: React.FC = () => {
         }
 
         const loadedProjects =
-          projectsPage.status === 'fulfilled' && projectsPage.value.content?.length > 0
+          projectsPage.status === 'fulfilled' && Array.isArray(projectsPage.value.content)
             ? projectsPage.value.content
-            : FALLBACK_PROJECTS;
+            : [];
 
         setProjects(loadedProjects);
         if (loadedProjects.length > 0) {
           setSelectedProjectId(loadedProjects[0].id);
+        } else {
+          setSelectedProjectId('');
         }
       } catch {
-        setProjects(FALLBACK_PROJECTS);
-        if (FALLBACK_PROJECTS.length > 0) {
-          setSelectedProjectId(FALLBACK_PROJECTS[0].id);
-        }
+        setProjects([]);
+        setSelectedProjectId('');
       }
     };
 

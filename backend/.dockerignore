@@ -1,0 +1,8 @@
+target/
+.mvn/
+uploads/
+*.log
+.env
+.env.*
+*.h2.db
+.DS_Store

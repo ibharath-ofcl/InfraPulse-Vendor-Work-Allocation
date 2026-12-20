@@ -20,133 +20,6 @@ import { useAuth } from '../auth/useAuth';
 import { PageContainer } from '../components/layout/PageContainer';
 import { CustomSelect } from '../components/common/CustomSelect';
 
-const FALLBACK_REVIEWS: HumanReviewSummaryDto[] = [
-  {
-    id: 'hr-001',
-    reviewCode: 'HR-2026-0042',
-    assessmentId: 'QA-2026-0118',
-    assessmentCode: 'QA-2026-0118',
-    assignmentId: 'WA-2026-0091',
-    assignmentCode: 'WA-SGF-001',
-    projectId: 'PRJ-BLR-01',
-    projectName: 'Smart Grid Optical Fiber & Underground Ducting',
-    projectCode: 'SGF-BLR',
-    workZoneId: 'WZ-04',
-    workZoneName: 'Zone 4 — Indiranagar 100ft Rd',
-    workZoneCode: 'WZ-04',
-    vendorId: 'VND-001',
-    vendorName: 'Apex Infrastructure Ltd',
-    workType: 'UNDERGROUND_CONDUIT',
-    templateName: 'Standard Municipal Ducting Specification',
-    pincode: '560038',
-    evidenceCompletenessScore: 88,
-    passedCount: 8,
-    flaggedCount: 2,
-    failedCount: 0,
-    findingsCount: 10,
-    pendingMeasurementsCount: 1,
-    openCorrectiveActionsCount: 0,
-    status: 'PENDING',
-    priority: 'HIGH',
-    assignedReviewerName: 'Kavita Reddy (Field QA)',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'hr-002',
-    reviewCode: 'HR-2026-0043',
-    assessmentId: 'QA-2026-0119',
-    assessmentCode: 'QA-2026-0119',
-    assignmentId: 'WA-2026-0092',
-    assignmentCode: 'WA-SRA-002',
-    projectId: 'PRJ-BLR-02',
-    projectName: 'South Zone Arterial Road Resurfacing & Drainage',
-    projectCode: 'SRA-BLR',
-    workZoneId: 'WZ-02',
-    workZoneName: 'Zone 2 — Koramangala Ring Road',
-    workZoneCode: 'WZ-02',
-    vendorId: 'VND-002',
-    vendorName: 'BuildCorp InfraTech',
-    workType: 'ASPHALT_PAVING',
-    templateName: 'Heavy Corridor Asphalt Quality Checklist',
-    pincode: '560034',
-    evidenceCompletenessScore: 94,
-    passedCount: 11,
-    flaggedCount: 1,
-    failedCount: 1,
-    findingsCount: 13,
-    pendingMeasurementsCount: 2,
-    openCorrectiveActionsCount: 1,
-    status: 'IN_REVIEW',
-    priority: 'CRITICAL',
-    assignedReviewerName: 'Kavita Reddy (Field QA)',
-    createdAt: new Date(Date.now() - 3600000 * 4).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000 * 4).toISOString(),
-  },
-  {
-    id: 'hr-003',
-    reviewCode: 'HR-2026-0044',
-    assessmentId: 'QA-2026-0120',
-    assessmentCode: 'QA-2026-0120',
-    assignmentId: 'WA-2026-0093',
-    assignmentCode: 'WA-MLD-003',
-    projectId: 'PRJ-BLR-03',
-    projectName: 'Metro Line Feeder Duct & Power Conduit Laying',
-    projectCode: 'MLD-BLR',
-    workZoneId: 'WZ-07',
-    workZoneName: 'Zone 7 — Hebbal Flyover Junction',
-    workZoneCode: 'WZ-07',
-    vendorId: 'VND-003',
-    vendorName: 'L&T Smart Infrastructure',
-    workType: 'TRENCHING_EXCAVATION',
-    templateName: 'Urban Metro Trenching & Ducting Standard',
-    pincode: '560024',
-    evidenceCompletenessScore: 100,
-    passedCount: 14,
-    flaggedCount: 0,
-    failedCount: 0,
-    findingsCount: 14,
-    pendingMeasurementsCount: 0,
-    openCorrectiveActionsCount: 0,
-    status: 'COMPLETED',
-    priority: 'LOW',
-    assignedReviewerName: 'Platform Administrator',
-    createdAt: new Date(Date.now() - 3600000 * 24).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000 * 24).toISOString(),
-  },
-  {
-    id: 'hr-004',
-    reviewCode: 'HR-2026-0045',
-    assessmentId: 'QA-2026-0121',
-    assessmentCode: 'QA-2026-0121',
-    assignmentId: 'WA-2026-0094',
-    assignmentCode: 'WA-TCU-004',
-    projectId: 'PRJ-BLR-04',
-    projectName: 'Tech Corridor Utility Duct Consolidation',
-    projectCode: 'TCU-BLR',
-    workZoneId: 'WZ-01',
-    workZoneName: 'Zone 1 — Whitefield EPIP',
-    workZoneCode: 'WZ-01',
-    vendorId: 'VND-004',
-    vendorName: 'Tata Projects Engineering',
-    workType: 'MANHOLE_CONSTRUCTION',
-    templateName: 'Utility Manhole Pre-cast Engineering Gate',
-    pincode: '560066',
-    evidenceCompletenessScore: 76,
-    passedCount: 6,
-    flaggedCount: 3,
-    failedCount: 2,
-    findingsCount: 11,
-    pendingMeasurementsCount: 1,
-    openCorrectiveActionsCount: 2,
-    status: 'ESCALATED',
-    priority: 'HIGH',
-    assignedReviewerName: undefined,
-    createdAt: new Date(Date.now() - 3600000 * 48).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000 * 48).toISOString(),
-  },
-];
-
 export const HumanReviewQueuePage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -176,15 +49,11 @@ export const HumanReviewQueuePage: React.FC = () => {
       if (searchQuery.trim()) params.search = searchQuery.trim();
 
       const res = await humanReviewService.getReviewQueue(params);
-      if (res && res.content && res.content.length > 0) {
-        setReviews(res.content);
-      } else {
-        setReviews(FALLBACK_REVIEWS);
-      }
+      setReviews(Array.isArray(res?.content) ? res.content : []);
     } catch (err: unknown) {
-      console.warn('Backend review queue unavailable, using demonstration records:', err);
-      setReviews(FALLBACK_REVIEWS);
-      setError(null);
+      const msg = err instanceof Error ? err.message : 'Unable to fetch human review queue from backend.';
+      setReviews([]);
+      setError(msg);
     } finally {
       setLoading(false);
     }

@@ -9,12 +9,7 @@ import {
   FileCheck
 } from 'lucide-react';
 import { intelligenceService } from '../../../services/intelligenceService';
-import { 
-  parseAndExtractContractDocument, 
-  saveStoredContract, 
-  saveStoredRequirements 
-} from '../../../data/mockIntelligence';
-import { recordAuditEvent } from '../../../data/mockAuditEvents';
+import { extractClausePreviewFromText } from '../../../utils/contractClausePreview';
 import { ContractType, ContractRequirement } from '../../../types/intelligence';
 import { CustomSelect } from '../../../components/common/CustomSelect';
 
@@ -107,16 +102,16 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
       setPreprocessingStep(2);
       setTimeout(() => {
         setPreprocessingStep(3);
-        const { requirements, summary } = parseAndExtractContractDocument(
+        const { requirements, detectedStandards: standards } = extractClausePreviewFromText(
           docName,
           text,
-          { id: projectId, name: projectName, contractType }
+          projectId
         );
         setExtractedRequirements(requirements);
-        setDetectedStandards(summary.detectedStandards);
+        setDetectedStandards(standards);
         setIsPreprocessing(false);
-      }, 350);
-    }, 300);
+      }, 200);
+    }, 150);
   };
 
   // Handle Preset Selection
@@ -159,59 +154,34 @@ export const ContractUploadModal: React.FC<ContractUploadModalProps> = ({
     setError(null);
 
     try {
-      // 1. Process & extract complete data model
-      const { contract, requirements } = parseAndExtractContractDocument(
-        file ? file.name : 'contract_spec.txt',
-        description,
-        { id: projectId, name: projectName, contractType }
-      );
+      const createdContract = await intelligenceService.createContract({
+        projectId,
+        title: title.trim(),
+        contractType,
+        totalValue: Number(totalValue),
+        startDate: startDate || undefined,
+        endDate: endDate || undefined,
+        description: description || undefined,
+      });
 
-      // Customize with form state
-      contract.title = title;
-      contract.contractType = contractType;
-      contract.totalValue = Number(totalValue);
-      contract.startDate = startDate;
-      contract.endDate = endDate;
-      contract.description = description.slice(0, 300);
+      const docToUpload =
+        file ||
+        (description.trim()
+          ? new File([description], `${title.trim().replace(/\s+/g, '_')}.txt`, { type: 'text/plain' })
+          : null);
 
-      // 2. Persist in local storage
-      saveStoredContract(contract);
-      saveStoredRequirements(requirements);
-
-      // Replicate to Centralized Enterprise Audit Trail
-      recordAuditEvent({
-        eventCategory: 'PROJECT_MANAGEMENT',
-        eventType: 'CONTRACT_EXTRACTED_BOQ',
-        entityType: 'CONTRACT',
-        entityId: contract.id,
-        entityReference: `${contract.contractCode} (${contract.title})`,
-        action: 'PARSE_DOCUMENT_REQUIREMENTS',
-        outcome: 'SUCCESS',
-        description: `InfraPulse Intelligence Suite parsed master contract ${contract.contractCode}. Extracted ${requirements.length} clauses for project ${projectName}.`,
-        actorName: 'Platform Administrator',
-        actorRole: 'PLATFORM_ADMIN',
-        eventPayload: JSON.stringify(contract),
-      }).catch(err => console.warn('Audit recording warning', err));
-
-      // 3. Attempt backend registration
-      try {
-        await intelligenceService.createContract({
-          projectId,
-          title,
-          contractType,
-          totalValue: Number(totalValue),
-          startDate: startDate || undefined,
-          endDate: endDate || undefined,
-          description: description || undefined,
-        });
-      } catch (err) {
-        console.warn('Backend contract creation skipped/fallback to client storage', err);
+      if (docToUpload) {
+        await intelligenceService.uploadContractDocument(createdContract.id, docToUpload, title.trim());
       }
 
       onSuccess();
       onClose();
-    } catch (err: any) {
-      setError(err?.response?.data?.message || err?.message || 'Failed to register contract and extract requirements');
+    } catch (err: unknown) {
+      const ax = err as { response?: { data?: { message?: string } } };
+      setError(
+        ax?.response?.data?.message ||
+          (err instanceof Error ? err.message : 'Failed to register contract and extract requirements')
+      );
     } finally {
       setIsSubmitting(false);
     }

@@ -18,12 +18,6 @@ import {
 } from 'lucide-react';
 import { intelligenceService } from '../../services/intelligenceService';
 import { projectService } from '../../services/projectService';
-import { mockProjects } from '../../data/mockProjects';
-import { 
-  getAllMergedContracts, 
-  getAllMergedRequirements, 
-  updateRequirementApprovalStatus 
-} from '../../data/mockIntelligence';
 import { PageContainer } from '../../components/layout/PageContainer';
 import {
   ProjectContract,
@@ -139,26 +133,23 @@ export const IntelligenceSuitePage: React.FC = () => {
   const loadProjects = async () => {
     try {
       const res: any = await projectService.getProjects();
-      const list = (res?.content && res.content.length > 0)
+      const list = Array.isArray(res?.content)
         ? res.content
-        : (res?.data?.content && res.data.content.length > 0)
+        : Array.isArray(res?.data?.content)
         ? res.data.content
-        : (Array.isArray(res?.data) && res.data.length > 0)
+        : Array.isArray(res?.data)
         ? res.data
-        : mockProjects;
+        : [];
       setProjects(list);
       setRouteCache(cacheScope, 'intelligence:projects', list);
       if (list.length > 0 && !selectedProjectId) {
         setSelectedProjectId(list[0].id);
         setSelectedProjectName(list[0].projectName || list[0].name || 'Project');
       }
-    } catch (e) {
-      console.error('Failed to load projects, using mock projects fallback', e);
-      setProjects(mockProjects);
-      if (mockProjects.length > 0) {
-        setSelectedProjectId(mockProjects[0].id);
-        setSelectedProjectName(mockProjects[0].name);
-      }
+    } catch {
+      setProjects([]);
+      setSelectedProjectId('');
+      setSelectedProjectName('');
     }
   };
 
@@ -189,34 +180,12 @@ export const IntelligenceSuitePage: React.FC = () => {
       if (rskDash.status === 'fulfilled') setRiskSummary(rskDash.value);
 
       if (activeTab === 'contracts' || activeTab === 'overview') {
-        let loadedContracts: ProjectContract[] = [];
-        let loadedRequirements: ContractRequirement[] = [];
-
-        try {
-          const [cntRes, reqRes] = await Promise.all([
-            intelligenceService.listContracts({ projectId: projId, size: 20 }),
-            intelligenceService.listRequirements({ projectId: projId, size: 50 }),
-          ]);
-          loadedContracts = cntRes.content || [];
-          loadedRequirements = reqRes.content || [];
-        } catch (err) {
-          console.warn('Backend contracts fetch error, falling back to local store', err);
-        }
-
-        const mergedContracts = getAllMergedContracts(projId);
-        const mergedReqs = getAllMergedRequirements(projId);
-
-        // Combine backend with client storage, de-duplicating by ID
-        const contractMap = new Map<string, ProjectContract>();
-        mergedContracts.forEach(c => contractMap.set(c.id, c));
-        loadedContracts.forEach(c => contractMap.set(c.id, c));
-
-        const reqMap = new Map<string, ContractRequirement>();
-        mergedReqs.forEach(r => reqMap.set(r.id, r));
-        loadedRequirements.forEach(r => reqMap.set(r.id, r));
-
-        const finalContracts = Array.from(contractMap.values());
-        const finalReqs = Array.from(reqMap.values());
+        const [cntRes, reqRes] = await Promise.all([
+          intelligenceService.listContracts({ projectId: projId, size: 20 }),
+          intelligenceService.listRequirements({ projectId: projId, size: 50 }),
+        ]);
+        const finalContracts = Array.isArray(cntRes?.content) ? cntRes.content : [];
+        const finalReqs = Array.isArray(reqRes?.content) ? reqRes.content : [];
         nextContracts = finalContracts;
         nextRequirements = finalReqs;
 
@@ -229,6 +198,9 @@ export const IntelligenceSuitePage: React.FC = () => {
             : finalReqs[0];
           setSelectedRequirement(matched);
           loadRequirementEvidence(matched.id);
+        } else {
+          setSelectedRequirement(null);
+          setRequirementEvidence([]);
         }
       }
 
@@ -295,35 +267,31 @@ export const IntelligenceSuitePage: React.FC = () => {
       setRiskAlerts(alerts.content || []);
       const ov = await intelligenceService.getOverview(selectedProjectId);
       setOverview(ov);
-    } catch (e) {
-      feedback.info('Risk evaluation completed with heuristic update.');
+    } catch (e: unknown) {
+      feedback.error(e instanceof Error ? e.message : 'Project risk evaluation failed.');
     } finally {
       setLoading(false);
     }
   };
 
   const handleApproveRequirement = async (reqId: string) => {
-    // 1. Update persistent local storage immediately
-    updateRequirementApprovalStatus(reqId, 'APPROVED', 'Approved by Project Manager via Intelligence Suite');
-    // 2. Call backend if available
     try {
       await intelligenceService.approveRequirement(reqId, 'Approved by Project Manager via Intelligence Suite');
-    } catch (e: any) {
-      console.warn('Backend requirement approval fallback to local store', e);
+      feedback.success('Contract requirement clause approved.');
+      await loadProjectIntelligence(selectedProjectId);
+    } catch (e: unknown) {
+      feedback.error(e instanceof Error ? e.message : 'Failed to approve requirement clause.');
     }
-    await loadProjectIntelligence(selectedProjectId);
   };
 
   const handleRejectRequirement = async (reqId: string) => {
-    // 1. Update persistent local storage immediately
-    updateRequirementApprovalStatus(reqId, 'REJECTED', 'Rejected: Does not meet tender technical requirements');
-    // 2. Call backend if available
     try {
       await intelligenceService.rejectRequirement(reqId, 'Rejected: Does not meet tender technical requirements');
-    } catch (e: any) {
-      console.warn('Backend requirement rejection fallback to local store', e);
+      feedback.info('Contract requirement clause rejected.');
+      await loadProjectIntelligence(selectedProjectId);
+    } catch (e: unknown) {
+      feedback.error(e instanceof Error ? e.message : 'Failed to reject requirement clause.');
     }
-    await loadProjectIntelligence(selectedProjectId);
   };
 
   const riskBadge = (lvl?: string) => {

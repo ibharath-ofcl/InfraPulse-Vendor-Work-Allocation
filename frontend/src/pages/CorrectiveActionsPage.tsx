@@ -15,106 +15,7 @@ import { humanReviewService } from '../services/humanReviewService';
 import { CorrectiveActionDto, CorrectiveActionStatus } from '../types/humanReview';
 import { PageContainer } from '../components/layout/PageContainer';
 import { CustomSelect } from '../components/common/CustomSelect';
-
-const FALLBACK_ACTIONS: CorrectiveActionDto[] = [
-  {
-    id: 'ca-001',
-    actionCode: 'CA-2026-0081',
-    assessmentId: 'QA-2026-0118',
-    reviewId: 'hr-001',
-    findingId: 'f-1',
-    actionType: 'DEPTH_CORRECTION',
-    status: 'OPEN',
-    priority: 'HIGH',
-    severity: 'HIGH',
-    problemDescription: 'Trench depth measured at 1.05m at Station 0+150 Chainage, which fails the municipal optical conduit minimum requirement of 1.20m.',
-    requiredAction: 'Excavate additional 15cm across the entire 45-meter affected section, verify bedding compaction, and upload laser dipstick reading.',
-    dueDate: new Date(Date.now() + 86400000 * 2).toISOString(),
-    evidenceList: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'ca-002',
-    actionCode: 'CA-2026-0082',
-    assessmentId: 'QA-2026-0119',
-    reviewId: 'hr-002',
-    findingId: 'f-2',
-    actionType: 'WARNING_TAPE_INSTALLATION',
-    status: 'SUBMITTED_FOR_VERIFICATION',
-    priority: 'HIGH',
-    severity: 'MEDIUM',
-    problemDescription: 'Safety inspection flagged missing high-visibility underground optical warning tape above conduit prior to final backfill.',
-    requiredAction: 'Install continuous 100mm retroreflective caution tape 30cm above optical conduit layer along Indiranagar 100ft road corridor.',
-    vendorReworkNotes: 'Warning tape laid and anchored with geotextile pins along full 120m stretch. Photographic evidence captured prior to secondary backfill.',
-    dueDate: new Date(Date.now() + 86400000 * 1).toISOString(),
-    evidenceList: [
-      {
-        id: 'ev-ca-01',
-        actionId: 'ca-002',
-        evidenceId: 'EVD-2026-0901',
-        evidenceCode: 'EVD-CA-001',
-        evidenceCategory: 'WARNING_TAPE',
-        originalFileName: 'remediation_warning_tape_aligned.jpg',
-        storageKey: 'evidence/rework/ca-002-tape.jpg',
-        vendorNotes: 'High-visibility caution tape installed 300mm above optical ducts with station markers visible.',
-        submittedAt: new Date(Date.now() - 3600000 * 3).toISOString(),
-      }
-    ],
-    createdAt: new Date(Date.now() - 86400000 * 1).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000 * 3).toISOString(),
-  },
-  {
-    id: 'ca-003',
-    actionCode: 'CA-2026-0083',
-    assessmentId: 'QA-2026-0120',
-    reviewId: 'hr-003',
-    findingId: 'f-3',
-    actionType: 'BEDDING_REMEDY',
-    status: 'IN_PROGRESS',
-    priority: 'CRITICAL',
-    severity: 'CRITICAL',
-    problemDescription: 'Coarse gravel aggregate with grain size exceeding 20mm found directly in contact with PVC conduit bedding layer.',
-    requiredAction: 'Remove oversized gravel aggregate, install 75mm clean stone dust / sand cushioning bedding layer, and compact to 95% Modified Proctor density.',
-    dueDate: new Date(Date.now() + 86400000 * 3).toISOString(),
-    evidenceList: [],
-    createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000 * 1).toISOString(),
-  },
-  {
-    id: 'ca-004',
-    actionCode: 'CA-2026-0084',
-    assessmentId: 'QA-2026-0121',
-    reviewId: 'hr-004',
-    findingId: 'f-4',
-    actionType: 'TRENCH_WIDENING',
-    status: 'VERIFIED_CLOSED',
-    priority: 'MEDIUM',
-    severity: 'MEDIUM',
-    problemDescription: 'Trench width restricted to 32cm, restricting minimum 10cm lateral clearance required between power and telecom conduits.',
-    requiredAction: 'Widen trench wall to minimum 45cm standard width and install concrete spacer blocks every 3 meters.',
-    vendorReworkNotes: 'Trench widened to 48cm; concrete spacer blocks installed at 2.5m intervals and verified with gauge.',
-    inspectorResolutionNotes: 'Onsite inspection verified trench width 48cm with spacer blocks correctly anchored. Closed and released.',
-    dueDate: new Date(Date.now() - 86400000 * 2).toISOString(),
-    verifiedAt: new Date(Date.now() - 3600000 * 12).toISOString(),
-    verifiedByName: 'Kavita Reddy (Field QA)',
-    evidenceList: [
-      {
-        id: 'ev-ca-02',
-        actionId: 'ca-004',
-        evidenceId: 'EVD-2026-0888',
-        evidenceCode: 'EVD-CA-002',
-        evidenceCategory: 'TRENCH_WIDTH',
-        originalFileName: 'widened_trench_spacers.jpg',
-        storageKey: 'evidence/rework/ca-004-width.jpg',
-        vendorNotes: 'Verified 480mm width reading using calibrated steel rule.',
-        submittedAt: new Date(Date.now() - 86400000 * 1).toISOString(),
-      }
-    ],
-    createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000 * 12).toISOString(),
-  },
-];
+import { feedback } from '../context/FeedbackContext';
 
 export const CorrectiveActionsPage: React.FC = () => {
   const [actions, setActions] = useState<CorrectiveActionDto[]>([]);
@@ -140,15 +41,11 @@ export const CorrectiveActionsPage: React.FC = () => {
       if (selectedPriority !== 'ALL') params.priority = selectedPriority;
 
       const res = await humanReviewService.getCorrectiveActions(params);
-      if (res && res.content && res.content.length > 0) {
-        setActions(res.content);
-      } else {
-        setActions(FALLBACK_ACTIONS);
-      }
+      setActions(Array.isArray(res?.content) ? res.content : []);
     } catch (err: unknown) {
-      console.warn('Backend corrective actions endpoint unavailable, using demonstration records:', err);
-      setActions(FALLBACK_ACTIONS);
-      setError(null);
+      const msg = err instanceof Error ? err.message : 'Unable to load corrective actions from backend.';
+      setActions([]);
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -168,19 +65,11 @@ export const CorrectiveActionsPage: React.FC = () => {
       });
       setVerifyingAction(null);
       setResolutionNotes('');
+      feedback.success(approved ? 'Corrective action verified & closed.' : 'Corrective action rejected and returned for rework.');
       await fetchActions();
-    } catch (err: any) {
-      console.error('Failed to verify corrective action:', err);
-      // Optimistically update in demonstration mode
-      setActions(prev => prev.map(a => a.id === verifyingAction.id ? {
-        ...a,
-        status: approved ? 'VERIFIED_CLOSED' : 'OPEN',
-        verifiedByName: approved ? 'Field Engineer (Signed-off)' : undefined,
-        verifiedAt: approved ? new Date().toISOString() : undefined,
-        inspectorResolutionNotes: resolutionNotes || (approved ? 'Rework verified and compliant' : 'Rework rejected')
-      } : a));
-      setVerifyingAction(null);
-      setResolutionNotes('');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to verify corrective action.';
+      feedback.error(msg);
     } finally {
       setIsVerifying(false);
     }

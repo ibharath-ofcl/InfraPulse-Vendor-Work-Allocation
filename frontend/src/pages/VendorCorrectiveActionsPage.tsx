@@ -11,89 +11,7 @@ import {
 import { humanReviewService } from '../services/humanReviewService';
 import { CorrectiveActionDto } from '../types/humanReview';
 import { PageContainer } from '../components/layout/PageContainer';
-
-const FALLBACK_VENDOR_ACTIONS: CorrectiveActionDto[] = [
-  {
-    id: 'ca-v01',
-    actionCode: 'CA-2026-0081',
-    assessmentId: 'QA-2026-0118',
-    reviewId: 'hr-001',
-    findingId: 'f-1',
-    actionType: 'DEPTH_CORRECTION',
-    status: 'OPEN',
-    priority: 'HIGH',
-    severity: 'HIGH',
-    problemDescription: 'Trench depth measured at 1.05m at Station 0+150 Chainage, which fails the municipal optical conduit minimum requirement of 1.20m.',
-    requiredAction: 'Excavate additional 15cm across the entire 45-meter affected section, verify bedding compaction, and upload laser dipstick reading.',
-    dueDate: new Date(Date.now() + 86400000 * 2).toISOString(),
-    evidenceList: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'ca-v02',
-    actionCode: 'CA-2026-0082',
-    assessmentId: 'QA-2026-0119',
-    reviewId: 'hr-002',
-    findingId: 'f-2',
-    actionType: 'WARNING_TAPE_INSTALLATION',
-    status: 'SUBMITTED_FOR_VERIFICATION',
-    priority: 'HIGH',
-    severity: 'MEDIUM',
-    problemDescription: 'Safety inspection flagged missing high-visibility underground optical warning tape above conduit prior to final backfill.',
-    requiredAction: 'Install continuous 100mm retroreflective caution tape 30cm above optical conduit layer along Indiranagar 100ft road corridor.',
-    vendorReworkNotes: 'Warning tape laid and anchored with geotextile pins along full 120m stretch. Photographic evidence captured prior to secondary backfill.',
-    dueDate: new Date(Date.now() + 86400000 * 1).toISOString(),
-    evidenceList: [
-      {
-        id: 'ev-v01',
-        actionId: 'ca-v02',
-        evidenceId: 'EVD-2026-0901',
-        evidenceCode: 'EVD-CA-001',
-        evidenceCategory: 'WARNING_TAPE',
-        originalFileName: 'remediation_warning_tape_aligned.jpg',
-        storageKey: 'evidence/rework/ca-002-tape.jpg',
-        vendorNotes: 'High-visibility caution tape installed 300mm above optical ducts with station markers visible.',
-        submittedAt: new Date(Date.now() - 3600000 * 3).toISOString(),
-      }
-    ],
-    createdAt: new Date(Date.now() - 86400000 * 1).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000 * 3).toISOString(),
-  },
-  {
-    id: 'ca-v03',
-    actionCode: 'CA-2026-0084',
-    assessmentId: 'QA-2026-0121',
-    reviewId: 'hr-004',
-    findingId: 'f-4',
-    actionType: 'TRENCH_WIDENING',
-    status: 'VERIFIED_CLOSED',
-    priority: 'MEDIUM',
-    severity: 'MEDIUM',
-    problemDescription: 'Trench width restricted to 32cm, restricting minimum 10cm lateral clearance required between power and telecom conduits.',
-    requiredAction: 'Widen trench wall to minimum 45cm standard width and install concrete spacer blocks every 3 meters.',
-    vendorReworkNotes: 'Trench widened to 48cm; concrete spacer blocks installed at 2.5m intervals and verified with gauge.',
-    inspectorResolutionNotes: 'Onsite inspection verified trench width 48cm with spacer blocks correctly anchored. Closed and released.',
-    dueDate: new Date(Date.now() - 86400000 * 2).toISOString(),
-    verifiedAt: new Date(Date.now() - 3600000 * 12).toISOString(),
-    verifiedByName: 'Kavita Reddy (Field QA)',
-    evidenceList: [
-      {
-        id: 'ev-v02',
-        actionId: 'ca-v03',
-        evidenceId: 'EVD-2026-0888',
-        evidenceCode: 'EVD-CA-002',
-        evidenceCategory: 'TRENCH_WIDTH',
-        originalFileName: 'widened_trench_spacers.jpg',
-        storageKey: 'evidence/rework/ca-004-width.jpg',
-        vendorNotes: 'Verified 480mm width reading using calibrated steel rule.',
-        submittedAt: new Date(Date.now() - 86400000 * 1).toISOString(),
-      }
-    ],
-    createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000 * 12).toISOString(),
-  },
-];
+import { feedback } from '../context/FeedbackContext';
 
 export const VendorCorrectiveActionsPage: React.FC = () => {
   const [actions, setActions] = useState<CorrectiveActionDto[]>([]);
@@ -111,15 +29,11 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
       setLoading(true);
       setError(null);
       const data = await humanReviewService.getMyVendorCorrectiveActions();
-      if (data && data.length > 0) {
-        setActions(data);
-      } else {
-        setActions(FALLBACK_VENDOR_ACTIONS);
-      }
+      setActions(Array.isArray(data) ? data : []);
     } catch (err: unknown) {
-      console.warn('Backend vendor corrective actions unavailable, using demonstration records:', err);
-      setActions(FALLBACK_VENDOR_ACTIONS);
-      setError(null);
+      const msg = err instanceof Error ? err.message : 'Unable to load corrective actions from backend.';
+      setActions([]);
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -143,32 +57,11 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
       setSubmittingAction(null);
       setEvidenceIdInput('');
       setVendorNotes('');
+      feedback.success('Remediation proof submitted for engineering verification.');
       await fetchMyActions();
-    } catch (err: any) {
-      console.error('Failed to submit rework proof:', err);
-      // Optimistically update in demonstration mode
-      setActions(prev => prev.map(a => a.id === submittingAction.id ? {
-        ...a,
-        status: 'SUBMITTED_FOR_VERIFICATION',
-        vendorReworkNotes: vendorNotes.trim() || 'Remediation completed per specifications.',
-        evidenceList: [
-          ...a.evidenceList,
-          {
-            id: `ev-${Date.now()}`,
-            actionId: submittingAction.id,
-            evidenceId: evidenceIdInput.trim(),
-            evidenceCode: `EVD-REW-${evidenceIdInput.slice(-4) || 'PROOF'}`,
-            evidenceCategory: 'REWORK_VERIFICATION',
-            originalFileName: 'remediation_photo_proof.jpg',
-            storageKey: `evidence/rework/${submittingAction.actionCode}.jpg`,
-            vendorNotes: vendorNotes.trim() || 'Remediation proof uploaded.',
-            submittedAt: new Date().toISOString(),
-          }
-        ]
-      } : a));
-      setSubmittingAction(null);
-      setEvidenceIdInput('');
-      setVendorNotes('');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to submit rework proof.';
+      feedback.error(msg);
     } finally {
       setIsSubmitting(false);
     }

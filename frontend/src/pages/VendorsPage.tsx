@@ -19,7 +19,7 @@ import { StatusBadge } from '../components/common/StatusBadge';
 import { EmptyState } from '../components/common/EmptyState';
 import { Modal } from '../components/common/Modal';
 import { vendorService } from '../services/vendorService';
-import { getAllFallbackVendors, createLocalFallbackVendor } from '../data/fallbackVendors';
+import { feedback } from '../context/FeedbackContext';
 import { useAuth } from '../auth/useAuth';
 import { 
   VendorResponse, 
@@ -108,23 +108,12 @@ export const VendorsPage: React.FC = () => {
         totalElements: res.totalElements,
         totalPages: res.totalPages,
       });
-    } catch {
-      const query = search.trim().toLowerCase();
-      const filtered = getAllFallbackVendors().filter((v) => {
-        if (statusFilter !== 'ALL' && v.status !== statusFilter) return false;
-        if (categoryFilter !== 'ALL' && !v.serviceCategories.includes(categoryFilter as ServiceCategory)) {
-          return false;
-        }
-        if (query) {
-          const hay = `${v.vendorCode} ${v.companyName} ${v.contactPerson} ${v.pincode} ${v.city || ''}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
-      });
-      const start = page * pageSize;
-      setVendors(filtered.slice(start, start + pageSize));
-      setTotalElements(filtered.length);
-      setTotalPages(Math.max(1, Math.ceil(filtered.length / pageSize)));
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to fetch contractor registry from backend.';
+      setError(msg);
+      setVendors([]);
+      setTotalElements(0);
+      setTotalPages(1);
     } finally {
       setLoading(false);
     }
@@ -202,19 +191,11 @@ export const VendorsPage: React.FC = () => {
       });
       setRegisterModal(false);
       setPage(0);
+      feedback.success('Contractor registered cleanly in platform directory.');
       await fetchVendors();
-    } catch {
-      createLocalFallbackVendor({
-        ...createForm,
-        companyName: createForm.companyName.trim(),
-        contactPerson: createForm.contactPerson.trim(),
-        email: createForm.email.trim().toLowerCase(),
-        phoneNumber: createForm.phoneNumber.trim(),
-        pincode: createForm.pincode.trim(),
-      });
-      setRegisterModal(false);
-      setPage(0);
-      await fetchVendors();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to register contractor';
+      feedback.error(msg);
     } finally {
       setSubmitting(false);
     }

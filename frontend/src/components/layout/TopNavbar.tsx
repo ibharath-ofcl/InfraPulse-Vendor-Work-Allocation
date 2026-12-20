@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import { projectService } from '../../services/projectService';
 import { commandCenterService } from '../../services/commandCenterService';
-import { FALLBACK_PROJECTS } from '../../data/fallbackProjects';
 import { OperationalAlertItem } from '../../types/commandCenter';
 import { Permission } from '../../types';
 import { useAuth } from '../../auth/useAuth';
@@ -84,15 +83,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   const { resolvedTheme, siteSettings } = useTheme();
 
   const [selectedProjectId, setSelectedProjectId] = useState<string>('ALL');
-  const [headerProjects, setHeaderProjects] = useState<HeaderProjectItem[]>(() =>
-    FALLBACK_PROJECTS.map((p) => ({
-      id: p.id,
-      projectCode: p.projectCode,
-      projectName: p.projectName,
-      primaryPincode: p.primaryPincode,
-      state: p.state,
-    }))
-  );
+  const [headerProjects, setHeaderProjects] = useState<HeaderProjectItem[]>([]);
   const [headerAlerts, setHeaderAlerts] = useState<OperationalAlertItem[]>([]);
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
@@ -181,9 +172,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
     projectService
       .getProjects({ size: 25 })
       .then((res) => {
-        if (!active || !res?.content?.length) return;
+        if (!active) return;
         setHeaderProjects(
-          res.content.map((p) => ({
+          (res?.content || []).map((p) => ({
             id: p.id,
             projectCode: p.projectCode,
             projectName: p.projectName,
@@ -192,7 +183,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
           }))
         );
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setHeaderProjects([]);
+      });
 
     if (siteSettings.enableOperationalAlerts) {
       commandCenterService

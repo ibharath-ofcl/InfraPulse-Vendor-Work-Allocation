@@ -18,9 +18,9 @@ RUN mvn clean package -DskipTests -B
 FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
 
-# Create non-root system user and group
+# Create non-root system user, group, and persistent upload roots
 RUN addgroup -S infrapulse && adduser -S infrapulse -G infrapulse && \
-    mkdir -p /app/uploads/evidence && \
+    mkdir -p /app/uploads/evidence /app/uploads/workertrust /app/uploads/smartbid /app/uploads/contracts && \
     chown -R infrapulse:infrapulse /app
 
 USER infrapulse
@@ -29,6 +29,9 @@ USER infrapulse
 COPY --from=build --chown=infrapulse:infrapulse /app/target/*.jar app.jar
 
 EXPOSE 8080
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=25s --retries=5 \
+  CMD wget -qO- http://localhost:8080/api/health || exit 1
 
 # Production JVM container ergonomics & memory management
 ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom"

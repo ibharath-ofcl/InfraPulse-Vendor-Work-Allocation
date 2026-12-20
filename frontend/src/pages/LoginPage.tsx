@@ -315,11 +315,15 @@ export const LoginPage: React.FC = () => {
       navigate(destination, { replace: true });
     } catch (err: unknown) {
       if (err && typeof err === 'object' && 'response' in err) {
-        const axiosError = err as { response?: { data?: { message?: string } } };
-        setErrorMessage(
-          axiosError.response?.data?.message ||
-          'Authentication failed. Verify your email and password.'
-        );
+        const axiosError = err as { response?: { status?: number; data?: { message?: string } | string } };
+        const respData = axiosError.response?.data;
+        const serverMessage =
+          typeof respData === 'string' && respData.trim().length > 0
+            ? respData.trim()
+            : typeof respData === 'object'
+              ? respData?.message
+              : undefined;
+        setErrorMessage(serverMessage || 'Authentication failed. Verify your email and password.');
       } else if (err instanceof Error) {
         setErrorMessage(err.message);
       } else {

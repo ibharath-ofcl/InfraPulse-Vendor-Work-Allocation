@@ -94,5 +94,12 @@ class Stage9DeploymentConfigTest {
         String leastPrivSql = Files.readString(repoRoot.resolve("scripts/postgres/init-least-privilege.sql"));
         assertTrue(leastPrivSql.contains("NOSUPERUSER") && leastPrivSql.contains("infrapulse_app"),
                 "init-least-privilege.sql must enforce least-privilege infrapulse_app role");
+
+        for (String devYaml : List.of("application.yml", "application-local.yml", "application-local-h2.yml")) {
+            Map<String, Object> cfg = loadYamlResource(devYaml);
+            String origins = String.valueOf(nav(cfg, "cors", "allowed-origins"));
+            assertTrue(origins.contains("http://localhost:3000") && origins.contains("http://127.0.0.1:3000"),
+                    devYaml + " must authorize both localhost:3000 and 127.0.0.1:3000 for CORS");
+        }
     }
 }

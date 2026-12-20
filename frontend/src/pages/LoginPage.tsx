@@ -21,7 +21,7 @@ import heroIllustration from '../assets/login-hero-illustration.jpg';
 import heroDependencyClearance from '../assets/hero-dependency-clearance.jpg';
 import heroWorkerTrustQa from '../assets/hero-workertrust-qa.jpg';
 import heroCommandMilestones from '../assets/hero-command-milestones.jpg';
-import loginLockscreenWallpaper from '../assets/login-lockscreen-wallpaper.jpg';
+import infrapulseBackdrop from '../assets/infrapulse-liquid-backdrop.jpg';
 import {
   PhEnvelope,
   PhLock,
@@ -339,7 +339,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="font-geist relative min-h-screen flex items-center justify-center p-3 sm:p-5 lg:py-4 lg:px-6 text-zinc-900 dark:text-[#FAFAFA] overflow-x-hidden">
-      {/* Dual-Mode Cable-Stayed Highway & Harbor Lockscreen Wallpaper */}
+      {/* Dual-Mode Civil Infrastructure Backdrop Matching Authenticated Shell */}
       <div
         aria-hidden="true"
         data-wallpaper-container="login"
@@ -352,7 +352,7 @@ export const LoginPage: React.FC = () => {
         {siteSettings.showBackgroundWallpaper && (
           <>
             <img
-              src={loginLockscreenWallpaper}
+              src={infrapulseBackdrop}
               alt=""
               data-wallpaper-layer="true"
               loading="eager"

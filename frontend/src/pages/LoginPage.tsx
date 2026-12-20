@@ -11,7 +11,6 @@ import { BackgroundWallpaperToggle } from '../components/settings/BackgroundWall
 import { LanguageSelector } from '../components/settings/LanguageSelector';
 import {
   APPLE_EASE,
-  APPLE_SNAPPY_SPRING,
   APPLE_SPRING,
   AnimatedDropdown,
   LiquidSpotlightButton,
@@ -761,7 +760,7 @@ export const LoginPage: React.FC = () => {
 
             {/* Dedicated Floating Hologram Carousel Centered in Widest Droplet Belly (x 63.5%..94%, center 78.75%) */}
             <div
-              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[30.5%] lg:top-[38%] lg:bottom-[20%] flex items-center justify-center"
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[30.5%] lg:top-[36.5%] lg:bottom-[22%] flex items-center justify-center"
               onMouseEnter={() => setCarouselPaused(true)}
               onMouseLeave={() => setCarouselPaused(false)}
             >
@@ -823,36 +822,20 @@ export const LoginPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Tapered Base Controls centered inside deepest droplet floor (x 64.5%..84%, center 74.25%, bottom 13.5%) */}
-            <div className="lg:pointer-events-auto lg:absolute lg:left-[64.5%] lg:w-[19.5%] lg:bottom-[13.5%] flex flex-col items-center gap-2">
-              <div
-                className="flex items-center justify-center gap-1.5"
-                role="tablist"
-                aria-label="Platform overview slides"
+            {/* Dynamic Image Heading synced with active showcase slide inside lower cobalt teardrop floor */}
+            <div
+              className="w-full lg:pointer-events-auto lg:absolute lg:left-[63.5%] lg:w-[22.5%] lg:bottom-[13%] flex items-center justify-center px-2"
+              aria-live="polite"
+            >
+              <motion.h3
+                key={currentSlide.title}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.26, ease: APPLE_EASE }}
+                className="text-sm xl:text-[15.5px] font-semibold tracking-tight text-white text-center text-balance leading-snug max-w-[250px] drop-shadow-[0_2px_10px_rgba(4,12,42,0.45)]"
               >
-                {HERO_SLIDES.map((slide, idx) => {
-                  const isSelected = idx === activeSlide;
-                  return (
-                    <motion.button
-                      key={slide.title}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      aria-label={`Show slide ${idx + 1}: ${slide.title}`}
-                      onClick={() => setActiveSlide(idx)}
-                      whileHover={{ scale: 1.25 }}
-                      whileTap={{ scale: 0.92 }}
-                      transition={APPLE_SNAPPY_SPRING}
-                      className={`h-1.5 xl:h-2 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] ${
-                        isSelected ? 'w-6 xl:w-7 bg-[#FFFFFF]' : 'w-1.5 xl:w-2 bg-[#FFFFFF]/45 hover:bg-[#FFFFFF]/80'
-                      }`}
-                    />
-                  );
-                })}
-              </div>
-              <span className="text-[11px] xl:text-xs font-medium text-blue-100/80">
-                Release 1.1.0
-              </span>
+                {currentSlide.title}
+              </motion.h3>
             </div>
           </aside>
         </div>

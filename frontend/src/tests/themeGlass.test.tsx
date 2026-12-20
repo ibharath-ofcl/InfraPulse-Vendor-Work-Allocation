@@ -538,6 +538,8 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     const nextSlideBtn = host.querySelector('button[aria-label="Next showcase slide"]') as HTMLButtonElement | null;
     expect(nextSlideBtn).toBeTruthy();
     expect(host.textContent).not.toContain('InfraPulse Civic Infrastructure Pedestal');
+    expect(host.textContent).not.toContain('Release 1.1.0');
+    expect(host.textContent).toContain('Municipal work zone coordination');
     expect(host.querySelector('[role="img"][aria-label*="cable-stayed bridges"]')).toBeTruthy();
     expect(host.querySelectorAll('[data-highway-vehicle]').length).toBeGreaterThanOrEqual(12);
     expect(host.querySelectorAll('animateMotion').length).toBe(12);
@@ -546,10 +548,7 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
       nextSlideBtn?.click();
       await new Promise((resolve) => setTimeout(resolve, 350));
     });
-    const secondSlideTab = host.querySelector(
-      'button[role="tab"][aria-label*="Sequential dependency clearance"]'
-    );
-    expect(secondSlideTab?.getAttribute('aria-selected')).toBe('true');
+    expect(host.textContent).toContain('Sequential dependency clearance');
     expect(
       host.querySelector('button[aria-label="Advance project showcase (Sequential dependency clearance)"]')
     ).toBeTruthy();

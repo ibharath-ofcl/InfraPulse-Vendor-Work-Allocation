@@ -75,8 +75,18 @@ export const rolePermissionsMap: Record<UserRole, Permission[]> = {
   ],
 };
 
+const isLocalPreviewHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname === '0.0.0.0' ||
+    window.location.hostname === '::1');
+
 export const ENABLE_DEMO_AUTH_PRESETS =
-  import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_PRESETS === 'true';
+  import.meta.env.VITE_ENABLE_DEMO_PRESETS === 'true' ||
+  (import.meta.env.VITE_ENABLE_DEMO_PRESETS !== 'false' &&
+    import.meta.env.VITE_APP_ENV !== 'production' &&
+    (import.meta.env.DEV || import.meta.env.MODE === 'test' || isLocalPreviewHost));
 
 export const demoRoleAccounts: Array<{ role: UserRole; name: string; email: string; password: string }> =
   ENABLE_DEMO_AUTH_PRESETS

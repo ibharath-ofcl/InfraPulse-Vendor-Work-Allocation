@@ -17,6 +17,7 @@ import { CorrectiveActionsPage } from '../pages/CorrectiveActionsPage';
 import { projectService } from '../services/projectService';
 import { commandCenterService } from '../services/commandCenterService';
 import { humanReviewService } from '../services/humanReviewService';
+import { LoginPage } from '../pages/LoginPage';
 import { extractClausePreviewFromText } from '../utils/contractClausePreview';
 import { Permission, UserRole } from '../types';
 
@@ -183,5 +184,32 @@ describe('Stage 9 Clean Live-Data Behavior & Contract Preview Utility', () => {
     const previewEl = await renderUi(<VendorPerformancePreview />, 'PLATFORM_ADMIN');
     expect(previewEl.textContent).toContain('No contractor metrics loaded from database yet');
     expect(previewEl.textContent).toContain('0 Contracted Entities');
+  });
+
+  it('LoginPage renders all 5 official role preset cards and pre-fills credentials when selected', async () => {
+    const loginEl = await renderUi(<LoginPage />, 'PLATFORM_ADMIN');
+
+    for (const label of [
+      'Platform admin',
+      'Project manager',
+      'Finance officer',
+      'Field QA engineer',
+      'Vendor contractor',
+    ]) {
+      expect(loginEl.textContent).toContain(label);
+    }
+
+    const vendorBtn = Array.from(loginEl.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Vendor contractor')
+    );
+    expect(vendorBtn).toBeTruthy();
+
+    await act(async () => {
+      vendorBtn?.click();
+      await flush();
+    });
+
+    const emailInput = loginEl.querySelector('input#email') as HTMLInputElement | null;
+    expect(emailInput?.value).toBe('vendor@infrapulse.gov.in');
   });
 });

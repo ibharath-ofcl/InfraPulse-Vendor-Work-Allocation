@@ -9,6 +9,311 @@ export interface LoginHorizonHighlight {
   detail: string;
 }
 
+type HighwayVehicleKind = 'sedan' | 'suv' | 'truck' | 'bus';
+
+interface HighwayVehicleSpec {
+  id: string;
+  kind: HighwayVehicleKind;
+  path: string;
+  direction: 'east' | 'west';
+  dur: string;
+  begin: string;
+  bodyFill: string;
+  accentFill: string;
+  scale?: number;
+}
+
+const OVERPASS_FWD_PATH =
+  'M 150 126.5 C 330 90.5, 500 92.5, 660 120.5 C 820 142.5, 980 98.5, 1210 111';
+const OVERPASS_REV_PATH =
+  'M 1210 113 C 980 100.5, 820 144.5, 660 122.5 C 500 94.5, 330 92.5, 150 128.5';
+const EXPRESSWAY_UPPER_WEST_PATH =
+  'M 1245 113.5 Q 900 133, 600 119 Q 300 105, -45 125';
+const EXPRESSWAY_LOWER_EAST_PATH =
+  'M -45 133.5 Q 300 116, 600 128 Q 900 137.5, 1245 126';
+
+const OVERPASS_TRAFFIC: HighwayVehicleSpec[] = [
+  {
+    id: 'ov-sedan-1',
+    kind: 'sedan',
+    path: OVERPASS_FWD_PATH,
+    direction: 'east',
+    dur: '20s',
+    begin: '-3s',
+    bodyFill: '#F8FAFC',
+    accentFill: '#38BDF8',
+    scale: 0.78,
+  },
+  {
+    id: 'ov-bus-1',
+    kind: 'bus',
+    path: OVERPASS_FWD_PATH,
+    direction: 'east',
+    dur: '20s',
+    begin: '-13s',
+    bodyFill: '#E0F2FE',
+    accentFill: '#2563EB',
+    scale: 0.78,
+  },
+  {
+    id: 'ov-suv-1',
+    kind: 'suv',
+    path: OVERPASS_REV_PATH,
+    direction: 'west',
+    dur: '22s',
+    begin: '-8s',
+    bodyFill: '#BAE6FD',
+    accentFill: '#0284C7',
+    scale: 0.76,
+  },
+];
+
+const EXPRESSWAY_TRAFFIC: HighwayVehicleSpec[] = [
+  // Upper Westbound Lane (Right -> Left, synchronized non-colliding convoy)
+  {
+    id: 'exp-w-bus',
+    kind: 'bus',
+    path: EXPRESSWAY_UPPER_WEST_PATH,
+    direction: 'west',
+    dur: '15s',
+    begin: '-1s',
+    bodyFill: '#EFF6FF',
+    accentFill: '#38BDF8',
+    scale: 0.94,
+  },
+  {
+    id: 'exp-w-sedan-1',
+    kind: 'sedan',
+    path: EXPRESSWAY_UPPER_WEST_PATH,
+    direction: 'west',
+    dur: '15s',
+    begin: '-4.75s',
+    bodyFill: '#F8FAFC',
+    accentFill: '#2563EB',
+    scale: 0.94,
+  },
+  {
+    id: 'exp-w-truck',
+    kind: 'truck',
+    path: EXPRESSWAY_UPPER_WEST_PATH,
+    direction: 'west',
+    dur: '15s',
+    begin: '-8.5s',
+    bodyFill: '#F59E0B',
+    accentFill: '#CBD5E1',
+    scale: 0.95,
+  },
+  {
+    id: 'exp-w-sedan-2',
+    kind: 'sedan',
+    path: EXPRESSWAY_UPPER_WEST_PATH,
+    direction: 'west',
+    dur: '15s',
+    begin: '-12.25s',
+    bodyFill: '#7DD3FC',
+    accentFill: '#0EA5E9',
+    scale: 0.92,
+  },
+  // Lower Eastbound Lane (Left -> Right, steady foreground arterial traffic)
+  {
+    id: 'exp-e-sedan-1',
+    kind: 'sedan',
+    path: EXPRESSWAY_LOWER_EAST_PATH,
+    direction: 'east',
+    dur: '12.5s',
+    begin: '-0.6s',
+    bodyFill: '#A7F3D0',
+    accentFill: '#10B981',
+    scale: 1,
+  },
+  {
+    id: 'exp-e-truck',
+    kind: 'truck',
+    path: EXPRESSWAY_LOWER_EAST_PATH,
+    direction: 'east',
+    dur: '12.5s',
+    begin: '-3.1s',
+    bodyFill: '#F59E0B',
+    accentFill: '#E2E8F0',
+    scale: 1.02,
+  },
+  {
+    id: 'exp-e-suv',
+    kind: 'suv',
+    path: EXPRESSWAY_LOWER_EAST_PATH,
+    direction: 'east',
+    dur: '12.5s',
+    begin: '-5.6s',
+    bodyFill: '#F8FAFC',
+    accentFill: '#2563EB',
+    scale: 1,
+  },
+  {
+    id: 'exp-e-bus',
+    kind: 'bus',
+    path: EXPRESSWAY_LOWER_EAST_PATH,
+    direction: 'east',
+    dur: '12.5s',
+    begin: '-8.1s',
+    bodyFill: '#EFF6FF',
+    accentFill: '#2563EB',
+    scale: 1,
+  },
+  {
+    id: 'exp-e-sedan-2',
+    kind: 'sedan',
+    path: EXPRESSWAY_LOWER_EAST_PATH,
+    direction: 'east',
+    dur: '12.5s',
+    begin: '-10.6s',
+    bodyFill: '#BAE6FD',
+    accentFill: '#38BDF8',
+    scale: 0.98,
+  },
+];
+
+function renderVehicleGeometry(spec: HighwayVehicleSpec, isDark: boolean) {
+  const glass = '#0F172A';
+  const tire = '#020617';
+  const rim = '#94A3B8';
+  const headlightTint = isDark ? '#FEF08A' : '#FEF9C3';
+
+  if (spec.kind === 'truck') {
+    return (
+      <>
+        <polygon points="12,-2.8 36,-7.5 36,0.8" fill="url(#plinth-headlight)" />
+        {/* Dump / Utility Cargo Bed */}
+        <path
+          d="M -14 -2.2 L -13.5 -9.4 L -1.5 -9.4 L -1.5 -2.2 Z"
+          fill={spec.accentFill}
+          stroke="#475569"
+          strokeWidth="0.45"
+        />
+        <line x1="-10" y1="-2.5" x2="-10" y2="-9" stroke="#64748B" strokeWidth="0.6" />
+        <line x1="-6" y1="-2.5" x2="-6" y2="-9" stroke="#64748B" strokeWidth="0.6" />
+        {/* High-Visibility Cab */}
+        <path
+          d="M -1 -2.0 L -1 -9.0 L 7.8 -9.0 L 12.2 -5.2 L 12.6 -2.0 Z"
+          fill={spec.bodyFill}
+          stroke="#B45309"
+          strokeWidth="0.4"
+        />
+        <polygon points="4.2,-8.2 7.5,-8.2 11.2,-5.0 4.2,-5.0" fill={glass} />
+        {/* Amber Engineering Safety Beacon */}
+        <circle cx="3.5" cy="-9.6" r="1.15" fill="#FBBF24" />
+        {/* Lights & Axles */}
+        <circle cx="12.2" cy="-3.3" r="0.95" fill={headlightTint} />
+        <rect x="-14.3" y="-4.1" width="1.1" height="1.6" rx="0.4" fill="#FB7185" />
+        <circle cx="-10.2" cy="-1.6" r="2.0" fill={tire} />
+        <circle cx="-10.2" cy="-1.6" r="0.8" fill={rim} />
+        <circle cx="-5.6" cy="-1.6" r="2.0" fill={tire} />
+        <circle cx="-5.6" cy="-1.6" r="0.8" fill={rim} />
+        <circle cx="8.4" cy="-1.6" r="2.0" fill={tire} />
+        <circle cx="8.4" cy="-1.6" r="0.8" fill={rim} />
+      </>
+    );
+  }
+
+  if (spec.kind === 'bus') {
+    return (
+      <>
+        <polygon points="15,-2.6 38,-7.2 38,0.8" fill="url(#plinth-headlight)" />
+        {/* Streamlined Transit Coach Shell */}
+        <rect
+          x="-15.5"
+          y="-9.8"
+          width="31"
+          height="8"
+          rx="2.2"
+          fill={spec.bodyFill}
+          stroke="#1E3A8A"
+          strokeWidth="0.45"
+        />
+        {/* Transit Livery Stripe */}
+        <rect x="-15" y="-4.6" width="30" height="1.7" fill={spec.accentFill} />
+        {/* Panoramic Passenger Windows */}
+        {[-12.5, -7.2, -1.9, 3.4, 8.7].map((wx) => (
+          <rect key={wx} x={wx} y="-8.5" width="4.1" height="2.7" rx="0.7" fill={glass} />
+        ))}
+        {/* Lights & Wheels */}
+        <circle cx="15.0" cy="-3.2" r="0.95" fill={headlightTint} />
+        <rect x="-15.8" y="-4.3" width="1.1" height="1.8" rx="0.4" fill="#FB7185" />
+        <circle cx="-9.8" cy="-1.6" r="1.95" fill={tire} />
+        <circle cx="-9.8" cy="-1.6" r="0.75" fill={rim} />
+        <circle cx="9.8" cy="-1.6" r="1.95" fill={tire} />
+        <circle cx="9.8" cy="-1.6" r="0.75" fill={rim} />
+      </>
+    );
+  }
+
+  if (spec.kind === 'suv') {
+    return (
+      <>
+        <polygon points="11,-2.4 33,-6.5 33,0.7" fill="url(#plinth-headlight)" />
+        <path
+          d="M -11 -1.5 L -10.8 -5.4 L -7.8 -8.4 L 3.8 -8.4 L 7.4 -5.0 L 11.2 -4.2 L 11.4 -1.5 Z"
+          fill={spec.bodyFill}
+          stroke="#334155"
+          strokeWidth="0.4"
+        />
+        <rect x="-8.5" y="-4.1" width="18" height="1.1" rx="0.5" fill={spec.accentFill} />
+        <polygon points="-6.5,-7.6 -1.4,-7.6 -1.4,-5.1 -7.6,-5.1" fill={glass} />
+        <polygon points="-0.2,-7.6 3.3,-7.6 6.1,-5.1 -0.2,-5.1" fill={glass} />
+        {/* QA Patrol Micro Lightbar */}
+        <rect x="-1.6" y="-9.1" width="3.2" height="0.9" rx="0.4" fill="#38BDF8" />
+        <circle cx="10.9" cy="-2.8" r="0.85" fill={headlightTint} />
+        <rect x="-11.3" y="-3.8" width="1.0" height="1.5" rx="0.4" fill="#FB7185" />
+        <circle cx="-6.8" cy="-1.4" r="1.85" fill={tire} />
+        <circle cx="-6.8" cy="-1.4" r="0.7" fill={rim} />
+        <circle cx="7.0" cy="-1.4" r="1.85" fill={tire} />
+        <circle cx="7.0" cy="-1.4" r="0.7" fill={rim} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <polygon points="10,-2.2 31,-6.0 31,0.7" fill="url(#plinth-headlight)" />
+      {/* Aerodynamic EV Sedan Silhouette */}
+      <path
+        d="M -10 -1.4 L -9.8 -4.4 L -5.5 -4.9 L -2.6 -7.4 L 3.8 -7.4 L 7.0 -4.7 L 10.4 -3.8 L 10.6 -1.4 Z"
+        fill={spec.bodyFill}
+        stroke="#334155"
+        strokeWidth="0.38"
+      />
+      <rect x="-7.5" y="-3.3" width="15.5" height="0.8" rx="0.4" fill={spec.accentFill} opacity="0.85" />
+      <polygon points="-2.1,-6.7 3.4,-6.7 6.0,-4.7 -4.2,-4.7" fill={glass} />
+      <circle cx="10.1" cy="-2.6" r="0.85" fill={headlightTint} />
+      <rect x="-10.3" y="-3.6" width="1.0" height="1.3" rx="0.4" fill="#FB7185" />
+      <circle cx="-6.0" cy="-1.3" r="1.7" fill={tire} />
+      <circle cx="-6.0" cy="-1.3" r="0.65" fill={rim} />
+      <circle cx="6.2" cy="-1.3" r="1.7" fill={tire} />
+      <circle cx="6.2" cy="-1.3" r="0.65" fill={rim} />
+    </>
+  );
+}
+
+function renderAnimatedTrafficLayer(vehicles: HighwayVehicleSpec[], isDark: boolean) {
+  return vehicles.map((vehicle) => {
+    const scale = vehicle.scale ?? 1;
+    // With rotate="auto" on Right->Left paths (tangent ~180deg), scale(s, -s) keeps vehicles upright and facing forward.
+    const sy = vehicle.direction === 'west' ? -scale : scale;
+    return (
+      <g key={vehicle.id} data-highway-vehicle={vehicle.kind}>
+        <g transform={`scale(${scale}, ${sy})`}>{renderVehicleGeometry(vehicle, isDark)}</g>
+        <animateMotion
+          path={vehicle.path}
+          dur={vehicle.dur}
+          begin={vehicle.begin}
+          repeatCount="indefinite"
+          calcMode="linear"
+          rotate="auto"
+        />
+      </g>
+    );
+  });
+}
+
 interface LoginInfraHorizonPlinthProps {
   activeSlideIndex?: number;
   totalSlides?: number;
@@ -113,7 +418,7 @@ export const LoginInfraHorizonPlinth: React.FC<LoginInfraHorizonPlinthProps> = (
           preserveAspectRatio="xMidYMax slice"
           className="w-full h-full block"
           role="img"
-          aria-label="Miniature smart infrastructure skyline featuring urban buildings, elevated multi-lane highways, and cable-stayed bridges"
+          aria-label="Live smart infrastructure skyline featuring urban buildings, elevated multi-lane highways, continuous vehicle traffic, and cable-stayed bridges"
         >
           <defs>
             <linearGradient id="plinth-sky" x1="0" y1="0" x2="0" y2="1">
@@ -127,6 +432,10 @@ export const LoginInfraHorizonPlinth: React.FC<LoginInfraHorizonPlinthProps> = (
             <linearGradient id="plinth-glow" x1="0.5" y1="0" x2="0.5" y2="1">
               <stop offset="0%" stopColor="#3B82F6" stopOpacity={isDark ? '0.28' : '0.16'} />
               <stop offset="100%" stopColor="#3B82F6" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="plinth-headlight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#FEF08A" stopOpacity={isDark ? '0.62' : '0.40'} />
+              <stop offset="100%" stopColor="#FEF08A" stopOpacity="0" />
             </linearGradient>
           </defs>
 
@@ -222,6 +531,9 @@ export const LoginInfraHorizonPlinth: React.FC<LoginInfraHorizonPlinthProps> = (
             opacity="0.7"
           />
 
+          {/* Live Overpass Vehicles (rendered behind the foreground expressway deck for natural depth occlusion) */}
+          {!reduceMotion && renderAnimatedTrafficLayer(OVERPASS_TRAFFIC, isDark)}
+
           {/* Bridge Pier Supports */}
           {[220, 332, 444, 594, 725, 834, 945, 1060].map((x) => (
             <rect
@@ -257,43 +569,21 @@ export const LoginInfraHorizonPlinth: React.FC<LoginInfraHorizonPlinthProps> = (
             strokeDasharray="12 10"
           />
 
-          {/* Animated Kinetic Traffic Light Pulses along Highway Deck (disabled under reduceMotion) */}
-          {!reduceMotion && (
+          {/* Continuous Live Multi-Lane Highway Vehicle Traffic */}
+          {reduceMotion ? (
             <>
-              <motion.circle
-                r="3.2"
-                fill={palette.pulseCyan}
-                initial={{ cx: 40, cy: 124, opacity: 0.9 }}
-                animate={{
-                  cx: [40, 320, 620, 920, 1180],
-                  cy: [124, 110, 121, 124, 118],
-                  opacity: [0.3, 1, 1, 1, 0.2],
-                }}
-                transition={{ duration: 7.5, repeat: Infinity, ease: 'linear' }}
-              />
-              <motion.circle
-                r="2.8"
-                fill={palette.pulseAmber}
-                initial={{ cx: 1160, cy: 123, opacity: 0.9 }}
-                animate={{
-                  cx: [1160, 880, 600, 300, 30],
-                  cy: [123, 127, 124, 112, 128],
-                  opacity: [0.3, 1, 1, 1, 0.2],
-                }}
-                transition={{ duration: 8.8, repeat: Infinity, ease: 'linear' }}
-              />
-              <motion.circle
-                r="2.4"
-                fill={palette.pulseCyan}
-                initial={{ cx: 220, cy: 115, opacity: 0.85 }}
-                animate={{
-                  cx: [220, 520, 840, 1140],
-                  cy: [114, 117, 125, 117],
-                  opacity: [0.25, 0.95, 0.95, 0.2],
-                }}
-                transition={{ duration: 6.4, delay: 2.1, repeat: Infinity, ease: 'linear' }}
-              />
+              <g data-highway-vehicle="sedan" transform="translate(260, 125) rotate(-2.5)">
+                {renderVehicleGeometry(EXPRESSWAY_TRAFFIC[4], isDark)}
+              </g>
+              <g data-highway-vehicle="truck" transform="translate(520, 128) rotate(1.2)">
+                {renderVehicleGeometry(EXPRESSWAY_TRAFFIC[5], isDark)}
+              </g>
+              <g data-highway-vehicle="sedan" transform="translate(880, 125) rotate(1.5) scale(-1, 1)">
+                {renderVehicleGeometry(EXPRESSWAY_TRAFFIC[1], isDark)}
+              </g>
             </>
+          ) : (
+            renderAnimatedTrafficLayer(EXPRESSWAY_TRAFFIC, isDark)
           )}
         </svg>
 

@@ -539,6 +539,8 @@ describe('Apple Liquid Glass Clear <-> Tinted Control', () => {
     expect(nextSlideBtn).toBeTruthy();
     expect(host.textContent).toContain('InfraPulse Civic Infrastructure Pedestal');
     expect(host.querySelector('[role="img"][aria-label*="cable-stayed bridges"]')).toBeTruthy();
+    expect(host.querySelectorAll('[data-highway-vehicle]').length).toBeGreaterThanOrEqual(12);
+    expect(host.querySelectorAll('animateMotion').length).toBe(12);
 
     await act(async () => {
       nextSlideBtn?.click();

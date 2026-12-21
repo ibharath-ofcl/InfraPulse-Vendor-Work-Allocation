@@ -113,8 +113,21 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error("Database constraint or uniqueness conflict while processing the request."));
     }
 
+    @ExceptionHandler({
+        org.springframework.web.context.request.async.AsyncRequestNotUsableException.class,
+        org.springframework.web.context.request.async.AsyncRequestTimeoutException.class
+    })
+    public void handleAsyncDisconnect(Exception ex) {
+        log.debug("SSE / async client disconnected or timed out: {}", ex.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception ex) {
+        if (ex instanceof java.io.IOException && ex.getMessage() != null
+                && (ex.getMessage().contains("Broken pipe") || ex.getMessage().contains("Connection reset"))) {
+            log.debug("Client connection closed mid-stream: {}", ex.getMessage());
+            return null;
+        }
         log.error("Unhandled exception caught in GlobalExceptionHandler", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error("An unexpected internal error occurred. Please retry or contact an administrator."));

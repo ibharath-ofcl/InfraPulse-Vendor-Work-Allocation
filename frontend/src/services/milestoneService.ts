@@ -73,6 +73,21 @@ export const milestoneService = {
     return response.data.data;
   },
 
+  getVendorMyPaymentRequests: async (params?: {
+    page?: number;
+    size?: number;
+  }): Promise<MilestonePageResponse<VendorPaymentRequestDto>> => {
+    const query: Record<string, unknown> = {
+      page: params?.page ?? 0,
+      size: params?.size ?? 50,
+    };
+    const response = await backendClient.get<ApiResponse<MilestonePageResponse<VendorPaymentRequestDto>>>(
+      '/v1/payment-requests/vendor/me',
+      { params: query }
+    );
+    return response.data.data;
+  },
+
   submitPaymentRequest: async (
     milestoneId: string,
     payload: {

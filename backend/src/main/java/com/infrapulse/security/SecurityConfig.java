@@ -1,6 +1,7 @@
 package com.infrapulse.security;
 
 import com.infrapulse.modules.publicvision.filter.PublicRateLimitFilter;
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -64,6 +65,8 @@ public class SecurityConfig {
                 .accessDeniedHandler(accessDeniedHandler)
             )
             .authorizeHttpRequests(auth -> auth
+                // Allow container async/error dispatches (e.g., completed/timed-out SSE streams) without re-triggering AccessDeniedException
+                .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                 // Public health & minimal actuator probes; privileged actuator views require PLATFORM_ADMIN
                 .requestMatchers("/api/health", "/api/health/**").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()

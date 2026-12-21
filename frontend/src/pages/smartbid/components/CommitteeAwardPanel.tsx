@@ -33,6 +33,7 @@ interface CommitteeAwardPanelProps {
   tender: TenderDetailDto | null;
   bids: ContractorBidDto[];
   canManageCommittee: boolean;
+  canLoadUserDirectory?: boolean;
   canEvaluateTechnical: boolean;
   canOpenFinancial: boolean;
   canEvaluateFinancial: boolean;
@@ -67,12 +68,14 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
   tender,
   bids,
   canManageCommittee,
+  canLoadUserDirectory,
   canEvaluateTechnical,
   canOpenFinancial,
   canEvaluateFinancial,
   canManageAward,
   onRefresh,
 }) => {
+  const canFetchUsers = canLoadUserDirectory ?? canManageAward;
   const [committee, setCommittee] = useState<CommitteeMemberDto[]>([]);
   const [users, setUsers] = useState<AuthUser[]>([]);
   const [projects, setProjects] = useState<ProjectResponse[]>([]);
@@ -139,16 +142,20 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
   useEffect(() => {
     if (!canManageCommittee && !canManageAward) return;
     let active = true;
-    userService
-      .getUsers()
-      .then((list) => {
-        if (active) {
-          setUsers(list.filter((u) => u.role !== 'VENDOR'));
-        }
-      })
-      .catch(() => {
-        if (active) setUsers([]);
-      });
+    if (canFetchUsers) {
+      userService
+        .getUsers()
+        .then((list) => {
+          if (active) {
+            setUsers(list.filter((u) => u.role !== 'VENDOR'));
+          }
+        })
+        .catch(() => {
+          if (active) setUsers([]);
+        });
+    } else {
+      setUsers([]);
+    }
     projectService
       .getProjects({ page: 0, size: 30 })
       .then((page) => {
@@ -160,7 +167,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
     return () => {
       active = false;
     };
-  }, [canManageCommittee, canManageAward]);
+  }, [canManageCommittee, canManageAward, canFetchUsers]);
 
   useEffect(() => {
     if (nonDraftBids.length > 0) {
@@ -488,7 +495,7 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
             )}
           </div>
 
-          {canManageCommittee && (
+          {canManageCommittee && (canFetchUsers || users.length > 0) ? (
             <form onSubmit={handleAssignMember} className="pt-3 border-t border-slate-200/70 dark:border-slate-700/70 space-y-2">
               <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">Assign Staff to Committee</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -517,7 +524,13 @@ export const CommitteeAwardPanel: React.FC<CommitteeAwardPanelProps> = ({
                 Assign Committee Member
               </button>
             </form>
-          )}
+          ) : canManageCommittee ? (
+            <div className="pt-3 border-t border-slate-200/70 dark:border-slate-700/70">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Evaluation committee roster provisioning requires Platform Administration user-directory access.
+              </p>
+            </div>
+          ) : null}
         </div>
 
         {/* COI Declaration + Award Status Card */}

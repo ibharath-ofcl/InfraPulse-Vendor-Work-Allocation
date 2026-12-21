@@ -33,6 +33,12 @@ export const MilestonesPage: React.FC = () => {
     user?.role === 'PLATFORM_ADMIN' ||
     user?.role === 'FINANCE_OFFICER' ||
     hasPermission('AUTHORIZE_PAYMENTS');
+  const canViewAllPaymentRequests =
+    user?.role === 'PLATFORM_ADMIN' ||
+    user?.role === 'FINANCE_OFFICER' ||
+    user?.role === 'PROJECT_MANAGER' ||
+    hasPermission('REVIEW_PAYMENT_REQUEST') ||
+    hasPermission('AUTHORIZE_PAYMENTS');
   const canSubmitPaymentRequest =
     user?.role === 'PLATFORM_ADMIN' ||
     user?.role === 'VENDOR' ||
@@ -69,13 +75,20 @@ export const MilestonesPage: React.FC = () => {
               projectId: projectFilter !== 'ALL' ? projectFilter : undefined,
               size: 100,
             }).then((p) => p.content || []),
-        milestoneService
-          .listPaymentRequests({
-            projectId: projectFilter !== 'ALL' ? projectFilter : undefined,
-            size: 100,
-          })
-          .then((p) => p.content || [])
-          .catch(() => [] as VendorPaymentRequestDto[]),
+        isVendor
+          ? milestoneService
+              .getVendorMyPaymentRequests({ size: 100 })
+              .then((p) => p.content || [])
+              .catch(() => [] as VendorPaymentRequestDto[])
+          : canViewAllPaymentRequests
+            ? milestoneService
+                .listPaymentRequests({
+                  projectId: projectFilter !== 'ALL' ? projectFilter : undefined,
+                  size: 100,
+                })
+                .then((p) => p.content || [])
+                .catch(() => [] as VendorPaymentRequestDto[])
+            : Promise.resolve([] as VendorPaymentRequestDto[]),
         projectService.getProjects({ size: 50 }).catch(() => ({ content: [] })),
       ]);
 
@@ -94,7 +107,7 @@ export const MilestonesPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [isVendor, projectFilter]);
+  }, [isVendor, canViewAllPaymentRequests, projectFilter]);
 
   useEffect(() => {
     loadData();

@@ -233,7 +233,7 @@ export const WorkAllocationPage: React.FC = () => {
 
   // Stage 6: Live Pre-Submission Dependency & Conflict Validation
   useEffect(() => {
-    if (!formProjectId || !formZoneId || !formWorkType) {
+    if (!canAllocate || !formProjectId || !formZoneId || !formWorkType) {
       setValidationResult(null);
       return;
     }
@@ -267,7 +267,7 @@ export const WorkAllocationPage: React.FC = () => {
     }, 350);
 
     return () => clearTimeout(timer);
-  }, [formProjectId, formZoneId, formWorkType, formVendorId, formStartDate, formEndDate]);
+  }, [canAllocate, formProjectId, formZoneId, formWorkType, formVendorId, formStartDate, formEndDate]);
 
   // 4. Fetch assignments ledger directly from backend
   const fetchAssignments = useCallback(async () => {

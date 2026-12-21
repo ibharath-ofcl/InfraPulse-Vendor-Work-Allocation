@@ -104,12 +104,33 @@ type WorkerTrustTab =
   | 'finance';
 
 export const WorkerTrustDashboardPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   const { siteSettings } = useTheme();
   const cacheScope = buildAuthCacheScope(user?.id, user?.role);
   const initialWt = getRouteCache<CachedWorkerTrustOverview>(cacheScope, 'workertrust:overview');
 
-  const [activeTab, setActiveTab] = useState<WorkerTrustTab>('overview');
+  const isVendor = user?.role === 'VENDOR';
+  const isPM = user?.role === 'PROJECT_MANAGER';
+  const isAdmin = user?.role === 'PLATFORM_ADMIN';
+  const isField = user?.role === 'FIELD_ENGINEER';
+  const isFinance = user?.role === 'FINANCE_OFFICER';
+  const canViewSiteAccess = isAdmin || isPM || isField || hasPermission('WORKER_SITE_ACCESS');
+  const canViewHeadcount = isAdmin || isPM || isField || isFinance || hasPermission('WORKER_HEADCOUNT');
+  const canViewSafety = isAdmin || isPM || isField || isVendor || hasPermission('WORKER_SAFETY');
+
+  const [activeTab, setActiveTab] = useState<WorkerTrustTab>(() => {
+    if (typeof window !== 'undefined') {
+      const queryTab = new URLSearchParams(window.location.search).get('tab');
+      if (queryTab === 'video-kyc' && user?.role !== 'FINANCE_OFFICER') {
+        return 'video-kyc';
+      }
+    }
+    if (user?.role === 'VENDOR') return 'directory';
+    if (user?.role === 'FIELD_ENGINEER') return 'site-access';
+    if (user?.role === 'FINANCE_OFFICER') return 'finance';
+    if (user?.role === 'PROJECT_MANAGER') return 'verification';
+    return 'overview';
+  });
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -172,12 +193,6 @@ export const WorkerTrustDashboardPage: React.FC = () => {
   const [attendanceLogs, setAttendanceLogs] = useState<WorkerSiteAccessDto[]>(
     initialWt?.attendanceLogs ?? []
   );
-
-  const isVendor = user?.role === 'VENDOR';
-  const isPM = user?.role === 'PROJECT_MANAGER';
-  const isAdmin = user?.role === 'PLATFORM_ADMIN';
-  const isField = user?.role === 'FIELD_ENGINEER';
-  const isFinance = user?.role === 'FINANCE_OFFICER';
 
   useEffect(() => {
     const queryTab = new URLSearchParams(window.location.search).get('tab');
@@ -257,9 +272,9 @@ export const WorkerTrustDashboardPage: React.FC = () => {
         const [data, workersRes, headcountRes, incidentsRes, attendanceRes] = await Promise.all([
           workertrustService.getAnalytics(),
           workertrustService.listWorkers({ page: 0, size: 8 }).catch(() => null),
-          workertrustService.getEmergencyHeadcount().catch(() => null),
-          workertrustService.listIncidents({ page: 0, size: 5 }).catch(() => null),
-          workertrustService.getAttendanceHistory(undefined, 0, 6).catch(() => null),
+          canViewHeadcount ? workertrustService.getEmergencyHeadcount().catch(() => null) : Promise.resolve(null),
+          canViewSafety ? workertrustService.listIncidents({ page: 0, size: 5 }).catch(() => null) : Promise.resolve(null),
+          canViewSiteAccess ? workertrustService.getAttendanceHistory(undefined, 0, 6).catch(() => null) : Promise.resolve(null),
         ]);
         const nextWorkers = workersRes?.content || [];
         const nextIncidents = incidentsRes?.content || [];
@@ -298,22 +313,24 @@ export const WorkerTrustDashboardPage: React.FC = () => {
         setDirTotalPages(Math.max(1, res.totalPages || 1));
       } else if (activeTab === 'site-access') {
         const [hc, listRes] = await Promise.all([
-          workertrustService.getEmergencyHeadcount(selectedScanProject || undefined),
+          canViewHeadcount
+            ? workertrustService.getEmergencyHeadcount(selectedScanProject || undefined)
+            : Promise.resolve(null),
           workertrustService.listWorkers({ size: 50 }),
         ]);
-        setHeadcount(hc);
+        if (hc) setHeadcount(hc);
         setWorkers(listRes.content || []);
-      } else if (activeTab === 'emergency-headcount') {
+      } else if (activeTab === 'emergency-headcount' && canViewHeadcount) {
         const data = await workertrustService.getEmergencyHeadcount();
         setHeadcount(data);
-      } else if (activeTab === 'safety') {
+      } else if (activeTab === 'safety' && canViewSafety) {
         const [incRes, wRes] = await Promise.all([
           workertrustService.listIncidents({ size: 30 }),
           workertrustService.listWorkers({ size: 50 }),
         ]);
         setIncidents(incRes.content || []);
         setWorkers(wRes.content || []);
-      } else if (activeTab === 'attendance') {
+      } else if (activeTab === 'attendance' && canViewSiteAccess) {
         const res = await workertrustService.getAttendanceHistory(undefined, 0, 50);
         setAttendanceLogs(res.content || []);
       } else if (activeTab === 'video-kyc') {
@@ -326,7 +343,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, statusFilter, searchQuery, dirPage, selectedScanProject, refreshNotifications, cacheScope]);
+  }, [activeTab, statusFilter, searchQuery, dirPage, selectedScanProject, refreshNotifications, cacheScope, canViewHeadcount, canViewSafety, canViewSiteAccess]);
 
   useEffect(() => {
     refreshData();
@@ -504,7 +521,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
     { id: 'emergency-headcount', label: 'Emergency Headcount', icon: AlertTriangle, visible: isAdmin || isPM || isField || isFinance },
     { id: 'safety', label: 'Safety Incidents', icon: AlertCircle, visible: isAdmin || isPM || isField || isVendor },
     { id: 'suspended', label: 'Suspended Workers', icon: Ban, visible: isAdmin || isPM },
-    { id: 'attendance', label: 'Attendance Log', icon: Clock, visible: true },
+    { id: 'attendance', label: 'Attendance Log', icon: Clock, visible: canViewSiteAccess },
     { id: 'audit-policies', label: 'Audit & Admin Policy', icon: History, visible: isAdmin || isPM },
     { id: 'finance', label: 'Commercial Workforce', icon: DollarSign, visible: isFinance || isAdmin },
   ];

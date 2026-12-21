@@ -139,7 +139,7 @@ export const SmartBidHubPage: React.FC = () => {
       ]);
       setSelectedTender(detail);
       setTenderBids(bidsRes);
-      if (detail.status !== 'DRAFT') {
+      if (detail.status !== 'DRAFT' && (canEvaluateTechnical || canEvaluateFinancial || canManageAward)) {
         const intel = await smartbidService.getTenderIntelligence(tid).catch(() => null);
         setIntelligence(intel);
       } else {
@@ -148,7 +148,7 @@ export const SmartBidHubPage: React.FC = () => {
     } catch {
       setSelectedTender(null);
     }
-  }, []);
+  }, [canEvaluateTechnical, canEvaluateFinancial, canManageAward]);
 
   const loadGlobalData = useCallback(
     async (silent = false) => {
@@ -419,6 +419,7 @@ export const SmartBidHubPage: React.FC = () => {
               tender={selectedTender}
               bids={tenderBids}
               canManageCommittee={canCreate || canManageAward}
+              canLoadUserDirectory={hasPermission('MANAGE_USERS')}
               canEvaluateTechnical={canEvaluateTechnical}
               canOpenFinancial={canOpenFinancial}
               canEvaluateFinancial={canEvaluateFinancial}

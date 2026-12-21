@@ -33,7 +33,7 @@ import {
   Gavel
 } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
-import { Permission } from '../../types';
+import { Permission, UserRole } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
 import { APPLE_EASE, APPLE_SNAPPY_SPRING, APPLE_SPRING } from '../common/MotionPrimitives';
 import { useTheme } from '../../context/ThemeContext';
@@ -52,6 +52,7 @@ interface NavItemDef {
   icon: React.ComponentType<{ className?: string }>;
   iconColor: string;
   requiredPermission?: Permission;
+  allowedRoles?: UserRole[];
 }
 
 interface CollapsibleCategoryDef {
@@ -146,6 +147,7 @@ const directNavItems: NavItemDef[] = [
     icon: Briefcase,
     iconColor: 'text-blue-600 dark:text-blue-400',
     requiredPermission: 'WORK_ASSIGNMENT_ACCEPT',
+    allowedRoles: ['VENDOR'],
   },
   {
     label: 'My Rework Actions',
@@ -153,6 +155,7 @@ const directNavItems: NavItemDef[] = [
     icon: Wrench,
     iconColor: 'text-orange-600 dark:text-orange-400',
     requiredPermission: 'WORK_ASSIGNMENT_ACCEPT',
+    allowedRoles: ['VENDOR'],
   },
 ];
 
@@ -228,16 +231,16 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     setExpandedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const visibleDirectItems = directNavItems.filter(
-    (item) => !item.requiredPermission || hasPermission(item.requiredPermission)
-  );
+  const canAccessNavItem = (item: NavItemDef) =>
+    (!item.requiredPermission || hasPermission(item.requiredPermission)) &&
+    (!item.allowedRoles || (user ? item.allowedRoles.includes(user.role) : false));
+
+  const visibleDirectItems = directNavItems.filter(canAccessNavItem);
 
   const visibleCategories = collapsibleCategories
     .map((cat) => ({
       ...cat,
-      items: cat.items.filter(
-        (item) => !item.requiredPermission || hasPermission(item.requiredPermission)
-      ),
+      items: cat.items.filter(canAccessNavItem),
     }))
     .filter((cat) => cat.items.length > 0);
 

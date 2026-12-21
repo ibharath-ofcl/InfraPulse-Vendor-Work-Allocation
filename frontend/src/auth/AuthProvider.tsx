@@ -6,6 +6,8 @@ import { authService, ENABLE_DEMO_AUTH_PRESETS, LoginPayload, rolePermissionsMap
 import { setInMemoryToken } from '../services/api';
 import { clearRouteDataCache } from '../utils/routeDataCache';
 
+const SESSION_HINT_KEY = 'infrapulse_session_active';
+
 const waitMs = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 const isReducedMotion = (): boolean => {
@@ -35,9 +37,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   useEffect(() => clearTransitionTimer, [clearTransitionTimer]);
 
   // Restore verified backend session exclusively via HttpOnly refresh cookie
-  const restoreSession = useCallback(async () => {
+  const restoreSession = useCallback(async (force = false) => {
+    if (
+      !force &&
+      typeof window !== 'undefined' &&
+      window.localStorage &&
+      window.localStorage.getItem(SESSION_HINT_KEY) !== '1'
+    ) {
+      setUser(null);
+      setPermissions([]);
+      setInMemoryToken(null);
+      setIsLoading(false);
+      return false;
+    }
     try {
       const authData = await authService.refresh();
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(SESSION_HINT_KEY, '1');
+      }
       setUser(authData.user);
       const role = authData.user?.role as UserRole;
       const mergedPerms = Array.from(new Set([...(authData.permissions || []), ...(rolePermissionsMap[role] || [])]));
@@ -45,6 +62,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       return true;
     } catch {
       if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.removeItem(SESSION_HINT_KEY);
         window.localStorage.removeItem('infrapulse_operator_profile');
       }
       setUser(null);
@@ -57,10 +75,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    restoreSession();
+    restoreSession(false);
 
     // Listen for 401 session expiration from Axios response interceptor
     const handleSessionExpired = () => {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.removeItem(SESSION_HINT_KEY);
+      }
       setUser(null);
       setPermissions([]);
       setInMemoryToken(null);
@@ -75,6 +96,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (credentials: LoginPayload): Promise<AuthUser> => {
     clearTransitionTimer();
     const authData = await authService.login(credentials);
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(SESSION_HINT_KEY, '1');
+    }
     const fast = isReducedMotion();
 
     setAuthTransition({
@@ -120,6 +144,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // offline logout
     } finally {
       if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.removeItem(SESSION_HINT_KEY);
         window.localStorage.removeItem('infrapulse_operator_profile');
       }
       setUser(null);
@@ -239,7 +264,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         authTransition,
         login,
         logout,
-        refreshSession: restoreSession,
+        refreshSession: () => restoreSession(true),
         hasPermission,
         updateUser,
         switchRole,

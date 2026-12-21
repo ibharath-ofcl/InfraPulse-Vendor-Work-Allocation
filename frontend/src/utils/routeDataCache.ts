@@ -216,13 +216,28 @@ export function prefetchSidebarRoute(path: string, scopeKey: string): void {
     case '/workertrust': {
       const key = 'workertrust:overview';
       if (getRouteCache(scopeKey, key, 30_000)) return;
+      const role = scopeKey.split(':')[1] || '';
+      const canHeadcount =
+        role === 'PLATFORM_ADMIN' ||
+        role === 'PROJECT_MANAGER' ||
+        role === 'FIELD_ENGINEER' ||
+        role === 'FINANCE_OFFICER';
+      const canSafety =
+        role === 'PLATFORM_ADMIN' ||
+        role === 'PROJECT_MANAGER' ||
+        role === 'FIELD_ENGINEER' ||
+        role === 'VENDOR';
+      const canAttendance =
+        role === 'PLATFORM_ADMIN' ||
+        role === 'PROJECT_MANAGER' ||
+        role === 'FIELD_ENGINEER';
       void runDeduplicatedPrefetch(`${scopeKey}:${key}`, async () => {
         const [analytics, workersRes, headcount, incidentsRes, attendanceRes] = await Promise.all([
           workertrustService.getAnalytics(),
           workertrustService.listWorkers({ page: 0, size: 8 }).catch(() => null),
-          workertrustService.getEmergencyHeadcount().catch(() => null),
-          workertrustService.listIncidents({ page: 0, size: 5 }).catch(() => null),
-          workertrustService.getAttendanceHistory(undefined, 0, 6).catch(() => null),
+          canHeadcount ? workertrustService.getEmergencyHeadcount().catch(() => null) : Promise.resolve(null),
+          canSafety ? workertrustService.listIncidents({ page: 0, size: 5 }).catch(() => null) : Promise.resolve(null),
+          canAttendance ? workertrustService.getAttendanceHistory(undefined, 0, 6).catch(() => null) : Promise.resolve(null),
         ]);
         setRouteCache(scopeKey, key, {
           analytics,

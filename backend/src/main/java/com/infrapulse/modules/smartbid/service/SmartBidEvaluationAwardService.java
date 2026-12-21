@@ -521,8 +521,10 @@ public class SmartBidEvaluationAwardService {
 
     @Transactional(readOnly = true)
     public TenderAwardDto getAward(String tenderId, User actor) {
-        TenderAward award = awardRepository.findByTenderId(tenderId)
-            .orElseThrow(() -> new ResourceNotFoundException("No award decision recorded yet for tender: " + tenderId));
+        TenderAward award = awardRepository.findByTenderId(tenderId).orElse(null);
+        if (award == null) {
+            return null;
+        }
         if (actor != null && actor.getRole() == UserRole.VENDOR
             && (award.getTender().getStatus() == TenderStatus.DRAFT || award.getStatus() != AwardDecisionStatus.APPROVED)) {
             throw new ForbiddenException("Preliminary award recommendation is confidential until official approval.");

@@ -208,9 +208,11 @@ export const AppRoutes: React.FC = () => {
           <Route 
             path="my-work" 
             element={
-              <PermissionGuard requiredPermission="VIEW_ASSIGNED_WORK">
-                <VendorWorkPage />
-              </PermissionGuard>
+              <RoleGuard allowedRoles={['VENDOR']}>
+                <PermissionGuard requiredPermission="VIEW_ASSIGNED_WORK">
+                  <VendorWorkPage />
+                </PermissionGuard>
+              </RoleGuard>
             } 
           />
 
@@ -310,9 +312,11 @@ export const AppRoutes: React.FC = () => {
           <Route 
             path="my-corrective-actions" 
             element={
-              <PermissionGuard requiredPermission="VIEW_ASSIGNED_WORK">
-                <VendorCorrectiveActionsPage />
-              </PermissionGuard>
+              <RoleGuard allowedRoles={['VENDOR']}>
+                <PermissionGuard requiredPermission="VIEW_ASSIGNED_WORK">
+                  <VendorCorrectiveActionsPage />
+                </PermissionGuard>
+              </RoleGuard>
             } 
           />
 

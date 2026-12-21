@@ -397,11 +397,12 @@ export const ProfilePage: React.FC = () => {
     });
   }, [permissions, permSearch, permCategoryFilter]);
 
-  // Fetch recent audit events for this operator from backend ledger
+  // Fetch recent audit events for this operator from backend ledger when authorized
   const [recentOperatorAuditEvents, setRecentOperatorAuditEvents] = useState<AuditEventItem[]>([]);
   useEffect(() => {
     let active = true;
-    if (!user?.id) {
+    const canViewAudit = user?.role === 'PLATFORM_ADMIN' || permissions.includes('VIEW_AUDIT_TRAIL');
+    if (!user?.id || !canViewAudit) {
       setRecentOperatorAuditEvents([]);
       return;
     }
@@ -416,7 +417,7 @@ export const ProfilePage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [user?.id, notification]);
+  }, [user?.id, user?.role, permissions, notification]);
 
   return (
     <PageContainer className="space-y-6">

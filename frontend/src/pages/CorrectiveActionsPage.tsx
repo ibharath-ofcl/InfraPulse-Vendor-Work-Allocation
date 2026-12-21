@@ -75,17 +75,26 @@ export const CorrectiveActionsPage: React.FC = () => {
     }
   };
 
+  const isClosedStatus = (status: string) =>
+    status === 'VERIFIED_CLOSED' || status === 'CLOSED' || status === 'VERIFIED';
+
   const filteredActions = useMemo(() => {
     return actions.filter((a) => {
-      if (activeTab !== 'ALL' && a.status !== activeTab) return false;
+      if (activeTab !== 'ALL') {
+        if (activeTab === 'VERIFIED_CLOSED') {
+          if (!isClosedStatus(a.status)) return false;
+        } else if (a.status !== activeTab) {
+          return false;
+        }
+      }
       if (selectedPriority !== 'ALL' && a.priority !== selectedPriority) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const match =
-          a.actionCode.toLowerCase().includes(q) ||
-          a.actionType.toLowerCase().includes(q) ||
-          a.problemDescription.toLowerCase().includes(q) ||
-          a.requiredAction.toLowerCase().includes(q);
+          (a.actionCode || '').toLowerCase().includes(q) ||
+          (a.actionType || '').toLowerCase().includes(q) ||
+          (a.problemDescription || '').toLowerCase().includes(q) ||
+          (a.requiredAction || '').toLowerCase().includes(q);
         if (!match) return false;
       }
       return true;
@@ -96,7 +105,7 @@ export const CorrectiveActionsPage: React.FC = () => {
     const total = actions.length;
     const open = actions.filter((a) => a.status === 'OPEN' || a.status === 'IN_PROGRESS').length;
     const awaitingVerification = actions.filter((a) => a.status === 'SUBMITTED_FOR_VERIFICATION').length;
-    const closed = actions.filter((a) => a.status === 'VERIFIED_CLOSED').length;
+    const closed = actions.filter((a) => isClosedStatus(a.status)).length;
     return { total, open, awaitingVerification, closed };
   }, [actions]);
 
@@ -121,6 +130,8 @@ export const CorrectiveActionsPage: React.FC = () => {
           </span>
         );
       case 'VERIFIED_CLOSED':
+      case 'CLOSED':
+      case 'VERIFIED':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-300 shadow-2xs">
             <CheckCircle2 className="w-3 h-3 text-emerald-700" /> VERIFIED & CLOSED
@@ -331,7 +342,7 @@ export const CorrectiveActionsPage: React.FC = () => {
                     </button>
                   )}
 
-                  {ca.status === 'VERIFIED_CLOSED' && (
+                  {isClosedStatus(ca.status) && (
                     <div className="flex items-center gap-1 text-xs text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                       <span>Closed by {ca.verifiedByName || 'Field Engineer'}</span>

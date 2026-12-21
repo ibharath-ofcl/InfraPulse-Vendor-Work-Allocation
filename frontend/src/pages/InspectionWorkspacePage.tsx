@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { humanReviewService } from '../services/humanReviewService';
 import { PageContainer } from '../components/layout/PageContainer';
+import { AuthorizedEvidenceImage } from '../components/evidence/AuthorizedEvidenceImage';
 import { 
   HumanReviewDetailDto, 
   ReviewDecisionType, 
@@ -746,9 +747,9 @@ export const InspectionWorkspacePage: React.FC = () => {
                         className="relative transition-transform duration-200 origin-center"
                         style={{ transform: `scale(${zoomLevel / 100})` }}
                       >
-                        <img
-                          src={currentEvidence.previewUrl}
-                          alt={currentEvidence.originalFileName || 'Evidence Image'}
+                        <AuthorizedEvidenceImage
+                          url={currentEvidence.previewUrl}
+                          alt={currentEvidence.originalFileName || currentEvidence.evidenceCode || 'Evidence Image'}
                           className="max-h-[480px] w-auto object-contain rounded shadow-lg border border-slate-800"
                         />
 
@@ -802,8 +803,8 @@ export const InspectionWorkspacePage: React.FC = () => {
                               : 'border-slate-300 opacity-70 hover:opacity-100 hover:border-slate-400'
                           }`}
                         >
-                          <img
-                            src={ev.previewUrl}
+                          <AuthorizedEvidenceImage
+                            url={ev.previewUrl}
                             alt={ev.evidenceCode}
                             className="w-full h-full object-cover"
                           />

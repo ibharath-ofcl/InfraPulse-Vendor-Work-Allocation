@@ -129,13 +129,16 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          actions.map((ca) => (
+          actions.map((ca) => {
+            const isClosed =
+              ca.status === 'VERIFIED_CLOSED' || ca.status === 'CLOSED' || ca.status === 'VERIFIED';
+            return (
             <div
               key={ca.id}
               className={`bg-white border rounded-xl p-5 space-y-4 shadow-xs hover:shadow-sm transition ${
                 ca.status === 'SUBMITTED_FOR_VERIFICATION'
                   ? 'border-sky-300 ring-1 ring-sky-300/40'
-                  : ca.status === 'VERIFIED_CLOSED'
+                  : isClosed
                   ? 'border-emerald-300'
                   : 'border-orange-300 ring-1 ring-orange-300/30'
               }`}
@@ -148,13 +151,13 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
                     </span>
                     <span className="font-bold text-slate-900 text-base">{ca.actionType.replace(/_/g, ' ')}</span>
                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
-                      ca.status === 'VERIFIED_CLOSED'
+                      isClosed
                         ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                         : ca.status === 'SUBMITTED_FOR_VERIFICATION'
                         ? 'bg-sky-50 text-sky-800 border-sky-300'
                         : 'bg-amber-50 text-amber-900 border-amber-300'
                     }`}>
-                      {ca.status.replace(/_/g, ' ')}
+                      {isClosed ? 'VERIFIED & CLOSED' : ca.status.replace(/_/g, ' ')}
                     </span>
                     <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                       Priority: {ca.priority}
@@ -190,7 +193,7 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
                     </div>
                   )}
 
-                  {ca.status !== 'VERIFIED_CLOSED' && (
+                  {!isClosed && (
                     <button
                       onClick={() => setSubmittingAction(ca)}
                       className="px-4 py-2 bg-orange-700 hover:bg-orange-800 text-white font-bold rounded-lg text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer"
@@ -200,7 +203,7 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
                     </button>
                   )}
 
-                  {ca.status === 'VERIFIED_CLOSED' && (
+                  {isClosed && (
                     <div className="flex items-center gap-1 text-xs text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                       <span>Verified & Cleared by Inspector</span>
@@ -230,7 +233,8 @@ export const VendorCorrectiveActionsPage: React.FC = () => {
                 </div>
               )}
             </div>
-          ))
+            );
+          })
         )}
       </div>
 

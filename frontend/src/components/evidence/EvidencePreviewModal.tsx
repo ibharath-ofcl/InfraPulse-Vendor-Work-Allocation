@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { EvidenceDetail, EvidenceReviewStatus } from '../../types/evidence';
 import { EvidenceIntegrityIndicator } from './EvidenceIntegrityIndicator';
+import { AuthorizedEvidenceImage } from './AuthorizedEvidenceImage';
 import { evidenceService } from '../../services/evidenceService';
 import { aiVisionService } from '../../services/aiVisionService';
 import { AiInferenceResponse } from '../../types/ai';
@@ -173,8 +174,8 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
           {/* Main Photo Viewer (2 Cols) */}
           <div className="lg:col-span-2 p-6 flex flex-col items-center justify-center bg-black/40 min-h-[350px]">
             <div className="relative inline-block max-h-[60vh] max-w-full">
-              <img
-                src={evidenceService.getFileUrl(currentEvidence.id)}
+              <AuthorizedEvidenceImage
+                url={evidenceService.getFileUrl(currentEvidence.id)}
                 alt={currentEvidence.originalFileName}
                 className="max-h-[60vh] max-w-full object-contain rounded-lg border border-navy-800 shadow-lg block"
               />

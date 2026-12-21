@@ -13,7 +13,6 @@ import {
   UploadCloud,
   RefreshCw,
   FilterX,
-  Image as ImageIcon,
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
@@ -21,6 +20,7 @@ import { SearchInput } from '../components/common/SearchInput';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { Modal } from '../components/common/Modal';
 import { CustomSelect } from '../components/common/CustomSelect';
+import { AuthorizedEvidenceImage } from '../components/evidence/AuthorizedEvidenceImage';
 import { useAuth } from '../auth/useAuth';
 import { evidenceService } from '../services/evidenceService';
 import { workAssignmentService } from '../services/workAssignmentService';
@@ -42,59 +42,6 @@ const CATEGORY_OPTIONS: Array<{ value: EvidenceCategory | 'ALL'; label: string }
   { value: 'COMPLETION_EVIDENCE', label: 'Completion Evidence' },
   { value: 'SUPPORTING_DOCUMENT', label: 'Supporting Document' },
 ];
-
-const AuthorizedEvidenceImage: React.FC<{
-  url: string;
-  alt: string;
-  className?: string;
-}> = ({ url, alt, className = '' }) => {
-  const [blobUrl, setBlobUrl] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    let createdUrl: string | null = null;
-    setFailed(false);
-    setBlobUrl(null);
-
-    if (!url) {
-      setFailed(true);
-      return;
-    }
-
-    evidenceService
-      .fetchAuthorizedImageBlobUrl(url)
-      .then((objUrl) => {
-        if (!active) {
-          URL.revokeObjectURL(objUrl);
-          return;
-        }
-        createdUrl = objUrl;
-        setBlobUrl(objUrl);
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
-
-    return () => {
-      active = false;
-      if (createdUrl) {
-        URL.revokeObjectURL(createdUrl);
-      }
-    };
-  }, [url]);
-
-  if (failed || !blobUrl) {
-    return (
-      <div className={`flex flex-col items-center justify-center bg-slate-100 text-slate-400 ${className}`}>
-        <ImageIcon className="w-7 h-7 mb-1 opacity-70" />
-        <span className="text-[11px]">{failed ? 'Stored Binary Unavailable' : 'Loading preview...'}</span>
-      </div>
-    );
-  }
-
-  return <img src={blobUrl} alt={alt} className={className} />;
-};
 
 export const EvidencePage: React.FC = () => {
   const { user, hasPermission } = useAuth();

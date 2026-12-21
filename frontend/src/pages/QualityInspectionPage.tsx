@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
   AlertTriangle,
@@ -10,10 +11,13 @@ import {
   Activity,
   ShieldCheck,
   RefreshCw,
+  Camera,
+  ExternalLink,
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { PageHeader } from '../components/common/PageHeader';
 import { StatusBadge } from '../components/common/StatusBadge';
+import { AuthorizedEvidenceImage } from '../components/evidence/AuthorizedEvidenceImage';
 import { qualityService, QualityAssessmentDto } from '../services/qualityService';
 import { humanReviewService } from '../services/humanReviewService';
 import { HumanReviewDetailDto, ReviewDecisionType } from '../types/humanReview';
@@ -370,6 +374,71 @@ export const QualityInspectionPage: React.FC = () => {
                 <p className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-ink-secondary">
                   {selectedAssessment.evaluationSummary}
                 </p>
+              )}
+
+              {/* Evidence & AI Vision Detections */}
+              {reviewDetail?.evidenceList && reviewDetail.evidenceList.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="font-bold text-ink-primary flex items-center gap-1.5">
+                      <Camera className="w-4 h-4 text-blue-600" />
+                      <span>Site Evidence &amp; AI Vision Overlays ({reviewDetail.evidenceList.length})</span>
+                    </h4>
+                    <Link
+                      to={`/human-review/${reviewDetail.id}`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-[11px] transition-colors"
+                    >
+                      <span>Open Inspection Workspace</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {reviewDetail.evidenceList.map((ev) => (
+                      <div key={ev.id} className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50/70">
+                        <div className="relative h-40 bg-slate-900 overflow-hidden">
+                          <AuthorizedEvidenceImage
+                            url={ev.previewUrl}
+                            alt={ev.originalFileName || ev.evidenceCode}
+                            className="w-full h-full object-cover"
+                          />
+                          {(ev.detections || []).map((det, dIdx) => {
+                            if (!det.box2d || det.box2d.length < 4) return null;
+                            const [ymin, xmin, ymax, xmax] = det.box2d;
+                            return (
+                              <div
+                                key={dIdx}
+                                className="absolute border-2 border-cyan-400 bg-cyan-400/10 pointer-events-none"
+                                style={{
+                                  top: `${ymin * 100}%`,
+                                  left: `${xmin * 100}%`,
+                                  width: `${(xmax - xmin) * 100}%`,
+                                  height: `${(ymax - ymin) * 100}%`,
+                                }}
+                              >
+                                <span
+                                  className={`absolute ${
+                                    dIdx % 2 === 0 ? 'top-1 left-1' : 'bottom-1 left-1'
+                                  } max-w-full truncate px-1 py-0.5 bg-slate-950/90 text-cyan-200 font-mono text-[9px] font-bold rounded whitespace-nowrap`}
+                                >
+                                  {det.classLabel} ({Math.round(det.confidence * 100)}%)
+                                </span>
+                              </div>
+                            );
+                          })}
+                          <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-slate-950/80 text-white font-mono text-[10px] font-bold">
+                            {ev.evidenceCode}
+                          </span>
+                        </div>
+                        <div className="p-2.5 flex items-center justify-between gap-2 text-[11px]">
+                          <span className="font-semibold text-ink-primary truncate">{ev.evidenceCategory}</span>
+                          {typeof ev.aiClarityScore === 'number' && (
+                            <span className="text-ink-muted font-mono shrink-0">Clarity: {ev.aiClarityScore.toFixed(1)}</span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               )}
 
               {/* Findings */}

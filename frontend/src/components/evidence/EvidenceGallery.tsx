@@ -18,6 +18,7 @@ import {
   EvidenceReviewStatus,
 } from '../../types/evidence';
 import { evidenceService } from '../../services/evidenceService';
+import { AuthorizedEvidenceImage } from './AuthorizedEvidenceImage';
 import { EvidencePreviewModal } from './EvidencePreviewModal';
 
 interface EvidenceGalleryProps {
@@ -212,15 +213,11 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
             >
               {/* Image Preview Container */}
               <div className="relative aspect-video bg-slate-950 overflow-hidden">
-                <img
-                  src={item.previewUrl}
+                <AuthorizedEvidenceImage
+                  url={item.previewUrl}
+                  fallbackUrl={item.fileDownloadUrl}
                   alt={item.originalFileName}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  loading="lazy"
-                  onError={(e) => {
-                    // Fallback to direct file download url if preview not generated yet
-                    (e.target as HTMLImageElement).src = item.fileDownloadUrl;
-                  }}
                 />
                 <div className="absolute inset-x-0 bottom-0 h-16 bg-slate-950/60" />
 

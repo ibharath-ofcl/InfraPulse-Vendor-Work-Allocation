@@ -53,7 +53,10 @@ export type CorrectiveActionStatus =
   | 'OPEN' 
   | 'IN_PROGRESS' 
   | 'SUBMITTED_FOR_VERIFICATION' 
+  | 'VERIFIED'
+  | 'CLOSED'
   | 'VERIFIED_CLOSED' 
+  | 'VERIFICATION_FAILED'
   | 'REJECTED';
 
 export type FindingSeverity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFO';

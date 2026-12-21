@@ -67,6 +67,7 @@ public class CorrectiveActionDto {
         public void setSubmittedAt(Instant submittedAt) { this.submittedAt = submittedAt; }
         public String getRemarks() { return remarks; }
         public void setRemarks(String remarks) { this.remarks = remarks; }
+        public String getVendorNotes() { return remarks; }
     }
 
     public CorrectiveActionDto() {}
@@ -168,6 +169,25 @@ public class CorrectiveActionDto {
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 
+    public String getProblemDescription() {
+        if (description == null || description.isBlank()) {
+            return "";
+        }
+        int dotIdx = description.indexOf(". ");
+        return dotIdx > 0 ? description.substring(0, dotIdx + 1) : description;
+    }
+
+    public String getRequiredAction() {
+        if (description == null || description.isBlank()) {
+            return actionType != null ? actionType.name().replace('_', ' ') : "";
+        }
+        int dotIdx = description.indexOf(". ");
+        if (dotIdx > 0 && dotIdx + 2 < description.length()) {
+            return description.substring(dotIdx + 2).trim();
+        }
+        return description;
+    }
+
     public ReviewPriority getPriority() { return priority; }
     public void setPriority(ReviewPriority priority) { this.priority = priority; }
 
@@ -179,6 +199,7 @@ public class CorrectiveActionDto {
 
     public Instant getDueAt() { return dueAt; }
     public void setDueAt(Instant dueAt) { this.dueAt = dueAt; }
+    public Instant getDueDate() { return dueAt; }
 
     public Instant getSubmittedAt() { return submittedAt; }
     public void setSubmittedAt(Instant submittedAt) { this.submittedAt = submittedAt; }
@@ -191,9 +212,12 @@ public class CorrectiveActionDto {
 
     public String getVendorNotes() { return vendorNotes; }
     public void setVendorNotes(String vendorNotes) { this.vendorNotes = vendorNotes; }
+    public String getVendorReworkNotes() { return vendorNotes; }
 
     public String getReviewerRemarks() { return reviewerRemarks; }
     public void setReviewerRemarks(String reviewerRemarks) { this.reviewerRemarks = reviewerRemarks; }
+    public String getInspectorResolutionNotes() { return reviewerRemarks; }
+    public String getVerifiedByName() { return assignedInspectorName; }
 
     public String getCreatedById() { return createdById; }
     public void setCreatedById(String createdById) { this.createdById = createdById; }

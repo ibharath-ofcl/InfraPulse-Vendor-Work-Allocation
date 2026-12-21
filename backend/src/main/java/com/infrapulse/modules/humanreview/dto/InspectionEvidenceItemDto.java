@@ -37,9 +37,11 @@ public class InspectionEvidenceItemDto {
     public void setEvidenceCategory(String evidenceCategory) { this.evidenceCategory = evidenceCategory; }
 
     public String getFileName() { return fileName; }
+    public String getOriginalFileName() { return fileName; }
     public void setFileName(String fileName) { this.fileName = fileName; }
 
     public Long getFileSize() { return fileSize; }
+    public Long getFileSizeBytes() { return fileSize; }
     public void setFileSize(Long fileSize) { this.fileSize = fileSize; }
 
     public String getMimeType() { return mimeType; }

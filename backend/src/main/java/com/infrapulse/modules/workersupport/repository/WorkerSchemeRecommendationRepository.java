@@ -18,4 +18,6 @@ public interface WorkerSchemeRecommendationRepository extends JpaRepository<Work
     long countByWorkerId(String workerId);
 
     long countByWorkerIdAndEligibilityTier(String workerId, EligibilityTier eligibilityTier);
+
+    void deleteByWorkerId(String workerId);
 }

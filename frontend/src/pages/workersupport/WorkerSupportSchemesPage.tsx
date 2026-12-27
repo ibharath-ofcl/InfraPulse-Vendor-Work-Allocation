@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   Bookmark,
@@ -6,6 +7,7 @@ import {
   Building2,
   CheckCircle2,
   Clock,
+  Compass,
   ExternalLink,
   FileBadge2,
   Globe,
@@ -441,6 +443,13 @@ export const WorkerSupportSchemesPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/worker-support/recommendations"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1F3FAC] hover:bg-[#19338D] text-white text-xs font-semibold min-h-[40px]"
+            >
+              <Compass className="w-4 h-4" />
+              <span>My Eligibility Wizard</span>
+            </Link>
             {isPlatformAdmin && (
               <button
                 type="button"

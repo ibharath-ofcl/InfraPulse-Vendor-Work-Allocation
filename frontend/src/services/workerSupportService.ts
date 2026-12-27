@@ -4,6 +4,7 @@ import {
   CreateGovernmentSchemePayload,
   DiscoverFacilitiesQuery,
   DiscoverSchemesQuery,
+  EligibilityTier,
   FacilityDirectionsResponse,
   FacilityIssueReportItem,
   FacilityItem,
@@ -16,9 +17,12 @@ import {
   SchemeInteractionItem,
   SchemeInteractionType,
   SchemeStatus,
+  UpdateWorkerSupportProfilePayload,
   WorkerIdentitySummary,
+  WorkerRecommendationsResponse,
   WorkerSupportAuthResponse,
   WorkerSupportHomeResponse,
+  WorkerSupportProfileResponse,
   WorkerWelfareNotificationItem,
   WorksiteWelfareChecklistItem,
 } from '../types/workerSupport';
@@ -388,6 +392,56 @@ export const workerSupportService = {
     const res = await workerSupportClient.patch<ApiEnvelope<GovernmentSchemeItem>>(
       `/v1/worker-support/schemes/${encodeURIComponent(schemeId)}/status`,
       { targetStatus, changeSummary }
+    );
+    return res.data.data;
+  },
+
+  async getProfile(workerId?: string): Promise<WorkerSupportProfileResponse> {
+    const res = await workerSupportClient.get<ApiEnvelope<WorkerSupportProfileResponse>>(
+      '/v1/worker-support/profile',
+      { params: withWorkerParam(workerId) }
+    );
+    return res.data.data;
+  },
+
+  async updateProfile(
+    payload: UpdateWorkerSupportProfilePayload,
+    workerId?: string
+  ): Promise<WorkerSupportProfileResponse> {
+    const res = await workerSupportClient.put<ApiEnvelope<WorkerSupportProfileResponse>>(
+      '/v1/worker-support/profile',
+      payload,
+      { params: withWorkerParam(workerId) }
+    );
+    return res.data.data;
+  },
+
+  async getRecommendations(
+    options: { workerId?: string; tier?: EligibilityTier; languageCode?: string } = {}
+  ): Promise<WorkerRecommendationsResponse> {
+    const params: Record<string, string> = {
+      languageCode: options.languageCode ?? 'en',
+    };
+    if (options.workerId) params.workerId = options.workerId;
+    if (options.tier) params.tier = options.tier;
+
+    const res = await workerSupportClient.get<ApiEnvelope<WorkerRecommendationsResponse>>(
+      '/v1/worker-support/recommendations',
+      { params }
+    );
+    return res.data.data;
+  },
+
+  async recomputeRecommendations(
+    languageCode = 'en',
+    workerId?: string
+  ): Promise<WorkerRecommendationsResponse> {
+    const params: Record<string, string> = { languageCode };
+    if (workerId) params.workerId = workerId;
+    const res = await workerSupportClient.post<ApiEnvelope<WorkerRecommendationsResponse>>(
+      '/v1/worker-support/recommendations/recompute',
+      {},
+      { params }
     );
     return res.data.data;
   },

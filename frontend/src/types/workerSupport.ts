@@ -474,3 +474,84 @@ export interface CreateGovernmentSchemePayload {
   changeSummary?: string;
 }
 
+export type EligibilityTier =
+  | 'LIKELY_ELIGIBLE'
+  | 'POTENTIALLY_ELIGIBLE'
+  | 'MISSING_REQUIREMENTS'
+  | 'NOT_ELIGIBLE'
+  | 'CHECK_OFFICIAL_PORTAL';
+
+export interface WorkerSupportProfileResponse {
+  profile: WorkerSupportProfile;
+  workerCode: string;
+  workerName: string;
+  computedAgeYears: number | null;
+  assignedSiteState: string | null;
+  consentPolicyVersion: string;
+  consentNotice: string;
+}
+
+export interface UpdateWorkerSupportProfilePayload {
+  preferredLanguage?: string;
+  homeState?: string;
+  currentState?: string;
+  maritalStatus?: string;
+  dependentsCount?: number | null;
+  hasSchoolGoingChildren?: boolean | null;
+  housingSituation?: HousingSituation;
+  rationCardStatus?: string;
+  eshramRegistered?: boolean | null;
+  tnuwwbRegistered?: boolean | null;
+  bocwRegistered?: boolean | null;
+  bankAccountActive?: boolean | null;
+  aadhaarSeeded?: boolean | null;
+  disabilitySupportNeeded?: boolean | null;
+  annualIncomeBand?: string;
+  profileConsentGranted: boolean;
+  consentVersion?: string;
+}
+
+export interface SchemeRecommendationItem {
+  id: string;
+  schemeId: string;
+  schemeCode: string;
+  schemeName: string;
+  governmentLevel: GovernmentLevel;
+  stateCode: string | null;
+  stateName: string | null;
+  departmentName: string;
+  category: SchemeCategory;
+  schemeStatus: SchemeStatus;
+  applicationMode: SchemeApplicationMode;
+  shortSummary: string;
+  financialAssistanceSummary: string | null;
+  officialWebsiteUrl: string;
+  officialApplicationUrl: string | null;
+  helplineNumber: string | null;
+  evaluatedSchemeVersion: number;
+  schemeUpdatedSinceEvaluation: boolean;
+  eligibilityTier: EligibilityTier;
+  matchedRules: string[];
+  missingRequirements: string[];
+  ruleExplanation: string;
+  bookmarkedByWorker: boolean;
+  workerReportedApplied: boolean;
+  totalRedirectCount: number;
+  evaluatedAt: string;
+}
+
+export interface WorkerRecommendationsResponse {
+  profileConsentGranted: boolean;
+  workerCode: string;
+  workerName: string;
+  workerAgeYears: number | null;
+  homeState: string | null;
+  currentState: string | null;
+  lastEvaluatedAt: string | null;
+  totalEvaluatedCount: number;
+  tierCounts: Record<string, number>;
+  recommendations: SchemeRecommendationItem[];
+  transparencyNotice: string;
+}
+
+

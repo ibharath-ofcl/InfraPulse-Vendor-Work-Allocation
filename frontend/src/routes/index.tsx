@@ -33,6 +33,7 @@ const WorkerSupportFoodStayPage = lazyPage(() => import('../pages/workersupport/
 const WorkerSupportHealthcarePage = lazyPage(() => import('../pages/workersupport/WorkerSupportExplorerPages'), 'WorkerSupportHealthcarePage');
 const WorkerSupportSavedPage = lazyPage(() => import('../pages/workersupport/WorkerSupportSavedPage'), 'WorkerSupportSavedPage');
 const WorkerSupportSchemesPage = lazyPage(() => import('../pages/workersupport/WorkerSupportSchemesPage'), 'WorkerSupportSchemesPage');
+const WorkerSupportRecommendationsPage = lazyPage(() => import('../pages/workersupport/WorkerSupportRecommendationsPage'), 'WorkerSupportRecommendationsPage');
 const WorkerSupportHelpPage = lazyPage(() => import('../pages/workersupport/WorkerSupportHelpPage'), 'WorkerSupportHelpPage');
 const WorkerSupportModulePreviewPage = lazyPage(() => import('../pages/workersupport/WorkerSupportModulePreviewPage'), 'WorkerSupportModulePreviewPage');
 
@@ -129,7 +130,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="healthcare" element={<WorkerSupportHealthcarePage />} />
         <Route path="saved" element={<WorkerSupportSavedPage />} />
         <Route path="schemes" element={<WorkerSupportSchemesPage />} />
-        <Route path="recommendations" element={<WorkerSupportModulePreviewPage module="recommendations" />} />
+        <Route path="recommendations" element={<WorkerSupportRecommendationsPage />} />
         <Route path="assistant" element={<WorkerSupportModulePreviewPage module="assistant" />} />
         <Route path="help" element={<WorkerSupportHelpPage />} />
       </Route>

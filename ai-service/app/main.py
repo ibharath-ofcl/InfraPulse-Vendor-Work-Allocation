@@ -11,6 +11,7 @@ from app.api.inference import router as inference_router
 from app.api.intelligence import router as intelligence_router
 from app.api.models import router as models_router
 from app.api.smartbid import router as smartbid_router
+from app.api.welfare_assistant import router as welfare_assistant_router
 from app.core.config import get_ai_settings
 from app.core.observability import install_observability
 from app.core.runtime import (
@@ -145,6 +146,7 @@ def create_ai_app() -> FastAPI:
     service_app.include_router(inference_router)
     service_app.include_router(intelligence_router)
     service_app.include_router(smartbid_router)
+    service_app.include_router(welfare_assistant_router)
     service_app.include_router(worker_kyc_router)
 
     def _ai_service_gauges() -> Dict[str, float]:

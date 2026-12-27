@@ -18,6 +18,9 @@ import {
   SchemeInteractionType,
   SchemeStatus,
   UpdateWorkerSupportProfilePayload,
+  WelfareAssistantLogItem,
+  WelfareAssistantQueryPayload,
+  WelfareAssistantQueryResponse,
   WorkerIdentitySummary,
   WorkerRecommendationsResponse,
   WorkerSupportAuthResponse,
@@ -442,6 +445,26 @@ export const workerSupportService = {
       '/v1/worker-support/recommendations/recompute',
       {},
       { params }
+    );
+    return res.data.data;
+  },
+
+  async queryAssistant(
+    payload: WelfareAssistantQueryPayload,
+    workerId?: string
+  ): Promise<WelfareAssistantQueryResponse> {
+    const res = await workerSupportClient.post<ApiEnvelope<WelfareAssistantQueryResponse>>(
+      '/v1/worker-support/assistant/query',
+      payload,
+      { params: withWorkerParam(workerId) }
+    );
+    return res.data.data;
+  },
+
+  async getAssistantHistory(workerId?: string): Promise<WelfareAssistantLogItem[]> {
+    const res = await workerSupportClient.get<ApiEnvelope<WelfareAssistantLogItem[]>>(
+      '/v1/worker-support/assistant/history',
+      { params: withWorkerParam(workerId) }
     );
     return res.data.data;
   },

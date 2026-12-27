@@ -25,6 +25,7 @@ import { CustomSelect } from '../../components/common/CustomSelect';
 import { AnimatedRouteOutlet, RouteNavigationEffects } from '../../components/common/MotionPrimitives';
 import liquidBackdrop from '../../assets/infrapulse-liquid-backdrop.webp';
 import { WorkerSupportProvider, useWorkerSupport } from './WorkerSupportContext';
+import { WelfareAssistantChatWidget } from './WelfareAssistantChatWidget';
 
 interface NavTabItem {
   to: string;
@@ -63,8 +64,11 @@ const WorkerSupportShellInner: React.FC = () => {
     signOutWorker,
   } = useWorkerSupport();
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [assistantDrawerOpen, setAssistantDrawerOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const onDedicatedAssistantRoute = location.pathname.endsWith('/assistant');
 
   if (!operatorLoading && !hasAccess) {
     return <Navigate to="/worker-support/login" replace state={{ from: location.pathname }} />;
@@ -308,6 +312,35 @@ const WorkerSupportShellInner: React.FC = () => {
           })}
         </div>
       </nav>
+
+      {/* Floating Welfare Assistant Drawer Toggle */}
+      {!onDedicatedAssistantRoute && (
+        <>
+          <button
+            type="button"
+            onClick={() => setAssistantDrawerOpen((prev) => !prev)}
+            aria-label="Toggle Welfare Assistant Drawer"
+            className="fixed bottom-24 md:bottom-6 right-4 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#1F3FAC] hover:bg-[#19338D] text-white text-xs font-bold shadow-xl border border-white/25"
+          >
+            <Bot className="w-4 h-4" />
+            <span className="hidden sm:inline">Welfare Assistant</span>
+          </button>
+
+          {assistantDrawerOpen && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Welfare Assistant Quick Drawer"
+              className="fixed bottom-24 md:bottom-20 right-3 sm:right-6 z-50 w-[calc(100vw-24px)] sm:w-[440px] max-h-[75vh] rounded-3xl liquid-glass-panel border border-surface-border shadow-2xl p-4 flex flex-col"
+            >
+              <WelfareAssistantChatWidget
+                compact
+                onClose={() => setAssistantDrawerOpen(false)}
+              />
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 };

@@ -554,4 +554,48 @@ export interface WorkerRecommendationsResponse {
   transparencyNotice: string;
 }
 
+export type AssistantGroundingMode = 'AI_SERVICE_GROUNDED' | 'SPRING_DETERMINISTIC_FALLBACK';
+
+export interface AssistantSuggestedAction {
+  label: string;
+  actionType: 'INTERNAL_ROUTE' | 'OFFICIAL_HTTPS_URL' | 'PHONE_CALL' | string;
+  target: string;
+}
+
+export interface WelfareAssistantQueryPayload {
+  queryText: string;
+  languageCode?: string;
+  lat?: number;
+  lng?: number;
+  radiusKm?: number;
+}
+
+export interface WelfareAssistantQueryResponse {
+  logId: string;
+  detectedIntent: string;
+  groundingMode: AssistantGroundingMode;
+  languageCode: string;
+  queryText: string;
+  answerText: string;
+  citedFacilities: FacilityItem[];
+  citedSchemes: GovernmentSchemeItem[];
+  suggestedActions: AssistantSuggestedAction[];
+  followUpPrompts: string[];
+  groundingDisclaimer: string;
+  createdAt: string;
+}
+
+export interface WelfareAssistantLogItem {
+  id: string;
+  detectedIntent: string;
+  groundingMode: AssistantGroundingMode;
+  languageCode: string;
+  queryText: string;
+  answerText: string;
+  referencedFacilityIds: string[];
+  referencedSchemeIds: string[];
+  createdAt: string;
+}
+
+
 

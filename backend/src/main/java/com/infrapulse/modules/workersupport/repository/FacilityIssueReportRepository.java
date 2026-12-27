@@ -31,4 +31,10 @@ public interface FacilityIssueReportRepository extends JpaRepository<FacilityIss
     long countByReportedByWorkerIdAndStatusIn(String workerId, Collection<FacilityIssueStatus> statuses);
 
     long countByStatusIn(Collection<FacilityIssueStatus> statuses);
+
+    @Query("SELECT r.facility.id, COUNT(r) FROM FacilityIssueReport r WHERE r.facility.id IN :facilityIds AND r.status IN :statuses GROUP BY r.facility.id")
+    List<Object[]> countOpenIssuesGroupedByFacility(
+        @org.springframework.data.repository.query.Param("facilityIds") Collection<String> facilityIds,
+        @org.springframework.data.repository.query.Param("statuses") Collection<FacilityIssueStatus> statuses
+    );
 }

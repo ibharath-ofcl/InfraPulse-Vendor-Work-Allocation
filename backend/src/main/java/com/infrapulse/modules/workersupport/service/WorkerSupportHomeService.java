@@ -140,6 +140,19 @@ public class WorkerSupportHomeService {
         return toNotificationDto(notification);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<AssignedSiteDto> resolveSelectedSite(Worker worker) {
+        if (worker == null || worker.getId() == null) {
+            return Optional.empty();
+        }
+        Optional<WorkerSupportProfile> profileOpt = profileRepository.findByWorkerId(worker.getId());
+        List<WorkerProjectAssignment> activeAssignments = loadActiveAssignments(worker.getId());
+        String preferredProjectId = profileOpt.map(WorkerSupportProfile::getPreferredProject).map(Project::getId).orElse(null);
+        String preferredZoneId = profileOpt.map(WorkerSupportProfile::getPreferredWorkZone).map(WorkZone::getId).orElse(null);
+        WorkerProjectAssignment selected = selectPreferredAssignment(activeAssignments, preferredProjectId, preferredZoneId);
+        return Optional.ofNullable(selected).map(a -> toAssignedSiteDto(a, true));
+    }
+
     private WorkerSupportHomeResponse buildHomeResponse(Worker worker) {
         WorkerIdentitySummaryDto summary = authService.toIdentitySummary(worker);
         Optional<WorkerSupportProfile> profileOpt = profileRepository.findByWorkerId(worker.getId());

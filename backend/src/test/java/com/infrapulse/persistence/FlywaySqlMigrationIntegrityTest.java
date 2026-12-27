@@ -3,6 +3,7 @@ package com.infrapulse.persistence;
 import com.infrapulse.bootstrap.IntelligenceSuiteDemoSeedRunner;
 import com.infrapulse.bootstrap.ProjectVendorDemoSeedRunner;
 import com.infrapulse.bootstrap.PublicVisionDemoSeedRunner;
+import com.infrapulse.bootstrap.WorkerSupportDemoSeedRunner;
 import com.infrapulse.bootstrap.WorkerTrustDemoSeedRunner;
 import com.infrapulse.modules.auth.model.User;
 import com.infrapulse.modules.auth.model.UserRole;
@@ -78,7 +79,8 @@ class FlywaySqlMigrationIntegrityTest {
             WorkerTrustDemoSeedRunner.class,
             IntelligenceSuiteDemoSeedRunner.class,
             PublicVisionDemoSeedRunner.class,
-            SmartBidDemoSeedRunner.class
+            SmartBidDemoSeedRunner.class,
+            WorkerSupportDemoSeedRunner.class
         );
         for (Class<?> clazz : runners) {
             Profile profile = clazz.getAnnotation(Profile.class);

@@ -1,0 +1,49 @@
+package com.infrapulse.modules.workersupport.dto;
+
+import com.infrapulse.modules.workersupport.enums.FacilityAvailabilityStatus;
+import com.infrapulse.modules.workersupport.enums.FacilityCategory;
+import com.infrapulse.modules.workersupport.enums.FacilityDataProvider;
+import com.infrapulse.modules.workersupport.enums.FacilityOwnershipType;
+import com.infrapulse.modules.workersupport.enums.FacilityVerificationStatus;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+
+public record FacilityDto(
+    String id,
+    String facilityCode,
+    String name,
+    FacilityCategory category,
+    String subCategory,
+    FacilityOwnershipType ownershipType,
+    String description,
+    String addressLine,
+    String locality,
+    String district,
+    String state,
+    String pincode,
+    BigDecimal latitude,
+    BigDecimal longitude,
+    Double distanceMeters,
+    Double distanceKm,
+    boolean savedByWorker,
+    String savedLabel,
+    String priceRangeLabel,
+    BigDecimal priceMinInr,
+    BigDecimal priceMaxInr,
+    Boolean vegetarianOption,
+    Boolean nonVegetarianOption,
+    String operatingHours,
+    String contactPhone,
+    String emergencyPhone,
+    BigDecimal providerRating,
+    Integer providerReviewCount,
+    FacilityAvailabilityStatus availabilityStatus,
+    boolean availabilityConfirmedByProvider,
+    FacilityDataProvider dataProvider,
+    String providerPlaceId,
+    String sourceUrl,
+    FacilityVerificationStatus verificationStatus,
+    Instant lastVerifiedAt,
+    long openIssueCount
+) {}

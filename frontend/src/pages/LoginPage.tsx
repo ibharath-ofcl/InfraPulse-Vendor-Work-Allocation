@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Eye, Settings } from 'lucide-react';
+import { Eye, HeartHandshake, Settings } from 'lucide-react';
 import { LoginInfraHorizonPlinth } from '../components/auth/LoginInfraHorizonPlinth';
 import { useAuth } from '../auth/useAuth';
 import { ENABLE_DEMO_AUTH_PRESETS } from '../services/authService';
@@ -635,20 +635,30 @@ export const LoginPage: React.FC = () => {
                 >
                   <div className="min-w-0">
                     <p className="text-xs xl:text-[13.5px] font-semibold text-slate-900 dark:text-white">
-                      InfraPulse Public Vision
+                      Public Vision &amp; Worker Support
                     </p>
                     <p className="text-[11px] xl:text-xs leading-snug text-slate-600 dark:text-slate-300 mt-0.5">
-                      No login required to browse published projects
+                      Browse public projects or worker welfare essentials
                     </p>
                   </div>
-                  <Link
-                    to="/public"
-                    data-testid="explore-public-projects-link"
-                    className="liquid-glass-capsule inline-flex items-center gap-1.5 px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-full text-xs xl:text-[13px] font-semibold text-[#1F3FAC] dark:text-blue-300 hover:bg-[#1F3FAC] hover:text-white dark:hover:bg-blue-500 dark:hover:text-white hover:-translate-y-0.5 transition-all duration-200 shrink-0"
-                  >
-                    <Eye className="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
-                    <span>Explore Public Projects</span>
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <Link
+                      to="/public"
+                      data-testid="explore-public-projects-link"
+                      className="liquid-glass-capsule inline-flex items-center gap-1.5 px-3 py-1.5 xl:px-3.5 xl:py-2 rounded-full text-xs xl:text-[13px] font-semibold text-[#1F3FAC] dark:text-blue-300 hover:bg-[#1F3FAC] hover:text-white dark:hover:bg-blue-500 dark:hover:text-white hover:-translate-y-0.5 transition-all duration-200 shrink-0"
+                    >
+                      <Eye className="w-3.5 h-3.5 shrink-0" />
+                      <span>Explore Public Projects</span>
+                    </Link>
+                    <Link
+                      to="/worker-support"
+                      data-testid="open-worker-support-link"
+                      className="liquid-glass-capsule inline-flex items-center gap-1.5 px-3 py-1.5 xl:px-3.5 xl:py-2 rounded-full text-xs xl:text-[13px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-500 dark:hover:text-white hover:-translate-y-0.5 transition-all duration-200 shrink-0"
+                    >
+                      <HeartHandshake className="w-3.5 h-3.5 shrink-0" />
+                      <span>Worker Support</span>
+                    </Link>
+                  </div>
                 </LiquidSpotlightCard>
               </div>
 

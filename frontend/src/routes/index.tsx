@@ -25,6 +25,16 @@ const PublicProjectDetailPage = lazyPage(() => import('../pages/public/PublicPro
 const PublicProject3DPage = lazyPage(() => import('../pages/public/PublicProject3DPage'), 'PublicProject3DPage');
 const PublicSettingsPage = lazyPage(() => import('../pages/public/PublicSettingsPage'), 'PublicSettingsPage');
 
+const WorkerSupportLoginPage = lazyPage(() => import('../pages/workersupport/WorkerSupportLoginPage'), 'WorkerSupportLoginPage');
+const WorkerSupportLayout = lazyPage(() => import('../pages/workersupport/WorkerSupportLayout'), 'WorkerSupportLayout');
+const WorkerSupportHomePage = lazyPage(() => import('../pages/workersupport/WorkerSupportHomePage'), 'WorkerSupportHomePage');
+const WorkerSupportNearbyPage = lazyPage(() => import('../pages/workersupport/WorkerSupportExplorerPages'), 'WorkerSupportNearbyPage');
+const WorkerSupportFoodStayPage = lazyPage(() => import('../pages/workersupport/WorkerSupportExplorerPages'), 'WorkerSupportFoodStayPage');
+const WorkerSupportHealthcarePage = lazyPage(() => import('../pages/workersupport/WorkerSupportExplorerPages'), 'WorkerSupportHealthcarePage');
+const WorkerSupportSavedPage = lazyPage(() => import('../pages/workersupport/WorkerSupportSavedPage'), 'WorkerSupportSavedPage');
+const WorkerSupportHelpPage = lazyPage(() => import('../pages/workersupport/WorkerSupportHelpPage'), 'WorkerSupportHelpPage');
+const WorkerSupportModulePreviewPage = lazyPage(() => import('../pages/workersupport/WorkerSupportModulePreviewPage'), 'WorkerSupportModulePreviewPage');
+
 const OverviewPage = lazyPage(() => import('../pages/OverviewPage'), 'OverviewPage');
 const CommandCenterPage = lazyPage(() => import('../pages/CommandCenterPage'), 'CommandCenterPage');
 const ProjectsPage = lazyPage(() => import('../pages/ProjectsPage'), 'ProjectsPage');
@@ -107,6 +117,20 @@ export const AppRoutes: React.FC = () => {
         <Route path="projects/:publicId" element={<PublicProjectDetailPage />} />
         <Route path="projects/:publicId/3d" element={<PublicProject3DPage />} />
         <Route path="settings" element={<PublicSettingsPage />} />
+      </Route>
+
+      {/* Mobile-First Worker Support & Welfare Self-Service Experience (Non-Admin Role Scope) */}
+      <Route path="/worker-support/login" element={<WorkerSupportLoginPage />} />
+      <Route path="/worker-support" element={<WorkerSupportLayout />}>
+        <Route index element={<WorkerSupportHomePage />} />
+        <Route path="nearby" element={<WorkerSupportNearbyPage />} />
+        <Route path="food-stay" element={<WorkerSupportFoodStayPage />} />
+        <Route path="healthcare" element={<WorkerSupportHealthcarePage />} />
+        <Route path="saved" element={<WorkerSupportSavedPage />} />
+        <Route path="schemes" element={<WorkerSupportModulePreviewPage module="schemes" />} />
+        <Route path="recommendations" element={<WorkerSupportModulePreviewPage module="recommendations" />} />
+        <Route path="assistant" element={<WorkerSupportModulePreviewPage module="assistant" />} />
+        <Route path="help" element={<WorkerSupportHelpPage />} />
       </Route>
 
       {/* Protected Routes */}

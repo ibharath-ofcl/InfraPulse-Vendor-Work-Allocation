@@ -6,9 +6,11 @@ import { DistanceUnit, useTheme } from '../../context/ThemeContext';
 import { formatRadiusFromMeters } from '../../utils/settingsFormatters';
 import { ErrorBoundary } from '../common/ErrorBoundary';
 import {
+  attachResilientOsmTiles,
   clusterZonesForZoom,
   filterZonesInViewport,
   GeoBounds,
+  OsmTileStatus,
   simplifyGeoJsonGeometry,
 } from '../../utils/mapGeometry';
 
@@ -286,9 +288,6 @@ const createPopupElement = (
   return div;
 };
 
-const PRIMARY_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const FALLBACK_TILE_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-
 const WorkZoneMapInner: React.FC<WorkZoneMapProps> = ({
   zones,
   selectedZoneId,
@@ -303,7 +302,7 @@ const WorkZoneMapInner: React.FC<WorkZoneMapProps> = ({
   const markersLayerRef = useRef<L.FeatureGroup | null>(null);
   const markersMapRef = useRef<{ [key: string]: L.Marker }>({});
   const lastZoneIdsRef = useRef<string>('');
-  const [tileStatus, setTileStatus] = useState<'primary' | 'fallback' | 'offline'>('primary');
+  const [tileStatus, setTileStatus] = useState<OsmTileStatus>('primary');
   const [showMarkers, setShowMarkers] = useState(true);
   const [showBoundaries, setShowBoundaries] = useState(true);
   const [showGeofences, setShowGeofences] = useState(true);
@@ -352,56 +351,7 @@ const WorkZoneMapInner: React.FC<WorkZoneMapProps> = ({
     });
 
     // Primary OpenStreetMap Tile Source with automatic fallback to CartoDB Voyager & offline notice
-    let activeTileLayer: L.TileLayer | null = null;
-    let usingFallback = false;
-    let consecutiveErrors = 0;
-
-    const attachTileLayer = (url: string, attribution: string, isBackup: boolean) => {
-      const layer = L.tileLayer(url, {
-        maxZoom: 19,
-        minZoom: 3,
-        keepBuffer: 6,
-        updateWhenIdle: true,
-        updateWhenZooming: false,
-        attribution,
-      });
-
-      layer.on('tileload', () => {
-        consecutiveErrors = 0;
-        setTileStatus(isBackup ? 'fallback' : 'primary');
-      });
-
-      layer.on('tileerror', () => {
-        consecutiveErrors += 1;
-        if (!isBackup && !usingFallback && consecutiveErrors >= 4) {
-          usingFallback = true;
-          consecutiveErrors = 0;
-          try {
-            map.removeLayer(layer);
-          } catch {
-            // Ignore remove errors during unmount
-          }
-          setTileStatus('fallback');
-          activeTileLayer = attachTileLayer(
-            FALLBACK_TILE_URL,
-            '&copy; OpenStreetMap contributors &copy; CARTO',
-            true
-          );
-          activeTileLayer.addTo(map);
-        } else if (isBackup && consecutiveErrors >= 4) {
-          setTileStatus('offline');
-        }
-      });
-
-      return layer;
-    };
-
-    activeTileLayer = attachTileLayer(
-      PRIMARY_TILE_URL,
-      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
-      false
-    );
-    activeTileLayer.addTo(map);
+    attachResilientOsmTiles(L, map, setTileStatus);
 
     // Create a dedicated feature group for markers to avoid touching tile layers
     const markersLayer = L.featureGroup().addTo(map);

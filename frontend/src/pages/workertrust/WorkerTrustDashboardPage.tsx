@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Shield,
@@ -26,6 +27,7 @@ import {
   Bell,
   DollarSign,
   Video,
+  HeartHandshake,
 } from 'lucide-react';
 import {
   WorkerSummaryResponse,
@@ -549,6 +551,14 @@ export const WorkerTrustDashboardPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              to="/worker-support"
+              className="px-4 py-2 rounded-full bg-emerald-500/90 hover:bg-emerald-500 border border-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] text-xs font-bold text-white flex items-center gap-2 transition-all"
+            >
+              <HeartHandshake className="w-3.5 h-3.5" />
+              <span>Worker Support</span>
+            </Link>
+
             <button
               onClick={() => setShowNotifDrawer((p) => !p)}
               className="relative px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] text-xs font-semibold text-white flex items-center gap-2 transition-all cursor-pointer"

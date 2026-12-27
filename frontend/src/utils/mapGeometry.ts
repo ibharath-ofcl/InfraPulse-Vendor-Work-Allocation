@@ -1,4 +1,59 @@
+import type L from 'leaflet';
 import type { MapZoneData } from '../components/maps/WorkZoneMap';
+
+export const OSM_PRIMARY_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+export const OSM_FALLBACK_TILE_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+export const OSM_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
+export const OSM_FALLBACK_ATTRIBUTION = '&copy; OpenStreetMap contributors &copy; CARTO';
+
+export type OsmTileStatus = 'primary' | 'fallback' | 'offline';
+
+export function attachResilientOsmTiles(
+  leaflet: typeof L,
+  map: L.Map,
+  onStatusChange: (status: OsmTileStatus) => void
+): void {
+  let usingFallback = false;
+  let consecutiveErrors = 0;
+
+  const createLayer = (url: string, attribution: string, isBackup: boolean) => {
+    const layer = leaflet.tileLayer(url, {
+      maxZoom: 19,
+      minZoom: 3,
+      keepBuffer: 6,
+      updateWhenIdle: true,
+      updateWhenZooming: false,
+      attribution,
+    });
+
+    layer.on('tileload', () => {
+      consecutiveErrors = 0;
+      onStatusChange(isBackup ? 'fallback' : 'primary');
+    });
+
+    layer.on('tileerror', () => {
+      consecutiveErrors += 1;
+      if (!isBackup && !usingFallback && consecutiveErrors >= 4) {
+        usingFallback = true;
+        consecutiveErrors = 0;
+        try {
+          map.removeLayer(layer);
+        } catch {
+          // Ignore remove errors during unmount
+        }
+        onStatusChange('fallback');
+        createLayer(OSM_FALLBACK_TILE_URL, OSM_FALLBACK_ATTRIBUTION, true).addTo(map);
+      } else if (isBackup && consecutiveErrors >= 4) {
+        onStatusChange('offline');
+      }
+    });
+
+    return layer;
+  };
+
+  createLayer(OSM_PRIMARY_TILE_URL, OSM_ATTRIBUTION, false).addTo(map);
+}
 
 export interface GeoBounds {
   north: number;

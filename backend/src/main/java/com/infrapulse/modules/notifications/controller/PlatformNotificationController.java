@@ -6,6 +6,7 @@ import com.infrapulse.modules.notifications.service.PlatformNotificationService;
 import com.infrapulse.security.UserPrincipal;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -14,6 +15,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping({"/api/v1/notifications", "/api/notifications"})
+@PreAuthorize("hasAnyRole('PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER', 'FINANCE_OFFICER')")
 public class PlatformNotificationController {
 
     private final PlatformNotificationService notificationService;

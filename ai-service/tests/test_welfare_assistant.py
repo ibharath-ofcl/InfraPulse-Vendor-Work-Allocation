@@ -1,3 +1,4 @@
+import concurrent.futures
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -129,3 +130,82 @@ def test_assistant_never_fabricates_when_empty_context():
     assert body["cited_facility_ids"] == []
     assert body["cited_scheme_ids"] == []
     assert "No matching facilities" in body["answer_text"]
+
+
+def test_assistant_rejects_blank_or_oversized_queries():
+    res_blank = client.post(
+        "/api/v1/worker-support/assistant/query",
+        json=_sample_payload(query_text="     "),
+    )
+    assert res_blank.status_code == 422
+
+    res_long = client.post(
+        "/api/v1/worker-support/assistant/query",
+        json=_sample_payload(query_text="a" * 1005),
+    )
+    assert res_long.status_code == 422
+
+
+def test_assistant_blocks_unsafe_scheme_urls_and_closed_or_unsafe_items():
+    res = client.post(
+        "/api/v1/worker-support/assistant/query",
+        json=_sample_payload(
+            query_text="Show e-shram scheme and drinking water near site",
+            schemes=[
+                {
+                    "id": "sch-unsafe-http",
+                    "scheme_code": "SCH-BAD-1",
+                    "scheme_name": "Malicious Localhost Scheme",
+                    "government_level": "CENTRAL",
+                    "category": "UNORGANISED_WELFARE",
+                    "short_summary": "Should strip non-https/localhost target.",
+                    "eligibility_summary": "Construction worker.",
+                    "official_website_url": "https://localhost:8080/phish",
+                    "scheme_status": "ACTIVE",
+                },
+                {
+                    "id": "sch-closed",
+                    "scheme_code": "SCH-CLOSED-1",
+                    "scheme_name": "Closed Construction Scheme e-shram",
+                    "government_level": "CENTRAL",
+                    "category": "UNORGANISED_WELFARE",
+                    "short_summary": "Closed scheme should not be recommended.",
+                    "eligibility_summary": "All",
+                    "official_website_url": "https://eshram.gov.in/",
+                    "scheme_status": "CLOSED",
+                },
+            ],
+        ),
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert "sch-closed" not in body["cited_scheme_ids"]
+    assert "fac-unsafe" not in body["cited_facility_ids"]
+    for action in body["suggested_actions"]:
+        assert "localhost" not in action["target"].lower()
+
+
+def test_assistant_supports_indic_languages_and_concurrent_queries():
+    langs = [
+        ("te", "సమీప ఆసుపత్రి మరియు ప్రభుత్వ పథకం చూపించు"),
+        ("kn", "ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆ ಮತ್ತು ಯೋಜನೆ ತೋರಿಸು"),
+        ("ml", "അടുത്തുള്ള ആശുപത്രിയും സർക്കാർ പദ്ധതിയും കാണിക്കുക"),
+        ("hi", "पास का सरकारी अस्पताल और ई-श्रम योजना दिखाएं"),
+    ]
+
+    def _call(pair):
+        code, q = pair
+        return client.post(
+            "/api/v1/worker-support/assistant/query",
+            json=_sample_payload(query_text=q, language_code=code),
+        )
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        responses = list(pool.map(_call, langs))
+
+    for (code, _), res in zip(langs, responses):
+        assert res.status_code == 200
+        body = res.json()
+        assert body["language_code"] == code
+        assert body["grounding_mode"] == "AI_SERVICE_GROUNDED"
+        assert "%" not in body["answer_text"]

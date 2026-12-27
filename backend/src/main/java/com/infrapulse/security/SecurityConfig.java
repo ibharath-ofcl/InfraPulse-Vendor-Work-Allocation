@@ -85,6 +85,18 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/v1/worker-support/auth/session").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/worker-support/auth/qr-session").permitAll()
 
+                // Worker Support operator/admin routes enforced at HTTP filter layer before body validation
+                .requestMatchers(HttpMethod.POST, "/api/v1/worker-support/schemes").hasRole("PLATFORM_ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/worker-support/schemes/*").hasRole("PLATFORM_ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/worker-support/schemes/*/status").hasRole("PLATFORM_ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/v1/worker-support/facilities").hasAnyRole("PLATFORM_ADMIN", "PROJECT_MANAGER", "VENDOR", "FIELD_ENGINEER")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/worker-support/facilities/*/verify").hasAnyRole("PLATFORM_ADMIN", "PROJECT_MANAGER", "FIELD_ENGINEER")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/worker-support/issues/*/resolve").hasAnyRole("PLATFORM_ADMIN", "PROJECT_MANAGER", "FIELD_ENGINEER")
+                .requestMatchers(HttpMethod.GET, "/api/v1/worker-support/issues").hasAnyRole("PLATFORM_ADMIN", "PROJECT_MANAGER", "VENDOR", "FIELD_ENGINEER", "FINANCE_OFFICER")
+                .requestMatchers(HttpMethod.GET, "/api/v1/worker-support/workers/eligible").hasAnyRole("PLATFORM_ADMIN", "PROJECT_MANAGER", "VENDOR", "FIELD_ENGINEER", "FINANCE_OFFICER")
+                .requestMatchers(HttpMethod.POST, "/api/v1/worker-support/checklists").hasAnyRole("PLATFORM_ADMIN", "PROJECT_MANAGER", "VENDOR", "FIELD_ENGINEER")
+                .requestMatchers(HttpMethod.GET, "/api/v1/worker-support/checklists").hasAnyRole("PLATFORM_ADMIN", "PROJECT_MANAGER", "VENDOR", "FIELD_ENGINEER", "FINANCE_OFFICER")
+
                 // InfraPulse Public Vision & Citizen Connect public API endpoints (strictly rate-limited)
                 .requestMatchers(HttpMethod.GET, "/api/public/v1/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/public/v1/citizen-reports").permitAll()

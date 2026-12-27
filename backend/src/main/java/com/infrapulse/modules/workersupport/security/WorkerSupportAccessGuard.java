@@ -124,19 +124,36 @@ public class WorkerSupportAccessGuard {
     }
 
     public List<Worker> findAccessibleEligibleWorkers(User user) {
-        List<Worker> all = workerRepository.findAll();
-        return all.stream()
-            .filter(this::isEligibleForWorkerSupport)
-            .filter(w -> canOperatorAccessSilently(user, w))
-            .toList();
-    }
-
-    private boolean canOperatorAccessSilently(User user, Worker worker) {
-        try {
-            assertOperatorCanAccessWorker(user, worker);
-            return true;
-        } catch (AccessDeniedException ex) {
-            return false;
+        if (user == null || user.getRole() == null) {
+            return List.of();
         }
+        Set<String> suspendedWorkerIds = suspensionRepository.findWorkerIdsBySuspensionStatus(SuspensionStatus.ACTIVE);
+        Set<String> scopedWorkerIds = null;
+        if (user.getRole() == UserRole.VENDOR) {
+            Vendor vendor = tenantAccessGuard.requireVendorAccount(user);
+            scopedWorkerIds = associationRepository.findByVendorId(vendor.getId()).stream()
+                .filter(a -> "ACTIVE".equals(a.getAssociationStatus()) && a.getWorker() != null)
+                .map(a -> a.getWorker().getId())
+                .collect(java.util.stream.Collectors.toSet());
+        } else if (user.getRole() == UserRole.PROJECT_MANAGER) {
+            Set<String> managedProjectIds = tenantAccessGuard.resolveManagedProjectIds(user);
+            if (managedProjectIds.isEmpty()) {
+                return List.of();
+            }
+            scopedWorkerIds = assignmentRepository.findDistinctWorkerIdsByProjectIdIn(managedProjectIds);
+        } else if (user.getRole() != UserRole.PLATFORM_ADMIN
+            && user.getRole() != UserRole.FIELD_ENGINEER
+            && user.getRole() != UserRole.FINANCE_OFFICER) {
+            return List.of();
+        }
+
+        final Set<String> finalScopedIds = scopedWorkerIds;
+        return workerRepository.findAll().stream()
+            .filter(w -> !w.isArchived()
+                && w.getCurrentStatus() != null
+                && WorkerSupportJwtFilter.ELIGIBLE_WORKER_STATUSES.contains(w.getCurrentStatus())
+                && !suspendedWorkerIds.contains(w.getId()))
+            .filter(w -> finalScopedIds == null || finalScopedIds.contains(w.getId()))
+            .toList();
     }
 }

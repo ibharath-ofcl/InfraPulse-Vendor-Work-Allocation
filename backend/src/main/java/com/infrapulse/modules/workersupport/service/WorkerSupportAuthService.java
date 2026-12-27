@@ -110,8 +110,46 @@ public class WorkerSupportAuthService {
 
     @Transactional(readOnly = true)
     public List<WorkerIdentitySummaryDto> listAccessibleWorkersForOperator(UserPrincipal principal) {
-        return accessGuard.findAccessibleEligibleWorkers(principal.getUser()).stream()
-            .map(this::toIdentitySummary)
+        List<Worker> eligible = accessGuard.findAccessibleEligibleWorkers(principal.getUser());
+        if (eligible.isEmpty()) {
+            return List.of();
+        }
+
+        List<String> workerIds = eligible.stream().map(Worker::getId).toList();
+        java.util.Map<String, WorkerVendorAssociation> activeAssocByWorker = associationRepository
+            .findByAssociationStatus("ACTIVE").stream()
+            .filter(a -> a.getWorker() != null)
+            .collect(java.util.stream.Collectors.toMap(
+                a -> a.getWorker().getId(),
+                a -> a,
+                (first, second) -> first
+            ));
+
+        java.util.Map<String, String> langByWorker = profileRepository.findByWorkerIdIn(workerIds).stream()
+            .filter(p -> p.getWorker() != null)
+            .collect(java.util.stream.Collectors.toMap(
+                p -> p.getWorker().getId(),
+                WorkerSupportProfile::getPreferredLanguage,
+                (first, second) -> first
+            ));
+
+        return eligible.stream()
+            .map(w -> {
+                WorkerVendorAssociation assoc = activeAssocByWorker.get(w.getId());
+                String vendorId = assoc != null && assoc.getVendor() != null ? assoc.getVendor().getId() : null;
+                String vendorName = assoc != null && assoc.getVendor() != null ? assoc.getVendor().getCompanyName() : null;
+                String preferredLang = langByWorker.getOrDefault(w.getId(), "en");
+                return new WorkerIdentitySummaryDto(
+                    w.getId(),
+                    w.getWorkerCode(),
+                    w.getFullName(),
+                    w.getJobRole(),
+                    w.getCurrentStatus() != null ? w.getCurrentStatus().name() : null,
+                    vendorId,
+                    vendorName,
+                    preferredLang
+                );
+            })
             .toList();
     }
 

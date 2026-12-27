@@ -1,5 +1,5 @@
 from typing import List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class GroundedFacilityContext(BaseModel):
@@ -45,6 +45,14 @@ class WelfareAssistantRequest(BaseModel):
     assigned_site_state: Optional[str] = None
     facilities: List[GroundedFacilityContext] = Field(default_factory=list, max_length=50)
     schemes: List[GroundedSchemeContext] = Field(default_factory=list, max_length=50)
+
+    @field_validator("query_text")
+    @classmethod
+    def reject_blank_query(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("query_text must not be empty or whitespace only.")
+        return stripped
 
 
 class AssistantSuggestedAction(BaseModel):

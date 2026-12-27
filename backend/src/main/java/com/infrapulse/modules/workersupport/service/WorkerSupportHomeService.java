@@ -141,6 +141,14 @@ public class WorkerSupportHomeService {
     }
 
     @Transactional(readOnly = true)
+    public boolean isWorkerAssignedToProject(String workerId, String projectId) {
+        if (workerId == null || workerId.isBlank() || projectId == null || projectId.isBlank()) {
+            return false;
+        }
+        return assignmentRepository.existsByWorkerIdAndProjectId(workerId, projectId);
+    }
+
+    @Transactional(readOnly = true)
     public Optional<AssignedSiteDto> resolveSelectedSite(Worker worker) {
         if (worker == null || worker.getId() == null) {
             return Optional.empty();

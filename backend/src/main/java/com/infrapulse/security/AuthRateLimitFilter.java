@@ -86,6 +86,7 @@ public class AuthRateLimitFilter extends AbstractFixedWindowRateLimitFilter {
             || uri.equals("/api/workers/verify")
             || uri.equals("/api/v1/workertrust/kyc/verify")
             || uri.equals("/api/workertrust/kyc/verify")
+            || uri.equals("/api/v1/worker-support/assistant/query")
             || uri.equals("/api/smartbid/tenders/extract-boq")
             || uri.equals("/api/v1/smartbid/tenders/extract-boq")
             || (uri.startsWith("/api/v1/evidence/") && uri.endsWith("/analyze"));

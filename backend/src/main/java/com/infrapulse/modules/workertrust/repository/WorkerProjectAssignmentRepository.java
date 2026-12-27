@@ -8,13 +8,20 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface WorkerProjectAssignmentRepository extends JpaRepository<WorkerProjectAssignment, String> {
 
     List<WorkerProjectAssignment> findByWorkerId(String workerId);
+
+    boolean existsByWorkerIdAndProjectId(String workerId, String projectId);
+
+    @Query("SELECT DISTINCT wpa.worker.id FROM WorkerProjectAssignment wpa WHERE wpa.project.id IN :projectIds")
+    Set<String> findDistinctWorkerIdsByProjectIdIn(@Param("projectIds") Collection<String> projectIds);
 
     List<WorkerProjectAssignment> findByProjectId(String projectId);
 

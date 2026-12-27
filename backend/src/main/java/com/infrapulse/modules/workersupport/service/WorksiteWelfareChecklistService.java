@@ -18,6 +18,7 @@ import com.infrapulse.modules.workersupport.repository.WorksiteWelfareChecklistR
 import com.infrapulse.modules.workzone.entity.WorkZone;
 import com.infrapulse.modules.workzone.repository.WorkZoneRepository;
 import com.infrapulse.security.TenantAccessGuard;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -140,7 +141,7 @@ public class WorksiteWelfareChecklistService {
                 .toList();
         }
 
-        List<WorksiteWelfareChecklist> all = checklistRepository.findAll();
+        List<WorksiteWelfareChecklist> all = checklistRepository.findAllByOrderByAssessedAtDesc(PageRequest.of(0, 100)).getContent();
         if (actor.getRole() == UserRole.PROJECT_MANAGER) {
             Set<String> managed = tenantAccessGuard.resolveManagedProjectIds(actor);
             all = all.stream().filter(c -> managed.contains(c.getProject().getId())).toList();

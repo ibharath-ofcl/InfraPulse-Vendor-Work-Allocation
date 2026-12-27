@@ -439,9 +439,15 @@ public class WorkerSupportFacilityService {
         Project project = null;
         WorkZone zone = null;
         if (request.projectId() != null && !request.projectId().isBlank()) {
-            project = reporterUser != null
-                ? tenantAccessGuard.assertCanAccessProjectId(request.projectId(), reporterUser, true, false)
-                : projectRepository.findById(request.projectId()).orElse(null);
+            if (reporterUser != null) {
+                project = tenantAccessGuard.assertCanAccessProjectId(request.projectId(), reporterUser, true, false);
+            } else {
+                if (worker == null || !homeService.isWorkerAssignedToProject(worker.getId(), request.projectId())) {
+                    throw new AccessDeniedException("Workers may only tag facility issues against projects they are assigned to.");
+                }
+                project = projectRepository.findById(request.projectId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + request.projectId()));
+            }
         } else if (worker != null) {
             Optional<AssignedSiteDto> site = homeService.resolveSelectedSite(worker);
             if (site.isPresent() && site.get().projectId() != null) {
@@ -451,8 +457,20 @@ public class WorkerSupportFacilityService {
                 }
             }
         }
-        if (zone == null && request.workZoneId() != null && !request.workZoneId().isBlank()) {
-            zone = workZoneRepository.findById(request.workZoneId()).orElse(null);
+        if (request.workZoneId() != null && !request.workZoneId().isBlank()) {
+            WorkZone requestedZone = workZoneRepository.findById(request.workZoneId())
+                .orElseThrow(() -> new ResourceNotFoundException("Work zone not found: " + request.workZoneId()));
+            if (reporterUser == null && worker != null && requestedZone.getProject() != null
+                && !homeService.isWorkerAssignedToProject(worker.getId(), requestedZone.getProject().getId())) {
+                throw new AccessDeniedException("Workers may only tag facility issues against work zones in their assigned projects.");
+            }
+            if (project != null && (requestedZone.getProject() == null || !requestedZone.getProject().getId().equals(project.getId()))) {
+                throw new BadRequestException("Selected work zone does not belong to the specified project.");
+            }
+            zone = requestedZone;
+            if (project == null) {
+                project = requestedZone.getProject();
+            }
         }
 
         FacilityIssueSeverity severity = request.severity() != null ? request.severity() : FacilityIssueSeverity.MEDIUM;
@@ -526,7 +544,7 @@ public class WorkerSupportFacilityService {
         }
         List<FacilityIssueReport> list = statusFilter != null
             ? issueReportRepository.findByStatusOrderByCreatedAtDesc(statusFilter, PageRequest.of(0, 100)).getContent()
-            : issueReportRepository.findAll();
+            : issueReportRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(0, 100)).getContent();
 
         if (actor.getRole() == UserRole.PROJECT_MANAGER) {
             Set<String> managed = tenantAccessGuard.resolveManagedProjectIds(actor);

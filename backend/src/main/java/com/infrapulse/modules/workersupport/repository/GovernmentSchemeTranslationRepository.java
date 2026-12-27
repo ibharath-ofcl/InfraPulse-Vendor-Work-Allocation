@@ -1,6 +1,7 @@
 package com.infrapulse.modules.workersupport.repository;
 
 import com.infrapulse.modules.workersupport.entity.GovernmentSchemeTranslation;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -14,5 +15,6 @@ public interface GovernmentSchemeTranslationRepository extends JpaRepository<Gov
 
     List<GovernmentSchemeTranslation> findBySchemeId(String schemeId);
 
+    @EntityGraph(attributePaths = {"scheme"})
     List<GovernmentSchemeTranslation> findByLanguageCode(String languageCode);
 }

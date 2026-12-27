@@ -165,7 +165,15 @@ def _scheme_score(scheme: GroundedSchemeContext, tokens: Set[str], intent: str) 
 
 
 def _is_safe_https(url: str) -> bool:
-    return isinstance(url, str) and url.strip().lower().startswith("https://")
+    if not isinstance(url, str):
+        return False
+    cleaned = url.strip().lower()
+    if not cleaned.startswith("https://"):
+        return False
+    host = cleaned[8:].split("/", 1)[0].split(":", 1)[0]
+    if not host or host in {"localhost", "127.0.0.1", "0.0.0.0", "::1"} or host.endswith(".local"):
+        return False
+    return True
 
 
 def answer_welfare_query(request: WelfareAssistantRequest) -> WelfareAssistantResponse:

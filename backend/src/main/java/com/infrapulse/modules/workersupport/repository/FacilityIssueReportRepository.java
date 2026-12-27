@@ -4,6 +4,7 @@ import com.infrapulse.modules.workersupport.entity.FacilityIssueReport;
 import com.infrapulse.modules.workersupport.enums.FacilityIssueStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -22,11 +23,17 @@ public interface FacilityIssueReportRepository extends JpaRepository<FacilityIss
 
     List<FacilityIssueReport> findByFacilityIdOrderByCreatedAtDesc(String facilityId);
 
+    @EntityGraph(attributePaths = {"facility", "reportedByWorker", "reportedByUser", "resolvedBy", "project", "workZone"})
     List<FacilityIssueReport> findByReportedByWorkerIdOrderByCreatedAtDesc(String workerId);
 
+    @EntityGraph(attributePaths = {"facility", "reportedByWorker", "reportedByUser", "resolvedBy", "project", "workZone"})
     Page<FacilityIssueReport> findByProjectIdOrderByCreatedAtDesc(String projectId, Pageable pageable);
 
+    @EntityGraph(attributePaths = {"facility", "reportedByWorker", "reportedByUser", "resolvedBy", "project", "workZone"})
     Page<FacilityIssueReport> findByStatusOrderByCreatedAtDesc(FacilityIssueStatus status, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"facility", "reportedByWorker", "reportedByUser", "resolvedBy", "project", "workZone"})
+    Page<FacilityIssueReport> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
     long countByReportedByWorkerIdAndStatusIn(String workerId, Collection<FacilityIssueStatus> statuses);
 

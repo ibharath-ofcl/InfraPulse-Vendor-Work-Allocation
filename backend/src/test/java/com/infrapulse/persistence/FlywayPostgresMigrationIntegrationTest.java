@@ -15,7 +15,7 @@ import org.testcontainers.utility.DockerImageName;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Verifies every Flyway migration (V1 through V24) executes cleanly against real PostgreSQL + PostGIS
+ * Verifies every Flyway migration (V1 through V25) executes cleanly against real PostgreSQL + PostGIS
  * and Hibernate ddl-auto=validate passes against the migrated schema.
  */
 @SpringBootTest
@@ -49,14 +49,14 @@ class FlywayPostgresMigrationIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void allFlywayMigrationsThroughV24ApplyCleanlyOnPostgisPostgres() {
+    void allFlywayMigrationsThroughV25ApplyCleanlyOnPostgisPostgres() {
         var applied = flyway.info().applied();
-        assertThat(applied.length).isGreaterThanOrEqualTo(24);
+        assertThat(applied.length).isGreaterThanOrEqualTo(25);
 
         String currentVersion = flyway.info().current() != null
             ? flyway.info().current().getVersion().getVersion()
             : null;
-        assertThat(currentVersion).isEqualTo("24");
+        assertThat(currentVersion).isEqualTo("25");
 
         Integer postgisCount = jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM pg_extension WHERE extname = 'postgis'",
@@ -64,25 +64,30 @@ class FlywayPostgresMigrationIntegrationTest {
         );
         assertThat(postgisCount).isEqualTo(1);
 
-        Integer citizenReportsTable = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'citizen_reports'",
-            Integer.class
-        );
-        Integer storedObjectsTable = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'stored_file_objects'",
-            Integer.class
-        );
-        Integer aiAsyncJobsTable = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'ai_async_jobs'",
-            Integer.class
-        );
-        Integer platformNotificationsTable = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'platform_notifications'",
-            Integer.class
-        );
-        assertThat(citizenReportsTable).isEqualTo(1);
-        assertThat(storedObjectsTable).isEqualTo(1);
-        assertThat(aiAsyncJobsTable).isEqualTo(1);
-        assertThat(platformNotificationsTable).isEqualTo(1);
+        for (String table : java.util.List.of(
+            "citizen_reports",
+            "stored_file_objects",
+            "ai_async_jobs",
+            "platform_notifications",
+            "essential_facilities",
+            "facility_issue_reports",
+            "worker_saved_facilities",
+            "government_schemes",
+            "government_scheme_versions",
+            "government_scheme_translations",
+            "worker_support_profiles",
+            "worker_scheme_recommendations",
+            "worker_scheme_interactions",
+            "worker_welfare_assistant_logs",
+            "worksite_welfare_checklists",
+            "worker_welfare_notifications"
+        )) {
+            Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = ?",
+                Integer.class,
+                table
+            );
+            assertThat(count).as("Expected migrated PostgreSQL table %s", table).isEqualTo(1);
+        }
     }
 }

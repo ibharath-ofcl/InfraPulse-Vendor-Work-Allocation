@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { useTheme } from '../../context/ThemeContext';
+import { useI18n } from '../../i18n/DomTranslationObserver';
 import { BrandLogo } from '../../components/common/BrandLogo';
 import { ThemeSwitcher } from '../../components/common/ThemeSwitcher';
 import { CustomSelect } from '../../components/common/CustomSelect';
@@ -26,31 +27,39 @@ import { AnimatedRouteOutlet, RouteNavigationEffects } from '../../components/co
 import liquidBackdrop from '../../assets/infrapulse-liquid-backdrop.webp';
 import { WorkerSupportProvider, useWorkerSupport } from './WorkerSupportContext';
 import { WelfareAssistantChatWidget } from './WelfareAssistantChatWidget';
+import {
+  WORKER_SUPPORT_LANGUAGES,
+  WorkerSupportCopyBundle,
+  WorkerSupportLang,
+  getWorkerSupportCopy,
+  normalizeWorkerSupportLang,
+} from './workerSupportCopy';
 
 interface NavTabItem {
   to: string;
-  label: string;
+  key: keyof WorkerSupportCopyBundle;
   icon: React.ComponentType<{ className?: string }>;
   end?: boolean;
 }
 
 const PRIMARY_TABS: NavTabItem[] = [
-  { to: '/worker-support', label: 'Home', icon: Home, end: true },
-  { to: '/worker-support/nearby', label: 'Nearby', icon: MapPin },
-  { to: '/worker-support/food-stay', label: 'Food & Stay', icon: UtensilsCrossed },
-  { to: '/worker-support/healthcare', label: 'Health & Water', icon: HeartPulse },
-  { to: '/worker-support/saved', label: 'Saved', icon: Bookmark },
+  { to: '/worker-support', key: 'navHome', icon: Home, end: true },
+  { to: '/worker-support/nearby', key: 'navNearby', icon: MapPin },
+  { to: '/worker-support/food-stay', key: 'navFoodStay', icon: UtensilsCrossed },
+  { to: '/worker-support/healthcare', key: 'navHealthWater', icon: HeartPulse },
+  { to: '/worker-support/saved', key: 'navSaved', icon: Bookmark },
 ];
 
 const SECONDARY_LINKS: NavTabItem[] = [
-  { to: '/worker-support/schemes', label: 'Govt Schemes', icon: FileBadge2 },
-  { to: '/worker-support/recommendations', label: 'My Benefits', icon: Compass },
-  { to: '/worker-support/assistant', label: 'Welfare Assistant', icon: Bot },
-  { to: '/worker-support/help', label: 'Help & Support', icon: HelpCircle },
+  { to: '/worker-support/schemes', key: 'navSchemes', icon: FileBadge2 },
+  { to: '/worker-support/recommendations', key: 'navBenefits', icon: Compass },
+  { to: '/worker-support/assistant', key: 'navAssistant', icon: Bot },
+  { to: '/worker-support/help', key: 'navHelp', icon: HelpCircle },
 ];
 
 const WorkerSupportShellInner: React.FC = () => {
   const { resolvedTheme, siteSettings } = useTheme();
+  const { language, setLanguage } = useI18n();
   const { isLoading: operatorLoading, user: operatorUser } = useAuth();
   const {
     hasAccess,
@@ -69,6 +78,12 @@ const WorkerSupportShellInner: React.FC = () => {
   const navigate = useNavigate();
 
   const onDedicatedAssistantRoute = location.pathname.endsWith('/assistant');
+  const activeWorkerLang: WorkerSupportLang = normalizeWorkerSupportLang(
+    language === 'en' && workerSummary?.preferredLanguage
+      ? workerSummary.preferredLanguage
+      : language
+  );
+  const copy = getWorkerSupportCopy(activeWorkerLang);
 
   if (!operatorLoading && !hasAccess) {
     return <Navigate to="/worker-support/login" replace state={{ from: location.pathname }} />;
@@ -110,11 +125,11 @@ const WorkerSupportShellInner: React.FC = () => {
                 theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
               />
               <div className="min-w-0">
-                <p className="text-sm font-bold text-ink-primary truncate">
-                  InfraPulse Worker Support
+                <p data-i18n-skip="true" className="text-sm font-bold text-ink-primary truncate">
+                  {copy.brandTitle}
                 </p>
-                <p className="text-[11px] text-ink-secondary truncate hidden sm:block">
-                  Essential Services. Government Benefits. Better Lives.
+                <p data-i18n-skip="true" className="text-[11px] text-ink-secondary truncate hidden sm:block">
+                  {copy.tagline}
                 </p>
               </div>
             </Link>
@@ -129,6 +144,7 @@ const WorkerSupportShellInner: React.FC = () => {
                   key={item.to}
                   to={item.to}
                   end={Boolean(item.end)}
+                  data-i18n-skip="true"
                   className={({ isActive }) =>
                     `inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
                       isActive
@@ -138,7 +154,7 @@ const WorkerSupportShellInner: React.FC = () => {
                   }
                 >
                   <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{item.label}</span>
+                  <span>{copy[item.key]}</span>
                 </NavLink>
               );
             })}
@@ -146,6 +162,18 @@ const WorkerSupportShellInner: React.FC = () => {
 
           {/* Right Identity & Controls */}
           <div className="flex items-center gap-2 shrink-0">
+            <div className="w-28 sm:w-32">
+              <CustomSelect
+                aria-label="Worker Support Language"
+                value={activeWorkerLang}
+                onChange={(e) => setLanguage(normalizeWorkerSupportLang(e.target.value))}
+                options={WORKER_SUPPORT_LANGUAGES.map((l) => ({
+                  value: l.code,
+                  label: l.nativeLabel,
+                }))}
+              />
+            </div>
+
             {isOperatorView && eligibleWorkers.length > 0 && (
               <div className="hidden sm:block w-48">
                 <CustomSelect
@@ -260,6 +288,7 @@ const WorkerSupportShellInner: React.FC = () => {
                     to={item.to}
                     end={Boolean(item.end)}
                     onClick={() => setMobileMoreOpen(false)}
+                    data-i18n-skip="true"
                     className={({ isActive }) =>
                       `flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold min-h-[44px] ${
                         isActive
@@ -269,7 +298,7 @@ const WorkerSupportShellInner: React.FC = () => {
                     }
                   >
                     <Icon className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{item.label}</span>
+                    <span className="truncate">{copy[item.key]}</span>
                   </NavLink>
                 );
               })}
@@ -297,6 +326,7 @@ const WorkerSupportShellInner: React.FC = () => {
                 key={item.to}
                 to={item.to}
                 end={Boolean(item.end)}
+                data-i18n-skip="true"
                 className={({ isActive }) =>
                   `flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold min-h-[48px] transition-colors ${
                     isActive
@@ -306,7 +336,7 @@ const WorkerSupportShellInner: React.FC = () => {
                 }
               >
                 <Icon className="w-4 h-4 mb-0.5" aria-hidden="true" />
-                <span className="truncate max-w-full">{item.label}</span>
+                <span className="truncate max-w-full">{copy[item.key]}</span>
               </NavLink>
             );
           })}

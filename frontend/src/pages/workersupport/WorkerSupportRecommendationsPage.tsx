@@ -17,9 +17,12 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useFeedback } from '../../context/FeedbackContext';
+import { useI18n } from '../../i18n/DomTranslationObserver';
 import { CustomSelect } from '../../components/common/CustomSelect';
 import { Modal } from '../../components/common/Modal';
+import { ReadAloudButton } from '../../components/workersupport/ReadAloudButton';
 import { workerSupportService } from '../../services/workerSupportService';
+import { getWorkerSupportCopy, normalizeWorkerSupportLang } from './workerSupportCopy';
 import {
   EligibilityTier,
   HousingSituation,
@@ -104,6 +107,7 @@ function isStrictHttps(url: string | null | undefined): boolean {
 }
 
 export const WorkerSupportRecommendationsPage: React.FC = () => {
+  const { language } = useI18n();
   const { homeData, isWorkerSession, selectedOperatorWorkerId, refreshHome } = useWorkerSupport();
   const feedback = useFeedback();
   const feedbackRef = useRef(feedback);
@@ -114,9 +118,15 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<'recommendations' | 'wizard'>('recommendations');
   const [tierFilter, setTierFilter] = useState<EligibilityTier | 'ALL'>('ALL');
-  const [languageCode, setLanguageCode] = useState<string>(
-    () => homeData?.worker?.preferredLanguage || 'en'
+  const [languageCode, setLanguageCode] = useState<string>(() =>
+    normalizeWorkerSupportLang(language === 'en' ? homeData?.worker?.preferredLanguage : language)
   );
+
+  useEffect(() => {
+    setLanguageCode(normalizeWorkerSupportLang(language));
+  }, [language]);
+
+  const copy = getWorkerSupportCopy(languageCode);
 
   const [profileMeta, setProfileMeta] = useState<WorkerSupportProfileResponse | null>(null);
   const [recData, setRecData] = useState<WorkerRecommendationsResponse | null>(null);
@@ -614,6 +624,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
                   return (
                     <article
                       key={rec.id}
+                      data-i18n-skip="true"
                       className="rounded-2xl liquid-glass-panel p-5 border border-surface-border flex flex-col justify-between gap-4"
                     >
                       <div className="space-y-3">
@@ -688,9 +699,18 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
                       </div>
 
                       <div className="pt-3 border-t border-surface-border flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[11px] text-ink-muted">
-                          Portal redirects tracked: {rec.totalRedirectCount}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <ReadAloudButton
+                            compact
+                            text={`${rec.schemeName}. ${rec.ruleExplanation}`}
+                            languageCode={languageCode}
+                            readLabel={copy.listenLabel}
+                            stopLabel={copy.stopLabel}
+                          />
+                          <span className="text-[11px] text-ink-muted">
+                            Redirects: {rec.totalRedirectCount}
+                          </span>
+                        </div>
                         <button
                           type="button"
                           onClick={() => void handleOfficialRedirect(rec)}

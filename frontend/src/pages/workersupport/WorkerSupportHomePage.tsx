@@ -15,11 +15,15 @@ import {
   RefreshCw,
   UtensilsCrossed,
 } from 'lucide-react';
+import { useI18n } from '../../i18n/DomTranslationObserver';
+import { ReadAloudButton } from '../../components/workersupport/ReadAloudButton';
 import { useWorkerSupport } from './WorkerSupportContext';
 import { LocationSelectorBar } from './LocationSelectorBar';
 import { MotionStaggerCard, MotionStaggerGrid } from '../../components/common/MotionPrimitives';
+import { getWorkerSupportCopy, normalizeWorkerSupportLang } from './workerSupportCopy';
 
 export const WorkerSupportHomePage: React.FC = () => {
+  const { language } = useI18n();
   const { homeData, loading, error, refreshHome, markNotificationRead } = useWorkerSupport();
 
   if (loading && !homeData) {
@@ -58,6 +62,15 @@ export const WorkerSupportHomePage: React.FC = () => {
   }
 
   const { worker, selectedSite } = homeData;
+  const activeLang = normalizeWorkerSupportLang(
+    language === 'en' ? worker.preferredLanguage : language
+  );
+  const copy = getWorkerSupportCopy(activeLang);
+  const homeReadoutText = `${copy.welcomePrefix} ${worker.fullName}. ${
+    selectedSite
+      ? `Assigned project ${selectedSite.projectName} at ${selectedSite.zoneName}, PIN ${selectedSite.pincode || ''}. `
+      : 'No active site coordinates today. '
+  }Nearby verified facilities: ${homeData.nearbyVerifiedFacilitiesCount}. Active schemes: ${homeData.activeSchemesCount}. ${copy.emergencyStripText}`;
 
   return (
     <div className="space-y-5">
@@ -69,8 +82,8 @@ export const WorkerSupportHomePage: React.FC = () => {
               <CheckCircle2 className="w-3.5 h-3.5" />
               Verified WorkerTrust Identity · {worker.status?.replace(/_/g, ' ')}
             </span>
-            <h1 className="text-xl sm:text-2xl font-bold text-ink-primary mt-2">
-              Welcome, {worker.fullName}
+            <h1 data-i18n-skip="true" className="text-xl sm:text-2xl font-bold text-ink-primary mt-2">
+              {copy.welcomePrefix}, {worker.fullName}
             </h1>
             <p className="text-xs text-ink-secondary mt-0.5">
               {worker.jobRole?.replace(/_/g, ' ') || 'Construction Specialist'} · ID {worker.workerCode}
@@ -78,14 +91,29 @@ export const WorkerSupportHomePage: React.FC = () => {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void refreshHome()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-xs font-semibold text-ink-primary hover:bg-surface-hover min-h-[40px]"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <ReadAloudButton
+              text={homeReadoutText}
+              languageCode={activeLang}
+              readLabel={copy.listenLabel}
+              stopLabel={copy.stopLabel}
+            />
+            <button
+              type="button"
+              onClick={() => void refreshHome()}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-xs font-semibold text-ink-primary hover:bg-surface-hover min-h-[40px]"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          data-i18n-skip="true"
+          className="rounded-xl bg-rose-500/10 border border-rose-500/25 px-3.5 py-2 text-xs font-semibold text-rose-800 dark:text-rose-300"
+        >
+          {copy.emergencyStripText}
         </div>
 
         {/* Assigned Site Box */}

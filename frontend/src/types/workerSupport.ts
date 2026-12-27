@@ -597,5 +597,25 @@ export interface WelfareAssistantLogItem {
   createdAt: string;
 }
 
+export interface CreateWorksiteChecklistPayload {
+  projectId: string;
+  workZoneId: string;
+  vendorId?: string;
+  drinkingWaterStatus: WelfareProvisionStatus;
+  sanitationStatus: WelfareProvisionStatus;
+  shadedRestAreaAvailable: boolean;
+  firstAidKitAvailable: boolean;
+  nearbyGovtHospitalPosted: boolean;
+  cscWelfareNoticePosted: boolean;
+  observations?: string;
+}
+
+export interface ResolveFacilityIssuePayload {
+  status: FacilityIssueStatus;
+  resolutionNotes?: string;
+  updatedFacilityStatus?: FacilityVerificationStatus;
+}
+
+
 
 

@@ -2,17 +2,20 @@ import axios from 'axios';
 import { getInMemoryToken } from './api';
 import {
   CreateGovernmentSchemePayload,
+  CreateWorksiteChecklistPayload,
   DiscoverFacilitiesQuery,
   DiscoverSchemesQuery,
   EligibilityTier,
   FacilityDirectionsResponse,
   FacilityIssueReportItem,
+  FacilityIssueStatus,
   FacilityItem,
   GovernmentSchemeItem,
   GovernmentSchemeVersionItem,
   LocationSearchCandidate,
   NearbyFacilitiesResponse,
   ReportFacilityIssuePayload,
+  ResolveFacilityIssuePayload,
   SchemeCatalogueResponse,
   SchemeInteractionItem,
   SchemeInteractionType,
@@ -465,6 +468,39 @@ export const workerSupportService = {
     const res = await workerSupportClient.get<ApiEnvelope<WelfareAssistantLogItem[]>>(
       '/v1/worker-support/assistant/history',
       { params: withWorkerParam(workerId) }
+    );
+    return res.data.data;
+  },
+
+  async submitChecklist(payload: CreateWorksiteChecklistPayload): Promise<WorksiteWelfareChecklistItem> {
+    const res = await workerSupportClient.post<ApiEnvelope<WorksiteWelfareChecklistItem>>(
+      '/v1/worker-support/checklists',
+      payload
+    );
+    return res.data.data;
+  },
+
+  async listOperatorIssues(
+    status?: FacilityIssueStatus,
+    projectId?: string
+  ): Promise<FacilityIssueReportItem[]> {
+    const params: Record<string, string> = {};
+    if (status) params.status = status;
+    if (projectId) params.projectId = projectId;
+    const res = await workerSupportClient.get<ApiEnvelope<FacilityIssueReportItem[]>>(
+      '/v1/worker-support/issues',
+      { params }
+    );
+    return res.data.data;
+  },
+
+  async resolveOperatorIssue(
+    issueId: string,
+    payload: ResolveFacilityIssuePayload
+  ): Promise<FacilityIssueReportItem> {
+    const res = await workerSupportClient.patch<ApiEnvelope<FacilityIssueReportItem>>(
+      `/v1/worker-support/issues/${encodeURIComponent(issueId)}/resolve`,
+      payload
     );
     return res.data.data;
   },

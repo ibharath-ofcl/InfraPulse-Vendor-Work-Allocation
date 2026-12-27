@@ -69,6 +69,7 @@ import {
   FinanceWorkforcePanel,
 } from './components/WorkerAdminFinancePanels';
 import { WorkerVideoKycPanel } from './components/WorkerVideoKycPanel';
+import { WorksiteWelfarePanel } from './components/WorksiteWelfarePanel';
 import { CustomSelect } from '../../components/common/CustomSelect';
 import {
   APPLE_EASE,
@@ -103,7 +104,8 @@ type WorkerTrustTab =
   | 'suspended'
   | 'attendance'
   | 'audit-policies'
-  | 'finance';
+  | 'finance'
+  | 'worksite-welfare';
 
 export const WorkerTrustDashboardPage: React.FC = () => {
   const { user, hasPermission } = useAuth();
@@ -526,6 +528,7 @@ export const WorkerTrustDashboardPage: React.FC = () => {
     { id: 'attendance', label: 'Attendance Log', icon: Clock, visible: canViewSiteAccess },
     { id: 'audit-policies', label: 'Audit & Admin Policy', icon: History, visible: isAdmin || isPM },
     { id: 'finance', label: 'Commercial Workforce', icon: DollarSign, visible: isFinance || isAdmin },
+    { id: 'worksite-welfare', label: 'Worksite Welfare', icon: HeartHandshake, visible: true },
   ];
 
   return (
@@ -1540,6 +1543,15 @@ export const WorkerTrustDashboardPage: React.FC = () => {
 
       {/* TAB 15: FINANCE WORKFORCE COMMERCIAL LINKAGE */}
       {activeTab === 'finance' && (isFinance || isAdmin) && <FinanceWorkforcePanel />}
+
+      {/* TAB 16: WORKSITE WELFARE CHECKLISTS & FACILITY SAFETY */}
+      {activeTab === 'worksite-welfare' && (
+        <WorksiteWelfarePanel
+          projects={projects}
+          canSubmitChecklist={isAdmin || isPM || isVendor || isField}
+          canResolveIssues={isAdmin || isPM || isField}
+        />
+      )}
 
       {/* Worker Detail Modal */}
       {selectedWorkerDetail && (

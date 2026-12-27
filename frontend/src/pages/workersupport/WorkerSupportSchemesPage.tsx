@@ -21,9 +21,12 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { useFeedback } from '../../context/FeedbackContext';
+import { useI18n } from '../../i18n/DomTranslationObserver';
 import { CustomSelect } from '../../components/common/CustomSelect';
 import { Modal } from '../../components/common/Modal';
+import { ReadAloudButton } from '../../components/workersupport/ReadAloudButton';
 import { workerSupportService } from '../../services/workerSupportService';
+import { WORKER_SUPPORT_LANGUAGES, getWorkerSupportCopy, normalizeWorkerSupportLang } from './workerSupportCopy';
 import {
   CreateGovernmentSchemePayload,
   GovernmentLevel,
@@ -95,6 +98,7 @@ function isStrictHttpsUrl(url: string | null | undefined): boolean {
 
 export const WorkerSupportSchemesPage: React.FC = () => {
   const { user: operatorUser } = useAuth();
+  const { language } = useI18n();
   const { homeData, isWorkerSession, isOperatorView, selectedOperatorWorkerId, refreshHome } =
     useWorkerSupport();
   const feedback = useFeedback();
@@ -111,10 +115,17 @@ export const WorkerSupportSchemesPage: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState<SchemeCategory | 'ALL'>('ALL');
   const [statusFilter, setStatusFilter] = useState<SchemeStatus | 'ALL'>('ALL');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
-  const [languageCode, setLanguageCode] = useState<string>(() => {
-    const pref = homeData?.worker?.preferredLanguage;
-    return pref === 'ta' || pref === 'hi' ? pref : 'en';
-  });
+  const [languageCode, setLanguageCode] = useState<string>(() =>
+    normalizeWorkerSupportLang(
+      language === 'en' ? homeData?.worker?.preferredLanguage : language
+    )
+  );
+
+  useEffect(() => {
+    setLanguageCode(normalizeWorkerSupportLang(language));
+  }, [language]);
+
+  const copy = getWorkerSupportCopy(languageCode);
 
   const [selectedScheme, setSelectedScheme] = useState<GovernmentSchemeItem | null>(null);
   const [versions, setVersions] = useState<GovernmentSchemeVersionItem[]>([]);
@@ -538,11 +549,10 @@ export const WorkerSupportSchemesPage: React.FC = () => {
               aria-label="Select scheme language"
               value={languageCode}
               onChange={(e) => setLanguageCode(e.target.value)}
-              options={[
-                { value: 'en', label: 'English (EN)' },
-                { value: 'ta', label: 'தமிழ் (TA)' },
-                { value: 'hi', label: 'हिन्दी (HI)' },
-              ]}
+              options={WORKER_SUPPORT_LANGUAGES.map((l) => ({
+                value: l.code,
+                label: l.nativeLabel,
+              }))}
             />
           </div>
         </div>
@@ -654,6 +664,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
             return (
               <article
                 key={scheme.id}
+                data-i18n-skip="true"
                 className="rounded-2xl liquid-glass-panel p-5 border border-surface-border flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
@@ -769,6 +780,14 @@ export const WorkerSupportSchemesPage: React.FC = () => {
                   >
                     Eligibility &amp; Docs ({scheme.requiredDocuments.length})
                   </button>
+
+                  <ReadAloudButton
+                    compact
+                    text={`${scheme.schemeName}. ${scheme.shortSummary}. Eligibility: ${scheme.eligibilitySummary}`}
+                    languageCode={scheme.resolvedLanguage || languageCode}
+                    readLabel={copy.listenLabel}
+                    stopLabel={copy.stopLabel}
+                  />
 
                   <button
                     type="button"

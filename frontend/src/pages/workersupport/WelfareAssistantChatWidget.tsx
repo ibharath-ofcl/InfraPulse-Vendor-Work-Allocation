@@ -6,6 +6,8 @@ import {
   ExternalLink,
   FileBadge2,
   MapPin,
+  Mic,
+  MicOff,
   Phone,
   Send,
   ShieldCheck,
@@ -13,8 +15,12 @@ import {
   X,
 } from 'lucide-react';
 import { useFeedback } from '../../context/FeedbackContext';
+import { useI18n } from '../../i18n/DomTranslationObserver';
 import { CustomSelect } from '../../components/common/CustomSelect';
+import { ReadAloudButton } from '../../components/workersupport/ReadAloudButton';
 import { workerSupportService } from '../../services/workerSupportService';
+import { startGatedVoiceCapture, isVoiceRecognitionSupported } from '../../utils/workerSpeech';
+import { getWorkerSupportCopy, normalizeWorkerSupportLang } from './workerSupportCopy';
 import {
   AssistantGroundingMode,
   AssistantSuggestedAction,
@@ -107,6 +113,7 @@ export const WelfareAssistantChatWidget: React.FC<{
   compact?: boolean;
   onClose?: () => void;
 }> = ({ compact = false, onClose }) => {
+  const { language } = useI18n();
   const { homeData, origin, radiusKm, isWorkerSession, selectedOperatorWorkerId } =
     useWorkerSupport();
   const feedback = useFeedback();
@@ -115,13 +122,28 @@ export const WelfareAssistantChatWidget: React.FC<{
 
   const workerIdParam = isWorkerSession ? undefined : selectedOperatorWorkerId;
 
-  const [languageCode, setLanguageCode] = useState<string>(
-    () => homeData?.worker?.preferredLanguage || 'en'
+  const [languageCode, setLanguageCode] = useState<string>(() =>
+    normalizeWorkerSupportLang(language === 'en' ? homeData?.worker?.preferredLanguage : language)
   );
   const [queryInput, setQueryInput] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [listeningVoice, setListeningVoice] = useState(false);
+  const [voiceStatusNote, setVoiceStatusNote] = useState<string | null>(null);
+  const stopVoiceRef = useRef<(() => void) | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [entries, setEntries] = useState<ConversationEntry[]>([]);
+
+  useEffect(() => {
+    setLanguageCode(normalizeWorkerSupportLang(language));
+  }, [language]);
+
+  useEffect(() => {
+    return () => {
+      stopVoiceRef.current?.();
+    };
+  }, []);
+
+  const copy = getWorkerSupportCopy(languageCode);
 
   const loadHistory = useCallback(async () => {
     if (!isWorkerSession && !workerIdParam) {
@@ -283,8 +305,21 @@ export const WelfareAssistantChatWidget: React.FC<{
                   </span>
                 </div>
 
-                <div className="whitespace-pre-line text-ink-secondary leading-relaxed">
+                <div
+                  data-i18n-skip="true"
+                  className="whitespace-pre-line text-ink-secondary leading-relaxed"
+                >
                   {entry.answerText}
+                </div>
+
+                <div>
+                  <ReadAloudButton
+                    compact
+                    text={entry.answerText}
+                    languageCode={entry.languageCode || languageCode}
+                    readLabel={copy.listenLabel}
+                    stopLabel={copy.stopLabel}
+                  />
                 </div>
 
                 {/* Cited Verified Facilities */}
@@ -391,6 +426,13 @@ export const WelfareAssistantChatWidget: React.FC<{
         )}
       </div>
 
+      {/* Gated Voice Status Notice */}
+      {voiceStatusNote && (
+        <p role="status" className="text-[11px] text-amber-700 dark:text-amber-300 px-1">
+          {voiceStatusNote}
+        </p>
+      )}
+
       {/* Input Bar */}
       <form
         onSubmit={(e) => {
@@ -407,6 +449,46 @@ export const WelfareAssistantChatWidget: React.FC<{
           aria-label="Ask Worker Welfare Assistant"
           className="flex-1 rounded-xl bg-surface-card border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary min-h-[44px]"
         />
+        <button
+          type="button"
+          onClick={() => {
+            if (listeningVoice) {
+              stopVoiceRef.current?.();
+              setListeningVoice(false);
+              return;
+            }
+            setVoiceStatusNote(null);
+            setListeningVoice(true);
+            void startGatedVoiceCapture({
+              languageCode,
+              onTranscript: (transcript) => {
+                setQueryInput(transcript);
+                setVoiceStatusNote(null);
+              },
+              onError: (reason) => {
+                setVoiceStatusNote(reason);
+              },
+              onEnd: () => {
+                setListeningVoice(false);
+              },
+            }).then((stopFn) => {
+              stopVoiceRef.current = stopFn;
+            });
+          }}
+          aria-label={copy.voiceButtonLabel}
+          title={
+            isVoiceRecognitionSupported()
+              ? copy.voiceButtonLabel
+              : 'Voice recognition unsupported on this browser'
+          }
+          className={`p-2.5 rounded-xl border min-h-[44px] min-w-[44px] inline-flex items-center justify-center transition-colors ${
+            listeningVoice
+              ? 'bg-rose-600 text-white border-rose-600'
+              : 'bg-surface-card border-surface-border text-ink-primary hover:bg-surface-hover'
+          }`}
+        >
+          {listeningVoice ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+        </button>
         <button
           type="submit"
           disabled={submitting || !queryInput.trim()}

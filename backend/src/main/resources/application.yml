@@ -129,3 +129,14 @@ smartbid:
   validation:
     max-file-size: 15728640 # 15MB
     max-files-per-request: 10
+
+worker-support:
+  auth:
+    token-expiration-ms: ${WORKER_SUPPORT_TOKEN_EXPIRATION_MS:28800000} # 8 hours
+    issuer: ${WORKER_SUPPORT_TOKEN_ISSUER:InfraPulse Worker Support}
+  spatial:
+    overpass-url: ${OSM_OVERPASS_URL:https://overpass-api.de/api/interpreter}
+    nominatim-url: ${OSM_NOMINATIM_URL:https://nominatim.openstreetmap.org}
+    osrm-url: ${OSRM_BASE_URL:https://router.project-osrm.org/route/v1}
+    timeout-ms: ${WORKER_SUPPORT_SPATIAL_TIMEOUT_MS:5000}
+    external-fetch-enabled: ${WORKER_SUPPORT_EXTERNAL_SPATIAL_ENABLED:true}

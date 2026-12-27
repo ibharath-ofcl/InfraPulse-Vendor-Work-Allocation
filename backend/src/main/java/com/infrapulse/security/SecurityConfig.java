@@ -1,6 +1,7 @@
 package com.infrapulse.security;
 
 import com.infrapulse.modules.publicvision.filter.PublicRateLimitFilter;
+import com.infrapulse.modules.workersupport.security.WorkerSupportJwtFilter;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,6 +23,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final WorkerSupportJwtFilter workerSupportJwtFilter;
     private final PublicRateLimitFilter publicRateLimitFilter;
     private final AuthRateLimitFilter authRateLimitFilter;
     private final CorrelationIdFilter correlationIdFilter;
@@ -30,6 +32,7 @@ public class SecurityConfig {
 
     public SecurityConfig(
         JwtAuthenticationFilter jwtAuthenticationFilter,
+        WorkerSupportJwtFilter workerSupportJwtFilter,
         PublicRateLimitFilter publicRateLimitFilter,
         AuthRateLimitFilter authRateLimitFilter,
         CorrelationIdFilter correlationIdFilter,
@@ -37,6 +40,7 @@ public class SecurityConfig {
         RestAccessDeniedHandler accessDeniedHandler
     ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.workerSupportJwtFilter = workerSupportJwtFilter;
         this.publicRateLimitFilter = publicRateLimitFilter;
         this.authRateLimitFilter = authRateLimitFilter;
         this.correlationIdFilter = correlationIdFilter;
@@ -78,6 +82,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/refresh").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/worker-support/auth/session").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/worker-support/auth/qr-session").permitAll()
 
                 // InfraPulse Public Vision & Citizen Connect public API endpoints (strictly rate-limited)
                 .requestMatchers(HttpMethod.GET, "/api/public/v1/**").permitAll()
@@ -96,7 +102,8 @@ public class SecurityConfig {
             .addFilterBefore(correlationIdFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(publicRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(authRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(workerSupportJwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

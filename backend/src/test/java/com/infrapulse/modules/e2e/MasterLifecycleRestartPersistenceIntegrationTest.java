@@ -139,7 +139,12 @@ class MasterLifecycleRestartPersistenceIntegrationTest {
             "CREATE SEQUENCE IF NOT EXISTS smartbid_deviation_seq START WITH 1001",
             "CREATE SEQUENCE IF NOT EXISTS citizen_report_seq START WITH 1001",
             "CREATE SEQUENCE IF NOT EXISTS file_object_seq START WITH 1001",
-            "CREATE SEQUENCE IF NOT EXISTS ai_async_job_seq START WITH 1001"
+            "CREATE SEQUENCE IF NOT EXISTS ai_async_job_seq START WITH 1001",
+            "CREATE SEQUENCE IF NOT EXISTS facility_seq START WITH 1001",
+            "CREATE SEQUENCE IF NOT EXISTS facility_issue_seq START WITH 1001",
+            "CREATE SEQUENCE IF NOT EXISTS scheme_seq START WITH 1001",
+            "CREATE SEQUENCE IF NOT EXISTS checklist_seq START WITH 1001",
+            "CREATE SEQUENCE IF NOT EXISTS welfare_notif_seq START WITH 1001"
         );
         registry.add("spring.datasource.url", () -> "jdbc:h2:file:" + dbFile + ";MODE=PostgreSQL;INIT=" + seqInit + ";");
         registry.add("spring.datasource.driver-class-name", () -> "org.h2.Driver");

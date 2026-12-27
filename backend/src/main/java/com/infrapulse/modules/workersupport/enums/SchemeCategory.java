@@ -1,0 +1,14 @@
+package com.infrapulse.modules.workersupport.enums;
+
+public enum SchemeCategory {
+    CONSTRUCTION_WELFARE,
+    UNORGANISED_WELFARE,
+    HOUSING,
+    EDUCATION_SCHOLARSHIP,
+    HEALTHCARE_INSURANCE,
+    PENSION_SOCIAL_SECURITY,
+    SKILL_EMPLOYMENT,
+    MATERNITY_FAMILY,
+    ACCIDENT_DISABILITY,
+    FOOD_RATION
+}

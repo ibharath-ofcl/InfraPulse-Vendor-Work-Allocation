@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 class FlywaySqlMigrationIntegrityTest {
 
     @Test
-    void allFlywaySqlFilesFromV1ToV24ExistSequentiallyWithValidSchema() throws Exception {
+    void allFlywaySqlFilesFromV1ToV25ExistSequentiallyWithValidSchema() throws Exception {
         Resource[] resources = new PathMatchingResourcePatternResolver()
             .getResources("classpath:db/migration/V*.sql");
 
@@ -45,7 +45,7 @@ class FlywaySqlMigrationIntegrityTest {
         }
 
         assertThat(byVersion.keySet()).containsAll(
-            java.util.stream.IntStream.rangeClosed(1, 24).boxed().toList()
+            java.util.stream.IntStream.rangeClosed(1, 25).boxed().toList()
         );
 
         String v22 = byVersion.get(22).getContentAsString(StandardCharsets.UTF_8);
@@ -57,6 +57,18 @@ class FlywaySqlMigrationIntegrityTest {
         String v24 = byVersion.get(24).getContentAsString(StandardCharsets.UTF_8);
         assertThat(v24).contains("CREATE TABLE IF NOT EXISTS platform_notifications");
         assertThat(v24).contains("idx_platform_notif_recipient_created");
+
+        String v25 = byVersion.get(25).getContentAsString(StandardCharsets.UTF_8);
+        assertThat(v25).contains("CREATE SEQUENCE IF NOT EXISTS facility_seq");
+        assertThat(v25).contains("CREATE SEQUENCE IF NOT EXISTS facility_issue_seq");
+        assertThat(v25).contains("CREATE SEQUENCE IF NOT EXISTS scheme_seq");
+        assertThat(v25).contains("CREATE SEQUENCE IF NOT EXISTS checklist_seq");
+        assertThat(v25).contains("CREATE SEQUENCE IF NOT EXISTS welfare_notif_seq");
+        assertThat(v25).contains("CREATE TABLE IF NOT EXISTS essential_facilities");
+        assertThat(v25).contains("CREATE TABLE IF NOT EXISTS government_schemes");
+        assertThat(v25).contains("CREATE TABLE IF NOT EXISTS worker_support_profiles");
+        assertThat(v25).contains("CREATE TABLE IF NOT EXISTS worksite_welfare_checklists");
+        assertThat(v25).contains("CREATE TABLE IF NOT EXISTS worker_welfare_notifications");
     }
 
     @Test

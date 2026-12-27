@@ -73,7 +73,9 @@ public class AuthRateLimitFilter extends AbstractFixedWindowRateLimitFilter {
         }
         return "/api/auth/login".equals(uri)
             || "/api/auth/register".equals(uri)
-            || "/api/auth/refresh".equals(uri);
+            || "/api/auth/refresh".equals(uri)
+            || "/api/v1/worker-support/auth/session".equals(uri)
+            || "/api/v1/worker-support/auth/qr-session".equals(uri);
     }
 
     private boolean isAiCostlyEndpoint(String uri, String method) {

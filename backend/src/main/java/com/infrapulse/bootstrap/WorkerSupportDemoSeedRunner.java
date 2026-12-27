@@ -40,6 +40,7 @@ public class WorkerSupportDemoSeedRunner implements ApplicationRunner {
     private final WorkZoneRepository workZoneRepository;
     private final VendorRepository vendorRepository;
     private final UserRepository userRepository;
+    private final WorkerSupportSchemeCatalogueInitializer schemeCatalogueInitializer;
 
     @Value("${app.seed-demo-data:false}")
     private boolean seedDemoData;
@@ -50,7 +51,8 @@ public class WorkerSupportDemoSeedRunner implements ApplicationRunner {
         ProjectRepository projectRepository,
         WorkZoneRepository workZoneRepository,
         VendorRepository vendorRepository,
-        UserRepository userRepository
+        UserRepository userRepository,
+        WorkerSupportSchemeCatalogueInitializer schemeCatalogueInitializer
     ) {
         this.facilityRepository = facilityRepository;
         this.checklistRepository = checklistRepository;
@@ -58,6 +60,7 @@ public class WorkerSupportDemoSeedRunner implements ApplicationRunner {
         this.workZoneRepository = workZoneRepository;
         this.vendorRepository = vendorRepository;
         this.userRepository = userRepository;
+        this.schemeCatalogueInitializer = schemeCatalogueInitializer;
     }
 
     @Override
@@ -66,13 +69,16 @@ public class WorkerSupportDemoSeedRunner implements ApplicationRunner {
         if (!seedDemoData) {
             return;
         }
-        if (facilityRepository.count() > 0) {
-            return;
-        }
 
         User admin = userRepository.findByEmail("admin@infrapulse.gov.in")
             .orElseGet(() -> userRepository.findAll().stream().findFirst().orElse(null));
         if (admin == null) {
+            return;
+        }
+
+        schemeCatalogueInitializer.seedIfEmpty(admin);
+
+        if (facilityRepository.count() > 0) {
             return;
         }
 

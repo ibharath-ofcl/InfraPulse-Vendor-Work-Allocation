@@ -13,4 +13,6 @@ public interface GovernmentSchemeTranslationRepository extends JpaRepository<Gov
     Optional<GovernmentSchemeTranslation> findBySchemeIdAndLanguageCode(String schemeId, String languageCode);
 
     List<GovernmentSchemeTranslation> findBySchemeId(String schemeId);
+
+    List<GovernmentSchemeTranslation> findByLanguageCode(String languageCode);
 }

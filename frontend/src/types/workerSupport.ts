@@ -327,3 +327,150 @@ export interface WorksiteWelfareChecklistItem {
   observations: string | null;
   assessedAt: string;
 }
+
+export type GovernmentLevel = 'CENTRAL' | 'STATE';
+
+export type SchemeCategory =
+  | 'CONSTRUCTION_WELFARE'
+  | 'UNORGANISED_WELFARE'
+  | 'HOUSING'
+  | 'EDUCATION_SCHOLARSHIP'
+  | 'HEALTHCARE_INSURANCE'
+  | 'PENSION_SOCIAL_SECURITY'
+  | 'SKILL_EMPLOYMENT'
+  | 'MATERNITY_FAMILY'
+  | 'ACCIDENT_DISABILITY'
+  | 'FOOD_RATION';
+
+export type SchemeApplicationMode =
+  | 'ONLINE_PORTAL'
+  | 'CSC_ESEVAI'
+  | 'LABOUR_OFFICE'
+  | 'HYBRID';
+
+export type SchemeStatus =
+  | 'ACTIVE'
+  | 'PAUSED'
+  | 'CLOSED'
+  | 'UPCOMING'
+  | 'NEEDS_VERIFICATION';
+
+export type SchemeInteractionType =
+  | 'VIEWED'
+  | 'BOOKMARKED'
+  | 'REDIRECTED_OFFICIAL_PORTAL'
+  | 'WORKER_REPORTED_APPLIED';
+
+export type TranslationStatus = 'VERIFIED' | 'MACHINE_DRAFT';
+
+export interface GovernmentSchemeItem {
+  id: string;
+  schemeCode: string;
+  schemeName: string;
+  governmentLevel: GovernmentLevel;
+  stateCode: string | null;
+  stateName: string | null;
+  departmentName: string;
+  category: SchemeCategory;
+  requestedLanguage: string;
+  resolvedLanguage: string;
+  localizedFallbackUsed: boolean;
+  translationStatus: TranslationStatus;
+  shortSummary: string;
+  benefitsSummary: string;
+  financialAssistanceSummary: string | null;
+  eligibilitySummary: string;
+  requiredDocuments: string[];
+  applicationSteps: string[];
+  officialWebsiteUrl: string;
+  officialApplicationUrl: string | null;
+  helplineNumber: string | null;
+  applicationMode: SchemeApplicationMode;
+  schemeStatus: SchemeStatus;
+  validFrom: string | null;
+  validUntil: string | null;
+  sourceReference: string;
+  lastVerifiedAt: string | null;
+  verifiedByName: string | null;
+  currentVersion: number;
+  verificationWarning: boolean;
+  verificationWarningMessage: string | null;
+  bookmarkedByWorker: boolean;
+  workerReportedApplied: boolean;
+  lastRedirectedAt: string | null;
+  totalRedirectCount: number;
+  updatedAt: string;
+}
+
+export interface GovernmentSchemeVersionItem {
+  id: string;
+  schemeId: string;
+  versionNumber: number;
+  changeSummary: string | null;
+  verifiedAt: string;
+  verifiedByName: string | null;
+  snapshotJson: string;
+}
+
+export interface SchemeInteractionItem {
+  id: string;
+  schemeId: string;
+  schemeCode: string;
+  schemeName: string;
+  interactionType: SchemeInteractionType;
+  officialUrlVisited: string | null;
+  notes: string | null;
+  createdAt: string;
+}
+
+export interface SchemeStateSummary {
+  stateCode: string;
+  stateName: string;
+  schemeCount: number;
+}
+
+export interface SchemeCatalogueResponse {
+  schemes: GovernmentSchemeItem[];
+  totalCount: number;
+  activeCount: number;
+  selectedLanguage: string;
+  availableStates: SchemeStateSummary[];
+  availableCategories: string[];
+  disclaimerNotice: string;
+}
+
+export interface DiscoverSchemesQuery {
+  workerId?: string;
+  governmentLevel?: GovernmentLevel;
+  stateCode?: string;
+  category?: SchemeCategory;
+  status?: SchemeStatus;
+  search?: string;
+  bookmarkedOnly?: boolean;
+  languageCode?: string;
+}
+
+export interface CreateGovernmentSchemePayload {
+  schemeName: string;
+  governmentLevel: GovernmentLevel;
+  stateCode?: string;
+  stateName?: string;
+  departmentName: string;
+  category: SchemeCategory;
+  shortSummary: string;
+  benefitsSummary: string;
+  financialAssistanceSummary?: string;
+  eligibilitySummary: string;
+  requiredDocuments: string[];
+  applicationSteps: string[];
+  officialWebsiteUrl: string;
+  officialApplicationUrl?: string;
+  helplineNumber?: string;
+  applicationMode: SchemeApplicationMode;
+  schemeStatus: SchemeStatus;
+  validFrom?: string;
+  validUntil?: string;
+  sourceReference: string;
+  changeSummary?: string;
+}
+

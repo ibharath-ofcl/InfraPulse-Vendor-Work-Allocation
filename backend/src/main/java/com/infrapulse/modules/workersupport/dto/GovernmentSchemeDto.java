@@ -1,0 +1,50 @@
+package com.infrapulse.modules.workersupport.dto;
+
+import com.infrapulse.modules.workersupport.enums.GovernmentLevel;
+import com.infrapulse.modules.workersupport.enums.SchemeApplicationMode;
+import com.infrapulse.modules.workersupport.enums.SchemeCategory;
+import com.infrapulse.modules.workersupport.enums.SchemeStatus;
+import com.infrapulse.modules.workersupport.enums.TranslationStatus;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+
+public record GovernmentSchemeDto(
+    String id,
+    String schemeCode,
+    String schemeName,
+    GovernmentLevel governmentLevel,
+    String stateCode,
+    String stateName,
+    String departmentName,
+    SchemeCategory category,
+    String requestedLanguage,
+    String resolvedLanguage,
+    boolean localizedFallbackUsed,
+    TranslationStatus translationStatus,
+    String shortSummary,
+    String benefitsSummary,
+    String financialAssistanceSummary,
+    String eligibilitySummary,
+    List<String> requiredDocuments,
+    List<String> applicationSteps,
+    String officialWebsiteUrl,
+    String officialApplicationUrl,
+    String helplineNumber,
+    SchemeApplicationMode applicationMode,
+    SchemeStatus schemeStatus,
+    LocalDate validFrom,
+    LocalDate validUntil,
+    String sourceReference,
+    Instant lastVerifiedAt,
+    String verifiedByName,
+    int currentVersion,
+    boolean verificationWarning,
+    String verificationWarningMessage,
+    boolean bookmarkedByWorker,
+    boolean workerReportedApplied,
+    Instant lastRedirectedAt,
+    long totalRedirectCount,
+    Instant updatedAt
+) {}

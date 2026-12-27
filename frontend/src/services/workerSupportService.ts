@@ -1,13 +1,21 @@
 import axios from 'axios';
 import { getInMemoryToken } from './api';
 import {
+  CreateGovernmentSchemePayload,
   DiscoverFacilitiesQuery,
+  DiscoverSchemesQuery,
   FacilityDirectionsResponse,
   FacilityIssueReportItem,
   FacilityItem,
+  GovernmentSchemeItem,
+  GovernmentSchemeVersionItem,
   LocationSearchCandidate,
   NearbyFacilitiesResponse,
   ReportFacilityIssuePayload,
+  SchemeCatalogueResponse,
+  SchemeInteractionItem,
+  SchemeInteractionType,
+  SchemeStatus,
   WorkerIdentitySummary,
   WorkerSupportAuthResponse,
   WorkerSupportHomeResponse,
@@ -296,6 +304,90 @@ export const workerSupportService = {
     const res = await workerSupportClient.get<ApiEnvelope<WorksiteWelfareChecklistItem[]>>(
       '/v1/worker-support/checklists',
       { params }
+    );
+    return res.data.data;
+  },
+
+  async discoverSchemes(query: DiscoverSchemesQuery = {}): Promise<SchemeCatalogueResponse> {
+    const params: Record<string, string | boolean> = {};
+    if (query.workerId) params.workerId = query.workerId;
+    if (query.governmentLevel) params.governmentLevel = query.governmentLevel;
+    if (query.stateCode) params.stateCode = query.stateCode;
+    if (query.category) params.category = query.category;
+    if (query.status) params.status = query.status;
+    if (query.search?.trim()) params.search = query.search.trim();
+    if (query.bookmarkedOnly) params.bookmarkedOnly = true;
+    if (query.languageCode) params.languageCode = query.languageCode;
+
+    const res = await workerSupportClient.get<ApiEnvelope<SchemeCatalogueResponse>>(
+      '/v1/worker-support/schemes',
+      { params }
+    );
+    return res.data.data;
+  },
+
+  async getSchemeDetail(
+    schemeId: string,
+    languageCode = 'en',
+    workerId?: string
+  ): Promise<GovernmentSchemeItem> {
+    const params: Record<string, string> = { languageCode };
+    if (workerId) params.workerId = workerId;
+    const res = await workerSupportClient.get<ApiEnvelope<GovernmentSchemeItem>>(
+      `/v1/worker-support/schemes/${encodeURIComponent(schemeId)}`,
+      { params }
+    );
+    return res.data.data;
+  },
+
+  async getSchemeVersions(schemeId: string): Promise<GovernmentSchemeVersionItem[]> {
+    const res = await workerSupportClient.get<ApiEnvelope<GovernmentSchemeVersionItem[]>>(
+      `/v1/worker-support/schemes/${encodeURIComponent(schemeId)}/versions`
+    );
+    return res.data.data;
+  },
+
+  async recordSchemeInteraction(
+    schemeId: string,
+    payload: {
+      interactionType: SchemeInteractionType;
+      officialUrlVisited?: string;
+      notes?: string;
+    },
+    workerId?: string
+  ): Promise<SchemeInteractionItem> {
+    const res = await workerSupportClient.post<ApiEnvelope<SchemeInteractionItem>>(
+      `/v1/worker-support/schemes/${encodeURIComponent(schemeId)}/interactions`,
+      payload,
+      { params: withWorkerParam(workerId) }
+    );
+    return res.data.data;
+  },
+
+  async listMySchemeInteractions(workerId?: string): Promise<SchemeInteractionItem[]> {
+    const res = await workerSupportClient.get<ApiEnvelope<SchemeInteractionItem[]>>(
+      '/v1/worker-support/schemes/interactions/my',
+      { params: withWorkerParam(workerId) }
+    );
+    return res.data.data;
+  },
+
+  async createScheme(payload: CreateGovernmentSchemePayload): Promise<GovernmentSchemeItem> {
+    const res = await workerSupportClient.post<ApiEnvelope<GovernmentSchemeItem>>(
+      '/v1/worker-support/schemes',
+      payload
+    );
+    return res.data.data;
+  },
+
+  async updateSchemeStatus(
+    schemeId: string,
+    targetStatus: SchemeStatus,
+    changeSummary: string
+  ): Promise<GovernmentSchemeItem> {
+    const res = await workerSupportClient.patch<ApiEnvelope<GovernmentSchemeItem>>(
+      `/v1/worker-support/schemes/${encodeURIComponent(schemeId)}/status`,
+      { targetStatus, changeSummary }
     );
     return res.data.data;
   },

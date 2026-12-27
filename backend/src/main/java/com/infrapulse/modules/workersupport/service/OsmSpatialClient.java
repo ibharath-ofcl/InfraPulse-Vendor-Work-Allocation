@@ -20,6 +20,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URI;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -66,7 +67,7 @@ public class OsmSpatialClient {
 
     public record OsrmRoutePayload(
         double distanceMeters,
-        double durationSeconds,
+        Double durationSeconds,
         List<RoutePointDto> polylinePoints,
         List<List<Double>> geoJsonCoordinates,
         List<AlternativeRouteDto> alternativeRoutes
@@ -78,6 +79,9 @@ public class OsmSpatialClient {
     private final String osrmUrl;
     private final boolean externalFetchEnabled;
     private final Map<String, Instant> overpassSyncCooldown = new ConcurrentHashMap<>();
+
+    @Value("${worker-support.spatial.osrm-foot-url:}")
+    private String osrmFootUrl = "";
 
     public OsmSpatialClient(
         @Value("${worker-support.spatial.overpass-url:https://overpass-api.de/api/interpreter}") String overpassUrl,
@@ -103,6 +107,10 @@ public class OsmSpatialClient {
 
     public void clearCooldownCacheForTests() {
         overpassSyncCooldown.clear();
+    }
+
+    public void setOsrmFootUrlForTests(String osrmFootUrl) {
+        this.osrmFootUrl = osrmFootUrl != null ? osrmFootUrl : "";
     }
 
     public OsmFetchResult fetchNearbyFromOverpass(
@@ -163,7 +171,8 @@ public class OsmSpatialClient {
             return List.of();
         }
         try {
-            String url = UriComponentsBuilder.fromHttpUrl(nominatimUrl + "/search")
+            // Pass URI object directly so RestTemplate does not double-encode spaces (%20 -> %2520)
+            URI searchUri = UriComponentsBuilder.fromHttpUrl(nominatimUrl + "/search")
                 .queryParam("format", "jsonv2")
                 .queryParam("addressdetails", 1)
                 .queryParam("countrycodes", "in")
@@ -171,12 +180,12 @@ public class OsmSpatialClient {
                 .queryParam("q", query.trim())
                 .build()
                 .encode()
-                .toUriString();
+                .toUri();
 
             HttpHeaders headers = new HttpHeaders();
             headers.set("User-Agent", "InfraPulseAI-WorkerSupport/1.0");
             ResponseEntity<JsonNode> response = restTemplate.exchange(
-                url, HttpMethod.GET, new HttpEntity<>(headers), JsonNode.class
+                searchUri, HttpMethod.GET, new HttpEntity<>(headers), JsonNode.class
             );
 
             if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null || !response.getBody().isArray()) {
@@ -234,22 +243,24 @@ public class OsmSpatialClient {
         if (!externalFetchEnabled) {
             return Optional.empty();
         }
-        String osrmProfile = "DRIVING".equalsIgnoreCase(travelMode) ? "driving" : "foot";
+        boolean isWalking = !"DRIVING".equalsIgnoreCase(travelMode);
+        String osrmProfile = isWalking ? "foot" : "driving";
         String coordinates = String.format(Locale.ROOT, "%.6f,%.6f;%.6f,%.6f", originLng, originLat, destLng, destLat);
-        String base = osrmUrl.endsWith("/") ? osrmUrl.substring(0, osrmUrl.length() - 1) : osrmUrl;
-        String url = UriComponentsBuilder.fromHttpUrl(base + "/" + osrmProfile + "/" + coordinates)
+        String selectedBase = (isWalking && osrmFootUrl != null && !osrmFootUrl.isBlank()) ? osrmFootUrl : osrmUrl;
+        String base = selectedBase.endsWith("/") ? selectedBase.substring(0, selectedBase.length() - 1) : selectedBase;
+        URI routeUri = UriComponentsBuilder.fromHttpUrl(base + "/" + osrmProfile + "/" + coordinates)
             .queryParam("overview", "full")
             .queryParam("geometries", "geojson")
             .queryParam("alternatives", "true")
             .queryParam("steps", "false")
             .build(true)
-            .toUriString();
+            .toUri();
 
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.set("User-Agent", "InfraPulseAI-WorkerSupport/1.0");
             ResponseEntity<JsonNode> response = restTemplate.exchange(
-                url, HttpMethod.GET, new HttpEntity<>(headers), JsonNode.class
+                routeUri, HttpMethod.GET, new HttpEntity<>(headers), JsonNode.class
             );
             if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
                 return Optional.empty();
@@ -265,9 +276,17 @@ public class OsmSpatialClient {
 
             JsonNode primary = routes.get(0);
             double distanceMeters = primary.path("distance").asDouble(-1);
-            double durationSeconds = primary.path("duration").asDouble(-1);
-            if (distanceMeters < 0 || durationSeconds < 0) {
+            double rawDurationSeconds = primary.path("duration").asDouble(-1);
+            if (distanceMeters < 0 || rawDurationSeconds < 0) {
                 return Optional.empty();
+            }
+
+            // Guard against OSRM servers aliasing 'foot' onto car speed (> 3.5 m/s = 12.6 km/h)
+            Double durationSeconds = Math.round(rawDurationSeconds * 10.0) / 10.0;
+            if (isWalking && rawDurationSeconds > 0 && (distanceMeters / rawDurationSeconds) > 3.5) {
+                log.warn("OSRM foot profile returned unrealistic walking speed ({}m in {}s); withholding travel time.",
+                    distanceMeters, rawDurationSeconds);
+                durationSeconds = null;
             }
 
             List<List<Double>> geoCoords = new ArrayList<>();
@@ -280,11 +299,15 @@ public class OsmSpatialClient {
                 double altDur = alt.path("duration").asDouble(-1);
                 if (altDist >= 0) {
                     List<RoutePointDto> altPoints = extractGeoJsonPoints(alt.path("geometry").path("coordinates"), null);
+                    Double safeAltDur = altDur >= 0 ? Math.round(altDur * 10.0) / 10.0 : null;
+                    if (isWalking && safeAltDur != null && safeAltDur > 0 && (altDist / safeAltDur) > 3.5) {
+                        safeAltDur = null;
+                    }
                     alternatives.add(new AlternativeRouteDto(
                         i,
                         Math.round(altDist * 10.0) / 10.0,
                         Math.round((altDist / 1000.0) * 100.0) / 100.0,
-                        altDur >= 0 ? Math.round(altDur * 10.0) / 10.0 : null,
+                        safeAltDur,
                         altPoints
                     ));
                 }
@@ -292,7 +315,7 @@ public class OsmSpatialClient {
 
             return Optional.of(new OsrmRoutePayload(
                 Math.round(distanceMeters * 10.0) / 10.0,
-                Math.round(durationSeconds * 10.0) / 10.0,
+                durationSeconds,
                 polyline,
                 geoCoords,
                 alternatives

@@ -13,6 +13,7 @@ import {
   Globe,
   History,
   Lock,
+  PencilLine,
   Phone,
   Plus,
   RefreshCw,
@@ -36,6 +37,7 @@ import {
   SchemeCatalogueResponse,
   SchemeCategory,
   SchemeStatus,
+  UpdateGovernmentSchemePayload,
 } from '../../types/workerSupport';
 import { useWorkerSupport } from './WorkerSupportContext';
 
@@ -132,9 +134,11 @@ export const WorkerSupportSchemesPage: React.FC = () => {
   const [versionsLoading, setVersionsLoading] = useState(false);
 
   const [adminCreateOpen, setAdminCreateOpen] = useState(false);
+  const [editingScheme, setEditingScheme] = useState<GovernmentSchemeItem | null>(null);
   const [statusModalScheme, setStatusModalScheme] = useState<GovernmentSchemeItem | null>(null);
   const [targetStatus, setTargetStatus] = useState<SchemeStatus>('PAUSED');
   const [statusChangeSummary, setStatusChangeSummary] = useState('');
+  const [editChangeSummary, setEditChangeSummary] = useState('');
   const [submittingAdmin, setSubmittingAdmin] = useState(false);
 
   const [newSchemeForm, setNewSchemeForm] = useState<{
@@ -386,18 +390,75 @@ export const WorkerSupportSchemesPage: React.FC = () => {
         sourceReference: newSchemeForm.sourceReference.trim(),
         changeSummary: 'Published by Platform Admin via Worker Support Scheme Governance',
       };
-      await workerSupportService.createScheme(payload);
-      feedback.success('New verified government scheme added to catalogue.', 'Scheme Published');
+      if (editingScheme) {
+        const updatePayload: UpdateGovernmentSchemePayload = {
+          schemeName: payload.schemeName,
+          governmentLevel: payload.governmentLevel,
+          stateCode: payload.stateCode,
+          stateName: payload.stateName,
+          departmentName: payload.departmentName,
+          category: payload.category,
+          shortSummary: payload.shortSummary,
+          benefitsSummary: payload.benefitsSummary,
+          financialAssistanceSummary: payload.financialAssistanceSummary,
+          eligibilitySummary: payload.eligibilitySummary,
+          requiredDocuments: payload.requiredDocuments,
+          applicationSteps: payload.applicationSteps,
+          officialWebsiteUrl: payload.officialWebsiteUrl,
+          officialApplicationUrl: payload.officialApplicationUrl,
+          helplineNumber: payload.helplineNumber,
+          applicationMode: payload.applicationMode,
+          sourceReference: payload.sourceReference,
+          changeSummary:
+            editChangeSummary.trim() ||
+            `Updated scheme policy details (v${editingScheme.currentVersion + 1})`,
+        };
+        await workerSupportService.updateScheme(editingScheme.id, updatePayload);
+        feedback.success(
+          `Scheme updated to v${editingScheme.currentVersion + 1} with immutable audit snapshot.`,
+          'Scheme Version Published'
+        );
+      } else {
+        await workerSupportService.createScheme(payload);
+        feedback.success('New verified government scheme added to catalogue.', 'Scheme Published');
+      }
       setAdminCreateOpen(false);
+      setEditingScheme(null);
+      setEditChangeSummary('');
       await Promise.all([fetchCatalogue(), refreshHome()]);
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'Unable to create scheme.';
+        'Unable to save scheme.';
       feedback.error(msg, 'Validation Error');
     } finally {
       setSubmittingAdmin(false);
     }
+  };
+
+  const openEditSchemeModal = (scheme: GovernmentSchemeItem) => {
+    setEditingScheme(scheme);
+    setEditChangeSummary('');
+    setNewSchemeForm({
+      schemeName: scheme.schemeName,
+      governmentLevel: scheme.governmentLevel,
+      stateCode: scheme.stateCode || '',
+      stateName: scheme.stateName || '',
+      departmentName: scheme.departmentName,
+      category: scheme.category,
+      shortSummary: scheme.shortSummary,
+      benefitsSummary: scheme.benefitsSummary,
+      financialAssistanceSummary: scheme.financialAssistanceSummary || '',
+      eligibilitySummary: scheme.eligibilitySummary,
+      documentsText: scheme.requiredDocuments.join('\n'),
+      stepsText: scheme.applicationSteps.join('\n'),
+      officialWebsiteUrl: scheme.officialWebsiteUrl,
+      officialApplicationUrl: scheme.officialApplicationUrl || '',
+      helplineNumber: scheme.helplineNumber || '',
+      applicationMode: scheme.applicationMode,
+      sourceReference: scheme.sourceReference,
+    });
+    setAdminCreateOpen(true);
   };
 
   const handleLifecycleSubmit = async (e: React.FormEvent) => {
@@ -467,7 +528,11 @@ export const WorkerSupportSchemesPage: React.FC = () => {
             {isPlatformAdmin && (
               <button
                 type="button"
-                onClick={() => setAdminCreateOpen(true)}
+                onClick={() => {
+                  setEditingScheme(null);
+                  setEditChangeSummary('');
+                  setAdminCreateOpen(true);
+                }}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold min-h-[40px]"
               >
                 <Plus className="w-4 h-4" />
@@ -809,19 +874,29 @@ export const WorkerSupportSchemesPage: React.FC = () => {
                   </button>
 
                   {isPlatformAdmin && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStatusModalScheme(scheme);
-                        setTargetStatus(
-                          scheme.schemeStatus === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'
-                        );
-                        setStatusChangeSummary('');
-                      }}
-                      className="ml-auto px-3 py-2 rounded-xl border border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold min-h-[40px]"
-                    >
-                      Change Status
-                    </button>
+                    <div className="ml-auto flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEditSchemeModal(scheme)}
+                        className="inline-flex items-center gap-1 px-3 py-2 rounded-full border border-surface-border bg-surface-card hover:bg-surface-hover text-xs font-semibold text-ink-primary min-h-[40px]"
+                      >
+                        <PencilLine className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStatusModalScheme(scheme);
+                          setTargetStatus(
+                            scheme.schemeStatus === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'
+                          );
+                          setStatusChangeSummary('');
+                        }}
+                        className="px-3 py-2 rounded-full border border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold min-h-[40px]"
+                      >
+                        Change Status
+                      </button>
+                    </div>
                   )}
                 </div>
               </article>
@@ -997,11 +1072,18 @@ export const WorkerSupportSchemesPage: React.FC = () => {
         </form>
       </Modal>
 
-      {/* Admin Add Scheme Modal */}
+      {/* Admin Add / Edit Scheme Modal */}
       <Modal
         isOpen={adminCreateOpen}
-        onClose={() => setAdminCreateOpen(false)}
-        title="Publish Verified Government Welfare Scheme"
+        onClose={() => {
+          setAdminCreateOpen(false);
+          setEditingScheme(null);
+        }}
+        title={
+          editingScheme
+            ? `Update Scheme v${editingScheme.currentVersion} → v${editingScheme.currentVersion + 1}`
+            : 'Publish Verified Government Welfare Scheme'
+        }
         subtitle="All URLs are validated strictly for HTTPS official portal security."
         maxWidth="2xl"
       >
@@ -1195,20 +1277,42 @@ export const WorkerSupportSchemesPage: React.FC = () => {
             </div>
           </div>
 
+          {editingScheme && (
+            <div>
+              <label className="block font-semibold text-ink-primary mb-1">
+                Version Change Summary (required)
+              </label>
+              <input
+                required
+                value={editChangeSummary}
+                onChange={(e) => setEditChangeSummary(e.target.value)}
+                placeholder="Describe official circular, updated benefit ceiling, or document checklist update..."
+                className="w-full rounded-xl bg-surface-card border border-surface-border px-3 py-2 text-ink-primary"
+              />
+            </div>
+          )}
+
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
-              onClick={() => setAdminCreateOpen(false)}
-              className="px-4 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary font-semibold"
+              onClick={() => {
+                setAdminCreateOpen(false);
+                setEditingScheme(null);
+              }}
+              className="px-4 py-2 rounded-full border border-surface-border bg-surface-card text-ink-primary font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submittingAdmin}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-60"
+              className="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-60"
             >
-              {submittingAdmin ? 'Publishing...' : 'Publish Verified Scheme'}
+              {submittingAdmin
+                ? 'Saving...'
+                : editingScheme
+                ? 'Publish Updated Version'
+                : 'Publish Verified Scheme'}
             </button>
           </div>
         </form>

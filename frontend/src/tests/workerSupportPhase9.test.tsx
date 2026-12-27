@@ -13,6 +13,8 @@ import { AppSidebar } from '../components/layout/AppSidebar';
 import { WorkerSupportLayout } from '../pages/workersupport/WorkerSupportLayout';
 import { WorkerSupportProvider } from '../pages/workersupport/WorkerSupportContext';
 import { WorkerSupportSchemesPage } from '../pages/workersupport/WorkerSupportSchemesPage';
+import { WorkerSupportSavedPage } from '../pages/workersupport/WorkerSupportSavedPage';
+import { WorkerSupportHelpPage } from '../pages/workersupport/WorkerSupportHelpPage';
 import { FacilityExplorerView } from '../pages/workersupport/FacilityExplorerView';
 import {
   getWorkerSupportToken,
@@ -619,5 +621,158 @@ describe('Phase 9 Frontend Security, Resilience & Portal Integrity Contract Test
     const categoriesGroup = container.querySelector('[aria-label="Scheme Categories"]');
     expect(categoriesGroup?.className).toContain('flex-wrap');
     expect(categoriesGroup?.className).not.toContain('overflow-x-auto');
+  });
+
+  it('uses CustomSelect without raw select elements in FacilityExplorerView and exposes operator controls', async () => {
+    vi.spyOn(workerSupportService, 'listEligibleWorkersForOperator').mockResolvedValue([sampleHome.worker]);
+    vi.spyOn(workerSupportService, 'getHome').mockResolvedValue(sampleHome);
+    vi.spyOn(workerSupportService, 'discoverFacilities').mockResolvedValue({
+      originLatitude: 13.085,
+      originLongitude: 80.2101,
+      originLabel: 'Anna Nagar Sector A',
+      originSource: 'ASSIGNED_CONSTRUCTION_SITE',
+      radiusKm: 5,
+      totalCount: 1,
+      dataSourceStatus: 'DB_CACHE_ONLY',
+      osmSyncMessage: 'DB cache',
+      facilities: [
+        {
+          id: 'fac-1',
+          facilityCode: 'FAC-2026-01001',
+          name: 'Anna Nagar Amma Unavagam Canteen',
+          category: 'FOOD',
+          subCategory: 'canteen',
+          ownershipType: 'GOVERNMENT',
+          description: 'Verified canteen',
+          addressLine: '2nd Ave',
+          locality: 'Anna Nagar',
+          district: 'Chennai',
+          state: 'Tamil Nadu',
+          pincode: '600040',
+          latitude: 13.0852,
+          longitude: 80.2105,
+          distanceMeters: 48,
+          distanceKm: 0.05,
+          savedByWorker: false,
+          savedLabel: null,
+          priceRangeLabel: 'INR 5 - INR 25',
+          priceMinInr: 5,
+          priceMaxInr: 25,
+          vegetarianOption: true,
+          nonVegetarianOption: false,
+          operatingHours: '07:00 - 21:00',
+          contactPhone: null,
+          emergencyPhone: null,
+          providerRating: null,
+          providerReviewCount: null,
+          availabilityStatus: 'CONFIRMED_AVAILABLE',
+          availabilityConfirmedByProvider: true,
+          dataProvider: 'ADMIN_CURATED',
+          providerPlaceId: null,
+          sourceUrl: null,
+          verificationStatus: 'VERIFIED',
+          lastVerifiedAt: '2026-12-27T12:00:00Z',
+          openIssueCount: 0,
+        },
+      ],
+    });
+
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root?.render(
+        <ThemeProvider>
+          <I18nProvider>
+            <FeedbackProvider>
+              <MotionConfig reducedMotion="user">
+                <AuthContext.Provider
+                  value={{
+                    ...unauthenticatedAuth,
+                    isAuthenticated: true,
+                    user: {
+                      id: 'usr-admin-1',
+                      fullName: 'Platform Administrator',
+                      email: 'admin@infrapulse.gov.in',
+                      role: 'PLATFORM_ADMIN',
+                      status: 'ACTIVE',
+                      preferredLanguage: 'en',
+                    } as unknown as AuthContextType['user'],
+                    hasPermission: () => true,
+                  }}
+                >
+                  <MemoryRouter>
+                    <WorkerSupportProvider>
+                      <FacilityExplorerView
+                        title="Nearby Places"
+                        subtitle="Nearby explorer"
+                        allowedCategories={['FOOD', 'HEALTHCARE', 'DRINKING_WATER']}
+                      />
+                    </WorkerSupportProvider>
+                  </MemoryRouter>
+                </AuthContext.Provider>
+              </MotionConfig>
+            </FeedbackProvider>
+          </I18nProvider>
+        </ThemeProvider>
+      );
+      await flush();
+      await flush();
+    });
+
+    expect(container.querySelectorAll('select').length).toBe(0);
+    expect(container.textContent).toContain('Add Facility');
+    expect(container.textContent).toContain('Verify');
+  });
+
+  it('guards SavedPage and HelpPage from calling worker-scoped endpoints before operator workerId resolves', async () => {
+    vi.spyOn(workerSupportService, 'listEligibleWorkersForOperator').mockResolvedValue([]);
+    const savedSpy = vi.spyOn(workerSupportService, 'listSavedFacilities').mockResolvedValue([]);
+    const issuesSpy = vi.spyOn(workerSupportService, 'listMyIssues').mockResolvedValue([]);
+
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root?.render(
+        <ThemeProvider>
+          <I18nProvider>
+            <FeedbackProvider>
+              <MotionConfig reducedMotion="user">
+                <AuthContext.Provider
+                  value={{
+                    ...unauthenticatedAuth,
+                    isAuthenticated: true,
+                    user: {
+                      id: 'usr-admin-1',
+                      fullName: 'Platform Administrator',
+                      email: 'admin@infrapulse.gov.in',
+                      role: 'PLATFORM_ADMIN',
+                      status: 'ACTIVE',
+                      preferredLanguage: 'en',
+                    } as unknown as AuthContextType['user'],
+                    hasPermission: () => true,
+                  }}
+                >
+                  <MemoryRouter>
+                    <WorkerSupportProvider>
+                      <WorkerSupportSavedPage />
+                      <WorkerSupportHelpPage />
+                    </WorkerSupportProvider>
+                  </MemoryRouter>
+                </AuthContext.Provider>
+              </MotionConfig>
+            </FeedbackProvider>
+          </I18nProvider>
+        </ThemeProvider>
+      );
+      await flush();
+      await flush();
+    });
+
+    expect(savedSpy).not.toHaveBeenCalled();
+    expect(issuesSpy).not.toHaveBeenCalled();
   });
 });

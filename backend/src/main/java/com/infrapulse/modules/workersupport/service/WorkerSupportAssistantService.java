@@ -308,32 +308,44 @@ public class WorkerSupportAssistantService {
 
     private String detectIntent(String q) {
         if (q.contains("emergency") || q.contains("ambulance") || q.contains("hospital") || q.contains("clinic")
-            || q.contains("injury") || q.contains("108") || q.contains("மருத்துவ") || q.contains("अस्पताल")) {
+            || q.contains("injury") || q.contains("108") || q.contains("மருத்துவ") || q.contains("अस्पताल")
+            || q.contains("ఆసుపత్రి") || q.contains("అత్యవసర") || q.contains("ಆಸ್ಪತ್ರೆ") || q.contains("ತುರ್ತು")
+            || q.contains("ആശുപത്രി") || q.contains("അടിയന്തിര")) {
             return "HEALTHCARE_EMERGENCY";
         }
         if (q.contains("water") || q.contains("toilet") || q.contains("sanitation") || q.contains("rest area")
-            || q.contains("தண்ணீர்") || q.contains("पानी")) {
+            || q.contains("தண்ணீர்") || q.contains("குடிநீர்") || q.contains("पानी") || q.contains("शौचालय")
+            || q.contains("నీరు") || q.contains("తాగునీరు") || q.contains("ನೀರು") || q.contains("ಕುಡಿಯುವ")
+            || q.contains("വെള്ളം") || q.contains("ശുചിമുറി")) {
             return "DRINKING_WATER_SANITATION";
         }
         if (q.contains("hostel") || q.contains("room") || q.contains("hotel") || q.contains("stay")
-            || q.contains("dormitory") || q.contains("தங்கு") || q.contains("कमरा")) {
+            || q.contains("dormitory") || q.contains("தங்கு") || q.contains("कमरा") || q.contains("वसति")
+            || q.contains("వసతి") || q.contains("హాస్టల్") || q.contains("ವಸತಿ") || q.contains("ತಂಗಲು")
+            || q.contains("താമസം") || q.contains("ഹോസ്റ്റൽ")) {
             return "NEARBY_ACCOMMODATION";
         }
         if (q.contains("food") || q.contains("meal") || q.contains("mess") || q.contains("canteen")
-            || q.contains("tiffin") || q.contains("உணவு") || q.contains("खाना")) {
+            || q.contains("tiffin") || q.contains("உணவ") || q.contains("खाना") || q.contains("भोजन")
+            || q.contains("భోజనం") || q.contains("క్యాంటీన్") || q.contains("ಆಹಾರ") || q.contains("ಊಟ")
+            || q.contains("ഭക്ഷണം") || q.contains("കാന്റീൻ")) {
             return "NEARBY_FOOD";
         }
         if (q.contains("school") || q.contains("scholarship") || q.contains("college") || q.contains("கல்வி")
-            || q.contains("शिक्षा") || q.contains("छात्रवृत्ति")) {
+            || q.contains("शिक्षा") || q.contains("छात्रवृत्ति") || q.contains("విద్య") || q.contains("స్కాలర్")
+            || q.contains("ಶಿಕ್ಷಣ") || q.contains("ವಿದ್ಯಾರ್ಥಿ") || q.contains("വിദ്യാഭ്യാസം") || q.contains("സ്കോളർഷിപ്പ്")) {
             return "EDUCATION_SCHOLARSHIP";
         }
         if (q.contains("esevai") || q.contains("e-sevai") || q.contains("csc") || q.contains("ration")
-            || q.contains("onorc") || q.contains("ரேஷன்") || q.contains("राशन")) {
+            || q.contains("onorc") || q.contains("ரேஷன்") || q.contains("राशन")
+            || q.contains("రేషన్") || q.contains("ಪಡಿತರ") || q.contains("റേഷൻ")) {
             return "CSC_ESEVAI_ASSISTANCE";
         }
         if (q.contains("scheme") || q.contains("benefit") || q.contains("eligible") || q.contains("eshram")
             || q.contains("tnuwwb") || q.contains("pension") || q.contains("pmay") || q.contains("housing")
-            || q.contains("insurance") || q.contains("திட்டம்") || q.contains("योजना")) {
+            || q.contains("insurance") || q.contains("திட்டம்") || q.contains("योजना")
+            || q.contains("పథకం") || q.contains("యోజన") || q.contains("ಯೋಜನೆ") || q.contains("ಪದ್ಧತಿ")
+            || q.contains("പദ്ധതി")) {
             return "GOVT_SCHEME_ELIGIBILITY";
         }
         return "GENERAL_WELFARE_OVERVIEW";
@@ -402,6 +414,15 @@ public class WorkerSupportAssistantService {
         }
         if ("hi".equals(lang)) {
             return "यह उत्तर केवल InfraPulse में दर्ज सत्यापित सुविधाओं और सरकारी योजनाओं पर आधारित है।";
+        }
+        if ("te".equals(lang)) {
+            return "ఈ సమాధానం InfraPulse లో నమోదైన ధృవీకరించబడిన సౌకర్యాలు మరియు ప్రభుత్వ పథకాల ఆధారంగా మాత్రమే ఇవ్వబడింది.";
+        }
+        if ("kn".equals(lang)) {
+            return "ಈ ಉತ್ತರವನ್ನು InfraPulse ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿದ ಸೌಲಭ್ಯಗಳು ಮತ್ತು ಸರ್ಕಾರಿ ಯೋಜನೆಗಳ ಆಧಾರದ ಮೇಲೆ ಮಾತ್ರ ನೀಡಲಾಗಿದೆ.";
+        }
+        if ("ml".equals(lang)) {
+            return "ഈ മറുപടി InfraPulse-ൽ രേഖപ്പെടുത്തിയ സ്ഥിരീകരിച്ച സൗകര്യങ്ങളും സർക്കാർ പദ്ധതികളും അടിസ്ഥാനമാക്കി മാത്രമാണ് നൽകുന്നത്.";
         }
         return "Grounded strictly in verified InfraPulse facilities and catalogued government schemes. Never share Aadhaar OTPs or bank PINs; confirm official terms directly on .gov.in/.in portals.";
     }

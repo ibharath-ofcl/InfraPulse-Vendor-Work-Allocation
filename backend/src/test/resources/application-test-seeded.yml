@@ -68,3 +68,7 @@ worker-kyc:
   service-secret: test-kyc-secret
   processing-timeout-seconds: 10
   max-gps-accuracy-meters: 50.0
+
+worker-support:
+  spatial:
+    osrm-foot-url: ""

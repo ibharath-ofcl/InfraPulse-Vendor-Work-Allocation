@@ -343,6 +343,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
         aria-label={ariaLabel}
         value={value}
         onChange={(e) => setter(e.target.value as TriBool)}
+        className="w-full rounded-2xl px-3.5 py-2.5 text-xs font-semibold min-h-[42px]"
         options={[
           { value: 'UNSPECIFIED', label: 'Prefer not to say / Unknown' },
           { value: 'YES', label: 'Yes' },
@@ -355,7 +356,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <section className="rounded-3xl liquid-glass-panel p-5 sm:p-6 border border-surface-border space-y-3">
+      <section className="rounded-[24px] liquid-glass-panel p-5 sm:p-6 border border-surface-border space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/15 text-[#1F3FAC] dark:text-blue-300 text-[11px] font-bold">
@@ -365,7 +366,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
             <h1 className="text-xl sm:text-2xl font-bold text-ink-primary mt-2">
               My Eligible Welfare Recommendations
             </h1>
-            <p className="text-xs text-ink-secondary mt-0.5 max-w-3xl">
+            <p className="text-xs text-ink-secondary mt-0.5 max-w-xl">
               {recData?.transparencyNotice ||
                 'Every recommendation states the exact government eligibility criteria matched and what requirements or documents are needed.'}
             </p>
@@ -375,7 +376,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('recommendations')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold min-h-[40px] ${
+              className={`px-3.5 py-2 rounded-full text-xs font-semibold min-h-[40px] ${
                 activeTab === 'recommendations'
                   ? 'bg-[#1F3FAC] text-white'
                   : 'bg-surface-card border border-surface-border text-ink-primary'
@@ -386,7 +387,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('wizard')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold min-h-[40px] ${
+              className={`px-3.5 py-2 rounded-full text-xs font-semibold min-h-[40px] ${
                 activeTab === 'wizard'
                   ? 'bg-[#1F3FAC] text-white'
                   : 'bg-surface-card border border-surface-border text-ink-primary'
@@ -397,7 +398,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => void loadData()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-xs font-semibold text-ink-primary min-h-[40px]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-surface-border bg-surface-card text-xs font-semibold text-ink-primary min-h-[40px]"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -410,7 +411,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
       {activeTab === 'wizard' ? (
         <form
           onSubmit={handleSaveProfile}
-          className="rounded-3xl liquid-glass-panel p-5 sm:p-6 border border-surface-border space-y-5"
+          className="rounded-[24px] liquid-glass-panel p-5 sm:p-6 border border-surface-border space-y-5"
         >
           <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-4 space-y-2 text-xs">
             <div className="flex items-start gap-2 font-bold text-emerald-800 dark:text-emerald-300">
@@ -441,6 +442,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
                 aria-label="Home State"
                 value={homeState}
                 onChange={(e) => setHomeState(e.target.value)}
+                className="w-full rounded-2xl px-3.5 py-2.5 text-xs font-semibold min-h-[42px]"
                 options={STATE_OPTIONS}
               />
             </div>
@@ -451,6 +453,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
                 aria-label="Current Work State"
                 value={currentState}
                 onChange={(e) => setCurrentState(e.target.value)}
+                className="w-full rounded-2xl px-3.5 py-2.5 text-xs font-semibold min-h-[42px]"
                 options={STATE_OPTIONS}
               />
             </div>
@@ -461,6 +464,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
                 aria-label="Housing Situation"
                 value={housingSituation}
                 onChange={(e) => setHousingSituation(e.target.value as HousingSituation)}
+                className="w-full rounded-2xl px-3.5 py-2.5 text-xs font-semibold min-h-[42px]"
                 options={[
                   { value: 'UNDISCLOSED', label: 'Prefer not to say' },
                   { value: 'RENTED', label: 'Rented Room / House' },
@@ -477,6 +481,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
                 aria-label="Annual Household Income Band"
                 value={annualIncomeBand}
                 onChange={(e) => setAnnualIncomeBand(e.target.value)}
+                className="w-full rounded-2xl px-3.5 py-2.5 text-xs font-semibold min-h-[42px]"
                 options={[
                   { value: 'UNDISCLOSED', label: 'Prefer not to say' },
                   { value: 'BELOW_1_LAKH', label: 'Below ₹1,00,000 / year' },
@@ -493,6 +498,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
                 aria-label="Ration Card Status"
                 value={rationCardStatus}
                 onChange={(e) => setRationCardStatus(e.target.value)}
+                className="w-full rounded-2xl px-3.5 py-2.5 text-xs font-semibold min-h-[42px]"
                 options={[
                   { value: 'UNDISCLOSED', label: 'Prefer not to say' },
                   { value: 'PHH_PRIORITY', label: 'Priority Household (PHH)' },
@@ -624,8 +630,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
                   return (
                     <article
                       key={rec.id}
-                      data-i18n-skip="true"
-                      className="rounded-2xl liquid-glass-panel p-5 border border-surface-border flex flex-col justify-between gap-4"
+                      className="rounded-[24px] liquid-glass-panel p-5 border border-surface-border flex flex-col justify-between gap-4"
                     >
                       <div className="space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -644,7 +649,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
                                 ? `Remove bookmark for ${rec.schemeName}`
                                 : `Bookmark ${rec.schemeName}`
                             }
-                            className={`p-2 rounded-xl border min-h-[36px] min-w-[36px] inline-flex items-center justify-center ${
+                            className={`p-2 rounded-full border min-h-[36px] min-w-[36px] inline-flex items-center justify-center ${
                               rec.bookmarkedByWorker
                                 ? 'bg-indigo-600 text-white border-indigo-600'
                                 : 'bg-surface-card border-surface-border text-ink-secondary'
@@ -665,7 +670,7 @@ export const WorkerSupportRecommendationsPage: React.FC = () => {
                               ? ' · Central Govt'
                               : ` · ${rec.stateName || rec.stateCode}`}
                           </p>
-                          <h2 className="text-base font-bold text-ink-primary mt-0.5">
+                          <h2 data-i18n-skip="true" className="text-base font-bold text-ink-primary mt-0.5">
                             {rec.schemeName}
                           </h2>
                           <p className="text-xs text-ink-secondary mt-1">{rec.ruleExplanation}</p>

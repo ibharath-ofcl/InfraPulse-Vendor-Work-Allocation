@@ -214,11 +214,12 @@ export const WelfareAssistantChatWidget: React.FC<{
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="w-32">
+          <div className="w-36">
             <CustomSelect
               aria-label="Assistant language"
               value={languageCode}
               onChange={(e) => setLanguageCode(e.target.value)}
+              className="w-full rounded-full px-3.5 py-1.5 text-xs font-semibold min-h-[38px]"
               options={[
                 { value: 'en', label: 'English' },
                 { value: 'ta', label: 'தமிழ் (TA)' },

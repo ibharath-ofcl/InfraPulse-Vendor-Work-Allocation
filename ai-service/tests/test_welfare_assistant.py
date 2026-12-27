@@ -187,14 +187,15 @@ def test_assistant_blocks_unsafe_scheme_urls_and_closed_or_unsafe_items():
 
 def test_assistant_supports_indic_languages_and_concurrent_queries():
     langs = [
-        ("te", "సమీప ఆసుపత్రి మరియు ప్రభుత్వ పథకం చూపించు"),
-        ("kn", "ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆ ಮತ್ತು ಯೋಜನೆ ತೋರಿಸು"),
-        ("ml", "അടുത്തുള്ള ആശുപത്രിയും സർക്കാർ പദ്ധതിയും കാണിക്കുക"),
-        ("hi", "पास का सरकारी अस्पताल और ई-श्रम योजना दिखाएं"),
+        ("ta", "அருகிலுள்ள மலிவு உணவகம் எங்கே?", "அருகிலுள்ள சரிபார்க்கப்பட்ட வசதிகள்", "NEARBY_FOOD"),
+        ("te", "సమీప ఆసుపత్రి మరియు ప్రభుత్వ పథకం చూపించు", "సమీపంలోని ధృవీకరించబడిన సౌకర్యాలు", "HEALTHCARE_EMERGENCY"),
+        ("kn", "ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆ ಮತ್ತು ಯೋಜನೆ ತೋರಿಸು", "ಹತ್ತಿರದ ಪರಿಶೀಲಿಸಿದ ಸೌಲಭ್ಯಗಳು", "HEALTHCARE_EMERGENCY"),
+        ("ml", "അടുത്തുള്ള ആശുപത്രിയും സർക്കാർ പദ്ധതിയും കാണിക്കുക", "അടുത്തുള്ള സ്ഥിരീകരിച്ച സൗകര്യങ്ങൾ", "HEALTHCARE_EMERGENCY"),
+        ("hi", "पास का सरकारी अस्पताल और ई-श्रम योजना दिखाएं", "नज़दीकी सत्यापित सुविधाएं", "HEALTHCARE_EMERGENCY"),
     ]
 
-    def _call(pair):
-        code, q = pair
+    def _call(item):
+        code, q, _, _ = item
         return client.post(
             "/api/v1/worker-support/assistant/query",
             json=_sample_payload(query_text=q, language_code=code),
@@ -203,9 +204,11 @@ def test_assistant_supports_indic_languages_and_concurrent_queries():
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         responses = list(pool.map(_call, langs))
 
-    for (code, _), res in zip(langs, responses):
+    for (code, _, expected_header, expected_intent), res in zip(langs, responses):
         assert res.status_code == 200
         body = res.json()
         assert body["language_code"] == code
+        assert body["detected_intent"] == expected_intent
+        assert expected_header in body["answer_text"]
         assert body["grounding_mode"] == "AI_SERVICE_GROUNDED"
         assert "%" not in body["answer_text"]

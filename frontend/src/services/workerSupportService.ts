@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { getInMemoryToken } from './api';
 import {
+  CreateFacilityPayload,
   CreateGovernmentSchemePayload,
   CreateWorksiteChecklistPayload,
   DiscoverFacilitiesQuery,
@@ -20,7 +21,9 @@ import {
   SchemeInteractionItem,
   SchemeInteractionType,
   SchemeStatus,
+  UpdateGovernmentSchemePayload,
   UpdateWorkerSupportProfilePayload,
+  VerifyFacilityPayload,
   WelfareAssistantLogItem,
   WelfareAssistantQueryPayload,
   WelfareAssistantQueryResponse,
@@ -230,6 +233,22 @@ export const workerSupportService = {
     return res.data.data;
   },
 
+  async createFacility(payload: CreateFacilityPayload): Promise<FacilityItem> {
+    const res = await workerSupportClient.post<ApiEnvelope<FacilityItem>>(
+      '/v1/worker-support/facilities',
+      payload
+    );
+    return res.data.data;
+  },
+
+  async verifyFacility(facilityId: string, payload: VerifyFacilityPayload): Promise<FacilityItem> {
+    const res = await workerSupportClient.patch<ApiEnvelope<FacilityItem>>(
+      `/v1/worker-support/facilities/${encodeURIComponent(facilityId)}/verify`,
+      payload
+    );
+    return res.data.data;
+  },
+
   async getDirections(
     facilityId: string,
     options: {
@@ -385,6 +404,17 @@ export const workerSupportService = {
   async createScheme(payload: CreateGovernmentSchemePayload): Promise<GovernmentSchemeItem> {
     const res = await workerSupportClient.post<ApiEnvelope<GovernmentSchemeItem>>(
       '/v1/worker-support/schemes',
+      payload
+    );
+    return res.data.data;
+  },
+
+  async updateScheme(
+    schemeId: string,
+    payload: UpdateGovernmentSchemePayload
+  ): Promise<GovernmentSchemeItem> {
+    const res = await workerSupportClient.put<ApiEnvelope<GovernmentSchemeItem>>(
+      `/v1/worker-support/schemes/${encodeURIComponent(schemeId)}`,
       payload
     );
     return res.data.data;

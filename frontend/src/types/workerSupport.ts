@@ -616,6 +616,42 @@ export interface ResolveFacilityIssuePayload {
   updatedFacilityStatus?: FacilityVerificationStatus;
 }
 
+export interface CreateFacilityPayload {
+  name: string;
+  category: FacilityCategory;
+  subCategory?: string;
+  ownershipType: FacilityOwnershipType;
+  description?: string;
+  addressLine?: string;
+  locality?: string;
+  district?: string;
+  state?: string;
+  pincode?: string;
+  latitude: number;
+  longitude: number;
+  priceRangeLabel?: string;
+  vegetarianOption?: boolean;
+  nonVegetarianOption?: boolean;
+  operatingHours?: string;
+  contactPhone?: string;
+  emergencyPhone?: string;
+  availabilityStatus?: FacilityAvailabilityStatus;
+  availabilityConfirmedByProvider?: boolean;
+  sourceUrl?: string;
+}
+
+export interface VerifyFacilityPayload {
+  verificationStatus: FacilityVerificationStatus;
+  availabilityStatus?: FacilityAvailabilityStatus;
+  availabilityConfirmedByProvider?: boolean;
+  operatingHours?: string;
+  priceRangeLabel?: string;
+}
+
+export type UpdateGovernmentSchemePayload = Omit<CreateGovernmentSchemePayload, 'schemeStatus'> & {
+  changeSummary: string;
+};
+
 
 
 

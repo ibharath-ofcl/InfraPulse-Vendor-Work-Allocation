@@ -212,6 +212,7 @@ export const WorksiteWelfarePanel: React.FC<WorksiteWelfarePanelProps> = ({
                 aria-label="Welfare checklist project"
                 value={selectedProjectId}
                 onChange={(e) => setSelectedProjectId(e.target.value)}
+                className="w-full rounded-xl px-3 py-2 text-xs min-h-[40px]"
                 options={projects.map((p) => ({
                   value: p.id,
                   label: `${p.projectCode} · ${p.projectName}`,
@@ -224,6 +225,7 @@ export const WorksiteWelfarePanel: React.FC<WorksiteWelfarePanelProps> = ({
                 aria-label="Welfare checklist work zone"
                 value={selectedZoneId}
                 onChange={(e) => setSelectedZoneId(e.target.value)}
+                className="w-full rounded-xl px-3 py-2 text-xs min-h-[40px]"
                 options={zones.map((z) => ({
                   value: z.id,
                   label: `${z.zoneCode} · ${z.zoneName}`,
@@ -238,6 +240,7 @@ export const WorksiteWelfarePanel: React.FC<WorksiteWelfarePanelProps> = ({
                 onChange={(e) =>
                   setDrinkingWaterStatus(e.target.value as WelfareProvisionStatus)
                 }
+                className="w-full rounded-xl px-3 py-2 text-xs min-h-[40px]"
                 options={[
                   { value: 'AVAILABLE_VERIFIED', label: 'Available & Verified' },
                   { value: 'DEFICIENT', label: 'Deficient' },
@@ -253,6 +256,7 @@ export const WorksiteWelfarePanel: React.FC<WorksiteWelfarePanelProps> = ({
                 onChange={(e) =>
                   setSanitationStatus(e.target.value as WelfareProvisionStatus)
                 }
+                className="w-full rounded-xl px-3 py-2 text-xs min-h-[40px]"
                 options={[
                   { value: 'AVAILABLE_VERIFIED', label: 'Available & Verified' },
                   { value: 'DEFICIENT', label: 'Deficient' },

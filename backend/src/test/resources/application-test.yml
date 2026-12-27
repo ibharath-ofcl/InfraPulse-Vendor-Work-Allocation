@@ -65,3 +65,7 @@ worker-kyc:
 smartbid:
   storage:
     local-dir: target/test-uploads/smartbid
+
+worker-support:
+  spatial:
+    osrm-foot-url: ""

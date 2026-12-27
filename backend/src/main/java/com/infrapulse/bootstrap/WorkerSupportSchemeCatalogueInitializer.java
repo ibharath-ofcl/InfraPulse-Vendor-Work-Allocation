@@ -49,10 +49,6 @@ public class WorkerSupportSchemeCatalogueInitializer {
 
     @Transactional
     public int seedIfEmpty(User admin) {
-        if (schemeRepository.count() > 0) {
-            return 0;
-        }
-
         List<SeedSpec> specs = List.of(
             new SeedSpec(
                 "e-Shram National Unorganised Worker Registration & Welfare Portal",
@@ -258,6 +254,30 @@ public class WorkerSupportSchemeCatalogueInitializer {
                         "श्रमिक के मासिक अंशदान के बराबर केंद्र सरकार का 50% योगदान और जीवनसाथी को 50% पारिवारिक पेंशन।",
                         "18–40 वर्ष आयु, मासिक आय ₹15,000 या कम, तथा EPFO/ESIC/NPS के बाहर कार्यरत श्रमिक।",
                         TranslationStatus.VERIFIED
+                    ),
+                    new TranslationSpec(
+                        "te",
+                        "ప్రధాన మంత్రి శ్రమ యోగి మాన్-ధన్ (PM-SYM) పింఛను పథకం",
+                        "18–40 ఏళ్ల అసంఘటిత మరియు నిర్మాణ కార్మికులకు 60 ఏళ్ల తర్వాత కనీసం నెలకు ₹3,000 పింఛను.",
+                        "కార్మికుడి నెలవారీ వాటాకు సమానంగా కేంద్ర ప్రభుత్వం 50% జమ చేస్తుంది.",
+                        "18–40 ఏళ్ల వయసు, నెలవారీ ఆదాయం ₹15,000 లోపు, EPFO/ESIC/NPS పరిధిలో లేని కార్మికులు.",
+                        TranslationStatus.VERIFIED
+                    ),
+                    new TranslationSpec(
+                        "kn",
+                        "ಪ್ರಧಾನಮಂತ್ರಿ ಶ್ರಮ ಯೋಗಿ ಮಾನ್-ಧನ್ (PM-SYM) ಪಿಂಚಣಿ ಯೋಜನೆ",
+                        "18–40 ವಯಸ್ಸಿನ ಅಸಂಘಟಿತ ಮತ್ತು ನಿರ್ಮಾಣ ಕಾರ್ಮಿಕರಿಗೆ 60 ವರ್ಷದ ನಂತರ ತಿಂಗಳಿಗೆ ಕನಿಷ್ಠ ₹3,000 ಪಿಂಚಣಿ.",
+                        "ಕಾರ್ಮಿಕರ ಮಾಸಿಕ ಪಾಲಿಗೆ ಸಮಾನವಾಗಿ ಕೇಂದ್ರ ಸರ್ಕಾರ 50% ಕೊಡುಗೆ ನೀಡುತ್ತದೆ.",
+                        "18–40 ವಯಸ್ಸು, ತಿಂಗಳ ಆದಾಯ ₹15,000 ಅಥವಾ ಕಡಿಮೆ, EPFO/ESIC/NPS ಹೊರಗಿನ ಕಾರ್ಮಿಕರು.",
+                        TranslationStatus.VERIFIED
+                    ),
+                    new TranslationSpec(
+                        "ml",
+                        "പ്രധാനമന്ത്രി ശ്രം യോഗി മാൻ-ധൻ (PM-SYM) പെൻഷൻ പദ്ധതി",
+                        "18–40 വയസ്സുള്ള അസംഘടിത, നിർമ്മാണ തൊഴിലാളികൾക്ക് 60 വയസ്സിനു ശേഷം പ്രതിമാസം ₹3,000 ഉറപ്പുള്ള പെൻഷൻ.",
+                        "തൊഴിലാളിയുടെ പ്രതിമാസ വിഹിതത്തിന് തുല്യമായി കേന്ദ്ര സർക്കാരും 50% വിഹിതം നൽകുന്നു.",
+                        "18–40 വയസ്സ്, മാസവരുമാനം ₹15,000-ൽ താഴെ, EPFO/ESIC/NPS ഇല്ലാത്ത തൊഴിലാളികൾ.",
+                        TranslationStatus.VERIFIED
                     )
                 )
             ),
@@ -285,6 +305,38 @@ public class WorkerSupportSchemeCatalogueInitializer {
                         "சொந்தமாக கான்கிரீட் வீடு இல்லாத நகர்ப்புற மற்றும் புலம்பெயர் கட்டுமானத் தொழிலாளர்களுக்கு வீட்டு மானியம்.",
                         "குறைந்த வருமானக் குடும்பங்களுக்கு (EWS/LIG) வீடு கட்ட அல்லது மலிவு வாடகை குடியிருப்பு சலுகைகள்.",
                         "இந்தியாவில் எங்கும் சொந்த கான்கிரீட் வீடு இல்லாத நகர்ப்புற EWS/LIG குடும்பங்கள்.",
+                        TranslationStatus.VERIFIED
+                    ),
+                    new TranslationSpec(
+                        "hi",
+                        "प्रधानमंत्री आवास योजना — शहरी (PMAY-U / Urban 2.0) आवास सहायता",
+                        "बिना पक्के मकान वाले शहरी EWS/LIG परिवारों और प्रवासी निर्माण श्रमिकों के लिए आवास सब्सिडी एवं किराया आवास सहायता।",
+                        "लाभार्थी-आधारित निर्माण (BLC), किफायती भागीदारी आवास और प्रवासी श्रमिक किराया परिसरों का लाभ।",
+                        "भारत में कहीं भी पक्का घर न रखने वाले शहरी EWS (₹3 लाख तक आय) या LIG परिवार।",
+                        TranslationStatus.VERIFIED
+                    ),
+                    new TranslationSpec(
+                        "te",
+                        "ప్రధాన మంత్రి ఆవాస్ యోజన — పట్టణ (PMAY-U) గృహ నిర్మాణ సహాయం",
+                        "సొంత పక్కా ఇల్లు లేని పట్టణ పేద కుటుంబాలు మరియు వలస నిర్మాణ కార్మికులకు గృహ నిర్మాణ సబ్సిడీ.",
+                        "లబ్ధిదారుల ఆధారిత గృహ నిర్మాణం (BLC) మరియు అద్దె గృహాల సదుపాయం.",
+                        "భారతదేశంలో ఎక్కడా పక్కా ఇల్లు లేని పట్టణ EWS/LIG కుటుంబాలు.",
+                        TranslationStatus.VERIFIED
+                    ),
+                    new TranslationSpec(
+                        "kn",
+                        "ಪ್ರಧಾನಮಂತ್ರಿ ಆವಾಸ್ ಯೋಜನೆ — ನಗರ (PMAY-U) ವಸತಿ ಸಹಾಯಧನ",
+                        "ಸ್ವಂತ ಪಕ್ಕಾ ಮನೆ ಇಲ್ಲದ ನಗರ ಪ್ರದೇಶದ EWS/LIG ಕುಟುಂಬಗಳು ಮತ್ತು ವಲಸೆ ನಿರ್ಮಾಣ ಕಾರ್ಮಿಕರಿಗೆ ವಸತಿ ಸಹಾಯ.",
+                        "ಮನೆ ನಿರ್ಮಾಣಕ್ಕೆ (BLC) ಕೇಂದ್ರ/ರಾಜ್ಯ ಆರ್ಥಿಕ ಸಹಾಯ ಮತ್ತು ಬಾಡಿಗೆ ವಸತಿ ಸೌಲಭ್ಯಗಳು.",
+                        "ಭಾರತದಲ್ಲಿ ಎಲ್ಲಿಯೂ ಸ್ವಂತ ಪಕ್ಕಾ ಮನೆ ಹೊಂದಿರದ ನಗರ EWS/LIG ಕುಟುಂಬಗಳು.",
+                        TranslationStatus.VERIFIED
+                    ),
+                    new TranslationSpec(
+                        "ml",
+                        "പ്രധാനമന്ത്രി ആവാസ് യോജന — നഗരം (PMAY-U) ഭവന സഹായം",
+                        "സ്വന്തമായി കോൺക്രീറ്റ് വീടില്ലാത്ത നഗരപ്രദേശങ്ങളിലെ EWS/LIG കുടുംബങ്ങൾക്കും കുടിയേറ്റ തൊഴിലാളികൾക്കും ഭവന സബ്സിഡി.",
+                        "വീട് നിർമ്മാണത്തിനുള്ള ധനസഹായവും (BLC) മിതമായ വാടക താമസസൗകര്യങ്ങളും.",
+                        "ഇന്ത്യയിൽ എവിടെയും സ്വന്തമായി പക്കാ വീടില്ലാത്ത നഗര EWS/LIG കുടുംബങ്ങൾ.",
                         TranslationStatus.VERIFIED
                     )
                 )
@@ -458,6 +510,30 @@ public class WorkerSupportSchemeCatalogueInitializer {
                         "परिवार का मूल राशन कार्ड बदले बिना कार्य क्षेत्र के जिले में बायोमेट्रिक सत्यापन से खाद्यान्न वितरण।",
                         "आधार-लिंक्ड PHH या AAY राशन कार्ड धारक सभी अंतर-राज्यीय एवं अंतर-जिला प्रवासी श्रमिक।",
                         TranslationStatus.VERIFIED
+                    ),
+                    new TranslationSpec(
+                        "te",
+                        "వన్ నేషన్ వన్ రేషన్ కార్డ్ (ONORC) — వలస కార్మికుల రేషన్ పోర్టబిలిటీ",
+                        "సొంత రాష్ట్ర రేషన్ కార్డు ఉన్న వలస నిర్మాణ కార్మికులు పని ప్రదేశం సమీపంలోని ఏ రేషన్ దుకాణం నుండైనా సరుకులు పొందవచ్చు.",
+                        "కుటుంబ కార్డును రద్దు చేయకుండా పని చేసే జిల్లాలో బయోమెట్రిక్ ద్వారా రేషన్ సరుకులు.",
+                        "ఆధార్ లింక్ అయిన PHH లేదా AAY రేషన్ కార్డు కలిగిన వలస కార్మికులు.",
+                        TranslationStatus.VERIFIED
+                    ),
+                    new TranslationSpec(
+                        "kn",
+                        "ಒಂದು ದೇಶ ಒಂದು ರೇಷನ್ ಕಾರ್ಡ್ (ONORC) — ವಲಸೆ ಕಾರ್ಮಿಕರ ಆಹಾರ ಭದ್ರತೆ",
+                        "ಸ್ವಂತ ರಾಜ್ಯದ ರೇಷನ್ ಕಾರ್ಡ್ ಹೊಂದಿರುವ ವಲಸೆ ನಿರ್ಮಾಣ ಕಾರ್ಮಿಕರು ಕೆಲಸದ ಸ್ಥಳದ ಹತ್ತಿರದ ನ್ಯಾಯಬೆಲೆ ಅಂಗಡಿಯಿಂದ ಪಡಿತರ ಪಡೆಯಬಹುದು.",
+                        "ಮೂಲ ರೇಷನ್ ಕಾರ್ಡ್ ರದ್ದುಗೊಳಿಸದೆ ಕೆಲಸದ ಜಿಲ್ಲೆಯಲ್ಲಿ ಬಯೋಮೆಟ್ರಿಕ್ ಮೂಲಕ ಆಹಾರ ಧಾನ್ಯ.",
+                        "ಆಧಾರ್ ಲಿಂಕ್ ಆಗಿರುವ PHH ಅಥವಾ AAY ರೇಷನ್ ಕಾರ್ಡ್ ಹೊಂದಿರುವ ಎಲ್ಲಾ ಕಾರ್ಮಿಕರು.",
+                        TranslationStatus.VERIFIED
+                    ),
+                    new TranslationSpec(
+                        "ml",
+                        "ഒരു രാജ്യം ഒരു റേഷൻ കാർഡ് (ONORC) — കുടിയേറ്റ തൊഴിലാളി റേഷൻ സേവനം",
+                        "സ്വന്തം സംസ്ഥാനത്തെ റേഷൻ കാർഡുള്ള കുടിയേറ്റ നിർമ്മാണ തൊഴിലാളികൾക്ക് ജോലിസ്ഥലത്തിനടുത്തുള്ള റേഷൻ കടയിൽ നിന്നും സാധനങ്ങൾ വാങ്ങാം.",
+                        "കുടുംബ റേഷൻ കാർഡ് റദ്ദാക്കാതെ ജോലി ചെയ്യുന്ന ജില്ലയിൽ ബയോമെട്രിക് വഴി ഭക്ഷ്യധാന്യം ലഭിക്കും.",
+                        "ആധാർ ബന്ധിപ്പിച്ച PHH അല്ലെങ്കിൽ AAY റേഷൻ കാർഡുള്ള തൊഴിലാളികൾ.",
+                        TranslationStatus.VERIFIED
                     )
                 )
             ),
@@ -539,6 +615,10 @@ public class WorkerSupportSchemeCatalogueInitializer {
             )
         );
 
+        if (schemeRepository.count() > 0) {
+            return backfillMissingTranslations(specs);
+        }
+
         int count = 0;
         Instant verifiedNow = Instant.now();
         for (SeedSpec spec : specs) {
@@ -594,6 +674,38 @@ public class WorkerSupportSchemeCatalogueInitializer {
 
         log.info("Seeded {} verified Central & State Government Welfare Schemes across all categories.", count);
         return count;
+    }
+
+    private int backfillMissingTranslations(List<SeedSpec> specs) {
+        Map<String, GovernmentScheme> byName = new LinkedHashMap<>();
+        for (GovernmentScheme existing : schemeRepository.findAll()) {
+            byName.put(existing.getSchemeName(), existing);
+        }
+        int added = 0;
+        for (SeedSpec spec : specs) {
+            GovernmentScheme existing = byName.get(spec.schemeName());
+            if (existing == null) {
+                continue;
+            }
+            for (TranslationSpec tr : spec.translations()) {
+                if (translationRepository.findBySchemeIdAndLanguageCode(existing.getId(), tr.languageCode()).isEmpty()) {
+                    GovernmentSchemeTranslation entity = new GovernmentSchemeTranslation();
+                    entity.setScheme(existing);
+                    entity.setLanguageCode(tr.languageCode());
+                    entity.setLocalizedName(tr.localizedName());
+                    entity.setLocalizedSummary(tr.localizedSummary());
+                    entity.setLocalizedBenefits(tr.localizedBenefits());
+                    entity.setLocalizedEligibility(tr.localizedEligibility());
+                    entity.setTranslationStatus(tr.translationStatus());
+                    translationRepository.save(entity);
+                    added++;
+                }
+            }
+        }
+        if (added > 0) {
+            log.info("Backfilled {} missing verified multilingual scheme translations.", added);
+        }
+        return added;
     }
 
     private String writeJson(List<String> values) {

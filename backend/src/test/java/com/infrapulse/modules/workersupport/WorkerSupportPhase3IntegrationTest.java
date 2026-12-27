@@ -225,9 +225,13 @@ class WorkerSupportPhase3IntegrationTest {
                 .andExpect(jsonPath("$.data.dataSourceStatus").value("OSM_UNAVAILABLE_FALLBACK"))
                 .andExpect(jsonPath("$.data.facilities[*].name", Matchers.hasItem("Curated Fallback Dining")));
 
-            // Nominatim failure still returns InfraPulse work zone matches safely
+            // Nominatim failure still returns InfraPulse work zone matches safely and does not double-encode %20
             mockExternalServer.reset();
-            mockExternalServer.expect(once(), requestTo(Matchers.startsWith("https://nominatim.openstreetmap.org/search")))
+            mockExternalServer.expect(once(), requestTo(Matchers.allOf(
+                    Matchers.startsWith("https://nominatim.openstreetmap.org/search"),
+                    Matchers.containsString("q=Anna%20Nagar"),
+                    Matchers.not(Matchers.containsString("%2520"))
+                )))
                 .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
 
             mockMvc.perform(get("/api/v1/worker-support/locations/search")
@@ -235,6 +239,30 @@ class WorkerSupportPhase3IntegrationTest {
                     .header("Authorization", "Bearer " + workerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[*].source", Matchers.hasItem("INFRAPULSE_WORK_ZONE")));
+
+            // Guard against car-speed OSRM results on walking mode (>3.5 m/s)
+            mockExternalServer.reset();
+            mockExternalServer.expect(once(), requestTo(Matchers.startsWith("https://router.project-osrm.org/route/v1/foot/")))
+                .andRespond(withSuccess("""
+                    {
+                      "code": "Ok",
+                      "routes": [
+                        {
+                          "distance": 4770.0,
+                          "duration": 306.0,
+                          "geometry": { "type": "LineString", "coordinates": [[80.2101, 13.0850], [80.2104, 13.0852]] }
+                        }
+                      ]
+                    }
+                    """, MediaType.APPLICATION_JSON));
+
+            mockMvc.perform(get("/api/v1/worker-support/facilities/" + curatedId + "/directions")
+                    .param("originLat", "13.085000")
+                    .param("originLng", "80.210100")
+                    .param("travelMode", "WALKING")
+                    .header("Authorization", "Bearer " + workerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.durationSeconds").value(nullValue()));
         } finally {
             facilityRepository.deleteById(curatedId);
         }

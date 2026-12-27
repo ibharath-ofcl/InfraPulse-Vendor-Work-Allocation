@@ -19,19 +19,26 @@ import {
   ShieldCheck,
   Star,
   List as ListIcon,
+  PencilLine,
+  Plus,
   X,
 } from 'lucide-react';
+import { useAuth } from '../../auth/useAuth';
 import { useFeedback } from '../../context/FeedbackContext';
+import { CustomSelect } from '../../components/common/CustomSelect';
 import { Modal } from '../../components/common/Modal';
 import { WorkerSupportMap } from '../../components/maps/WorkerSupportMap';
 import { workerSupportService } from '../../services/workerSupportService';
 import {
+  CreateFacilityPayload,
+  FacilityAvailabilityStatus,
   FacilityCategory,
   FacilityDirectionsResponse,
   FacilityIssueSeverity,
   FacilityIssueType,
   FacilityItem,
   FacilityOwnershipType,
+  FacilityVerificationStatus,
   NearbyFacilitiesResponse,
 } from '../../types/workerSupport';
 import { useWorkerSupport } from './WorkerSupportContext';
@@ -66,16 +73,28 @@ export const FacilityExplorerView: React.FC<FacilityExplorerViewProps> = ({
   showDietaryFilter = false,
   showOwnershipFilter = true,
 }) => {
+  const { user: operatorUser } = useAuth();
   const {
     homeData,
     origin,
     radiusKm,
     setRadiusKm,
     isWorkerSession,
+    isOperatorView,
     selectedOperatorWorkerId,
+    loading: contextLoading,
     refreshHome,
   } = useWorkerSupport();
   const feedback = useFeedback();
+
+  const canCreateFacility =
+    isOperatorView &&
+    operatorUser != null &&
+    ['PLATFORM_ADMIN', 'PROJECT_MANAGER', 'VENDOR', 'FIELD_ENGINEER'].includes(operatorUser.role);
+  const canVerifyFacility =
+    isOperatorView &&
+    operatorUser != null &&
+    ['PLATFORM_ADMIN', 'PROJECT_MANAGER', 'FIELD_ENGINEER'].includes(operatorUser.role);
 
   const [selectedCategory, setSelectedCategory] = useState<FacilityCategory | 'ALL'>(
     initialCategory
@@ -104,10 +123,56 @@ export const FacilityExplorerView: React.FC<FacilityExplorerViewProps> = ({
   const [issueDesc, setIssueDesc] = useState('');
   const [submittingIssue, setSubmittingIssue] = useState(false);
 
+  // Operator: Create Curated Facility Modal
+  const [createFacilityOpen, setCreateFacilityOpen] = useState(false);
+  const [submittingCreate, setSubmittingCreate] = useState(false);
+  const [newFacForm, setNewFacForm] = useState<{
+    name: string;
+    category: FacilityCategory;
+    ownershipType: FacilityOwnershipType;
+    addressLine: string;
+    locality: string;
+    district: string;
+    state: string;
+    pincode: string;
+    priceRangeLabel: string;
+    operatingHours: string;
+    contactPhone: string;
+    vegetarianOption: boolean;
+    availabilityConfirmedByProvider: boolean;
+  }>({
+    name: '',
+    category: allowedCategories[0] || 'FOOD',
+    ownershipType: 'GOVERNMENT',
+    addressLine: '',
+    locality: '',
+    district: '',
+    state: '',
+    pincode: '',
+    priceRangeLabel: '',
+    operatingHours: '07:00 - 21:00',
+    contactPhone: '',
+    vegetarianOption: true,
+    availabilityConfirmedByProvider: true,
+  });
+
+  // Operator: Verify Facility Status Modal
+  const [verifyTarget, setVerifyTarget] = useState<FacilityItem | null>(null);
+  const [verifyStatus, setVerifyStatus] = useState<FacilityVerificationStatus>('VERIFIED');
+  const [verifyAvailStatus, setVerifyAvailStatus] =
+    useState<FacilityAvailabilityStatus>('CONFIRMED_AVAILABLE');
+  const [verifyConfirmed, setVerifyConfirmed] = useState(true);
+  const [verifyHours, setVerifyHours] = useState('');
+  const [verifyPrice, setVerifyPrice] = useState('');
+  const [submittingVerify, setSubmittingVerify] = useState(false);
+
   const effectiveWorkerId = isWorkerSession ? undefined : selectedOperatorWorkerId;
 
   const fetchFacilities = useCallback(
     async (triggerOsmSync = false) => {
+      if (isOperatorView && !effectiveWorkerId && contextLoading) {
+        return;
+      }
       if (triggerOsmSync) {
         setSyncingOsm(true);
       } else {
@@ -159,8 +224,10 @@ export const FacilityExplorerView: React.FC<FacilityExplorerViewProps> = ({
     },
     [
       allowedCategories,
+      contextLoading,
       effectiveWorkerId,
       feedback,
+      isOperatorView,
       maxPriceInr,
       origin.lat,
       origin.lng,
@@ -253,6 +320,79 @@ export const FacilityExplorerView: React.FC<FacilityExplorerViewProps> = ({
     }
   };
 
+  const handleCreateCuratedFacility = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetLat = origin.lat ?? homeData?.selectedSite?.centerLatitude;
+    const targetLng = origin.lng ?? homeData?.selectedSite?.centerLongitude;
+    if (targetLat == null || targetLng == null) {
+      feedback.error('Select a worksite or search location before pinning a facility on the map.');
+      return;
+    }
+    setSubmittingCreate(true);
+    try {
+      const payload: CreateFacilityPayload = {
+        name: newFacForm.name.trim(),
+        category: newFacForm.category,
+        ownershipType: newFacForm.ownershipType,
+        addressLine: newFacForm.addressLine.trim() || undefined,
+        locality: newFacForm.locality.trim() || homeData?.selectedSite?.locality || undefined,
+        district: newFacForm.district.trim() || homeData?.selectedSite?.district || undefined,
+        state: newFacForm.state.trim() || homeData?.selectedSite?.state || undefined,
+        pincode: newFacForm.pincode.trim() || homeData?.selectedSite?.pincode || undefined,
+        latitude: targetLat,
+        longitude: targetLng,
+        priceRangeLabel: newFacForm.priceRangeLabel.trim() || undefined,
+        vegetarianOption: newFacForm.category === 'FOOD' ? newFacForm.vegetarianOption : undefined,
+        operatingHours: newFacForm.operatingHours.trim() || undefined,
+        contactPhone: newFacForm.contactPhone.trim() || undefined,
+        availabilityConfirmedByProvider: newFacForm.availabilityConfirmedByProvider,
+        availabilityStatus: newFacForm.availabilityConfirmedByProvider
+          ? 'CONFIRMED_AVAILABLE'
+          : 'UNKNOWN',
+      };
+      const created = await workerSupportService.createFacility(payload);
+      feedback.success(`Added verified facility ${created.facilityCode} cleanly.`, 'Facility Registered');
+      setCreateFacilityOpen(false);
+      setNewFacForm((prev) => ({ ...prev, name: '', addressLine: '', priceRangeLabel: '', contactPhone: '' }));
+      await Promise.all([fetchFacilities(false), refreshHome()]);
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Unable to register facility.';
+      feedback.error(msg);
+    } finally {
+      setSubmittingCreate(false);
+    }
+  };
+
+  const handleVerifySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!verifyTarget) return;
+    setSubmittingVerify(true);
+    try {
+      const updated = await workerSupportService.verifyFacility(verifyTarget.id, {
+        verificationStatus: verifyStatus,
+        availabilityConfirmedByProvider: verifyConfirmed,
+        availabilityStatus: verifyConfirmed ? verifyAvailStatus : 'UNKNOWN',
+        operatingHours: verifyHours.trim() || undefined,
+        priceRangeLabel: verifyPrice.trim() || undefined,
+      });
+      feedback.success(
+        `${updated.name} verification set to ${updated.verificationStatus.replace(/_/g, ' ')}.`,
+        'Facility Verification Updated'
+      );
+      setVerifyTarget(null);
+      await Promise.all([fetchFacilities(false), refreshHome()]);
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Unable to update facility verification.';
+      feedback.error(msg);
+    } finally {
+      setSubmittingVerify(false);
+    }
+  };
+
   const resetAllFilters = () => {
     setSelectedCategory(initialCategory);
     setSearchTerm('');
@@ -269,18 +409,29 @@ export const FacilityExplorerView: React.FC<FacilityExplorerViewProps> = ({
   return (
     <div className="space-y-4">
       {/* Page Heading */}
-      <div className="rounded-3xl liquid-glass-panel p-5 border border-surface-border flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-[24px] liquid-glass-panel p-5 border border-surface-border flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg sm:text-xl font-bold text-ink-primary">{title}</h1>
           <p className="text-xs text-ink-secondary mt-0.5">{subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {canCreateFacility && (
+            <button
+              type="button"
+              onClick={() => setCreateFacilityOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1F3FAC] hover:bg-[#19338D] text-white text-xs font-semibold shadow-sm min-h-[40px]"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Facility</span>
+            </button>
+          )}
+
           <button
             type="button"
             disabled={syncingOsm || origin.lat == null}
             onClick={() => void fetchFacilities(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold shadow-sm min-h-[40px]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold shadow-sm min-h-[40px]"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncingOsm ? 'animate-spin' : ''}`} />
             <span>{syncingOsm ? 'Syncing OSM...' : 'Refresh from OpenStreetMap'}</span>
@@ -289,7 +440,7 @@ export const FacilityExplorerView: React.FC<FacilityExplorerViewProps> = ({
           <div
             role="group"
             aria-label="View layout switcher"
-            className="inline-flex rounded-xl bg-surface-card border border-surface-border p-1"
+            className="inline-flex rounded-full bg-surface-card border border-surface-border p-1"
           >
             {(
               [
@@ -304,7 +455,7 @@ export const FacilityExplorerView: React.FC<FacilityExplorerViewProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => setViewMode(opt.id)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                     viewMode === opt.id
                       ? 'bg-[#1F3FAC] text-white'
                       : 'text-ink-secondary hover:text-ink-primary'
@@ -323,7 +474,7 @@ export const FacilityExplorerView: React.FC<FacilityExplorerViewProps> = ({
       <LocationSelectorBar compact />
 
       {/* Search & Multi-Criteria Filter Bar */}
-      <section className="rounded-2xl liquid-glass-panel p-4 border border-surface-border space-y-3">
+      <section className="rounded-[24px] liquid-glass-panel p-4 border border-surface-border space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
           <div className="md:col-span-5 relative">
             <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-3" />
@@ -420,19 +571,22 @@ export const FacilityExplorerView: React.FC<FacilityExplorerViewProps> = ({
           ))}
 
           {showOwnershipFilter && (
-            <select
-              aria-label="Filter government or private facilities"
-              value={ownershipFilter}
-              onChange={(e) =>
-                setOwnershipFilter(e.target.value as FacilityOwnershipType | 'ALL')
-              }
-              className="px-3 py-1.5 rounded-full bg-surface-card border border-surface-border text-xs font-semibold text-ink-primary"
-            >
-              <option value="ALL">Govt &amp; Private</option>
-              <option value="GOVERNMENT">Government Only</option>
-              <option value="PRIVATE">Private Only</option>
-              <option value="NGO">NGO / Charity</option>
-            </select>
+            <div className="w-44">
+              <CustomSelect
+                aria-label="Filter government or private facilities"
+                value={ownershipFilter}
+                onChange={(e) =>
+                  setOwnershipFilter(e.target.value as FacilityOwnershipType | 'ALL')
+                }
+                className="w-full rounded-full px-3.5 py-1.5 text-xs font-semibold min-h-[36px]"
+                options={[
+                  { value: 'ALL', label: 'Govt & Private' },
+                  { value: 'GOVERNMENT', label: 'Government Only' },
+                  { value: 'PRIVATE', label: 'Private Only' },
+                  { value: 'NGO', label: 'NGO / Charity' },
+                ]}
+              />
+            </div>
           )}
 
           {showDietaryFilter && (
@@ -824,6 +978,30 @@ export const FacilityExplorerView: React.FC<FacilityExplorerViewProps> = ({
                           <Flag className="w-3.5 h-3.5" />
                           <span>Report</span>
                         </button>
+
+                        {canVerifyFacility && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setVerifyTarget(f);
+                              setVerifyStatus(
+                                f.verificationStatus === 'VERIFIED' ? 'VERIFIED' : 'VERIFIED'
+                              );
+                              setVerifyAvailStatus(
+                                f.availabilityConfirmedByProvider
+                                  ? f.availabilityStatus
+                                  : 'CONFIRMED_AVAILABLE'
+                              );
+                              setVerifyConfirmed(true);
+                              setVerifyHours(f.operatingHours || '');
+                              setVerifyPrice(f.priceRangeLabel || '');
+                            }}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/12 border border-emerald-500/30 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold min-h-[36px]"
+                          >
+                            <PencilLine className="w-3.5 h-3.5" />
+                            <span>Verify</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   </article>
@@ -844,41 +1022,43 @@ export const FacilityExplorerView: React.FC<FacilityExplorerViewProps> = ({
         <form onSubmit={handleSubmitIssue} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="ws-issue-type" className="block text-xs font-semibold text-ink-primary mb-1">
+              <label className="block text-xs font-semibold text-ink-primary mb-1">
                 Issue Category
               </label>
-              <select
-                id="ws-issue-type"
+              <CustomSelect
+                aria-label="Issue Category"
                 value={issueType}
                 onChange={(e) => setIssueType(e.target.value as FacilityIssueType)}
-                className="w-full px-3 py-2.5 rounded-xl bg-surface-card border border-surface-border text-xs text-ink-primary"
-              >
-                <option value="UNSAFE_WATER">Unsafe / Contaminated Water</option>
-                <option value="NON_FUNCTIONAL">Non-Functional / Damaged</option>
-                <option value="CLOSED_PERMANENTLY">Permanently Closed</option>
-                <option value="WRONG_LOCATION">Wrong Map Coordinates</option>
-                <option value="OVERPRICED">Overpriced Beyond Listed Rate</option>
-                <option value="HYGIENE_CONCERN">Hygiene / Sanitation Hazard</option>
-                <option value="EMERGENCY_HAZARD">Emergency Safety Hazard</option>
-                <option value="OTHER">Other Concern</option>
-              </select>
+                className="w-full rounded-xl px-3 py-2 text-xs min-h-[40px]"
+                options={[
+                  { value: 'UNSAFE_WATER', label: 'Unsafe / Contaminated Water' },
+                  { value: 'NON_FUNCTIONAL', label: 'Non-Functional / Damaged' },
+                  { value: 'CLOSED_PERMANENTLY', label: 'Permanently Closed' },
+                  { value: 'WRONG_LOCATION', label: 'Wrong Map Coordinates' },
+                  { value: 'OVERPRICED', label: 'Overpriced Beyond Listed Rate' },
+                  { value: 'HYGIENE_CONCERN', label: 'Hygiene / Sanitation Hazard' },
+                  { value: 'EMERGENCY_HAZARD', label: 'Emergency Safety Hazard' },
+                  { value: 'OTHER', label: 'Other Concern' },
+                ]}
+              />
             </div>
 
             <div>
-              <label htmlFor="ws-issue-severity" className="block text-xs font-semibold text-ink-primary mb-1">
+              <label className="block text-xs font-semibold text-ink-primary mb-1">
                 Severity
               </label>
-              <select
-                id="ws-issue-severity"
+              <CustomSelect
+                aria-label="Issue Severity"
                 value={issueSeverity}
                 onChange={(e) => setIssueSeverity(e.target.value as FacilityIssueSeverity)}
-                className="w-full px-3 py-2.5 rounded-xl bg-surface-card border border-surface-border text-xs text-ink-primary"
-              >
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="CRITICAL">Critical (Immediate Safety)</option>
-              </select>
+                className="w-full rounded-xl px-3 py-2 text-xs min-h-[40px]"
+                options={[
+                  { value: 'LOW', label: 'Low' },
+                  { value: 'MEDIUM', label: 'Medium' },
+                  { value: 'HIGH', label: 'High' },
+                  { value: 'CRITICAL', label: 'Critical (Immediate Safety)' },
+                ]}
+              />
             </div>
           </div>
 
@@ -901,17 +1081,245 @@ export const FacilityExplorerView: React.FC<FacilityExplorerViewProps> = ({
             <button
               type="button"
               onClick={() => setIssueFacility(null)}
-              className="px-4 py-2 rounded-xl border border-surface-border text-xs font-semibold text-ink-secondary"
+              className="px-4 py-2 rounded-full border border-surface-border text-xs font-semibold text-ink-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submittingIssue}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-semibold"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{submittingIssue ? 'Submitting...' : 'Submit Safety Report'}</span>
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Operator: Register Curated Facility Modal */}
+      <Modal
+        isOpen={createFacilityOpen}
+        onClose={() => setCreateFacilityOpen(false)}
+        title="Register Verified Essential Facility"
+        subtitle={`Anchored to ${origin.label}`}
+        maxWidth="lg"
+      >
+        <form onSubmit={handleCreateCuratedFacility} className="space-y-3 text-xs">
+          <div>
+            <label className="block font-semibold text-ink-primary mb-1">Facility Name</label>
+            <input
+              required
+              value={newFacForm.name}
+              onChange={(e) => setNewFacForm((p) => ({ ...p, name: e.target.value }))}
+              placeholder="e.g. Anna Nagar Metro RO Drinking Water Booth"
+              className="w-full px-3 py-2 rounded-xl bg-surface-card border border-surface-border text-ink-primary"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-ink-primary mb-1">Category</label>
+              <CustomSelect
+                aria-label="New Facility Category"
+                value={newFacForm.category}
+                onChange={(e) =>
+                  setNewFacForm((p) => ({ ...p, category: e.target.value as FacilityCategory }))
+                }
+                className="w-full rounded-xl px-3 py-2 text-xs min-h-[40px]"
+                options={CATEGORY_OPTIONS.map((c) => ({ value: c.id, label: c.label }))}
+              />
+            </div>
+
+            <div>
+              <label className="block font-semibold text-ink-primary mb-1">Ownership Type</label>
+              <CustomSelect
+                aria-label="New Facility Ownership"
+                value={newFacForm.ownershipType}
+                onChange={(e) =>
+                  setNewFacForm((p) => ({
+                    ...p,
+                    ownershipType: e.target.value as FacilityOwnershipType,
+                  }))
+                }
+                className="w-full rounded-xl px-3 py-2 text-xs min-h-[40px]"
+                options={[
+                  { value: 'GOVERNMENT', label: 'Government' },
+                  { value: 'PRIVATE', label: 'Private' },
+                  { value: 'NGO', label: 'NGO / Charity' },
+                  { value: 'COMMUNITY', label: 'Community' },
+                ]}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-ink-primary mb-1">Street Address</label>
+              <input
+                value={newFacForm.addressLine}
+                onChange={(e) => setNewFacForm((p) => ({ ...p, addressLine: e.target.value }))}
+                placeholder="Street, junction, or landmark"
+                className="w-full px-3 py-2 rounded-xl bg-surface-card border border-surface-border text-ink-primary"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-ink-primary mb-1">PIN Code</label>
+              <input
+                value={newFacForm.pincode}
+                onChange={(e) => setNewFacForm((p) => ({ ...p, pincode: e.target.value }))}
+                placeholder={homeData?.selectedSite?.pincode || '600040'}
+                className="w-full px-3 py-2 rounded-xl bg-surface-card border border-surface-border text-ink-primary"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block font-semibold text-ink-primary mb-1">Price / Fee</label>
+              <input
+                value={newFacForm.priceRangeLabel}
+                onChange={(e) =>
+                  setNewFacForm((p) => ({ ...p, priceRangeLabel: e.target.value }))
+                }
+                placeholder="Free / INR 20"
+                className="w-full px-3 py-2 rounded-xl bg-surface-card border border-surface-border text-ink-primary"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-ink-primary mb-1">Operating Hours</label>
+              <input
+                value={newFacForm.operatingHours}
+                onChange={(e) =>
+                  setNewFacForm((p) => ({ ...p, operatingHours: e.target.value }))
+                }
+                className="w-full px-3 py-2 rounded-xl bg-surface-card border border-surface-border text-ink-primary"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-ink-primary mb-1">Contact Phone</label>
+              <input
+                value={newFacForm.contactPhone}
+                onChange={(e) => setNewFacForm((p) => ({ ...p, contactPhone: e.target.value }))}
+                placeholder="+91 ..."
+                className="w-full px-3 py-2 rounded-xl bg-surface-card border border-surface-border text-ink-primary"
+              />
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2 font-medium text-ink-primary cursor-pointer pt-1">
+            <input
+              type="checkbox"
+              checked={newFacForm.availabilityConfirmedByProvider}
+              onChange={(e) =>
+                setNewFacForm((p) => ({ ...p, availabilityConfirmedByProvider: e.target.checked }))
+              }
+            />
+            <span>Confirmed active/available by site team</span>
+          </label>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setCreateFacilityOpen(false)}
+              className="px-4 py-2 rounded-full border border-surface-border text-ink-secondary font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submittingCreate}
+              className="px-4 py-2 rounded-full bg-[#1F3FAC] text-white font-semibold disabled:opacity-60"
+            >
+              {submittingCreate ? 'Saving...' : 'Publish Verified Facility'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Operator: Verify / Update Facility Modal */}
+      <Modal
+        isOpen={Boolean(verifyTarget)}
+        onClose={() => setVerifyTarget(null)}
+        title="Verify Essential Facility"
+        subtitle={verifyTarget ? `${verifyTarget.name} (${verifyTarget.facilityCode})` : undefined}
+        maxWidth="md"
+      >
+        <form onSubmit={handleVerifySubmit} className="space-y-3 text-xs">
+          <div>
+            <label className="block font-semibold text-ink-primary mb-1">Verification Status</label>
+            <CustomSelect
+              aria-label="Facility Verification Status"
+              value={verifyStatus}
+              onChange={(e) => setVerifyStatus(e.target.value as FacilityVerificationStatus)}
+              className="w-full rounded-xl px-3 py-2 text-xs min-h-[40px]"
+              options={[
+                { value: 'VERIFIED', label: 'VERIFIED (Safe & Active)' },
+                { value: 'NEEDS_VERIFICATION', label: 'NEEDS VERIFICATION' },
+                { value: 'FLAGGED_UNSAFE', label: 'FLAGGED UNSAFE' },
+                { value: 'OUT_OF_SERVICE', label: 'OUT OF SERVICE' },
+              ]}
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-ink-primary mb-1">Availability Status</label>
+            <CustomSelect
+              aria-label="Facility Availability Status"
+              value={verifyAvailStatus}
+              onChange={(e) => setVerifyAvailStatus(e.target.value as FacilityAvailabilityStatus)}
+              className="w-full rounded-xl px-3 py-2 text-xs min-h-[40px]"
+              options={[
+                { value: 'CONFIRMED_AVAILABLE', label: 'Confirmed Available' },
+                { value: 'LIMITED', label: 'Limited Capacity' },
+                { value: 'UNAVAILABLE', label: 'Unavailable' },
+                { value: 'UNKNOWN', label: 'Unknown' },
+              ]}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-ink-primary mb-1">Hours</label>
+              <input
+                value={verifyHours}
+                onChange={(e) => setVerifyHours(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-surface-card border border-surface-border text-ink-primary"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-ink-primary mb-1">Price / Fee</label>
+              <input
+                value={verifyPrice}
+                onChange={(e) => setVerifyPrice(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-surface-card border border-surface-border text-ink-primary"
+              />
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2 font-medium text-ink-primary cursor-pointer pt-1">
+            <input
+              type="checkbox"
+              checked={verifyConfirmed}
+              onChange={(e) => setVerifyConfirmed(e.target.checked)}
+            />
+            <span>Provider availability confirmed</span>
+          </label>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setVerifyTarget(null)}
+              className="px-4 py-2 rounded-full border border-surface-border text-ink-secondary font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submittingVerify}
+              className="px-4 py-2 rounded-full bg-emerald-600 text-white font-semibold disabled:opacity-60"
+            >
+              {submittingVerify ? 'Updating...' : 'Save Verification'}
             </button>
           </div>
         </form>

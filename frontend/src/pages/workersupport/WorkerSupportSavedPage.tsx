@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, ExternalLink, MapPin, Navigation, Trash2 } from 'lucide-react';
+import { Bookmark, Car, Clock, ExternalLink, Footprints, MapPin, Navigation, Trash2 } from 'lucide-react';
 import { useFeedback } from '../../context/FeedbackContext';
 import { WorkerSupportMap } from '../../components/maps/WorkerSupportMap';
 import { workerSupportService } from '../../services/workerSupportService';
@@ -8,17 +8,26 @@ import { FacilityDirectionsResponse, FacilityItem } from '../../types/workerSupp
 import { useWorkerSupport } from './WorkerSupportContext';
 
 export const WorkerSupportSavedPage: React.FC = () => {
-  const { homeData, origin, isWorkerSession, selectedOperatorWorkerId, refreshHome } = useWorkerSupport();
+  const { homeData, origin, isWorkerSession, selectedOperatorWorkerId, loading: contextLoading, refreshHome } =
+    useWorkerSupport();
   const feedback = useFeedback();
 
   const [saved, setSaved] = useState<FacilityItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<FacilityItem | null>(null);
   const [directions, setDirections] = useState<FacilityDirectionsResponse | null>(null);
+  const [travelMode, setTravelMode] = useState<'WALKING' | 'DRIVING'>('WALKING');
 
   const workerIdParam = isWorkerSession ? undefined : selectedOperatorWorkerId;
 
   const loadSaved = useCallback(async () => {
+    if (!isWorkerSession && !workerIdParam) {
+      if (!contextLoading) {
+        setSaved([]);
+        setLoading(false);
+      }
+      return;
+    }
     setLoading(true);
     try {
       const items = await workerSupportService.listSavedFacilities(workerIdParam);
@@ -28,7 +37,7 @@ export const WorkerSupportSavedPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [feedback, workerIdParam]);
+  }, [contextLoading, feedback, isWorkerSession, workerIdParam]);
 
   useEffect(() => {
     void loadSaved();
@@ -48,14 +57,14 @@ export const WorkerSupportSavedPage: React.FC = () => {
     }
   };
 
-  const handleDirections = async (facility: FacilityItem) => {
+  const handleDirections = async (facility: FacilityItem, mode: 'WALKING' | 'DRIVING' = travelMode) => {
     setSelected(facility);
     try {
       const dir = await workerSupportService.getDirections(facility.id, {
         workerId: workerIdParam,
         originLat: origin.lat ?? undefined,
         originLng: origin.lng ?? undefined,
-        travelMode: 'WALKING',
+        travelMode: mode,
       });
       setDirections(dir);
     } catch {
@@ -65,30 +74,30 @@ export const WorkerSupportSavedPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl liquid-glass-panel p-5 border border-surface-border flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-[24px] liquid-glass-panel p-5 border border-surface-border flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg sm:text-xl font-bold text-ink-primary flex items-center gap-2">
             <Bookmark className="w-5 h-5 text-[#1F3FAC] dark:text-blue-400" />
             <span>Saved Places</span>
           </h1>
           <p className="text-xs text-ink-secondary mt-0.5">
-            Quick access and walking directions to bookmarked canteens, drinking water booths, hospitals, and CSC centres.
+            Quick access and walking/driving directions to bookmarked canteens, drinking water booths, hospitals, and CSC centres.
           </p>
         </div>
         <Link
           to="/worker-support/nearby"
-          className="px-3.5 py-2 rounded-xl bg-[#1F3FAC] text-white text-xs font-semibold"
+          className="px-4 py-2 rounded-full bg-[#1F3FAC] text-white text-xs font-semibold"
         >
           Discover More Places
         </Link>
       </div>
 
       {loading ? (
-        <div className="rounded-2xl liquid-glass-panel p-6 text-xs text-ink-secondary">
+        <div className="rounded-[24px] liquid-glass-panel p-6 text-xs text-ink-secondary">
           Loading bookmarked facilities...
         </div>
       ) : saved.length === 0 ? (
-        <div className="rounded-2xl liquid-glass-panel p-8 text-center space-y-2 border border-surface-border">
+        <div className="rounded-[24px] liquid-glass-panel p-8 text-center space-y-2 border border-surface-border">
           <Bookmark className="w-8 h-8 text-ink-muted mx-auto" />
           <p className="text-sm font-bold text-ink-primary">No Saved Places Yet</p>
           <p className="text-xs text-ink-secondary">
@@ -111,14 +120,54 @@ export const WorkerSupportSavedPage: React.FC = () => {
               height="420px"
             />
 
-            {directions && (
-              <div className="rounded-2xl liquid-glass-panel p-4 border border-[#1F3FAC]/35 space-y-2 text-xs">
-                <p className="font-bold text-ink-primary">
-                  Route to {directions.facilityName}: {directions.distanceKm.toFixed(2)} km
-                  {directions.durationSeconds != null
-                    ? ` (~${Math.max(1, Math.round(directions.durationSeconds / 60))} min walk)`
-                    : ' (straight-line fallback)'}
-                </p>
+            {directions && selected && (
+              <div className="rounded-[24px] liquid-glass-panel p-4 border border-[#1F3FAC]/35 space-y-2.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-bold text-ink-primary">
+                    Route to {directions.facilityName}: {directions.distanceKm.toFixed(2)} km
+                    {directions.durationSeconds != null
+                      ? ` (~${Math.max(1, Math.round(directions.durationSeconds / 60))} min ${directions.travelMode.toLowerCase()})`
+                      : ' (straight-line distance only)'}
+                  </p>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTravelMode('WALKING');
+                        void handleDirections(selected, 'WALKING');
+                      }}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                        travelMode === 'WALKING'
+                          ? 'bg-[#1F3FAC] text-white'
+                          : 'bg-surface-card border border-surface-border text-ink-secondary'
+                      }`}
+                    >
+                      <Footprints className="w-3.5 h-3.5" />
+                      <span>Walk</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTravelMode('DRIVING');
+                        void handleDirections(selected, 'DRIVING');
+                      }}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                        travelMode === 'DRIVING'
+                          ? 'bg-[#1F3FAC] text-white'
+                          : 'bg-surface-card border border-surface-border text-ink-secondary'
+                      }`}
+                    >
+                      <Car className="w-3.5 h-3.5" />
+                      <span>Drive</span>
+                    </button>
+                  </div>
+                </div>
+                {directions.durationSeconds != null && (
+                  <p className="text-emerald-700 dark:text-emerald-300 font-semibold inline-flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" />
+                    Estimated {directions.travelMode.toLowerCase()} time: ~{Math.max(1, Math.round(directions.durationSeconds / 60))} min
+                  </p>
+                )}
                 {directions.fallbackNotice && (
                   <p className="text-amber-600 dark:text-amber-300">{directions.fallbackNotice}</p>
                 )}
@@ -127,7 +176,7 @@ export const WorkerSupportSavedPage: React.FC = () => {
                     href={directions.osmDirectionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#1F3FAC] text-white font-semibold"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#1F3FAC] text-white font-semibold"
                   >
                     <Navigation className="w-3.5 h-3.5" />
                     <span>OpenStreetMap</span>
@@ -135,7 +184,7 @@ export const WorkerSupportSavedPage: React.FC = () => {
                   </a>
                   <a
                     href={directions.geoUri}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-surface-card border border-surface-border font-semibold text-ink-primary"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-card border border-surface-border font-semibold text-ink-primary"
                   >
                     <MapPin className="w-3.5 h-3.5" />
                     <span>Device Map</span>
@@ -149,7 +198,7 @@ export const WorkerSupportSavedPage: React.FC = () => {
             {saved.map((f) => (
               <div
                 key={f.id}
-                className="rounded-2xl liquid-glass-panel p-4 border border-surface-border flex flex-wrap items-start justify-between gap-3"
+                className="rounded-[24px] liquid-glass-panel p-4 border border-surface-border flex flex-wrap items-start justify-between gap-3"
               >
                 <div className="min-w-0 flex-1">
                   {f.savedLabel && (
@@ -172,7 +221,7 @@ export const WorkerSupportSavedPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => void handleDirections(f)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#1F3FAC] text-white text-xs font-semibold min-h-[36px]"
+                    className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#1F3FAC] text-white text-xs font-semibold min-h-[36px]"
                   >
                     <Navigation className="w-3.5 h-3.5" />
                     <span>Route</span>
@@ -181,7 +230,7 @@ export const WorkerSupportSavedPage: React.FC = () => {
                     type="button"
                     aria-label={`Remove ${f.name} from saved`}
                     onClick={() => void handleRemove(f)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-surface-card border border-surface-border hover:border-rose-500/40 hover:text-rose-600 text-xs font-semibold min-h-[36px]"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-card border border-surface-border hover:border-rose-500/40 hover:text-rose-600 text-xs font-semibold min-h-[36px]"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

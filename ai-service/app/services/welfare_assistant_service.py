@@ -39,6 +39,33 @@ INTENT_LABELS: Dict[str, Dict[str, str]] = {
         "unverified_room": "उपलब्धता लाइव सत्यापित नहीं है — जाने से पहले फोन द्वारा जांच करें",
         "disclaimer": "यह उत्तर केवल InfraPulse में दर्ज सत्यापित सुविधाओं और सरकारी योजनाओं पर आधारित है। आधार OTP या बैंक PIN साझा न करें और .gov.in/.in पोर्टल पर पुष्टि करें।",
     },
+    "te": {
+        "facilities_header": "సమీపంలోని ధృవీకరించబడిన సౌకర్యాలు",
+        "schemes_header": "సంబంధిత ప్రభుత్వ సంక్షేమ పథకాలు",
+        "emergency_note": "పని ప్రదేశంలో వైద్య అత్యవసర పరిస్థితి ఉంటే వెంటనే 108 (అంబులెన్స్) లేదా 112 కు కాల్ చేసి సైట్ సూపర్‌వైజర్‌కు తెలియజేయండి.",
+        "no_facilities": "ప్రస్తుత పరిధిలో సరిపోయే సౌకర్యాలు లేవు. దయచేసి 10 కి.మీ పరిధిని ఎంచుకోండి లేదా OpenStreetMap నుండి రిఫ్రెష్ చేయండి.",
+        "no_schemes": "ఈ ప్రశ్నకు నేరుగా సరిపోయే పథకం కనుగొనబడలేదు. దయచేసి ప్రభుత్వ పథకాల జాబితాను చూడండి.",
+        "unverified_room": "గది లభ్యత ప్రత్యక్షంగా నిర్ధారించబడలేదు — నేరుగా సంప్రదించండి",
+        "disclaimer": "InfraPulse లో ధృవీకరించబడిన సౌకర్యాలు మరియు ప్రభుత్వ పథకాల జాబితా ఆధారంగా మాత్రమే ఈ సమాచారం ఇవ్వబడింది. .gov.in/.in పోర్టల్‌లో వివరాలు నిర్ధారించుకోండి.",
+    },
+    "kn": {
+        "facilities_header": "ಹತ್ತಿರದ ಪರಿಶೀಲಿಸಿದ ಸೌಲಭ್ಯಗಳು",
+        "schemes_header": "ಸಂಬಂಧಿತ ಸರ್ಕಾರಿ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳು",
+        "emergency_note": "ಕೆಲಸದ ಸ್ಥಳದಲ್ಲಿ ವೈದ್ಯಕೀಯ ತುರ್ತು ಪರಿಸ್ಥಿತಿ ಇದ್ದರೆ ತಕ್ಷಣ 108 (ಆಂಬ್ಯುಲೆನ್ಸ್) ಅಥವಾ 112 ಗೆ ಕರೆ ಮಾಡಿ ಮತ್ತು ಸೈಟ್ ಮೇಲ್ವಿಚಾರಕರಿಗೆ ತಿಳಿಸಿ.",
+        "no_facilities": "ಪ್ರಸ್ತುತ ವ್ಯಾಪ್ತಿಯಲ್ಲಿ ಹೊಂದುವ ಸೌಲಭ್ಯಗಳು ಕಂಡುಬಂದಿಲ್ಲ. 10 ಕಿ.ಮೀ ವ್ಯಾಪ್ತಿ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ OpenStreetMap ಸಿಂಕ್ ಮಾಡಿ.",
+        "no_schemes": "ಈ ಪ್ರಶ್ನೆಗೆ ಹೊಂದುವ ಸಕ್ರಿಯ ಯೋಜನೆ ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ಸರ್ಕಾರಿ ಯೋಜನೆಗಳ ಪಟ್ಟಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.",
+        "unverified_room": "ಲಭ್ಯತೆ ನೇರವಾಗಿ ದೃಢೀಕರಿಸಲ್ಪಟ್ಟಿಲ್ಲ — ಭೇಟಿ ನೀಡುವ ಮೊದಲು ಕರೆ ಮಾಡಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ",
+        "disclaimer": "InfraPulse ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿದ ಸೌಲಭ್ಯಗಳು ಮತ್ತು ಸರ್ಕಾರಿ ಯೋಜನೆಗಳ ಆಧಾರದ ಮೇಲೆ ಮಾತ್ರ ಉತ್ತರ ನೀಡಲಾಗಿದೆ. ಆಧಾರ್ OTP ಹಂಚಿಕೊಳ್ಳಬೇಡಿ ಹಾಗೂ .gov.in/.in ತಾಣದಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.",
+    },
+    "ml": {
+        "facilities_header": "അടുത്തുള്ള സ്ഥിരീകരിച്ച സൗകര്യങ്ങൾ",
+        "schemes_header": "ബന്ധപ്പെട്ട സർക്കാർ ക്ഷേമ പദ്ധതികൾ",
+        "emergency_note": "സൈറ്റിൽ അടിയന്തര വൈദ്യസഹായം ആവശ്യമാണെങ്കിൽ ഉടൻ 108 (ആംബുലൻസ്) അല്ലെങ്കിൽ 112 വിളിക്കുക; സൈറ്റ് സൂപ്പർവൈസറെ അറിയിക്കുക.",
+        "no_facilities": "നിലവിലെ ദൂരപരിധിയിൽ അനുയോജ്യമായ സൗകര്യങ്ങൾ ലഭ്യമല്ല. 10 കി.മീ ദൂരം തിരഞ്ഞെടുക്കുകയോ OpenStreetMap പുതുക്കുകയോ ചെയ്യുക.",
+        "no_schemes": "ഈ ചോദ്യത്തിന് അനുയോജ്യമായ പദ്ധതി വിവരങ്ങൾ കണ്ടെത്താനായില്ല. സർക്കാർ പദ്ധതി പട്ടിക നേരിട്ട് പരിശോധിക്കുക.",
+        "unverified_room": "ലഭ്യത തത്സമയം സ്ഥിരീകരിച്ചിട്ടില്ല — പോകുന്നതിന് മുമ്പ് വിളിച്ചുറപ്പാക്കുക",
+        "disclaimer": "InfraPulse സ്ഥിരീകരിച്ച സൗകര്യങ്ങളും സർക്കാർ പദ്ധതി പട്ടികയും അടിസ്ഥാനമാക്കി മാത്രമാണ് മറുപടി നൽകുന്നത്. .gov.in/.in പോർട്ടലിൽ നിബന്ധനകൾ ഉറപ്പാക്കുക.",
+    },
 }
 
 FOLLOW_UP_PROMPTS: Dict[str, List[str]] = {
@@ -60,6 +87,24 @@ FOLLOW_UP_PROMPTS: Dict[str, List[str]] = {
         "मेरी प्रोफ़ाइल से कौन सी सरकारी योजनाएं मेल खाती हैं?",
         "पीने के पानी और शौचालय की सुविधा खोजें",
     ],
+    "te": [
+        "సైట్ సమీపంలో తక్కువ ధర భోజనం మరియు క్యాంటీన్లు చూపించు",
+        "దగ్గరలోని ప్రభుత్వ ఆసుపత్రి మరియు 108 అత్యవసర నంబర్",
+        "నా ప్రొఫైల్‌కు సరిపోయే ప్రభుత్వ పథకాలు ఏవి?",
+        "తాగునీరు మరియు మరుగుదొడ్డి సౌకర్యాలు చూపించు",
+    ],
+    "kn": [
+        "ಸೈಟ್ ಹತ್ತಿರ ಕಡಿಮೆ ದರದ ಆಹಾರ ಮತ್ತು ಕ್ಯಾಂಟೀನ್ ತೋರಿಸಿ",
+        "ಹತ್ತಿರದ ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ ಮತ್ತು 108 ತುರ್ತು ಸಂಖ್ಯೆ",
+        "ನನ್ನ ಪ್ರೊಫೈಲ್‌ಗೆ ಹೊಂದುವ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಯಾವುವು?",
+        "ಕುಡಿಯುವ ನೀರು ಮತ್ತು ಶೌಚಾಲಯ ಸೌಲಭ್ಯಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+    ],
+    "ml": [
+        "സൈറ്റിന് സമീപം കുറഞ്ഞ നിരക്കിലുള്ള ഭക്ഷണവും കാന്റീനും കാണിക്കുക",
+        "അടുത്തുള്ള സർക്കാർ ആശുപത്രിയും 108 അടിയന്തിര നമ്പറും",
+        "എന്റെ പ്രൊഫൈലിന് അനുയോജ്യമായ സർക്കാർ പദ്ധതികൾ ഏതാണ്?",
+        "കുടിവെള്ളവും ശുചിമുറി സൗകര്യങ്ങളും പരിശോധിക്കുക",
+    ],
 }
 
 
@@ -69,21 +114,47 @@ def _tokenize(text: str) -> Set[str]:
 
 def _detect_intent(query: str) -> str:
     q = query.lower()
-    if any(k in q for k in ("emergency", "ambulance", "accident", "injury", "bleeding", "108", "112", "अस्पताल", "आपात", "அவசர", "விபத்து")):
+    if any(k in q for k in (
+        "emergency", "ambulance", "accident", "injury", "bleeding", "108", "112",
+        "अस्पताल", "आपात", "அவசர", "விபத்து", "అత్యవసర", "ప్రమాదం", "ತುರ್ತು", "ಅಪಘಾತ", "അടിയന്തിര", "അപകടം"
+    )):
         return "HEALTHCARE_EMERGENCY"
-    if any(k in q for k in ("hospital", "clinic", "doctor", "medicine", "pharmacy", "health", "sick", "மருத்துவ", "दवा")):
+    if any(k in q for k in (
+        "hospital", "clinic", "doctor", "medicine", "pharmacy", "health", "sick",
+        "மருத்துவ", "दवा", "ఆసుపత్రి", "వైద్య", "ಆಸ್ಪತ್ರೆ", "ವೈದ್ಯ", "ആശുപത്രി", "മരുന്ന്"
+    )):
         return "HEALTHCARE_EMERGENCY"
-    if any(k in q for k in ("water", "toilet", "sanitation", "washroom", "rest area", "தண்ணீர்", "குடிநீர்", "கழிப்பறை", "पानी", "शौचालय")):
+    if any(k in q for k in (
+        "water", "toilet", "sanitation", "washroom", "rest area",
+        "தண்ணீர்", "குடிநீர்", "கழிப்பறை", "पानी", "शौचालय",
+        "నీరు", "తాగునీరు", "మరుగుదొడ్డి", "ನೀರು", "ಶೌಚಾಲಯ", "വെള്ളം", "ശുചിമുറി"
+    )):
         return "DRINKING_WATER_SANITATION"
-    if any(k in q for k in ("food", "eat", "meal", "canteen", "tiffin", "mess", "lunch", "dinner", "stay", "hostel", "room", "hotel", "shelter", "உணவு", "தங்கு", "खाना", "कैंटीन", "कमरा")):
-        if any(k in q for k in ("hostel", "room", "hotel", "stay", "lodge", "shelter", "dormitory", "தங்கு", "कमरा", "आवास")):
+    if any(k in q for k in (
+        "food", "eat", "meal", "canteen", "tiffin", "mess", "lunch", "dinner",
+        "stay", "hostel", "room", "hotel", "shelter",
+        "உணவ", "தங்கு", "खाना", "कैंटीन", "कमरा",
+        "భోజనం", "వసతి", "క్యాంటీన్", "ಆಹಾರ", "ಊಟ", "ವಸತಿ", "ഭക്ഷണം", "താമസം", "കാന്റീൻ"
+    )):
+        if any(k in q for k in ("hostel", "room", "hotel", "stay", "lodge", "shelter", "dormitory", "தங்கு", "कमरा", "आवास", "వసతి", "ವಸತಿ", "താമസം")):
             return "NEARBY_ACCOMMODATION"
         return "NEARBY_FOOD"
-    if any(k in q for k in ("school", "college", "scholarship", "education", "study", "child", "கல்வி", "பள்ளி", "छात्रवृत्ति", "स्कूल", "शिक्षा")):
+    if any(k in q for k in (
+        "school", "college", "scholarship", "education", "study", "child",
+        "கல்வி", "பள்ளி", "छात्रवृत्ति", "स्कूल", "शिक्षा",
+        "విద్య", "స్కాలర్", "పాఠశాల", "ಶಿಕ್ಷಣ", "ವಿದ್ಯಾರ್ಥಿ", "വിദ്യാഭ്യാസം", "സ്കൂൾ"
+    )):
         return "EDUCATION_SCHOLARSHIP"
-    if any(k in q for k in ("esevai", "e-sevai", "csc", "labour office", "welfare office", "ration", "onorc", "இ-சேவை", "ரேஷன்", "राशन", "सीएससी")):
+    if any(k in q for k in (
+        "esevai", "e-sevai", "csc", "labour office", "welfare office", "ration", "onorc",
+        "இ-சேவை", "ரேஷன்", "राशन", "सीएससी", "రేషన్", "ಪಡಿತರ", "റേഷൻ"
+    )):
         return "CSC_ESEVAI_ASSISTANCE"
-    if any(k in q for k in ("scheme", "benefit", "eligible", "eshram", "e-shram", "tnuwwb", "pension", "pmay", "housing", "insurance", "maternity", "திட்டம்", "ஓய்வூதியம்", "योजना", "पेंशन", "ई-श्रम")):
+    if any(k in q for k in (
+        "scheme", "benefit", "eligible", "eshram", "e-shram", "tnuwwb", "pension", "pmay", "housing", "insurance", "maternity",
+        "திட்டம்", "ஓய்வூதியம்", "योजना", "पेंशन", "ई-श्रम",
+        "పథకం", "పింఛను", "యోజన", "ಯೋಜನೆ", "ಪಿಂಚಣಿ", "പദ്ധതി", "പെൻഷൻ"
+    )):
         return "GOVT_SCHEME_ELIGIBILITY"
     return "GENERAL_WELFARE_OVERVIEW"
 

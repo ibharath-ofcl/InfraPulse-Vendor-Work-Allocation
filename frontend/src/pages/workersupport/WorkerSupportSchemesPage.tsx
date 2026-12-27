@@ -97,7 +97,7 @@ function isStrictHttpsUrl(url: string | null | undefined): boolean {
 }
 
 export const WorkerSupportSchemesPage: React.FC = () => {
-  const { user: operatorUser } = useAuth();
+  const { user: operatorUser, isLoading: operatorLoading } = useAuth();
   const { language } = useI18n();
   const { homeData, isWorkerSession, isOperatorView, selectedOperatorWorkerId, refreshHome } =
     useWorkerSupport();
@@ -178,6 +178,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
   const workerIdParam = isWorkerSession ? undefined : selectedOperatorWorkerId;
 
   const fetchCatalogue = useCallback(async () => {
+    if (operatorLoading && !isWorkerSession) return;
     setLoading(true);
     setError(null);
     try {
@@ -201,6 +202,8 @@ export const WorkerSupportSchemesPage: React.FC = () => {
       setLoading(false);
     }
   }, [
+    operatorLoading,
+    isWorkerSession,
     workerIdParam,
     levelFilter,
     stateFilter,
@@ -437,7 +440,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <section className="rounded-3xl liquid-glass-panel p-5 sm:p-6 border border-surface-border space-y-3">
+      <section className="rounded-[24px] liquid-glass-panel p-5 sm:p-6 border border-surface-border space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
@@ -447,7 +450,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
             <h1 className="text-xl sm:text-2xl font-bold text-ink-primary mt-2">
               Government Welfare Schemes Catalogue
             </h1>
-            <p className="text-xs text-ink-secondary mt-0.5 max-w-3xl">
+            <p className="text-xs text-ink-secondary mt-0.5 max-w-xl">
               Verified Central and State welfare programs for construction &amp; unorganised workers with
               one-click redirection strictly to official HTTPS government portals.
             </p>
@@ -456,7 +459,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to="/worker-support/recommendations"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1F3FAC] hover:bg-[#19338D] text-white text-xs font-semibold min-h-[40px]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1F3FAC] hover:bg-[#19338D] text-white text-xs font-semibold min-h-[40px]"
             >
               <Compass className="w-4 h-4" />
               <span>My Eligibility Wizard</span>
@@ -465,7 +468,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setAdminCreateOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold min-h-[40px]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold min-h-[40px]"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Official Scheme</span>
@@ -474,7 +477,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => void fetchCatalogue()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-xs font-semibold text-ink-primary hover:bg-surface-hover min-h-[40px]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-surface-border bg-surface-card text-xs font-semibold text-ink-primary hover:bg-surface-hover min-h-[40px]"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -495,12 +498,12 @@ export const WorkerSupportSchemesPage: React.FC = () => {
       {/* Filters Panel */}
       <section
         aria-label="Filter Government Welfare Schemes"
-        className="rounded-2xl liquid-glass-panel p-4 sm:p-5 border border-surface-border space-y-4"
+        className="rounded-[24px] liquid-glass-panel p-4 sm:p-5 border border-surface-border space-y-4"
       >
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-5 relative">
             <Search
-              className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2"
+              className="w-4 h-4 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -509,7 +512,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search e-Shram, TNCWWB, PMAY, pension, scholarship..."
               aria-label="Search welfare schemes"
-              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-surface-card border border-surface-border text-sm text-ink-primary min-h-[44px]"
+              className="w-full pl-10 pr-4 py-2.5 rounded-full bg-surface-card border border-surface-border text-sm text-ink-primary min-h-[42px]"
             />
           </div>
 
@@ -518,6 +521,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
               aria-label="Filter by state applicability"
               value={stateFilter}
               onChange={(e) => setStateFilter(e.target.value)}
+              className="w-full rounded-full px-4 py-2 text-xs font-semibold min-h-[42px]"
               options={[
                 { value: 'ALL', label: 'All States + Central' },
                 ...(catalogue?.availableStates ?? []).map((st) => ({
@@ -533,6 +537,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
               aria-label="Filter by lifecycle status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as SchemeStatus | 'ALL')}
+              className="w-full rounded-full px-4 py-2 text-xs font-semibold min-h-[42px]"
               options={[
                 { value: 'ALL', label: 'All Statuses' },
                 { value: 'ACTIVE', label: 'Active Only' },
@@ -549,6 +554,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
               aria-label="Select scheme language"
               value={languageCode}
               onChange={(e) => setLanguageCode(e.target.value)}
+              className="w-full rounded-full px-4 py-2 text-xs font-semibold min-h-[42px]"
               options={WORKER_SUPPORT_LANGUAGES.map((l) => ({
                 value: l.code,
                 label: l.nativeLabel,
@@ -571,7 +577,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
                 key={opt.id}
                 type="button"
                 onClick={() => setLevelFilter(opt.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold min-h-[36px] transition-colors ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold min-h-[36px] transition-colors ${
                   levelFilter === opt.id
                     ? 'bg-[#1F3FAC] text-white'
                     : 'bg-surface-card border border-surface-border text-ink-secondary hover:text-ink-primary'
@@ -586,7 +592,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
             type="button"
             onClick={() => setBookmarkedOnly((p) => !p)}
             aria-pressed={bookmarkedOnly}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold min-h-[36px] border transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold min-h-[36px] border transition-colors ${
               bookmarkedOnly
                 ? 'bg-indigo-600 text-white border-indigo-600'
                 : 'bg-surface-card border-surface-border text-ink-secondary hover:text-ink-primary'
@@ -598,7 +604,7 @@ export const WorkerSupportSchemesPage: React.FC = () => {
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Scheme Categories">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Scheme Categories">
           <button
             type="button"
             onClick={() => setCategoryFilter('ALL')}

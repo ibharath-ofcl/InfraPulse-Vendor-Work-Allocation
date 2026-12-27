@@ -85,6 +85,16 @@ const WorkerSupportShellInner: React.FC = () => {
   );
   const copy = getWorkerSupportCopy(activeWorkerLang);
 
+  if (operatorLoading && !isWorkerSession) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6 text-ink-primary">
+        <div className="liquid-glass-panel rounded-full px-5 py-3 text-xs font-semibold text-ink-secondary">
+          Restoring Worker Support session...
+        </div>
+      </div>
+    );
+  }
+
   if (!operatorLoading && !hasAccess) {
     return <Navigate to="/worker-support/login" replace state={{ from: location.pathname }} />;
   }
@@ -114,146 +124,180 @@ const WorkerSupportShellInner: React.FC = () => {
         )}
       </div>
 
-      {/* Top Worker Support Navigation Bar */}
-      <header className="sticky top-0 z-40 px-3 sm:px-6 pt-3">
-        <div className="max-w-[1360px] mx-auto rounded-2xl liquid-glass-panel px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Link to="/worker-support" className="flex items-center gap-2.5 min-w-0">
+      {/* Top Worker Support Navigation Shell (2-row aligned glass header matching InfraPulse curvature) */}
+      <header className="sticky top-0 z-40 px-3 sm:px-6 pt-3 sm:pt-4">
+        <div className="max-w-[1360px] mx-auto rounded-[24px] liquid-glass-panel px-4 sm:px-5 py-3 space-y-2.5 overflow-hidden">
+          {/* Row 1: Brand Identity + Language / Worker Context / Theme / Portal Controls */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+            <Link
+              to="/worker-support"
+              className="inline-flex items-center gap-2.5 min-w-0 liquid-glass-pill-scrim px-3 py-1.5 rounded-full transition-colors shrink"
+            >
               <BrandLogo
                 size="sm"
                 showText={false}
                 theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
               />
               <div className="min-w-0">
-                <p data-i18n-skip="true" className="text-sm font-bold text-ink-primary truncate">
+                <p
+                  data-i18n-skip="true"
+                  className="text-xs sm:text-sm font-bold text-ink-primary whitespace-nowrap truncate"
+                >
                   {copy.brandTitle}
                 </p>
-                <p data-i18n-skip="true" className="text-[11px] text-ink-secondary truncate hidden sm:block">
+                <p
+                  data-i18n-skip="true"
+                  className="text-[10.5px] text-ink-secondary truncate hidden xl:block"
+                >
                   {copy.tagline}
                 </p>
               </div>
             </Link>
-          </div>
 
-          {/* Desktop Navigation Pills */}
-          <nav aria-label="Worker Support Navigation" className="hidden lg:flex items-center gap-1">
-            {[...PRIMARY_TABS, ...SECONDARY_LINKS].map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={Boolean(item.end)}
-                  data-i18n-skip="true"
-                  className={({ isActive }) =>
-                    `inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
-                      isActive
-                        ? 'bg-[#1F3FAC] text-white shadow-sm'
-                        : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover/70'
-                    }`
-                  }
-                >
-                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{copy[item.key]}</span>
-                </NavLink>
-              );
-            })}
-          </nav>
-
-          {/* Right Identity & Controls */}
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="w-28 sm:w-32">
-              <CustomSelect
-                aria-label="Worker Support Language"
-                value={activeWorkerLang}
-                onChange={(e) => setLanguage(normalizeWorkerSupportLang(e.target.value))}
-                options={WORKER_SUPPORT_LANGUAGES.map((l) => ({
-                  value: l.code,
-                  label: l.nativeLabel,
-                }))}
-              />
-            </div>
-
-            {isOperatorView && eligibleWorkers.length > 0 && (
-              <div className="hidden sm:block w-48">
+            {/* Right Identity & Controls */}
+            <div className="flex items-center flex-wrap sm:flex-nowrap justify-end gap-2 shrink-0">
+              <div className="w-[132px] shrink-0">
                 <CustomSelect
-                  aria-label="Inspect worker support view"
-                  value={selectedOperatorWorkerId || eligibleWorkers[0]?.workerId || ''}
-                  onChange={(e) => {
-                    void selectOperatorWorker(e.target.value);
-                  }}
-                  options={eligibleWorkers.map((w) => ({
-                    value: w.workerId,
-                    label: `${w.fullName} (${w.workerCode})`,
+                  aria-label="Worker Support Language"
+                  value={activeWorkerLang}
+                  onChange={(e) => setLanguage(normalizeWorkerSupportLang(e.target.value))}
+                  className="w-full rounded-full px-3.5 py-1.5 text-xs font-semibold min-h-[38px]"
+                  options={WORKER_SUPPORT_LANGUAGES.map((l) => ({
+                    value: l.code,
+                    label: l.nativeLabel,
                   }))}
                 />
               </div>
-            )}
 
-            <Link
-              to="/worker-support"
-              aria-label={`Notifications (${unreadCount} unread)`}
-              className="relative p-2 rounded-xl border border-surface-border bg-surface-card/75 hover:bg-surface-hover text-ink-primary transition-colors min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
-            >
-              <Bell className="w-4 h-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
-                  {unreadCount}
-                </span>
+              {isOperatorView && eligibleWorkers.length > 0 && (
+                <div className="hidden sm:block w-[238px] xl:w-[258px] shrink-0">
+                  <CustomSelect
+                    aria-label="Inspect worker support view"
+                    value={selectedOperatorWorkerId || eligibleWorkers[0]?.workerId || ''}
+                    onChange={(e) => {
+                      void selectOperatorWorker(e.target.value);
+                    }}
+                    className="w-full rounded-full px-3.5 py-1.5 text-xs font-semibold min-h-[38px]"
+                    options={eligibleWorkers.map((w) => ({
+                      value: w.workerId,
+                      label: `${w.fullName} (${w.workerCode})`,
+                    }))}
+                  />
+                </div>
               )}
-            </Link>
 
-            <div className="hidden sm:block">
-              <ThemeSwitcher compact />
-            </div>
+              {isWorkerSession && workerSummary && (
+                <div className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-card/85 border border-surface-border text-xs text-ink-secondary whitespace-nowrap shrink-0">
+                  <Sparkles className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400 shrink-0" />
+                  <span>
+                    Worker: <strong className="text-ink-primary">{workerSummary.fullName}</strong> (
+                    {workerSummary.workerCode})
+                  </span>
+                </div>
+              )}
 
-            {isWorkerSession ? (
+              <Link
+                to="/worker-support"
+                aria-label={`Notifications (${unreadCount} unread)`}
+                className="relative w-[38px] h-[38px] liquid-glass-circle text-ink-primary hover:text-[#1F3FAC] transition-colors inline-flex items-center justify-center shrink-0"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    {unreadCount}
+                  </span>
+                )}
+              </Link>
+
+              <div className="hidden md:flex items-center shrink-0">
+                <ThemeSwitcher compact />
+              </div>
+
+              {isWorkerSession ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    signOutWorker();
+                    navigate('/worker-support/login');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-surface-border bg-surface-card/85 hover:bg-rose-500/10 hover:text-rose-600 text-xs font-semibold transition-colors min-h-[38px] whitespace-nowrap shrink-0"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Sign Out</span>
+                </button>
+              ) : (
+                <Link
+                  to="/workertrust"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-surface-border bg-surface-card/85 hover:bg-surface-hover text-xs font-semibold text-ink-primary transition-colors min-h-[38px] whitespace-nowrap shrink-0"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Back to Portal</span>
+                </Link>
+              )}
+
               <button
                 type="button"
-                onClick={() => {
-                  signOutWorker();
-                  navigate('/worker-support/login');
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-surface-border bg-surface-card/80 hover:bg-rose-500/10 hover:text-rose-600 text-xs font-semibold transition-colors min-h-[40px]"
+                aria-label="Open more worker support sections"
+                onClick={() => setMobileMoreOpen((v) => !v)}
+                className="lg:hidden w-[38px] h-[38px] rounded-full border border-surface-border bg-surface-card/85 text-ink-primary inline-flex items-center justify-center shrink-0"
               >
-                <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Sign Out</span>
+                {mobileMoreOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
-            ) : (
-              <Link
-                to="/workertrust"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-surface-border bg-surface-card/80 hover:bg-surface-hover text-xs font-semibold text-ink-primary transition-colors min-h-[40px]"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Back to Portal</span>
-              </Link>
-            )}
+            </div>
+          </div>
 
-            <button
-              type="button"
-              aria-label="Open more worker support sections"
-              onClick={() => setMobileMoreOpen((v) => !v)}
-              className="lg:hidden p-2 rounded-xl border border-surface-border bg-surface-card/80 text-ink-primary min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
+          {/* Row 2 (Desktop): Balanced Single-Line Navigation Tabs + Role Pill */}
+          <div className="hidden lg:flex items-center justify-between gap-2 pt-2.5 border-t border-surface-border/70">
+            <nav
+              aria-label="Worker Support Navigation"
+              className="flex flex-wrap items-center gap-1 min-w-0"
             >
-              {mobileMoreOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
+              {[...PRIMARY_TABS, ...SECONDARY_LINKS].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={Boolean(item.end)}
+                    data-i18n-skip="true"
+                    className={({ isActive }) =>
+                      `inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
+                        isActive
+                          ? 'bg-[#1F3FAC] text-white shadow-sm'
+                          : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover/75'
+                      }`
+                    }
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{copy[item.key]}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+
+            {isOperatorView && operatorUser && (
+              <div className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/12 border border-blue-500/25 text-[11px] font-bold text-blue-700 dark:text-blue-300 whitespace-nowrap shrink-0">
+                <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>{operatorUser.role}</span>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Context Identity Banner */}
+        {/* Mobile / Tablet Context Pill when Row 2 is collapsed */}
         {(workerSummary || isOperatorView) && (
-          <div className="max-w-[1360px] mx-auto mt-2 px-1 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-card/85 border border-surface-border text-ink-secondary shadow-sm">
-              <Sparkles className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400" />
+          <div className="lg:hidden max-w-[1360px] mx-auto mt-2 px-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-card/85 border border-surface-border text-ink-secondary shadow-sm max-w-full truncate">
+              <Sparkles className="w-3.5 h-3.5 text-[#1F3FAC] dark:text-blue-400 shrink-0" />
               {workerSummary ? (
-                <span>
+                <span className="truncate">
                   Worker: <strong className="text-ink-primary">{workerSummary.fullName}</strong> ({workerSummary.workerCode})
                 </span>
               ) : (
                 <span>Loading worker assignment...</span>
               )}
               {isOperatorView && operatorUser && (
-                <span className="ml-1 px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10px] font-bold shrink-0">
                   Operator View ({operatorUser.role})
                 </span>
               )}
@@ -307,10 +351,12 @@ const WorkerSupportShellInner: React.FC = () => {
         )}
       </header>
 
-      {/* Main Content Workspace */}
-      <main className="flex-1 w-full max-w-[1360px] mx-auto px-3 sm:px-6 pt-4">
-        <RouteNavigationEffects transitionKey={`${location.pathname}${location.hash}`} />
-        <AnimatedRouteOutlet />
+      {/* Main Content Workspace (edge-aligned with top header card) */}
+      <main className="flex-1 w-full px-3 sm:px-6 pt-4">
+        <div className="max-w-[1360px] mx-auto w-full">
+          <RouteNavigationEffects transitionKey={`${location.pathname}${location.hash}`} />
+          <AnimatedRouteOutlet />
+        </div>
       </main>
 
       {/* Mobile Bottom Thumb Navigation Bar */}

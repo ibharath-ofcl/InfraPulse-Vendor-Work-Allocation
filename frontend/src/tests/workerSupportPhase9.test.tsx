@@ -545,4 +545,79 @@ describe('Phase 9 Frontend Security, Resilience & Portal Integrity Contract Test
     expect(container.textContent).toContain('Anna Nagar Amma Unavagam Canteen');
     expect(container.textContent).toContain('OSM Overpass rate-limited; serving verified local database cache.');
   });
+
+  it('keeps WorkerSupportLayout header aligned across 2 rows with non-clipping category pills', async () => {
+    vi.spyOn(workerSupportService, 'listEligibleWorkersForOperator').mockResolvedValue([sampleHome.worker]);
+    vi.spyOn(workerSupportService, 'getHome').mockResolvedValue(sampleHome);
+    vi.spyOn(workerSupportService, 'discoverSchemes').mockResolvedValue({
+      schemes: [],
+      totalCount: 0,
+      activeCount: 17,
+      selectedLanguage: 'en',
+      availableStates: [],
+      availableCategories: [],
+      disclaimerNotice: 'Official schemes only.',
+    });
+
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root?.render(
+        <ThemeProvider>
+          <I18nProvider>
+            <FeedbackProvider>
+              <MotionConfig reducedMotion="user">
+                <AuthContext.Provider
+                  value={{
+                    ...unauthenticatedAuth,
+                    isAuthenticated: true,
+                    user: {
+                      id: 'usr-admin-1',
+                      fullName: 'Platform Administrator',
+                      email: 'admin@infrapulse.gov.in',
+                      role: 'PLATFORM_ADMIN',
+                      status: 'ACTIVE',
+                      preferredLanguage: 'en',
+                    } as unknown as AuthContextType['user'],
+                    hasPermission: () => true,
+                  }}
+                >
+                  <MemoryRouter initialEntries={['/worker-support/schemes']}>
+                    <Routes>
+                      <Route path="/worker-support" element={<WorkerSupportLayout />}>
+                        <Route path="schemes" element={<WorkerSupportSchemesPage />} />
+                      </Route>
+                    </Routes>
+                  </MemoryRouter>
+                </AuthContext.Provider>
+              </MotionConfig>
+            </FeedbackProvider>
+          </I18nProvider>
+        </ThemeProvider>
+      );
+      await flush();
+      await flush();
+    });
+
+    const header = container.querySelector('header');
+    expect(header?.textContent).toContain('InfraPulse Worker Support');
+    expect(header?.textContent).toContain('Back to Portal');
+    expect(header?.textContent).toContain('PLATFORM_ADMIN');
+
+    const nav = header?.querySelector('nav[aria-label="Worker Support Navigation"]');
+    expect(nav?.className).toContain('flex-wrap');
+    expect(nav?.querySelectorAll('a').length).toBe(9);
+
+    const mainWrapper = container.querySelector('main > div');
+    expect(mainWrapper?.className).toContain('max-w-[1360px]');
+
+    const stateSelect = container.querySelector('[aria-label="Filter by state applicability"]');
+    expect(stateSelect?.className).toContain('w-full');
+
+    const categoriesGroup = container.querySelector('[aria-label="Scheme Categories"]');
+    expect(categoriesGroup?.className).toContain('flex-wrap');
+    expect(categoriesGroup?.className).not.toContain('overflow-x-auto');
+  });
 });
